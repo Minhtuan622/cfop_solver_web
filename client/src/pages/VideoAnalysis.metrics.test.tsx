@@ -1,0 +1,111 @@
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import VideoAnalysis from "./VideoAnalysis";
+import { LanguageProvider } from "@/contexts/LanguageContext";
+import { VideoMetricsPanel } from "@/features/video-analysis/components/VideoMetricsPanel";
+import type { ManualSession } from "@/features/video-analysis/lib/manualSession";
+
+const session: ManualSession = { scramble: "R U", inspection: "", startMs: 0, endMs: 2000, moves: [
+  { move: "U'", startMs: 100, endMs: 200, confidence: 0.3 },
+  { move: "R'", startMs: 700, endMs: 800, confidence: 0.9 },
+  { move: "x", startMs: 900, endMs: 1000, confidence: 0.9 },
+  { move: "y2", startMs: 1400, endMs: 1500, confidence: 0.9 },
+] };
+const history = JSON.stringify([]);
+const writeDraft = (value: ManualSession) => localStorage.setItem("cfop-video-draft-v1", JSON.stringify({ version: 1, session: value }));
+const mount = () => render(<LanguageProvider><VideoAnalysis /></LanguageProvider>);
+const rate = () => screen.getByTestId("video-metrics-rate").textContent;
+const metric = (label: string) => screen.getByText(label).closest("div")?.textContent;
+
+beforeEach(() => {
+  localStorage.clear();
+  localStorage.setItem("cfop-language", "en");
+  localStorage.setItem("cfop-solve-history-v1", history);
+  writeDraft(session);
+  window.history.replaceState(null, "", "/video");
+});
+afterEach(() => { cleanup(); window.history.replaceState(null, "", "/"); });
+
+it("counts raw tokens in the actual standalone route but requires explicit review before rates and gap evidence", () => {
+  const page = mount();
+  expect(metric("ETM (incl. rotations)")).toContain("4");
+  expect(metric("STM (layer turns)")).toContain("2");
+  expect(metric("Cube rotations")).toContain("2");
+  expect(rate()).toContain("—");
+  expect(screen.queryByTestId("video-metrics-gaps")).toBeNull();
+  expect(screen.getByRole("button", { name: /Cube rotation x,/ }).getAttribute("data-rotation")).toBe("true");
+  fireEvent.click(screen.getByRole("button", { name: "I reviewed the moves and timestamps against the footage" }));
+  expect(rate()).toContain("1.00");
+  const gaps = within(screen.getByTestId("video-metrics-gaps"));
+  expect(gaps.getByText("2 recorded gaps")).toBeTruthy();
+  fireEvent.click(gaps.getByRole("button", { name: /After move 1/ }));
+  expect(screen.getByRole("button", { name: /Move U', seek to/ }).getAttribute("aria-current")).toBe("step");
+  expect(rate()).toContain("1.00");
+  expect(localStorage.getItem("cfop-solve-history-v1")).toBe(history);
+  expect(JSON.parse(localStorage.getItem("cfop-video-draft-v1")!).session).toEqual(session);
+  fireEvent.click(screen.getByRole("button", { name: "Undo confirmation" }));
+  expect(rate()).toContain("—");
+  fireEvent.click(screen.getByRole("button", { name: "I reviewed the moves and timestamps against the footage" }));
+  page.unmount();
+  mount();
+  expect(rate()).toContain("—");
+  expect(screen.queryByTestId("video-metrics-gaps")).toBeNull();
+});
+
+it("does not present gaps for reviewed point timestamps, and shows no rate for invalid marks even though notation counts exist", () => {
+  writeDraft({ ...session, moves: session.moves.map(move => ({ ...move, endMs: move.startMs })) });
+  const page = mount();
+  fireEvent.click(screen.getByRole("button", { name: "I reviewed the moves and timestamps against the footage" }));
+  expect(rate()).toContain("1.00");
+  expect(screen.getByText(/Point timestamps do not measure move duration/)).toBeTruthy();
+  page.unmount();
+  writeDraft({ ...session, endMs: 500 });
+  mount();
+  expect(metric("ETM (incl. rotations)")).toContain("4");
+  expect(rate()).toContain("—");
+  expect(screen.queryByRole("button", { name: "I reviewed the moves and timestamps against the footage" })).toBeNull();
+});
+
+
+it("keeps review after a seek, but revokes it on changed source, sequence or timestamps", () => {
+  const select = vi.fn();
+  const panel = (value: ManualSession, sourceKey: string) => <LanguageProvider><VideoMetricsPanel session={value} sourceKey={sourceKey} canReview onSelect={select} /></LanguageProvider>;
+  const page = render(panel(session, "file:first"));
+  const confirm = () => fireEvent.click(screen.getByRole("button", { name: "I reviewed the moves and timestamps against the footage" }));
+  confirm();
+  fireEvent.click(within(screen.getByTestId("video-metrics-gaps")).getByRole("button", { name: /After move 1/ }));
+  expect(select).toHaveBeenCalledWith(0);
+  page.rerender(panel(session, "file:first"));
+  expect(rate()).toContain("1.00");
+  page.rerender(panel(session, "file:second"));
+  expect(rate()).toContain("—");
+  page.rerender(panel(session, "file:first"));
+  expect(rate()).toContain("—");
+  page.rerender(panel(session, "file:second"));
+  confirm();
+  const edited = { ...session, moves: session.moves.slice(0, -1) };
+  page.rerender(panel(edited, "file:second"));
+  expect(rate()).toContain("—");
+  confirm();
+  page.rerender(panel({ ...edited, endMs: 3000 }, "file:second"));
+  expect(rate()).toContain("—");
+});
+
+it("leaves C1 reviewed metrics intact when inspecting a move without editing it", () => {
+  mount();
+  fireEvent.click(screen.getByRole("button", { name: /^Options$/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Edit moves" }));
+  fireEvent.click(screen.getByRole("button", { name: "I reviewed the moves and timestamps against the footage" }));
+  expect(rate()).toContain("1.00");
+  const move = screen.getByLabelText("Edit move 1");
+  fireEvent.focus(move);
+  fireEvent.blur(move);
+  expect(rate()).toContain("1.00");
+  // Really changing an otherwise valid rotation must revoke confirmation.
+  const rotation = screen.getByLabelText("Edit move 3");
+  fireEvent.focus(rotation);
+  fireEvent.change(rotation, { target: { value: "z" } });
+  fireEvent.blur(rotation);
+  expect(rate()).toContain("—");
+  expect(localStorage.getItem("cfop-solve-history-v1")).toBe(history);
+});

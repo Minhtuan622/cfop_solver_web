@@ -1,6 +1,7 @@
-import type { F2LSlot, LastLayerMode, OpeningMode, SolverResult } from "@/lib/solverRuntime";
+import type { CrossColor, F2LSlot, LastLayerMode, OpeningMode, SolverResult } from "@/lib/solverRuntime";
 import { simplePhase } from "@/contexts/LanguageContext";
 import { downloadFile } from "@/lib/browserDownload";
+import { orientForCross, solutionSetupRotation } from "@/lib/scrambleOrientation";
 
 export const F2L_SLOTS: F2LSlot[] = ["FR", "FL", "BL", "BR"];
 export const OPENING_OPTIONS: { value: OpeningMode; vi: string; en: string; compact: string }[] = [
@@ -58,8 +59,37 @@ export function phaseCaseLabel(name: string, caseId: string | null | undefined) 
   return caseId;
 }
 
-export function exportCFOPJson(result: SolverResult) {
-  downloadFile("cfop-solution-report.json", "application/json", JSON.stringify({ format: "cfop-solver-studio/report@1", exportedAt: new Date().toISOString(), totalMoves: result.trace.length, algorithm: result.algorithm, opening: result.opening, last_layer: result.last_layer, phases: result.phases, trace: result.trace }, null, 2));
+/**
+ * The report is given heldNotationResult: its notation is already transformed
+ * for Cross-down, whereas its sticker states remain in the studio frame.
+ * Align only the downloaded state snapshots to that notation.
+ * Keep report@1 fields; optional frame metadata distinguishes corrected held
+ * reports from earlier reports and from untransformed studio reports.
+ */
+export function cfopReportPayload(result: SolverResult, crossColor?: CrossColor) {
+  const stateInFrame = (state: string) => crossColor ? orientForCross(state, crossColor) : state;
+  return {
+    format: "cfop-solver-studio/report@1",
+    exportedAt: new Date().toISOString(),
+    totalMoves: result.trace.length,
+    algorithm: result.algorithm,
+    opening: result.opening,
+    last_layer: result.last_layer,
+    phases: result.phases.map(phase => ({ ...phase, state_after: stateInFrame(phase.state_after) })),
+    trace: result.trace.map(step => ({ ...step, state: stateInFrame(step.state) })),
+    ...(crossColor ? {
+      coordinateFrame: {
+        notation: "held-cross-down",
+        stickerStates: "held-cross-down",
+        crossColor,
+        setupRotation: solutionSetupRotation(crossColor),
+      },
+    } : {}),
+  };
+}
+
+export function exportCFOPJson(result: SolverResult, crossColor?: CrossColor) {
+  downloadFile("cfop-solution-report.json", "application/json", JSON.stringify(cfopReportPayload(result, crossColor), null, 2));
 }
 
 export function formatStepsText(

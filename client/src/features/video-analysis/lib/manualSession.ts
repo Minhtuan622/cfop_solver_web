@@ -66,6 +66,7 @@ export function sessionReducer(state: ManualSession, action: SessionAction): Man
       return { ...state, moves: [...state.moves.slice(0, at), ...added, ...state.moves.slice(at)].slice(0, MAX_SESSION_MOVES) };
     }
     case "editMove":
+      if (!state.moves[action.index] || state.moves[action.index].move === action.move) return state;
       return {
         ...state,
         moves: state.moves.map((item, index) => (index === action.index ? { ...item, move: action.move } : item)),

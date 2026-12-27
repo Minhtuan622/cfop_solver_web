@@ -3,7 +3,8 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Home from "./Home";
-import type { BldResult } from "@/lib/solverRuntime";
+import type { BldResult, SolverResult } from "@/lib/solverRuntime";
+import { applyFastMoves } from "@/lib/fastCube";
 import { scrambledState } from "@/lib/scrambleOrientation";
 import { readStateDraft, writeStateDraft } from "@/features/solver/lib/stateDraft";
 
@@ -12,7 +13,10 @@ const mocks = vi.hoisted(() => ({
   validate: vi.fn(),
   bld: vi.fn(),
   short: vi.fn(),
+  copy: vi.fn(),
 }));
+
+vi.mock("@/lib/copyText", () => ({ copyText: mocks.copy }));
 
 vi.mock("@/features/puzzle-solver", async importOriginal => {
   const original = await importOriginal<typeof import("@/features/puzzle-solver")>();
@@ -57,6 +61,31 @@ function solverResult() {
     ],
     trace: [{ index: 0, phase: "cross", move: "D", state: SOLVED }],
     opening: { requested: "cross", target: "cross", achieved: "cross", attempts: ["cross"], fallback_count: 0, did_fallback: false },
+    last_layer: { requested: "auto", achieved: "oll_pll", attempts: ["oll_pll"], fallback_count: 0, did_fallback: false },
+  };
+}
+
+function comparisonFixture(moves: string[], requested = "cross", achieved = requested): SolverResult {
+  const initial = scrambledState("R");
+  let state = initial;
+  const trace = moves.map((move, index) => ({
+    index: index + 1,
+    phase: achieved === "cross" ? "cross" : "xcross_FR",
+    move,
+    state: (state = applyFastMoves(state, move)),
+  }));
+  expect(state).toBe(SOLVED);
+  return {
+    initial_state: initial,
+    final_state: state,
+    algorithm: moves.join(" "),
+    phases: [{
+      name: trace[0]!.phase, algorithm: moves.join(" "), moves,
+      state_after: state, valid_after: true, predicate_after: true,
+      case_id: null, start: 0, end: moves.length,
+    }],
+    trace,
+    opening: { requested, target: requested, achieved, attempts: [requested], fallback_count: requested === achieved ? 0 : 1, did_fallback: requested !== achieved },
     last_layer: { requested: "auto", achieved: "oll_pll", attempts: ["oll_pll"], fallback_count: 0, did_fallback: false },
   };
 }
@@ -118,6 +147,7 @@ beforeEach(() => {
   mocks.solve.mockReset().mockResolvedValue(solverResult());
   mocks.validate.mockReset().mockResolvedValue({ valid: true, message: "Trạng thái hợp lệ." });
   mocks.bld.mockReset();
+  mocks.copy.mockReset().mockResolvedValue(true);
   mocks.short.mockReset().mockResolvedValue({
     scramble: "R U R'",
     solution: "R U' R'",
@@ -290,6 +320,102 @@ describe("the Rubik solver workspace", () => {
 
     await waitFor(() => expect(moves.getByRole("button", { name: "D" })).toHaveAttribute("aria-current", "step"));
     expect(screen.getByText("Khối đã giải xong")).toBeInTheDocument();
+  });
+
+  async function solveForComparison() {
+    mocks.solve.mockResolvedValueOnce(comparisonFixture(["L'"]));
+    render(<Home />);
+    goToInput();
+    pickView("Ký hiệu scramble");
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "R" } });
+    fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
+    const panel = await screen.findByRole("region", { name: "So sánh lời giải CFOP" });
+    expect(mocks.solve).toHaveBeenCalledTimes(1);
+    return within(panel);
+  }
+
+  it("compares on demand without losing the original cursor and switches candidates only explicitly", async () => {
+    const compare = await solveForComparison();
+    const alt = comparisonFixture(["U", "U'", "L'"], "xcross");
+    mocks.solve.mockResolvedValueOnce(alt);
+    const shareUrl = document.querySelector("[data-share-url]")?.getAttribute("data-share-url");
+    expect(new URL(shareUrl!).searchParams.get("s")).toBe("R");
+    const storedBefore = JSON.stringify(localStorage);
+    const draftBefore = JSON.stringify(sessionStorage);
+    const next = within(screen.getByRole("region", { name: "Làm theo" })).getByRole("button", { name: "Tiếp" });
+    fireEvent.click(next);
+    expect(screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')).toHaveTextContent("L'");
+    fireEvent.click(compare.getByRole("button", { name: "Tìm thêm: XCROSS" }));
+    const follow = await compare.findByRole("button", { name: "Làm theo: Phương án khác" });
+    const initialRequest = mocks.solve.mock.calls[0]!;
+    const secondRequest = mocks.solve.mock.calls[1]!;
+    expect(secondRequest).toEqual(initialRequest.map((value, index) => index === 3 ? "xcross" : value));
+    expect(screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')).toHaveTextContent("L'");
+    fireEvent.click(follow);
+    expect(screen.getByTestId("follow-moves")).toHaveTextContent("U");
+    expect(screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')).toBeNull();
+    expect(document.querySelector("[data-share-url]")).toHaveAttribute("data-share-url", shareUrl);
+    fireEvent.click(within(document.querySelector("[data-share-url]")!.parentElement!).getByRole("button", { name: "Sao chép lời giải" }));
+    expect(mocks.copy).toHaveBeenLastCalledWith(expect.stringContaining("Toàn bộ (3): U U' L'"));
+    fireEvent.click(compare.getByRole("button", { name: "Làm theo: Phương án gốc" }));
+    expect(screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')).toBeNull();
+    expect(within(screen.getByTestId("follow-moves")).getAllByRole("button")).toHaveLength(1);
+    fireEvent.click(within(document.querySelector("[data-share-url]")!.parentElement!).getByRole("button", { name: "Sao chép lời giải" }));
+    expect(mocks.copy).toHaveBeenLastCalledWith(expect.stringContaining("Toàn bộ (1): L'"));
+    expect(JSON.stringify(localStorage)).toBe(storedBefore);
+    expect(JSON.stringify(sessionStorage)).toBe(draftBefore);
+  });
+
+  it("labels the engine fallback and does not offer a duplicate sequence as another playable result", async () => {
+    const compare = await solveForComparison();
+    mocks.solve.mockResolvedValueOnce(comparisonFixture(["L'"], "xcross", "cross"));
+    fireEvent.click(compare.getByRole("button", { name: "Tìm thêm: XCROSS" }));
+    expect(await compare.findByText(/Yêu cầu XCROSS · đạt CROSS/)).toBeInTheDocument();
+    expect(compare.getByText(/cùng chuỗi nước/)).toBeInTheDocument();
+    expect(compare.queryByRole("button", { name: "Làm theo: Phương án khác" })).not.toBeInTheDocument();
+  });
+
+  it("rejects an alternative that fails independent replay and leaves the first result playable", async () => {
+    const compare = await solveForComparison();
+    const bad = comparisonFixture(["U", "U'", "L'"], "xcross");
+    bad.trace[0]!.state = SOLVED;
+    mocks.solve.mockResolvedValueOnce(bad);
+    fireEvent.click(compare.getByRole("button", { name: "Tìm thêm: XCROSS" }));
+    expect(await compare.findByRole("alert")).toHaveTextContent(/Không thể kiểm tra/);
+    expect(compare.queryByText("Phương án khác")).not.toBeInTheDocument();
+    expect(screen.getByTestId("follow-moves")).toHaveTextContent("L'");
+  });
+
+  it("cancels in flight without replacing the original or accepting a stale response", async () => {
+    const compare = await solveForComparison();
+    let resolve!: (result: SolverResult) => void;
+    mocks.solve.mockReturnValueOnce(new Promise<SolverResult>(done => { resolve = done; }));
+    const search = compare.getByRole("button", { name: "Tìm thêm: XCROSS" });
+    search.focus();
+    fireEvent.click(search);
+    const cancel = await compare.findByRole("button", { name: "Dừng" });
+    expect(cancel).toHaveFocus();
+    fireEvent.click(cancel);
+    resolve(comparisonFixture(["U", "U'", "L'"], "xcross"));
+    await waitFor(() => expect(compare.getByRole("button", { name: "Tìm thêm: XCROSS" })).toBeEnabled());
+    expect(compare.getByRole("button", { name: "Tìm thêm: XCROSS" })).toHaveFocus();
+    expect(compare.getByRole("alert")).toHaveTextContent(/Đã dừng/);
+    expect(compare.queryByRole("button", { name: "Làm theo: Phương án khác" })).not.toBeInTheDocument();
+  });
+
+  it("invalidates both candidates when the user changes the source scramble", async () => {
+    const compare = await solveForComparison();
+    let resolve!: (result: SolverResult) => void;
+    mocks.solve.mockReturnValueOnce(new Promise<SolverResult>(done => { resolve = done; }));
+    fireEvent.click(compare.getByRole("button", { name: "Tìm thêm: XCROSS" }));
+    await compare.findByRole("button", { name: "Dừng" });
+    const wizard = within(screen.getByRole("navigation", { name: "Các bước giải" }));
+    fireEvent.click(wizard.getByRole("button", { name: /Nhập khối/ }));
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "R U" } });
+    resolve(comparisonFixture(["U", "U'", "L'"], "xcross"));
+    await waitFor(() => expect(wizard.getByRole("button", { name: /Làm theo/ })).toBeDisabled());
+    expect(screen.queryByRole("region", { name: "So sánh lời giải CFOP" })).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox")).toHaveValue("R U");
   });
 
   it("solves with Fewest Moves (FM) through the same cube input", async () => {

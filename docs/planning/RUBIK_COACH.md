@@ -62,6 +62,26 @@ tài khoản, AI trả phí, backend mới hay một thao tác nhập dữ liệ
   trình duyệt; không lưu snapshot lượt, không đổi schema lịch sử/cloud/PB. Người chơi có thể
   kết thúc vòng theo dõi mà không xóa kết quả.
 
+## Gợi ý ôn case OLL/PLL từ trace Smart Cube
+
+- Coach → Case OLL/PLL nên xem lại. Chỉ xét tối đa 120 trace Smart Cube 3×3 thường, không phạt
+  trong 30 ngày; loại phiên luyện/không rõ, bản ghi bị xóa, video chưa xác minh và mốc thủ công.
+  Replay từ scramble phải về solved, bốn mốc đã lưu phải khớp mốc tính lại, trạng thái ranh giới
+  hợp lệ và mặt Cross không mơ hồ. Kiểm thuật toán catalog trên trạng thái case thực tế;
+  không suy diễn nhận diện từ mặt nạ nếu thuật toán không đúng. Bỏ qua skip/case không nhận diện.
+- So trung vị thời gian giai đoạn của một case (gồm nhận diện và thao tác) với các case khác
+  cùng họ trong lịch sử người dùng. Cần ít nhất 3 mẫu case và 5 mẫu từ ít nhất 2 case khác,
+  trung vị ≥1,3 lần và chậm hơn ≥400 ms. Tối đa 3 gợi ý; hiện số trace kiểm tra được, số mẫu
+  mỗi họ và mẫu dùng đối chiếu. Không gọi case bẩm sinh lâu hơn là kỹ thuật yếu, không suy ra
+  nguyên nhân hoặc xác nhận thành thạo. Khi thiếu dữ liệu thì nói chưa đủ.
+- Mở đúng case trong Ôn tập, luyện 10 lần chính xác rồi ghi lượt 3×3 đầy đủ để kiểm tra lại.
+  Không tự đổi deck, phiên Timer, PB, lịch sử hoặc trạng thái vòng luyện phase. Replay giới hạn
+  theo lô nhỏ, có thể hủy khi snapshot lịch sử thay đổi; toàn bộ ở thiết bị.
+- Các phần đã có: tổng quan/trend 30 ngày và 7 ngày, phase đo tay/Smart Cube, mục tiêu tuần,
+  vòng luyện phase/đo lại có bằng chứng; nay thêm gợi ý case OLL/PLL đã đo. Chưa có nhận diện
+  F2L case từ trace đủ tin cậy, bằng chứng luyện Cross riêng, video người dùng đã xác minh,
+  kế hoạch thích ứng dài hạn và kiểm chứng người dùng thật.
+
 ## Tiếp theo (chưa cam kết phát hành)
 
 - Mở rộng lịch luyện và theo dõi tiến bộ dài hạn trên dữ liệu có độ tin cậy đủ cao; không cần thêm cơ chế chấm hạng cho bản đầu.

@@ -20,7 +20,7 @@ import {
   phaseStudyNote,
   phaseCaseLabel,
 } from "../lib/solverPresentation";
-import type { SolverResult } from "@/lib/solverRuntime";
+import type { CrossColor, SolverResult } from "@/lib/solverRuntime";
 import { Button } from "@/components/ui/Button";
 
 const COLLAPSED_PHASES = 4;
@@ -48,7 +48,7 @@ export function CfopReport({
 }: {
   result: SolverResult;
   setupRotation?: string;
-  crossColor?: string;
+  crossColor?: CrossColor;
   language: "vi" | "en";
   activePhase: string | null;
   cursor: number;
@@ -90,7 +90,7 @@ export function CfopReport({
           <IconButton
             label={t("home.saveSteps")}
             icon={<FileJson className="text-base" />}
-            onClick={() => exportCFOPJson(result)}
+            onClick={() => exportCFOPJson(result, crossColor)}
             className="rounded-full bg-surface-2 px-3 py-1.5 text-xs text-ink transition hover:bg-surface-3"
           />
         </div>

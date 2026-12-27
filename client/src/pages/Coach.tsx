@@ -4,7 +4,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { PageHeader, pageContainerClass, StatTile } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { CoachGoalCard, CoachPlan, buildCoachAnalysis, COACH_PHASE_REFERENCE, COACH_MIN_TREND_SAMPLES, COACH_MIN_PHASE_SAMPLES } from "@/features/coach";
+import { CoachCaseCard, CoachGoalCard, CoachPlan, buildCoachAnalysis, COACH_PHASE_REFERENCE, COACH_MIN_TREND_SAMPLES, COACH_MIN_PHASE_SAMPLES } from "@/features/coach";
 import { CFOP_CLOUD_APPLIED_EVENT, CFOP_CLOUD_SYNC_EVENT } from "@/lib/cloudSyncSignal";
 import { formatSolveTime, readSolveHistory, SOLVE_HISTORY_TRIMMED_EVENT } from "@/lib/solveHistory";
 import { SOLVE_HISTORY_RESTORED_EVENT } from "@/lib/solveHistoryEvents";
@@ -85,6 +85,7 @@ export default function Coach() {
           <p className="m-0 text-xs leading-relaxed text-muted">{t("coach.phaseBaseline")}</p>
         </Card>
       </div>
+      <CoachCaseCard entries={data.entries} sessions={data.sessions} now={now} />
       <p className="m-0 text-center text-xs leading-relaxed text-muted">{t("coach.privacy")}</p>
     </div>
   );

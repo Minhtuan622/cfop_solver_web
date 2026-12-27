@@ -122,6 +122,75 @@ describe("social.suggestions", () => {
   });
 });
 
+describe("social.provinceSuggestions", () => {
+  it("requires sign-in and rejects caller-selected province or account filters", async () => {
+    const guest = appRouter.createCaller({ cfopAccount: null, req: { headers: {} }, res: { setHeader: vi.fn() } } as unknown as TrpcContext);
+    await expect(guest.social.provinceSuggestions()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+    await expect(caller(1).social.provinceSuggestions({ province: "da-nang" } as never)).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(mocked.sameProvinceCandidates).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { province: "", isPrivate: false },
+    { province: "abroad", isPrivate: false },
+    { province: "unknown", isPrivate: false },
+    { province: "ha-noi", isPrivate: true },
+  ])("requires an actual Vietnam province and public viewer opt-in: %j", async settings => {
+    mocked.findSocialAccount.mockResolvedValue({ ...person(1), ...settings } as never);
+    expect(await caller(1).social.provinceSuggestions()).toEqual({ viewerId: 1, status: "unavailable", people: [] });
+    expect(mocked.sameProvinceCandidates).not.toHaveBeenCalled();
+    expect(mocked.suggestionPeople).not.toHaveBeenCalled();
+  });
+
+  it("returns only current public same-province candidates, excluding stale/blocked/connected/hidden records", async () => {
+    mocked.suggestionExclusions.mockResolvedValue(new Set([1, 2]));
+    mocked.sameProvinceCandidates.mockResolvedValue([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    mocked.suggestionPeople.mockResolvedValue([
+      person(2), person(3, "da-nang"), { ...person(4), isPrivate: true },
+      person(5), person(6), person(7), person(8), { ...person(9), email: "private@example.test" } as never,
+    ]);
+    mocked.relationsWith.mockResolvedValue(new Map([
+      [5, { ...NO_RELATION, blockedByThem: true }],
+      [6, { ...NO_RELATION, followPending: true }],
+      [7, { ...NO_RELATION }],
+      [9, { ...NO_RELATION }],
+    ]));
+    mocked.mutualFriendCounts.mockResolvedValue(new Map([[7, 2], [9, 5]]));
+    const result = await caller(1).social.provinceSuggestions();
+    expect(result.status).toBe("ready");
+    expect(result.viewerId).toBe(1);
+    expect(result.people.map(row => row.id)).toEqual([9, 7]);
+    expect(result.people[0].reasons).toEqual([{ kind: "province", province: "ha-noi" }]);
+    expect(result.people[0]).not.toHaveProperty("province");
+    expect(result.people[0]).not.toHaveProperty("email");
+    expect(mocked.sameProvinceCandidates).toHaveBeenCalledWith(1, "ha-noi", new Set([1, 2]));
+    expect(mocked.suggestionPeople).toHaveBeenCalledWith([3, 4, 5, 6, 7, 8, 9]);
+    expect(getWcaMyCompetitions).not.toHaveBeenCalled();
+    expect(mocked.sharedCompetitionCandidates).not.toHaveBeenCalled();
+    expect(mocked.sharedGroupCandidates).not.toHaveBeenCalled();
+  });
+
+  it("rate-limits province discovery using the existing social search read budget", async () => {
+    mocked.findSocialAccount.mockResolvedValue({ ...person(88), isPrivate: true } as never);
+    const requesting = caller(88);
+    for (let i = 0; i < 120; i++) await requesting.social.provinceSuggestions();
+    await expect(requesting.social.provinceSuggestions()).rejects.toMatchObject({ code: "TOO_MANY_REQUESTS" });
+    expect(mocked.sameProvinceCandidates).not.toHaveBeenCalled();
+  });
+
+  it("caps suggestions before returning and never fetches WCA data for province discovery", async () => {
+    const ids = Array.from({ length: 14 }, (_, i) => i + 2);
+    mocked.sameProvinceCandidates.mockResolvedValue(ids);
+    mocked.suggestionPeople.mockResolvedValue(ids.map(id => person(id)));
+    mocked.mutualFriendCounts.mockResolvedValue(new Map([[15, 5]]));
+    const result = await caller(1).social.provinceSuggestions();
+    expect(result.people).toHaveLength(12);
+    expect(result.people[0].id).toBe(15);
+    expect(getWcaMyCompetitions).not.toHaveBeenCalled();
+    expect(mocked.saveWcaCompetitionLinks).not.toHaveBeenCalled();
+  });
+});
+
 describe("rememberWcaCompetitions", () => {
   it("saves the list after the WCA page loads, at most every few hours", async () => {
     await rememberWcaCompetitions(1, wcaResult(["A", "B"]), NOW);

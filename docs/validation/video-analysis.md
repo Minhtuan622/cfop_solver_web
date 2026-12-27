@@ -171,6 +171,50 @@ không tính TPS, phase hoặc case cho Coach từ bản xem thử.
 không tạo lượt mới, không đồng bộ và không chạm bản nháp Video cũ; khi rời trang kết quả xem thử mất. Kiểm thử nhận diện
 trên clip có nhãn độc lập vẫn là điều kiện bắt buộc trước khi có tính năng gắn trace đã xác minh vào Timer.
 
+## Chỉ số và mức kiểm chứng của bản dựng độc lập
+
+Trang `/video` tính ETM/STM từ **chuỗi ký hiệu đang được xem**, không dùng số nước trong bản ghi đã đổi về
+hướng tâm cố định để vẽ biểu đồ/lưu lịch sử. Hai quy ước của bảng này: mỗi ký hiệu xoay lớp (mặt ngoài, slice,
+wide và nửa vòng) tính 1 ETM và 1 STM; xoay cả khối `x/y/z` tính 1 ETM nhưng 0 STM. Không gộp nước liên tiếp,
+không triệt tiêu nước, không đếm scramble và hướng xoay trong inspection. Ví dụ `R R' r M2 x2` có ETM 5,
+STM 4, một xoay cả khối. Các số đếm chỉ mô tả bản dựng hiện tại: engine có thể sót hoặc đọc sai nước.
+
+TPS ở bảng này là STM chia thời gian đã đánh dấu (gồm cả khoảng trống), khác với TPS của Timer tính từ nguồn riêng.
+Ban đầu chỉ hiện số đếm và khoảng thời gian có mốc hợp lệ (từ 1 ms); không hiện TPS. Phải có chuỗi giải được khối,
+mốc đầu/cuối hợp lệ, thời điểm từng nước hữu hạn/nằm trong khoảng/không chồng lấn **và người dùng tự xác nhận** đã
+đối chiếu toàn bộ nước và mốc với video gốc. Xác nhận này không chứng minh độ chính xác engine và không lưu vào bản nháp,
+JSON, link chia sẻ, Timer, PB hay Coach. Sửa bản dựng, đổi nguồn video hoặc mở lại phải xác nhận mới. Chỉ tua/đổi vị trí phát không xoá xác nhận. Không sửa cách lưu lịch sử hiện có.
+
+Sau xác nhận, nếu *mọi* move có cả thời điểm bắt đầu và kết thúc khác nhau, bảng liệt kê khoảng trống giữa hai move liên
+tiếp từ 400 ms (kể cả xoay khối); tối đa năm khoảng dài nhất, bấm để chọn nước trước khoảng đó. Không tính khoảng trước
+nước đầu/sau nước cuối. Khi chỉ có mốc điểm (nhập tay/dán nhiều nước), chồng lấn, mốc thiếu hoặc sai thứ tự thì không
+suy diễn thời lượng nước hay khoảng dừng vật lý. Các khoảng này vẫn chỉ là khoảng trống theo dữ liệu người dùng duyệt,
+không chứng minh vị trí tay hay nguyên nhân ngập ngừng. Xoay cả khối được đánh dấu riêng trong danh sách move.
+
+### Tình trạng nhóm C (Video Reconstruction)
+
+- **Motion/nhận diện nước**: engine thử nghiệm chạy tại thiết bị, có cờ nghi ngờ, sửa tay và benchmark blind/known tách biệt.
+  Chưa có số liệu độ tin cậy trên bộ video thật độc lập; không coi chuỗi tự giải được là bằng chứng nhận diện đúng.
+- **Giai đoạn CFOP**: có phân nhóm suy ra từ chuỗi hợp lệ; chưa đo độ chính xác mốc phase trên footage thật.
+- **TPS/ETM/STM, xoay, khoảng trống**: đã có số đếm theo quy ước rõ ràng và phần thời gian có xác nhận người dùng, với
+  giới hạn mốc điểm/overlap ở trên. Chưa có phân tích khoảng dừng độc lập từ motion.
+- **3D đồng bộ**: chọn một nước có thể tua video; luồng xem thử lượt Timer có lưới màu theo nước. Đồng bộ hai chiều 3D/
+  video liên tục, xử lý seek nhanh/cancel và đồng bộ thời điểm từng frame là bước tiếp theo.
+- **So sánh thực tế với Solver**: phân tích sau lưu hiện dùng trace tâm cố định để giải thích/so sánh; chưa có đối chiếu
+  video chỉ đọc với cùng scramble độc lập theo cùng metric ETM/STM và mốc đã kiểm chứng. Không gửi kết quả chưa kiểm chứng sang Coach.
+
+### Kế hoạch ground truth video thật (chưa thực hiện)
+
+Quay với đồng ý của người tham gia, giữ clip ngoài git và xử lý cục bộ. Bắt đầu từ kịch bản đóng băng `kit-v1`, bổ sung các
+lượt có xoay cả khối, slice, wide, half turn, pause, che khuất tay, nhiều thiết bị (30/60 fps), tốc độ và góc quay khác nhau.
+Mỗi clip ghi scramble, hướng cầm bắt đầu, toàn bộ chuỗi ký hiệu thực thi (ETM/STM theo định nghĩa trên), mốc bắt đầu/kết
+thúc từng nước và phase; đối chiếu log Smart Cube khi có và người soát từng khung độc lập, ghi bất đồng/mốc bất định thay vì
+đoán. Giữ tập phát triển và tập kiểm riêng theo người/thiết bị, không chỉnh ngưỡng bằng tập kiểm; chạy blind và known riêng.
+Dùng benchmark `--enforce-gate` hiện có (accuracy ≥90%, flag recall ≥80%), báo thêm tỷ lệ thiếu/huỷ/không đọc được, sai
+scramble/hướng, lỗi thời điểm trung vị/p90, sai phase, sai ETM/STM/rotation và gap ≥400 ms theo nhãn; tách số liệu synthetic
+và thật, báo theo clip và tổng số move. Chỉ cân nhắc khuyên tập luyện hoặc gắn trace đã xác minh vào lượt Timer sau khi đạt
+điểm quyết định trên tập video thật độc lập và kiểm tra sai số thời gian/motion phù hợp; không tuyên bố đã đạt từ test JSON.
+
 ## Việc tiếp theo
 
 - Giai đoạn 1 (PR 1, đã có): trang `/video` dựng lời giải bằng tay từ file video cục bộ (phát chậm, bước khung hình,

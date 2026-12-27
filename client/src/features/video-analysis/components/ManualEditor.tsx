@@ -49,8 +49,11 @@ export function ManualEditor({ moves, dispatch, nowMs, onSelect }: Props) {
               onFocus={() => onSelect(index + 1)}
               onBlur={event => {
                 const next = parseMoveInput(event.target.value);
-                if (next.moves.length === 1 && !next.invalid.length) dispatch({ type: "editMove", index, move: next.moves[0] });
-                else event.target.value = item.move;
+                if (next.moves.length === 1 && !next.invalid.length && next.moves[0] !== item.move) {
+                  dispatch({ type: "editMove", index, move: next.moves[0] });
+                } else {
+                  event.target.value = item.move;
+                }
               }}
             />
             <span className="text-xs tabular-nums text-muted">{formatSolveTime(item.endMs)}</span>

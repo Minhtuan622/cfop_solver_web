@@ -52,6 +52,12 @@ describe("sessionReducer", () => {
     expect(run(SOLVED_BY, { type: "retimeMove", index: 9, ms: 1 })).toBe(SOLVED_BY);
   });
 
+  it("preserves exact session identity when a move stays unchanged or does not exist", () => {
+    expect(run(SOLVED_BY, { type: "editMove", index: 0, move: "U'" })).toBe(SOLVED_BY);
+    expect(run(SOLVED_BY, { type: "editMove", index: 99, move: "U2" })).toBe(SOLVED_BY);
+    expect(run(SOLVED_BY, { type: "editMove", index: 0, move: "U2" })).not.toBe(SOLVED_BY);
+  });
+
   it("sets scramble, orientation and marks, and loads a whole session", () => {
     const state = run(EMPTY_SESSION, { type: "setScramble", scramble: "R U" }, { type: "setInspection", inspection: "" }, { type: "markStart", ms: 10.6 }, { type: "markEnd", ms: -5 });
     expect(state).toMatchObject({ scramble: "R U", inspection: "", startMs: 11, endMs: 0 });
