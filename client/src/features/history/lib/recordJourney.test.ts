@@ -77,7 +77,7 @@ describe("khung giờ luyện", () => {
       ...Array.from({ length: 5 }, () => solve(10000, { createdAt: at(7) })),
       solve(5000, { createdAt: at(3) }),
     ];
-    const hours = solveHours(entries);
+    const hours = solveHours(entries, new Date(2026, 11, 22).getTime());
     expect(hours.buckets[21].count).toBe(6);
     expect(hours.busiest).toBe(21);
     expect(hours.fastest).toBe(7);

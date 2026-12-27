@@ -1517,3 +1517,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Coach: Không dùng lượt giải 3×3 liên kết với phiên thuộc nội dung khác làm bằng chứng đạt mục tiêu hoặc phân tích luyện tập; giữ nguyên lượt giải đã lưu và hỗ trợ dữ liệu cũ thiếu thông tin phiên.
 - Thư viện CFOP: Kiểm tra AUF cuối theo đúng mặt màu trên ban đầu sau khi công thức xoay cả khối Rubik, chấp nhận biến thể hợp lệ của PLL/COLL mà không chấp nhận công thức sai mục tiêu.
 - Video Analyzer: Khi dấu thời gian nước đi mâu thuẫn, vẫn lưu lời giải và tổng thời gian đánh dấu hợp lệ nhưng không tạo thời gian từng nước/giai đoạn giả; từ chối tổng thời gian dưới 1 ms.
+
+## Đợt 21: Nhắc đúng lịch sự kiện sau khi chỉnh sửa (#626, 27/12)
+- Cộng đồng: Khi giờ, tiêu đề hoặc địa điểm đã thay đổi trước khi nhận quyền gửi nhắc lịch, bỏ qua nội dung cũ và để lịch mới được xét đúng ở lần sau. Không tăng số truy vấn và không đổi lịch gửi đã bắt đầu.
+- Analytics: Không lấy kết quả nhập lỗi 0 ms, dữ liệu tương lai hoặc lượt trùng/đã xóa làm bằng chứng khung giờ luyện; FMC/MBLD chỉ tính hoạt động, không diễn giải số nước/điểm thành tốc độ. DNF hợp lệ và +2 vẫn được xử lý đúng.
+- Solver: Khi đổi lời giải hoặc bản ghi, đồng bộ vị trí phát lại về đầu; nút bước tiếp và tự phát không bỏ qua nước đầu hay nhảy theo vị trí của lượt trước.

@@ -13,7 +13,7 @@ vi.mock("@/contexts/LanguageContext", async () => {
   };
 });
 vi.mock("@/features/puzzle-solver", () => ({
-  SolutionStage: () => <div data-testid="stage" />,
+  SolutionStage: ({ cursor }: { cursor: number }) => <div data-testid="stage" data-cursor={cursor} />,
 }));
 vi.mock("wouter", () => ({
   Link: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a>,
@@ -64,6 +64,19 @@ describe("SolveAnalysisDialog", () => {
     await waitFor(() => expect(screen.queryByText("Đang tải…")).toBeNull(), { timeout: 10_000 });
     const link = (await screen.findAllByRole("link", { name: "Luyện trường hợp" }))[0];
     expect(link.getAttribute("href")).toMatch(/^\/learn\/review\?lane=cfop&case=OLL-(26|27)$/);
+  });
+
+  it("plays the first move after switching to another solve record", async () => {
+    const onClose = () => undefined;
+    const { rerender } = render(<SolveAnalysisDialog entry={entry()} onClose={onClose} />);
+    const stage = await screen.findByTestId("stage");
+    expect(stage.getAttribute("data-cursor")).toBe("0");
+    fireEvent.click(screen.getByRole("button", { name: "Sau", exact: true }));
+    expect(stage.getAttribute("data-cursor")).toBe("1");
+    rerender(<SolveAnalysisDialog entry={entry({ id: "b" })} onClose={onClose} />);
+    await waitFor(() => expect(screen.getByTestId("stage").getAttribute("data-cursor")).toBe("0"));
+    fireEvent.click(screen.getByRole("button", { name: "Sau", exact: true }));
+    expect(screen.getByTestId("stage").getAttribute("data-cursor")).toBe("1");
   });
 
   it("so với bộ giải bằng bộ giải thật khi bấm nút", async () => {

@@ -93,7 +93,7 @@ export const historyWords: Dictionary = {
   "history.hours.title": ["Khung giờ luyện", "When you practice"],
   "history.hours.busiest": ["Bạn hay giải nhất lúc {hour} giờ", "You solve most around {hour}:00"],
   "history.hours.fastest": ["Nhanh nhất lúc {hour} giờ, trung bình {time}", "Fastest around {hour}:00, mean {time}"],
-  "history.hours.needMore": ["Mỗi khung giờ cần ít nhất 5 lượt hợp lệ để so nhanh chậm.", "Each hour needs at least 5 valid solves to compare speed."],
+  "history.hours.needMore": ["Cần ít nhất 5 lượt bấm giờ hợp lệ của cùng nội dung mỗi khung giờ để so nhanh chậm.", "Speed comparison needs at least 5 valid timed solves of the same event in an hour."],
   "history.hours.empty": ["Chưa có lượt giải nào.", "No solves yet."],
   "history.hours.cell": ["{hour} giờ: {count} lượt", "{hour}:00: {count} solves"],
   "history.hours.tick": ["{hour}h", "{hour}h"],

@@ -4,7 +4,7 @@ import { drizzle } from "drizzle-orm/mysql2";
 import { migrate } from "drizzle-orm/mysql2/migrator";
 import mysql from "mysql2/promise";
 import { beforeAll, describe, expect, it } from "vitest";
-import { cfopAccounts, cfopAccountSessions, cfopGroups, cfopCompetitionRounds, cfopWcaCompetitionLinks, cfopGroupMembers } from "../drizzle/schema";
+import { cfopAccounts, cfopAccountSessions, cfopGroupEvents, cfopGroups, cfopCompetitionRounds, cfopWcaCompetitionLinks, cfopGroupMembers } from "../drizzle/schema";
 import type { CompAttempt, CompAttempts } from "../shared/groupComp";
 import * as db from "./db";
 
@@ -422,6 +422,80 @@ describe.skipIf(!url)("ghi đồng thời trên MySQL", () => {
     await db.deleteCfopAccount(f.accountId);
     await expect(f.issue("after-delete")).rejects.toMatchObject({ code: "ACCOUNT_MISSING" });
     expect(await f.sessions()).toEqual([]);
+  });
+
+  it.each(["reschedule", "title", "title-case", "place", "place-case", "unchanged"] as const)(
+    "group event claim snapshot: overlapping %s cannot consume a newer event",
+    async change => {
+      const handle=await db.requireDb();
+      const owner=accounts[0]!;
+      const groupId=await db.createGroup({ownerId:owner,name:`Claim fixture ${change}`,description:"",joinPolicy:"invite"});
+      // Fixed future seconds isolate these events from other current-time
+      // fixtures and match the MySQL TIMESTAMP precision.
+      const now=new Date("2035-01-01T09:00:00.000Z"),hour=3600000;
+      const before={startsAt:new Date(now.getTime()+30*60000),title:"Practice",place:"Studio"};
+      const next={...before};
+      if(change==="reschedule")next.startsAt=new Date(before.startsAt.getTime()+2*hour);
+      else if(change==="title")next.title="New Practice";
+      else if(change==="title-case")next.title="practice";
+      else if(change==="place")next.place="New Studio";
+      else if(change==="place-case")next.place="studio";
+      const eventId=await db.insertGroupEvent({groupId,creatorId:owner,...before});
+      const entered=accountBarrier(),release=accountBarrier();
+      const editing=handle.transaction(async tx=>{
+        // Actual uncommitted write (even unchanged control locks event row).
+        await tx.update(cfopGroupEvents).set({...next,remindedAt:null}).where(eq(cfopGroupEvents.id,eventId));
+        entered.resolve();
+        await release.promise;
+      });
+      await Promise.race([entered.promise,editing]);
+      let claims:Awaited<ReturnType<typeof db.claimDueGroupEvents>>=[];
+      const claiming=db.claimDueGroupEvents(now,hour,100);
+      const outcome=Promise.allSettled([claiming]);
+      try{
+        // MVCC reads old row while independent editor holds X lock.
+        expect(await db.findGroupEvent(eventId)).toMatchObject({...before,remindedAt:null});
+        // Observe actual claim UPDATE waiting on the row (fixture-only
+        // processlist, no production query/credentials). SELECT has run.
+        let waiting=false;
+        for(let attempt=0;attempt<100;attempt++){
+          const [rows]=await handle.execute(sql`SHOW FULL PROCESSLIST`);
+          waiting=(rows as unknown as {Info?:string|null}[]).some(r=>typeof r.Info==="string"&&
+            /update\s+`?cfop_group_events`?\s+set\s+`?remindedAt`?/i.test(r.Info));
+          if(waiting)break;
+          await new Promise(r=>setTimeout(r,20));
+        }
+        expect(waiting).toBe(true);
+        release.resolve();
+        await editing;
+        claims=await claiming;
+      }finally{release.resolve();await Promise.allSettled([editing,outcome]);}
+      const ours=claims.filter(e=>e.id===eventId);
+      const current=await db.findGroupEvent(eventId);
+      if(change==="unchanged"){
+        expect(ours).toMatchObject([{id:eventId,...before}]);
+        expect(current).toMatchObject({...before,remindedAt:now});
+      }else{
+        expect(ours).toEqual([]);
+        expect(current).toMatchObject({...next,remindedAt:null});
+      }
+      const nextSweep=change==="reschedule"?new Date(now.getTime()+2*hour):now;
+      const fresh=(await db.claimDueGroupEvents(nextSweep,hour,100)).filter(e=>e.id===eventId);
+      if(change==="unchanged")expect(fresh).toEqual([]);
+      else expect(fresh).toMatchObject([{id:eventId,...next}]);
+      expect((await db.claimDueGroupEvents(nextSweep,hour,100)).filter(e=>e.id===eventId)).toEqual([]);
+      expect((await db.findGroupEvent(eventId))?.remindedAt).toEqual(nextSweep);
+    },15000);
+
+  it("group event claim snapshot: an already claimed or deleted event is not returned again",async()=>{
+    const handle=await db.requireDb(),owner=accounts[0]!;
+    const groupId=await db.createGroup({ownerId:owner,name:"Claim terminal fixture",description:"",joinPolicy:"invite"});
+    const now=new Date("2035-02-01T09:00:00.000Z"),hour=3600000;
+    const values={groupId,creatorId:owner,title:"Fixture",place:"Studio",startsAt:new Date(now.getTime()+30*60000)};
+    const claimed=await db.insertGroupEvent({...values,remindedAt:now});
+    const deleted=await db.insertGroupEvent(values);
+    await handle.delete(cfopGroupEvents).where(eq(cfopGroupEvents.id,deleted));
+    expect((await db.claimDueGroupEvents(now,hour,100)).filter(e=>[claimed,deleted].includes(e.id))).toEqual([]);
   });
 
 });
