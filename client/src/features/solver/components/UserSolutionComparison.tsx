@@ -85,7 +85,7 @@ function ComparisonMetrics({ comparison }: { comparison: Extract<Comparison, { o
   return (
     <div className="mt-3 flex min-w-0 flex-col gap-3" data-testid="user-solution-metrics">
       <p role="status" className="mb-0 text-sm font-semibold text-success">{t("solverOwnCompare.valid")}</p>
-      <table className="w-full table-fixed text-left text-xs tabular-nums text-ink" aria-label={t("solverOwnCompare.table")}>
+      <table className="w-full text-left text-xs tabular-nums text-ink" style={{ tableLayout: "fixed" }} aria-label={t("solverOwnCompare.table")}>
         <thead>
           <tr>
             <th scope="col" className="w-2/5 py-1 pr-1">{t("solverOwnCompare.metric")}</th>
