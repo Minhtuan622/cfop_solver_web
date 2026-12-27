@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
@@ -25,7 +25,9 @@ export function PracticeCalendarTile({ createdAt, className, onShowDay }: { crea
   const busiest = calendar.busiest && calendar.busiest.count > 1 ? calendar.busiest : null;
   // Điện thoại không có tooltip khi di chuột: chạm vào ô thì dòng dưới lưới ghi ngày đó giải bao nhiêu lượt.
   const [picked, setPicked] = useState<string | null>(null);
-  const pickedDay = picked ? calendar.weeks.flat().find(day => day.key === picked && !day.future) ?? null : null;
+  const days = calendar.weeks.flat().filter(day => !day.future);
+  const pickedDay = picked ? days.find(day => day.key === picked) ?? null : null;
+  const dateInputId = useId();
   return (
     <section aria-label={t("history.calendar.title")} className={cn("min-w-0 rounded-card bg-surface p-5 sm:p-6", className)}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -60,11 +62,25 @@ export function PracticeCalendarTile({ createdAt, className, onShowDay }: { crea
           </div>
         ))}
       </div>
-      <div className="mt-3 flex items-center justify-between gap-3 text-xs text-muted">
+      <div className="mt-4 min-w-0">
+        <label htmlFor={dateInputId} className="mb-1 block text-xs font-semibold text-muted">{t("history.calendar.chooseDay")}</label>
+        <select
+          id={dateInputId}
+          className="min-h-11 w-full min-w-0 max-w-full rounded-panel bg-surface-2 px-3 text-sm text-ink focus-visible:ring-4 focus-visible:ring-primary/20"
+          value={pickedDay?.key ?? ""}
+          onChange={event => setPicked(event.target.value || null)}
+        >
+          <option value="">{t("history.calendar.choosePlaceholder")}</option>
+          {days.slice().reverse().map(day => (
+            <option key={day.key} value={day.key}>{t("history.calendar.cell", { date: day.key, count: day.count })}</option>
+          ))}
+        </select>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
         <span aria-live="polite" className={cn("flex flex-wrap items-center gap-x-3 gap-y-1", pickedDay ? "font-semibold text-ink" : "max-sm:hidden")}>
           {pickedDay ? t("history.calendar.cell", { date: shortDate(pickedDay.time), count: pickedDay.count }) : t("history.calendar.tapHint")}
           {pickedDay && pickedDay.count > 0 && onShowDay ? (
-            <Button variant="soft" size="sm" type="button" onClick={() => onShowDay(pickedDay.key)}>
+            <Button variant="soft" size="sm" className="min-h-11" type="button" onClick={() => onShowDay(pickedDay.key)}>
               {t("history.calendar.showDay")}
             </Button>
           ) : null}

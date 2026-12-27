@@ -1,3 +1,4 @@
+import { HISTORY_ACTIVITY_HREF } from "@/features/history/lib/activityRoute";
 import { CASE_TREND_HREF } from "@/features/timer/lib/caseTrendRoute";
 import { KEYHOLE_EXERCISE_HREF, PSEUDO_EXERCISE_HREF } from "@/features/learn/lib/keyholeRoute";
 import { BarChart3, BookOpenCheck, PersonCircle, Settings, ShieldCheck, Swords, Trophy } from "@/components/ui/Icon";
@@ -59,6 +60,7 @@ export const FEATURE_FINDER_GROUPS: readonly FinderGroup[] = [
       target(CASE_TREND_HREF, "timer.practiceTrend.title", BarChart3, "xu huong luyen case theo thoi gian timed case practice trend algorithm stats"),
       alias(COACH, "rubik coach huan luyen thong ke ke hoach training progress"),
       alias(HISTORY, "ket qua lich su history solves replay xem lai"),
+      target(HISTORY_ACTIVITY_HREF, "history.activity.title", BarChart3, "lich luyen tap heatmap calendar thoi gian khung gio practice hours time of day activity statistics"),
       target("/history?view=ao5", "history.ao5Estimate.title", BarChart3, "ao5 sub-x sub20 sub15 sub10 sub-20 sub-15 sub-10 du bao tuan uoc tinh forecast weekly goal chance probability thong ke"),
       target("/history?backup", "nav.finder.backup", HISTORY.icon, "sao luu du lieu backup restore export import cstimer json csv"),
       alias(CUBES, "so khoi rubik my cubes collection"),

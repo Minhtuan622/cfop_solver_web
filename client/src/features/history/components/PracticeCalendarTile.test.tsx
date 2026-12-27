@@ -30,6 +30,22 @@ describe("lịch luyện tập", () => {
     expect(picked).toEqual([key]);
   });
 
+  it("provides a labeled day selector with actual counts and the same Show solves action", () => {
+    const today = new Date();
+    const noon = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 12).getTime();
+    const day = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    const picked: string[] = [];
+    render(<PracticeCalendarTile createdAt={[noon]} onShowDay={key => picked.push(key)} />);
+    const selector = screen.getByRole("combobox", { name: "Chọn ngày luyện" });
+    expect(screen.getByRole("option", { name: `${day}: 1 lượt` })).toBeInTheDocument();
+    fireEvent.change(selector, { target: { value: day } });
+    expect(selector).toHaveValue(day);
+    fireEvent.click(screen.getByRole("button", { name: "Xem các lượt" }));
+    expect(picked).toEqual([day]);
+    fireEvent.change(selector, { target: { value: "" } });
+    expect(screen.queryByRole("button", { name: "Xem các lượt" })).not.toBeInTheDocument();
+  });
+
   it("ghi ngày giải nhiều lượt nhất cạnh tổng số", () => {
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12).getTime();

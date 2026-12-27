@@ -957,10 +957,22 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
                 />
   );
   const renderPracticeBar = (list = false) => (
-    <>
-    <PracticeBar list={list} selection={practiceKind} draw={practiceKind === "standard" ? null : practiceDraw} loading={scrambleLoading} onSelect={choosePractice} />
-    {activeTargetCase && <p className="m-0 text-xs text-muted">{t("timer.coachSetup.caseActive", { id: activeTargetCase })}</p>}
-    </>
+    <div className="flex w-full min-w-0 flex-col gap-2">
+      <PracticeBar list={list} selection={practiceKind} draw={practiceKind === "standard" ? null : practiceDraw} loading={scrambleLoading} onSelect={choosePractice} />
+      {activeTargetCase && (
+        <div className="flex min-w-0 flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+          <p className="m-0 min-w-0 text-xs text-muted">{t("timer.coachSetup.caseActive", { id: activeTargetCase })}</p>
+          <Button variant="soft" size="sm" type="button"
+            className="!min-h-[48px] max-w-full !whitespace-normal !transition-none"
+            disabled={scrambleLoading || timerMode === "inspection" || timerMode === "running"}
+            onClick={() => {
+              // Only release the future-draw lock. The current scramble may
+              // already be on a real cube, so keep its exact case/tag intact.
+              if (targetCase?.owner === coachTimerOwner()) setTargetCase(null);
+            }}>{t("timer.coachSetup.randomNext")}</Button>
+        </div>
+      )}
+    </div>
   );
   const practiceBar = renderPracticeBar();
   const renderAnalytics = (defaultOpen = false, bare = false) => (

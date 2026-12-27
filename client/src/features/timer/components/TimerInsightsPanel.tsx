@@ -167,7 +167,8 @@ export function TimerInsightsPanel({
   const leadingBlanks = heatmap.length
     ? (new Date(heatmap[0].date).getDay() + 6) % 7
     : 0;
-  const activeDays = heatmap.filter(day => day.count > 0).length;
+  const active = heatmap.filter(day => day.count > 0).reverse();
+  const activeDays = active.length;
 
   if (!entries.length)
     return (
@@ -235,7 +236,7 @@ export function TimerInsightsPanel({
         </div>
       </section>
 
-      <section className="rounded-card bg-surface p-5 sm:p-6">
+      <section aria-label={t("timer.insights.heatmap")} className="min-w-0 rounded-card bg-surface p-5 sm:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="text-sm font-semibold tracking-tight">
             {t("timer.insights.heatmap")}
@@ -281,6 +282,23 @@ export function TimerInsightsPanel({
           ))}
           {t("timer.insights.more")}
         </div>
+        <details className="mt-3 min-w-0 rounded-panel bg-surface-2">
+          <summary className="min-h-11 cursor-pointer rounded-panel px-3 py-3 text-sm font-semibold text-ink">
+            {t("timer.insights.heatmapDetails", { count: activeDays })}
+          </summary>
+          <div className="px-3 pb-3">
+            <p className="m-0 text-xs text-muted">{t("timer.insights.heatmapDetailsHint", { total: HEATMAP_DAYS })}</p>
+            {activeDays ? (
+              <ul className="m-0 mt-2 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-2">
+                {active.map(day => (
+                  <li key={day.key} className="min-w-0 break-words text-sm tabular-nums text-ink">
+                    {t("timer.insights.heatmapCell", { date: formatDate(day.date, locale), count: day.count })}
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="m-0 mt-2 text-sm text-muted">{t("timer.insights.heatmapDetailsEmpty")}</p>}
+          </div>
+        </details>
       </section>
 
       <section className="rounded-card bg-surface p-5 sm:p-6">

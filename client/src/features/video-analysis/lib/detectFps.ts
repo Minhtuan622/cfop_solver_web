@@ -1,6 +1,6 @@
 import { LocalVideoError, mediaAbortError, waitForMedia } from "./localMedia";
 
-const COMMON_FPS = [24, 25, 30, 50, 60, 120] as const;
+export const COMMON_FPS = [24, 25, 30, 50, 60, 120] as const;
 
 /** Tốc độ khung hình gần nhất trong các mức phổ biến, suy từ khoảng cách giữa các khung (giây); không đủ dữ liệu thì 30. */
 export function fpsFromDeltas(deltas: readonly number[]): number {

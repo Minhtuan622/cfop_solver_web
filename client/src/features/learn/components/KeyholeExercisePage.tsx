@@ -30,18 +30,20 @@ function F2LExercise({ pseudo }: { pseudo: boolean }) {
             <h2 className="mb-1 text-xl font-semibold tracking-tight text-ink sm:text-3xl">{t(`${prefix}.title`)}</h2>
             <p className="mb-0 text-sm text-muted">{t(`${prefix}.hint`)}</p>
           </div>
-          <Link href="/learn" className={buttonClass("soft", "md") + " min-h-11 whitespace-normal"}>{t("learn.keyhole.back")}</Link>
+          <div className="flex min-w-0 flex-wrap gap-2">
+            <Link href="/learn" className={buttonClass("soft", "md") + " min-h-11 max-w-full whitespace-normal"}>{t("learn.keyhole.back")}</Link>
+            <Link href={pseudo ? KEYHOLE_EXERCISE_HREF : PSEUDO_EXERCISE_HREF} className={buttonClass("soft", "md") + " min-h-11 max-w-full whitespace-normal"}>
+              {t(pseudo ? "learn.keyhole.open" : "learn.pseudo.open")}
+            </Link>
+          </div>
         </header>
-        <Link href={pseudo ? KEYHOLE_EXERCISE_HREF : PSEUDO_EXERCISE_HREF} className={buttonClass("soft", "md") + " min-h-11 self-start whitespace-normal"}>
-          {t(pseudo ? "learn.keyhole.open" : "learn.pseudo.open")}
-        </Link>
         <section aria-label={t("learn.keyhole.setup")} className="rounded-card bg-surface p-4">
           <h3 className="mb-1 text-sm font-semibold text-ink">{t("learn.keyhole.setup")}</h3>
           <p className="mb-2 text-sm text-muted">{t("learn.keyhole.setupHint")}</p>
           <code className="block break-words font-mono text-sm font-semibold text-ink">{pseudo ? PSEUDO_SETUP : KEYHOLE_SETUP}</code>
         </section>
-        <section aria-label={t(`${prefix}.replay`)} className="grid min-w-0 items-start gap-4 rounded-card bg-surface p-3 sm:p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <div className="flex min-w-0 flex-col gap-3">
+        <section aria-label={t(`${prefix}.replay`)} className="grid min-w-0 items-start gap-4 rounded-card bg-surface p-3 sm:p-5 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <div data-f2l-replay-visual className="flex min-w-0 flex-col gap-3">
             <CubeNet state={checkpoint.state} className="mx-auto" />
             <div className="flex flex-wrap gap-2" role="group" aria-label={t(`${prefix}.moves`)}>
               {KEYHOLE_MOVES.map((move, index) => (
@@ -56,7 +58,7 @@ function F2LExercise({ pseudo }: { pseudo: boolean }) {
               <Button variant="primary" className="min-h-11 min-w-0 whitespace-normal leading-normal" onClick={() => setCursor(value => Math.min(KEYHOLE_MOVES.length, value + 1))} disabled={complete}>{t("solverWizard.follow.next")}</Button>
             </div>
           </div>
-          <div className="flex min-w-0 flex-col gap-3">
+          <div data-f2l-replay-details className="flex min-w-0 flex-col gap-3">
             <div className="rounded-panel bg-surface-2 p-3" role="status" aria-live="polite">
               <h3 className="mb-1 text-sm font-semibold text-ink">{t("learn.keyhole.stepOf", { step: cursor, total: KEYHOLE_MOVES.length })}</h3>
               <p className="mb-0 text-sm text-ink">{t(`${prefix}.checkpoint.${cursor}`)}</p>

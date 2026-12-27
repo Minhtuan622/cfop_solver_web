@@ -18,6 +18,28 @@ async function noOverflow(page: Page) {
   }).toPass({ timeout: 10_000 });
 }
 
+async function expectExerciseLayout(page: Page, sideBySide: boolean) {
+  await expect(async () => {
+    const { visual, details } = await page.locator("[data-f2l-replay-visual]").evaluate(element => {
+      const sibling = element.parentElement!.querySelector("[data-f2l-replay-details]")!;
+      const rect = (node: Element) => {
+        const { x, y, width, height } = node.getBoundingClientRect();
+        return { x, y, width, height };
+      };
+      return { visual: rect(element), details: rect(sibling) };
+    });
+    expect(visual.width).toBeGreaterThan(0);
+    expect(details.width).toBeGreaterThan(0);
+    if (sideBySide) {
+      expect(visual.x + visual.width).toBeLessThanOrEqual(details.x + 2);
+      expect(details.width).toBeGreaterThan(visual.width);
+    } else {
+      expect(Math.abs(visual.x - details.x)).toBeLessThanOrEqual(2);
+      expect(details.y).toBeGreaterThanOrEqual(visual.y + visual.height - 2);
+    }
+  }).toPass({ timeout: 10_000 });
+}
+
 test.describe("Keyhole on touch displays", () => {
   test.use({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
   test("Finder in three actions, verified replay, reverse/reset and lesson return", async ({ page }) => {
@@ -32,6 +54,7 @@ test.describe("Keyhole on touch displays", () => {
     for (const viewport of [{ width: 320, height: 640 }, { width: 844, height: 390 }, { width: 820, height: 1180 }]) {
       await page.setViewportSize(viewport);
       await noOverflow(page);
+      await expectExerciseLayout(page, viewport.width >= 768);
       expect((await next.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       expect((await next.boundingBox())!.width).toBeGreaterThanOrEqual(44);
     }
@@ -86,6 +109,12 @@ test.describe("Pseudo F2L on touch displays", () => {
     for (const viewport of [{ width: 320, height: 640 }, { width: 844, height: 390 }, { width: 820, height: 1180 }, { width: 1440, height: 900 }]) {
       await page.setViewportSize(viewport);
       await noOverflow(page);
+      await expectExerciseLayout(page, viewport.width >= 768);
+      for (const button of await replay.getByRole("button").all()) {
+        const box = (await button.boundingBox())!;
+        expect(box.width).toBeGreaterThanOrEqual(44);
+        expect(box.height).toBeGreaterThanOrEqual(44);
+      }
     }
     await replay.getByRole("group", { name: "Các nước Pseudo F2L" }).getByRole("button", { name: "R'", exact: true }).click();
     await expect(replay.getByRole("status")).toContainText("Nước 4 / 5");
@@ -106,6 +135,7 @@ test.describe("Keyhole on desktop", () => {
   test("Finder route and keyboard step controls work in the desktop layout", async ({ page }) => {
     await openKeyhole(page, false);
     await noOverflow(page);
+    await expectExerciseLayout(page, true);
     const replay = page.getByRole("region", { name: "Mô phỏng Keyhole" });
     const next = replay.getByRole("group", { name: "Mô phỏng Keyhole" }).getByRole("button", { name: "Tiếp" });
     await next.focus();

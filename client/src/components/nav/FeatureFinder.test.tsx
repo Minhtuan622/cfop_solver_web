@@ -27,7 +27,7 @@ describe("global feature registry", () => {
     expect(missing).toEqual([]);
     expect(paths(all())).toContain("/history");
     expect(new Set(paths(all())).size).toBe(paths(all()).length);
-    expect(all()).toHaveLength(75);
+    expect(all()).toHaveLength(76);
   });
 
   it("lists real deep links for study, WCA, backup and settings, in one selection", () => {
@@ -37,6 +37,7 @@ describe("global feature registry", () => {
     for (const group of ["solver", "timer", "study", "appearance", "privacy", "account"]) expect(hrefs).toContain(`/settings?group=${group}`);
     expect(hrefs).toContain("/history?backup");
     expect(hrefs).toContain("/history?view=ao5");
+    expect(hrefs).toContain("/history?view=activity");
     expect(hrefs).toContain("/timer?view=case-trend");
     expect(hrefs).toContain("/learn/review?lane=bld&memo");
     expect(hrefs).toContain("/wca/compare");
@@ -61,6 +62,8 @@ describe("global feature registry", () => {
     expect(searchEn("keyhole f2l")).toEqual(["/learn/keyhole?example=fr"]);
     expect(searchEn("pseudo f2l")).toEqual(["/learn/keyhole?example=pseudo"]);
     expect(search("sao luu cstimer")).toEqual(["/history?backup"]);
+    expect(search("lich luyen tap")).toEqual(["/history?view=activity"]);
+    expect(searchEn("time of day")).toEqual(["/history?view=activity"]);
     expect(search("ao5 du bao")).toEqual(["/history?view=ao5"]);
     expect(search("xu huong luyen case")).toEqual(["/timer?view=case-trend"]);
     expect(search("timed case practice trend")).toEqual(["/timer?view=case-trend"]);

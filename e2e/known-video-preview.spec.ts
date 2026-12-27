@@ -141,7 +141,9 @@ test.describe("narrow touch video controls", () => {
     const controls = page.getByTestId("video-playback-controls");
     const editor = page.getByTestId("video-editor");
     const pad = editor.getByRole("group", { name: "Bàn phím nước xoay" });
-    await expect(controls.getByRole("button")).toHaveCount(9);
+    await expect(controls.getByRole("button")).toHaveCount(7);
+    const rate = controls.getByRole("combobox", { name: "Tần số bước (FPS)" });
+    await expect(rate).toHaveCount(1);
     await expect(pad.getByRole("button")).toHaveCount(18);
     await expect(pad.getByRole("radio")).toHaveCount(3);
     const input = editor.getByLabel(/Nhập nước xoay/);
@@ -149,7 +151,7 @@ test.describe("narrow touch video controls", () => {
     await input.press("Enter");
     const remove = editor.getByRole("button", { name: "Xóa nước 1" });
     await expect(remove).toBeVisible();
-    for (const button of [...await controls.getByRole("button").all(), ...await pad.getByRole("button").all(), ...await pad.getByRole("radio").all(), remove]) {
+    for (const button of [...await controls.getByRole("button").all(), rate, ...await pad.getByRole("button").all(), ...await pad.getByRole("radio").all(), remove]) {
       const rect = await button.boundingBox();
       expect(rect?.width).toBeGreaterThanOrEqual(44);
       expect(rect?.height).toBeGreaterThanOrEqual(44);
@@ -175,4 +177,44 @@ test.describe("narrow touch video controls", () => {
     await expect(editor.getByRole("button", { name: "Xóa nước 2" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   });
+});
+
+
+test("video step rate is selectable, accessible and responsive", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("cfop-solve-history-v1", JSON.stringify([{ id: "rate", createdAt: Date.now(), input: "R U", elapsedMs: 12340, inputKind: "scramble", inspectionMs: 0, penalty: "none", solution: "", moves: 0, note: "", tags: [], phaseSplits: [], eventId: "333", source: "manual" }])));
+  await page.goto("/video#solve=rate");
+  const before = await page.evaluate(() => localStorage.getItem("cfop-solve-history-v1"));
+  const fixture = path.join(path.dirname(fileURLToPath(import.meta.url)), "fixtures", "video-analysis", "tiny-solve.webm");
+  await page.getByTestId("known-video-file").setInputFiles(fixture);
+  await page.getByRole("button", { name: "Trắng trên, xanh lá trước" }).click();
+  const video = page.getByTestId("known-video-preview").locator("video");
+  await expect.poll(() => video.evaluate(e => (e as HTMLVideoElement).readyState)).toBeGreaterThanOrEqual(1);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const controls = page.getByTestId("video-playback-controls");
+  const rate = controls.getByRole("combobox", { name: "Tần số bước (FPS)" });
+  const at = async (target: number) => {
+    await expect.poll(() => video.evaluate((e, t) => {
+      const v = e as HTMLVideoElement;
+      return v.seeking ? Infinity : Math.abs(v.currentTime - t);
+    }, target)).toBeLessThan(0.005);
+  };
+  for (const [width, height, fps] of [[320, 640, 24], [844, 390, 25], [820, 1180, 50], [1440, 900, 120]]) {
+    await page.setViewportSize({ width, height });
+    await expect(controls.getByRole("button")).toHaveCount(7);
+    const rect = await rate.boundingBox();
+    expect(rect?.width).toBeGreaterThanOrEqual(44);
+    expect(rect?.height).toBeGreaterThanOrEqual(44);
+    await rate.click();
+    await expect(page.getByRole("option")).toHaveCount(6);
+    await page.getByRole("option", { name: fps + " fps", exact: true }).click();
+    await expect(rate).toContainText(fps + " fps");
+    await video.evaluate(e => { const v = e as HTMLVideoElement; v.pause(); v.currentTime = 1; });
+    await at(1);
+    await controls.getByRole("button", { name: "Tiến bước thời gian (xấp xỉ một khung)" }).click();
+    await at(1 + 1 / fps);
+    await controls.getByRole("button", { name: "Lùi bước thời gian (xấp xỉ một khung)" }).click();
+    await at(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  }
+  expect(await page.evaluate(() => localStorage.getItem("cfop-solve-history-v1"))).toBe(before);
 });
