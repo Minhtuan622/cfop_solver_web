@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { heldMove } from "@/lib/scrambleOrientation";
+import { multiSlotOutcomeFixture } from "../lib/multiSlotOutcome.fixture";
 import { profileFixture } from "../lib/moveFamilyProfile.fixture";
 import { SolutionComparison } from "./SolutionComparison";
 import { UserSolutionComparison } from "./UserSolutionComparison";
@@ -39,6 +40,15 @@ describe("Move family details inside existing comparisons", () => {
     expect(follow).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Follow: Same opening, different F2L order" }));
     expect(follow).toHaveBeenCalledWith(sameOpening);
+  });
+  it("shows only replay-verified multi-slot evidence in the existing comparison details", () => {
+    const original = multiSlotOutcomeFixture("L", true);
+    const invalid = structuredClone(original); invalid.trace.at(-1)!.state = "invalid";
+    render(<SolutionComparison original={original} alternative={invalid} current={original} crossColor="L" loading={false} slow={false} error="" onCompare={vi.fn()} onCancel={vi.fn()} onFollow={vi.fn()} />);
+    const summary = screen.getByText("Move-family details");
+    fireEvent.click(summary);
+    expect(within(summary.parentElement!).getAllByText("F2L FL: multiple newly completed pairs (FR, FL)")).toHaveLength(1);
+    expect(within(summary.parentElement!).getByText(/does not identify a technique or solver intent/)).toBeTruthy();
   });
   it("shows profiles only after valid same-state user replay and clears on changed input", () => {
     const reference = profileFixture();
