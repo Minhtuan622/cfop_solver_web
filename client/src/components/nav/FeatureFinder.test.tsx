@@ -53,6 +53,13 @@ describe("global feature registry", () => {
     expect(search("huan luyen")).toContain("/coach");
     expect(search("keyhole f2l")).toEqual(["/learn/keyhole?example=fr"]);
     expect(search("pseudo f2l")).toEqual(["/learn/keyhole?example=pseudo"]);
+    expect(search("keyhole")).toEqual(["/learn/keyhole?example=fr"]);
+    expect(search("multislot")).toEqual(["/learn/keyhole?example=pseudo"]);
+    expect(search("/learn/keyhole?example=fr")).toEqual(["/learn/keyhole?example=fr"]);
+    expect(search("/learn/keyhole?example=pseudo")).toEqual(["/learn/keyhole?example=pseudo"]);
+    const searchEn = (query: string) => paths(filterFinderGroups(groups, query, key => translate("en", key)).flatMap(group => [...group.entries]));
+    expect(searchEn("keyhole f2l")).toEqual(["/learn/keyhole?example=fr"]);
+    expect(searchEn("pseudo f2l")).toEqual(["/learn/keyhole?example=pseudo"]);
     expect(search("sao luu cstimer")).toEqual(["/history?backup"]);
     expect(search("ao5 du bao")).toEqual(["/history?view=ao5"]);
     expect(search("xu huong luyen case")).toEqual(["/timer?view=case-trend"]);

@@ -107,7 +107,7 @@ export function YearlyReport() {
           <Button type="button" variant="soft" className="mt-3 min-h-11 w-full sm:w-auto" onClick={() =>
             downloadFile(`cfop-yearly-${year}-${eventId}.csv`, "text/csv;charset=utf-8", "\uFEFF" + yearReportCsv(report, timezone))
           }>{t("recap.report.export")}</Button>
-          <section aria-label={t("recap.progress.title")} className="mt-5 min-w-0 pt-4">
+          <section aria-label={t("recap.progress.title")} className="mt-9 min-w-0">
             <h3 className="m-0 text-base font-semibold text-ink">{t("recap.progress.title")}</h3>
             <p className="m-0 mt-2 text-xs leading-relaxed text-muted">{t("recap.progress.scope", { year, prior: year - 1 })}</p>
             <p className="m-0 mt-2 text-xs leading-relaxed text-muted">{t("recap.progress.rules", { count: YEAR_REPORT_MIN_MEDIAN })}</p>
