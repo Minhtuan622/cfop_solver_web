@@ -1,6 +1,7 @@
 import { formatSeconds } from "@/lib/formatShortSolveTime";
 import { useState } from "react";
 import { Link2, Play, Timer } from "@/components/ui/Icon";
+import { recordedInWcaFrame } from "@/lib/entrySolution";
 import { buildReplayPath } from "@/lib/replayLink";
 import {
   Bar,
@@ -49,7 +50,7 @@ export function TimerReplayDialog({
   const [linkCopied, setLinkCopied] = useState(false);
   const shareLink = () => {
     if (!replay) return;
-    const url = `${window.location.origin}${buildReplayPath(replay)}`;
+    const url = `${window.location.origin}${buildReplayPath({ ...replay, ...(recordedInWcaFrame(replay) ? { frame: "wca" as const } : {}) })}`;
     void shareOrCopy({ title: t("replay.shareTitle"), url }).then(outcome => {
       if (outcome !== "copied") return;
       setLinkCopied(true);
@@ -86,6 +87,7 @@ export function TimerReplayDialog({
                       eventId={normalizeTimerEventId(replay?.eventId)}
                       scramble={replay?.input ?? ""}
                       language={language}
+                      wcaFrame={recordedInWcaFrame(replay)}
                       animationAlg={replayText}
                       animationRunId={replayRunId}
                     />

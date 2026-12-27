@@ -315,6 +315,7 @@ export const timerWords: Dictionary = {
     "Cách tính: so trung vị thời gian của từng trường hợp (nhận diện + thực hiện) với trung vị chung của OLL hoặc PLL qua {count} lượt gần nhất. Trường hợp bị đánh dấu khi chậm ≥ 1,3 lần và ≥ 0,4 giây.",
     "How it works: each case's median time (recognition + execution) is compared with the overall OLL or PLL median over your last {count} solves. A case is flagged when it is ≥ 1.3× and ≥ 0.4 s slower.",
   ],
+  "notation.add": ["Thêm", "Add"],
   "notation.group.faces": ["Mặt", "Faces"],
   "notation.group.wide": ["Nước rộng (Rw)", "Wide moves (Rw)"],
   "notation.group.wideLower": ["Nước rộng (r)", "Wide moves (r)"],
@@ -344,8 +345,8 @@ export const timerWords: Dictionary = {
   "timer.live.skip": ["skip", "skip"],
   "timer.live.unknown": ["chưa nhận ra", "not recognised"],
   "timer.live.waitCross": [
-    "Giải xong Cross để bắt đầu nhận diện F2L, OLL và PLL.",
-    "Finish the cross to start detecting F2L, OLL and PLL.",
+    "Gõ đúng theo cách cầm của khối xem trước (màu cross ở dưới, không cần z2 hay x2 ở đầu). Xong Cross là nhận diện F2L, OLL, PLL.",
+    "Type the moves as the preview cube is held (cross colour on the bottom, no z2 or x2 needed). F2L, OLL and PLL show once the cross is done.",
   ],
   "timer.live.waitF2l": [
     "Xong 4 cặp F2L để nhận diện OLL.",
