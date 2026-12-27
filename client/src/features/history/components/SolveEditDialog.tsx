@@ -19,6 +19,7 @@ import { IconButton } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { normalizeTimerEventId } from "@/lib/timerEvents";
 import type { SolvePenalty } from "@/lib/solveHistory";
+import { recordedInWcaFrame, solutionStartState } from "@/lib/entrySolution";
 import type { SolveEditor } from "../lib/useSolveEditor";
 
 export function SolveEditDialog({ editor }: { editor: SolveEditor }) {
@@ -87,12 +88,13 @@ export function SolveEditDialog({ editor }: { editor: SolveEditor }) {
                         scramble={editing.input}
                         solution={editor.editSolution}
                         language={language}
+                        wcaFrame={recordedInWcaFrame(editing)}
                       />
                     </div>
                     {["333", "333oh"].includes(normalizeTimerEventId(editing.eventId)) ? (
                       <LiveCaseHints
                         className="order-first lg:order-none"
-                        scramble={editing.input}
+                        startState={solutionStartState(editing)}
                         solution={editor.editSolution}
                         onAppend={moves => editor.setEditSolution(`${editor.editSolution} ${moves}`.trim())}
                       />

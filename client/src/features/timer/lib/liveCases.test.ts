@@ -23,19 +23,19 @@ const purePll = catalog.pll.filter(item => preservesF2L(item.algorithm));
 
 describe("liveCaseProgress", () => {
   it("chưa nhập nước nào và scramble xáo trộn: chưa có cross", () => {
-    const progress = liveCaseProgress("R U F' D2 L B", [], catalog);
+    const progress = liveCaseProgress(stateFromScramble("R U F' D2 L B"), [], catalog);
     expect(progress?.cross).toBe(false);
     expect(progress?.pairs).toBe(0);
     expect(progress?.suggestion).toBeNull();
   });
 
   it("cube chỉ lệch một lớp U: cross và F2L xong, OLL skip, PLL skip, coi như đã giải", () => {
-    const progress = liveCaseProgress("U", [], catalog);
+    const progress = liveCaseProgress(stateFromScramble("U"), [], catalog);
     expect(progress).toMatchObject({ cross: true, pairs: 4, oll: null, oriented: true, pll: null, solved: true, suggestion: null });
   });
 
   it("nước nhập tiếp được tính vào trạng thái: scramble U rồi nhập U' thì đã giải", () => {
-    const progress = liveCaseProgress("U", ["U'"], catalog);
+    const progress = liveCaseProgress(stateFromScramble("U"), ["U'"], catalog);
     expect(progress?.solved).toBe(true);
   });
 
@@ -44,8 +44,26 @@ describe("liveCaseProgress", () => {
     expect(purePll.length).toBeGreaterThanOrEqual(10);
   });
 
-  it("scramble không hợp lệ thì trả null thay vì ném lỗi", () => {
-    expect(liveCaseProgress("R Q2", [], catalog)).toBeNull();
+  it("nước không hỗ trợ hoặc trạng thái thiếu thì trả null thay vì ném lỗi", () => {
+    expect(liveCaseProgress(SOLVED_FAST_STATE, ["Q2"], catalog)).toBeNull();
+    expect(liveCaseProgress("", [], catalog)).toBeNull();
+  });
+
+  it.each([["y"], ["y'"], ["x2"], ["z2"], ["x"], ["d"], ["U", "y'"], ["M"], ["r"]])(
+    "xoay khối hay nước làm đổi tâm (%s) không làm mất nhận diện",
+    (...moves) => {
+      // Khối lệch đúng nghịch đảo các nước đó: nhập chúng vào phải thấy đã giải.
+      const start = applyFastMoves(SOLVED_FAST_STATE, invertAlgorithm(moves.join(" ")));
+      expect(liveCaseProgress(start, moves, catalog)).toMatchObject({ cross: true, pairs: 4, solved: true });
+    }
+  );
+
+  it("nhập y giữa lời giải vẫn nhận ra case OLL và gợi ý đúng theo thế cầm mới", () => {
+    const start = stateFromScramble(invertAlgorithm(pureOll[0].algorithm));
+    const progress = liveCaseProgress(start, ["y"], catalog);
+    expect(progress?.oll).not.toBeNull();
+    const after = applyFastMoves(start, ["y", ...progress!.suggestion!.moves].join(" "));
+    expect(new Set(after.slice(0, 9)).size).toBe(1);
   });
 
   it.each(pureOll.slice(0, 20).map(item => [item.name, item] as const))(
@@ -53,7 +71,7 @@ describe("liveCaseProgress", () => {
     (_name, item) => {
       // Trạng thái trước khi làm OLL = nghịch đảo công thức áp lên cube đã giải.
       const scramble = invertAlgorithm(item.algorithm);
-      const progress = liveCaseProgress(scramble, [], catalog);
+      const progress = liveCaseProgress(stateFromScramble(scramble), [], catalog);
       expect(progress?.cross).toBe(true);
       expect(progress?.pairs).toBe(4);
       expect(progress?.oriented).toBe(false);
@@ -69,7 +87,7 @@ describe("liveCaseProgress", () => {
     "nhận diện %s khi OLL đã xong, gợi ý công thức giải xong cube",
     (_name, item) => {
       const scramble = invertAlgorithm(item.algorithm);
-      const progress = liveCaseProgress(scramble, [], catalog);
+      const progress = liveCaseProgress(stateFromScramble(scramble), [], catalog);
       expect(progress?.oriented).toBe(true);
       expect(progress?.pll).not.toBeNull();
       expect(progress?.suggestion?.family).toBe("pll");

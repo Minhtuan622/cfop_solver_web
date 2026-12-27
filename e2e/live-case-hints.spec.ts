@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-// Scramble là nghịch đảo của Sune: cross và F2L đã xong, còn đúng một case OLL.
+// Nghịch đảo của Sune viết cho thế cầm màu cross (trắng) ở đáy: theo thế đó cross và F2L đã xong, còn đúng một case OLL.
 const SOLVE = {
   id: "live-case-1",
   createdAt: Date.now(),
   elapsedMs: 12_000,
   inspectionMs: 0,
-  input: "R U2 R' U' R U' R'",
+  input: "L D2 L' D' L D' L'",
   inputKind: "scramble",
   moves: 0,
   penalty: "none",
@@ -40,4 +40,7 @@ test("nhập solution: tự nhận diện case OLL và gợi ý công thức th�
   // Làm xong OLL thì tên case vẫn được giữ lại, PLL được tính là xong (cube đã giải).
   await expect(steps.filter({ hasText: "OLL: OLL 27" })).toBeVisible();
   await expect(dialog.getByText("Khối đã giải xong.")).toBeVisible();
+  // Lời giải vừa thêm theo gợi ý phải lưu được.
+  await dialog.getByRole("button", { name: /Lưu/ }).click();
+  await expect(dialog).toBeHidden();
 });
