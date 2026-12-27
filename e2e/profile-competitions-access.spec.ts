@@ -16,11 +16,26 @@ async function mockAccount(page: Page, linked: boolean) {
     const names = decodeURIComponent(new URL(route.request().url()).pathname.replace("/api/trpc/", "")).split(",");
     const result = (name: string): unknown => {
       if (name === "cfopAccount.me") return account;
+      // An infinite feed page must be a page object, not null: otherwise TanStack's
+      // getNextPageParam crashes on nextCursor and the app-level error boundary removes navigation.
+      if (name === "feed.account") return { posts: [], nextCursor: null };
+      if (name === "social.profile") return {
+        ...account, self: true, limited: false, isPrivate: false, canMessage: false,
+        counts: { followers: 0, following: 0, friends: 0 }, mutual: null,
+        relation: { following: false, followPending: false, followsYou: false, friend: false, requestSent: false, requestReceived: false, blockedByMe: false, blockedByThem: false },
+      };
+      if (name === "cfopAccount.wca.profile") return linked ? {
+        wcaId: account.wcaId, name: account.displayName, countryName: "Vietnam", countryIso2: "VN", avatarUrl: null,
+        profileUrl: `https://www.worldcubeassociation.org/persons/${account.wcaId}`,
+        competitionCount: 0, totalSolves: 0, medals: { gold: 0, silver: 0, bronze: 0, total: 0 },
+        records: { national: 0, continental: 0, world: 0, total: 0 }, personalRecords: [],
+      } : null;
+      if (name === "awards.forAccount" || name === "podium.badges") return [];
       if (name === "cfopAccount.wca.oauthStatus") return { configured: false };
       if (name === "cfopAccount.wca.myCompetitions") return { upcoming: [], past: { items: [], total: 0 } };
       if (name === "cfopAccount.cloudState.save") return { revision: 1, updatedAt: "2026-08-27T00:00:00.000Z" };
       if (name === "chat.unreadCount" || name === "notifications.unreadCount") return 0;
-      if (name === "chat.conversations" || name === "alerts.feed") return [];
+      if (name === "chat.conversations" || name === "alerts.feed" || name === "notifications.list") return [];
       return null;
     };
     await route.fulfill({ contentType: "application/json", body: JSON.stringify(names.map(name => ({ result: { data: { json: result(name) } } }))) });
@@ -39,13 +54,22 @@ for (const device of layouts) {
   test.describe(`My competitions ${device.width}×${device.height}`, () => {
     test.use({ viewport: { width: device.width, height: device.height }, isMobile: device.touch, hasTouch: device.touch });
     test("finds the exact view from the profile in three actions without resetting a layout", async ({ page }) => {
+      const pageErrors: string[] = [];
+      page.on("pageerror", error => pageErrors.push(error.message));
       await mockAccount(page, device.linked);
       await page.addInitScript(({ language, layout }) => {
         localStorage.setItem("cfop-language", language);
         localStorage.setItem("cfop-layout-v1", layout);
         localStorage.setItem("cfop-tablet-nav-position", "right");
       }, { language: device.vi ? "vi" : "en", layout: hiddenPanelLayout });
+      const assertDashboardReady = async () => {
+        // Wait for the signed-in dashboard's actual feed to settle, not merely the navbar.
+        await expect(page.getByText(device.vi ? "Bạn chưa có bài nào" : "You haven't posted yet", { exact: true })).toBeVisible();
+        await expect(page.getByRole("heading", { name: device.vi ? "Đã xảy ra lỗi không mong muốn." : "An unexpected error occurred." })).toHaveCount(0);
+        expect(pageErrors).toEqual([]);
+      };
       await page.goto("/profile");
+      await assertDashboardReady();
       if (!device.touch) {
         await expect(page.locator("[data-desk-layout]")).toBeVisible();
         await expect(page.getByRole("heading", { name: "My competitions", exact: true })).toHaveCount(0);
@@ -82,6 +106,7 @@ for (const device of layouts) {
       expect(await page.evaluate(() => localStorage.getItem("cfop-layout-v1"))).toBe(hiddenPanelLayout);
       await page.goBack();
       await expect(page).toHaveURL(/\/profile$/);
+      await assertDashboardReady();
       if (!device.touch) await expect(page.locator("[data-desk-layout]")).toBeVisible();
       if (device.touch) await openFinder();
       else {
@@ -100,6 +125,7 @@ for (const device of layouts) {
         await expect(page.getByRole("heading", { name: label, level: 1 })).toBeVisible();
       }
       expect(await page.evaluate(() => localStorage.getItem("cfop-layout-v1"))).toBe(hiddenPanelLayout);
+      expect(pageErrors).toEqual([]);
     });
   });
 }
