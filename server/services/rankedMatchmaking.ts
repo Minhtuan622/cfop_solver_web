@@ -72,6 +72,9 @@ export function planRankedPairs(s:MatchmakingSnapshot):MatchProposal[] {
 }
 export type ReservationDecision = {type:"invalid"|"forbidden"|"closed"|"wait"|"unavailable"}|{type:"existing-ticket";ticketId:string}|{type:"accepted";acceptances:ReservationRecord["acceptances"]}|{type:"ticket-ready";idempotencyKey:string;acceptances:ReservationRecord["acceptances"];accountIds:readonly[number,number]}|{type:"release";reason:"cancelled"|"expired"|"changed";seats:readonly[QueueSeat,QueueSeat];requeue:readonly QueueSeat[];requeueNeedsValidation?:true};
 export function decideRankedReservation(r:ReservationRecord,s:MatchmakingSnapshot,action:ReservationAction):ReservationDecision {
+  // TypeScript is not an authorization boundary. Unknown runtime commands
+  // must not fall through to the acceptance path.
+  if (!action || !["accept","cancel","expire"].includes(action.type)) return {type:"invalid"};
   const p=r.proposal,[a,b]=p.seats;
   if(p.seats.length!==2||!a||!b||!id(a.accountId)||!id(b.accountId)||a.accountId>=b.accountId||a.requestId===b.requestId||!token(p.seasonId)||p.rules!==P.rules||!time(p.createdAt)||!time(s.now)||s.now<p.createdAt||p.acceptBy!==p.createdAt+P.acceptWindowMs||
     !p.seats.every(x=>token(x.requestId)&&id(x.generation)&&time(x.enqueuedAt)&&time(x.expiresAt)&&x.enqueuedAt<=p.createdAt&&x.expiresAt>=p.acceptBy&&x.expiresAt-x.enqueuedAt<=P.queueTtlMs&&time(x.ratingRevision))||p.id!==key(p.seasonId,p.seats))return {type:"invalid"};
