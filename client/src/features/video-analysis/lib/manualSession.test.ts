@@ -100,6 +100,9 @@ describe("sessionIssues", () => {
 
   it("warns, without blocking, about moves outside the marks", () => {
     expect(sessionIssues({ ...SOLVED_BY, endMs: 1800 })).toEqual(["movesOutsideMarks"]);
+    const before = { ...SOLVED_BY, moves: [{ ...SOLVED_BY.moves[0], startMs: 900 }, SOLVED_BY.moves[1]] };
+    expect(sessionIssues(before)).toEqual(["movesOutsideMarks"]);
+    expect(sessionIssues({ ...SOLVED_BY, endMs: SOLVED_BY.startMs! + 0.1 })).toContain("marksOrder");
   });
 
   it("refuses more moves than the history can keep", () => {

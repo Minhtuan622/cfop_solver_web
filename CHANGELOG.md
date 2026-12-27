@@ -68,6 +68,10 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 16 (#379, 22/12)
 - Nhãn PB và PB ao5 trong danh sách lượt giải ở Kết quả và Bấm giờ.
 
+## Đợt chạy vừa gói Free (27/12, #623)
+- Web và cơ sở dữ liệu tốn ít RAM và ổ đĩa hơn: việc nhập bản export WCA chuyển sang GitHub Actions, dữ liệu xếp hạng và lịch sử đồng bộ được lưu nén.
+- Xếp hạng và giải năm từ WCA vẫn tự cập nhật trên gói Free (trước đó sẽ đứng yên).
+
 ## Đợt 17 (#380, 22/12)
 - Hồ sơ: số lượt giải trên tài khoản và trên máy này.
 
@@ -1513,6 +1517,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Cộng đồng: Xác minh thiết bị vẫn gắn với đúng tài khoản trước lượt gửi đang chờ; thông báo sự kiện kiểm tra cùng truy vấn quyền, thông báo thường dùng khóa chính của đăng ký. Chỉ dọn đăng ký báo lỗi 404/410 nếu thông tin cũ vẫn khớp, không xóa liên kết đã thay đổi; không thu hồi lượt gửi đã bắt đầu.
 - Solver: Ngăn kết quả tác vụ đến muộn cập nhật dữ liệu sau khi rời trang, vẫn giữ việc hủy worker và hoàn thành đúng lượt đang hoạt động, kể cả React StrictMode.
 
-## Đợt chạy vừa gói Free (27/12)
-- Web và cơ sở dữ liệu tốn ít RAM và ổ đĩa hơn: việc nhập bản export WCA chuyển sang GitHub Actions, dữ liệu xếp hạng và lịch sử đồng bộ được lưu nén.
-- Xếp hạng và giải năm từ WCA vẫn tự cập nhật trên gói Free (trước đó sẽ đứng yên).
+## Đợt 20: Kiểm tra phiên luyện và hướng AUF của công thức (#625, 27/12)
+- Coach: Không dùng lượt giải 3×3 liên kết với phiên thuộc nội dung khác làm bằng chứng đạt mục tiêu hoặc phân tích luyện tập; giữ nguyên lượt giải đã lưu và hỗ trợ dữ liệu cũ thiếu thông tin phiên.
+- Thư viện CFOP: Kiểm tra AUF cuối theo đúng mặt màu trên ban đầu sau khi công thức xoay cả khối Rubik, chấp nhận biến thể hợp lệ của PLL/COLL mà không chấp nhận công thức sai mục tiêu.
+- Video Analyzer: Khi dấu thời gian nước đi mâu thuẫn, vẫn lưu lời giải và tổng thời gian đánh dấu hợp lệ nhưng không tạo thời gian từng nước/giai đoạn giả; từ chối tổng thời gian dưới 1 ms.

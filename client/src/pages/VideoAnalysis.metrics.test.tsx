@@ -4,6 +4,7 @@ import VideoAnalysis from "./VideoAnalysis";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { VideoMetricsPanel } from "@/features/video-analysis/components/VideoMetricsPanel";
 import type { ManualSession } from "@/features/video-analysis/lib/manualSession";
+import { readSolveHistory } from "@/lib/solveHistory";
 
 const session: ManualSession = { scramble: "R U", inspection: "", startMs: 0, endMs: 2000, moves: [
   { move: "U'", startMs: 100, endMs: 200, confidence: 0.3 },
@@ -108,4 +109,28 @@ it("leaves C1 reviewed metrics intact when inspecting a move without editing it"
   fireEvent.blur(rotation);
   expect(rate()).toContain("—");
   expect(localStorage.getItem("cfop-solve-history-v1")).toBe(history);
+});
+
+
+it("saves a valid marked total and notation without fabricated timing from an imported contradictory sequence", () => {
+  const invalid = { ...session, moves: session.moves.map((move, i) => i === 1 ? { ...move, startMs: 50, endMs: 90 } : move) };
+  writeDraft(invalid);
+  mount();
+  expect(rate()).toContain("—");
+  expect(screen.queryByRole("button", { name: "I reviewed the moves and timestamps against the footage" })).toBeNull();
+  const save = screen.getByRole("button", { name: "Save to history and analyse" }) as HTMLButtonElement;
+  expect(save.disabled).toBe(false);
+  fireEvent.click(save);
+  const [stored] = readSolveHistory();
+  expect(stored).toMatchObject({ source: "video", elapsedMs: 2000, input: session.scramble, solution: "U' R'", phaseSplits: [] });
+  expect(stored.moveTimes).toBeUndefined();
+  expect(JSON.parse(localStorage.getItem("cfop-video-draft-v1")!).session).toEqual(invalid);
+});
+
+it("does not enable saving an imported sub-millisecond marked total", () => {
+  writeDraft({ ...session, endMs: 0.1 });
+  mount();
+  const save = screen.getByRole("button", { name: "Save to history and analyse" }) as HTMLButtonElement;
+  expect(save.disabled).toBe(true);
+  expect(readSolveHistory()).toEqual([]);
 });
