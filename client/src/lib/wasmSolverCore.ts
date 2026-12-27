@@ -25,6 +25,7 @@ export type WorkerRequest = {
   openingFindResult?: boolean;
   directNodeBudget?: number;
   preferredSlot?: string;
+  f2lSlotOrder?: readonly string[];
   excludedSlots?: string[];
 };
 
@@ -71,6 +72,7 @@ export function handleWasmRequest(
         openingFindResult: request.openingFindResult ?? false,
         directNodeBudget: request.directNodeBudget ?? 5000,
         preferredSlot: request.preferredSlot,
+        ...(request.f2lSlotOrder !== undefined ? { f2lSlotOrder: request.f2lSlotOrder } : {}),
         excludedSlots: request.excludedSlots ?? [],
         timeBudgetSec: SOLVER_TIME_BUDGET_SEC,
         nodeBudget: SOLVER_NODE_BUDGET,

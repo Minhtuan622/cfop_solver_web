@@ -120,3 +120,62 @@ fn progress_hook_can_cancel() {
     let err = solve_stickers(&s, &SolveOptions::default(), None, Some(stop)).unwrap_err();
     assert_eq!(err.code, "cancelled");
 }
+
+#[test]
+fn optional_fixed_f2l_order_is_strict_and_keeps_opening() {
+    use cfop::SlotOrder;
+    use solver_wasm::studio::cfop_options;
+    assert!(matches!(
+        cfop_options(&SolveOptions::default(), None, None)
+            .unwrap()
+            .slot_order,
+        SlotOrder::Best
+    ));
+    for order in [
+        vec!["FR", "FL", "BL"],
+        vec!["FR", "FR", "BL", "BR"],
+        vec!["FR", "FL", "BL", "X"],
+        vec!["FR", "FL", "BL", "BR", "FR"],
+    ] {
+        let o = SolveOptions {
+            f2l_slot_order: Some(order.into_iter().map(String::from).collect()),
+            ..Default::default()
+        };
+        let err = cfop_options(&o, None, None).unwrap_err();
+        assert_eq!(err.code, "invalid_option");
+    }
+    for (color, grip, inverse) in [
+        ("U", "z2", "z2"),
+        ("R", "z", "z'"),
+        ("F", "x'", "x"),
+        ("D", "", ""),
+        ("L", "z'", "z"),
+        ("B", "x", "x'"),
+    ] {
+        let state = scramble_to_stickers(&format!("{grip} R U R' L' U' L {inverse}")).unwrap();
+        let mut o = opts(color, "cross", "oll_pll");
+        let original = solve_stickers(&state, &o, None, None).unwrap();
+        let first = if original.phases[1].name == "f2l_FR" {
+            "FL"
+        } else {
+            "FR"
+        };
+        let remaining = ["FR", "FL", "BL", "BR"].into_iter().filter(|s| *s != first);
+        o.f2l_slot_order = Some(
+            std::iter::once(first)
+                .chain(remaining)
+                .map(String::from)
+                .collect(),
+        );
+        let alternate = solve_stickers(&state, &o, None, None).unwrap();
+        assert_eq!(alternate.initial_state, state);
+        assert_eq!(alternate.phases[0], original.phases[0]);
+        assert_eq!(alternate.phases[1].name, format!("f2l_{first}"));
+        assert_ne!(alternate.phases[1].name, original.phases[1].name);
+        assert_ne!(alternate.trace, original.trace);
+        for phase in &alternate.phases {
+            assert!(phase.valid_after && phase.predicate_after);
+        }
+        assert_eq!(alternate.final_state, cube_core::SOLVED_STICKERS);
+    }
+}

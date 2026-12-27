@@ -16,6 +16,7 @@ pub struct SolveOptions {
     pub opening_find_result: Option<bool>,
     pub direct_node_budget: Option<u32>,
     pub preferred_slot: Option<String>,
+    pub f2l_slot_order: Option<Vec<String>>,
     pub excluded_slots: Option<Vec<String>>,
     pub time_budget_sec: Option<f64>,
     pub node_budget: Option<u32>,
@@ -192,6 +193,32 @@ pub fn cfop_options(
             ))
         }
     };
+    let slot_order = match &o.f2l_slot_order {
+        None => SlotOrder::Best,
+        Some(names) => {
+            if names.len() != 4 {
+                return Err(SolverError::new(
+                    "invalid_option",
+                    "F2L slot order must contain all four slots",
+                ));
+            }
+            let order = [
+                slot(&names[0])?,
+                slot(&names[1])?,
+                slot(&names[2])?,
+                slot(&names[3])?,
+            ];
+            let mut sorted = order;
+            sorted.sort_unstable();
+            if sorted != [0, 1, 2, 3] {
+                return Err(SolverError::new(
+                    "invalid_option",
+                    "F2L slot order must contain each slot exactly once",
+                ));
+            }
+            SlotOrder::Fixed(order)
+        }
+    };
     let preferred_slot = o.preferred_slot.as_deref().map(slot).transpose()?;
     let excluded_slots = o
         .excluded_slots
@@ -212,7 +239,7 @@ pub fn cfop_options(
     let pair_nodes = u64::from(o.node_budget.unwrap_or(400_000).max(1));
     Ok(CfopOptions {
         cross_color: face(o.cross_color.as_deref().unwrap_or("U"))?,
-        slot_order: SlotOrder::Best,
+        slot_order,
         cross_limits: shared(8),
         f2l_limits: Limits {
             max_nodes: Some(pair_nodes * 4),

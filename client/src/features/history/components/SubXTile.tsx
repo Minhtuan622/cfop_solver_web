@@ -52,7 +52,7 @@ export function SubXTile({ entries, className, onTargetChange }: { entries: Solv
           ))}
         </Select>
       </div>
-      <p className="m-0 mt-3 font-display text-4xl font-bold tabular-nums tracking-tight text-ink">{recent}%</p>
+      <p className="m-0 mt-3 font-display text-4xl font-bold tabular-nums tracking-tight text-ink">{stats.recent.total ? `${recent}%` : "—"}</p>
       <p className="m-0 mt-1 text-sm text-ink">{t("history.subx.recent", { seconds: target, count: stats.recent.total })}</p>
       <p className="m-0 mt-1 text-xs text-muted">
         {before !== null ? (

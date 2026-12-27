@@ -16,7 +16,7 @@ describe("tỉ lệ sub-X", () => {
   it("so 100 lượt gần nhất với 100 lượt trước đó, DNF không phải sub-X", () => {
     const recent = Array.from({ length: 100 }, (_, i) => solve(i, i < 40 ? 11_000 : 13_500, i === 0 ? "DNF" : "none"));
     const older = Array.from({ length: 100 }, (_, i) => solve(100 + i, i < 30 ? 11_500 : 14_000));
-    const stats = subXStats([...recent, ...older], 12);
+    const stats = subXStats([...recent, ...older], 12)!;
     expect(stats.recent).toEqual({ under: 39, total: 100 });
     expect(stats.previous).toEqual({ under: 30, total: 100 });
     expect(stats.allUnder).toBe(69);
@@ -24,6 +24,6 @@ describe("tỉ lệ sub-X", () => {
   });
 
   it("chưa đủ lượt cũ thì không so", () => {
-    expect(subXStats([solve(0, 9_000), solve(1, 11_000)], 10).previous).toBeNull();
+    expect(subXStats([solve(0, 9_000), solve(1, 11_000)], 10)?.previous).toBeNull();
   });
 });

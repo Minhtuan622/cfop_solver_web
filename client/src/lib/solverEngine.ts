@@ -10,6 +10,7 @@ export type SolveRequest = {
   openingFindResult: boolean;
   directNodeBudget: number;
   preferredSlot?: string;
+  f2lSlotOrder?: readonly string[];
   excludedSlots: string[];
 };
 

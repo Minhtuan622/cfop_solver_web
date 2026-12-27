@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Home from "./Home";
 import type { BldResult, SolverResult } from "@/lib/solverRuntime";
 import { applyFastMoves } from "@/lib/fastCube";
+import { sameOpeningFixture } from "@/features/solver/lib/sameOpeningCandidate.fixture";
 import { scrambledState } from "@/lib/scrambleOrientation";
 import { readStateDraft, writeStateDraft } from "@/features/solver/lib/stateDraft";
 
@@ -377,6 +378,35 @@ describe("the Rubik solver workspace", () => {
     expect(within(screen.getByTestId("follow-moves")).getAllByRole("button")).toHaveLength(1);
     fireEvent.click(within(document.querySelector("[data-share-url]")!.parentElement!).getByRole("button", { name: "Sao chép lời giải" }));
     expect(mocks.copy).toHaveBeenLastCalledWith(expect.stringContaining("Toàn bộ (1): L'"));
+    expect(JSON.stringify(localStorage)).toBe(storedBefore);
+    expect(JSON.stringify(sessionStorage)).toBe(draftBefore);
+  });
+
+  it("requests a single same-opening slot order with original settings and only switches on explicit follow", async () => {
+    const original = sameOpeningFixture("D"), alternate = sameOpeningFixture("D", true);
+    original.last_layer.requested = alternate.last_layer.requested = "auto";
+    mocks.solve.mockResolvedValueOnce(original);
+    render(<Home />);
+    goToInput();
+    pickView("Ký hiệu scramble");
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "z2 R U R' L' U' L z2" } });
+    fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
+    const panel = within(await screen.findByRole("region", { name: "So sánh lời giải CFOP" }));
+    expect(mocks.solve.mock.calls[0]?.[1]).toBe(original.initial_state);
+    const storedBefore = JSON.stringify(localStorage), draftBefore = JSON.stringify(sessionStorage);
+    const follow = within(screen.getByRole("region", { name: "Làm theo" }));
+    fireEvent.click(follow.getByRole("button", { name: "Tiếp" }));
+    const cursorBefore = screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')?.textContent;
+    mocks.solve.mockResolvedValueOnce(alternate);
+    fireEvent.click(panel.getByRole("button", { name: "Tìm thêm: đổi thứ tự F2L" }));
+    const select = await panel.findByRole("button", { name: "Làm theo: Cùng mở đầu, thứ tự F2L khác" });
+    expect(mocks.solve.mock.calls[1]).toEqual([...mocks.solve.mock.calls[0]!, undefined, ["FL", "FR", "BR", "BL"]]);
+    expect(mocks.solve).toHaveBeenCalledTimes(2);
+    expect(screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')?.textContent).toBe(cursorBefore);
+    expect(panel.queryByRole("button", { name: "Tìm thêm: đổi thứ tự F2L" })).toBeNull();
+    expect(panel.getByRole("button", { name: "Tìm thêm: XCROSS" })).toBeTruthy();
+    fireEvent.click(select);
+    expect(screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')).toBeNull();
     expect(JSON.stringify(localStorage)).toBe(storedBefore);
     expect(JSON.stringify(sessionStorage)).toBe(draftBefore);
   });
