@@ -1387,3 +1387,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Xoay khối (x, y, z), nước rộng và lát giữa trong lời giải không còn làm mất nhận diện.
 - Lượt smart cube: xem lại, chia sẻ và sửa lượt dùng đúng thế cầm trắng ở trên, xanh lá ở trước.
 - Ô dán nhanh lời giải nhận phím Enter; nút "Add" đổi thành "Thêm".
+
+## Khung nhận diện trên điện thoại (27/12)
+
+- Sửa lượt ở trang Bấm giờ trên điện thoại: khung "Nhận diện tự động" nằm ngay dưới khối xem trước, không còn bị đẩy xuống dưới bảng nút (giống trang Kết quả).
