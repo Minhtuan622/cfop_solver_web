@@ -1380,3 +1380,12 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 - Menu tài khoản và Tìm tính năng mở thẳng màn hình Giải của tôi (2–3 thao tác) dù khối này bị ẩn trong bố cục Hồ sơ. Link hash cũ vẫn hoạt động; bố cục đã lưu không thay đổi.
 - Chưa liên kết WCA ID có hướng dẫn về Hồ sơ để liên kết, khách vẫn phải đăng nhập. Chỉ hiển thị dữ liệu được phép, không tự sửa tài khoản hoặc giải đấu. Thêm kiểm thử bàn phím/cảm ứng trên bốn kích thước màn hình.
+
+## Sáu nhóm tính năng chuyên sâu – đợt 1 (#599, 27/12)
+
+- Coach: nhận diện case OLL/PLL chậm hơn trên dữ liệu Smart Cube đã đối chiếu trạng thái, mốc và số mẫu; mở đúng case để luyện. Không suy diễn thiếu mốc hoặc kết quả video.
+- Bộ giải: tùy chọn tính phương án Cross/XCross thứ hai từ cùng trạng thái; kiểm chứng từng nước, thuật toán sao chép và xuất JSON theo đúng hướng cầm, theo dõi chỉ số khách quan. Hủy tác vụ đúng lượt, không ghi đè đầu vào mới.
+- Video: chỉ số ETM/STM, rotation, thời gian và khoảng trống timestamp sau xác nhận của người dùng; thao tác không đổi nước không hủy xác nhận. Không đồng nghĩa nhận diện chính xác video thật hoặc sửa lịch sử.
+- Thi đấu: lõi quy tắc Elo và điều kiện Ranked nghiêm ngặt, xử lý trùng vé/phòng; chưa bật xếp hạng hoặc thay đổi database.
+- Thống kê: ước tính điều kiện Ao5 kế tiếp từ bốn lượt cố định và mẫu lịch sử cùng phiên, áp dụng WCA +2/DNF. Không bảo đảm kết quả tương lai; điểm vào trực tiếp từ Kết quả/Tìm tính năng.
+- Cộng đồng: lọc cuber cùng tỉnh/thành từ thông tin công khai tự nguyện, giới hạn truy vấn và kiểm tra quyền riêng tư/chặn; không tự chia sẻ vị trí hoặc kết bạn.
