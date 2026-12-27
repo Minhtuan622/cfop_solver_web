@@ -22,6 +22,7 @@ import { ChartLegend } from "./ChartLegend";
 import { EventProgressCard } from "./EventProgressCard";
 import { EventWcaComparisonCard } from "./EventWcaComparisonCard";
 import { TimerInsightsPanel } from "./TimerInsightsPanel";
+import { PracticeCaseTrendCard } from "./PracticeCaseTrendCard";
 
 import type { TimerAverages } from "../lib/useTimerMetrics";
 import { EmptyState } from "@/components/ui/StudioFeedback";
@@ -249,6 +250,7 @@ export function TimerAnalyticsPanel({
               </div>
             </section>
 
+            <PracticeCaseTrendCard eventId={eventId} />
             {!isMultiBlind && <TimerInsightsPanel entries={eventEntries} />}
 
             <section className="rounded-card bg-surface mt-6">

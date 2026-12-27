@@ -18,10 +18,12 @@ export function CoachGoalCard({
   entries,
   sessions,
   now,
+  onGoalChange,
 }: {
   entries: readonly SolveHistoryEntry[];
   sessions: readonly SolveSession[];
   now: number;
+  onGoalChange?: (target: CoachGoalTarget | null, persisted: boolean) => void;
 }) {
   const { t, language } = useLanguage();
   const [goal, setGoal] = useState(readCoachGoal);
@@ -29,15 +31,19 @@ export function CoachGoalCard({
   useEffect(() => {
     const refresh = (event: StorageEvent) => {
       if (event.key !== COACH_GOAL_KEY && event.key !== null) return;
-      setGoal(readCoachGoal());
+      const next = readCoachGoal();
+      setGoal(next);
       setStorageFailed(false);
+      onGoalChange?.(next, true);
     };
     window.addEventListener("storage", refresh);
     return () => window.removeEventListener("storage", refresh);
-  }, []);
+  }, [onGoalChange]);
   const chooseGoal = (next: CoachGoalTarget | null) => {
-    setStorageFailed(!writeCoachGoal(next));
+    const persisted = writeCoachGoal(next);
+    setStorageFailed(!persisted);
     setGoal(next);
+    onGoalChange?.(next, persisted);
   };
   const progress = useMemo(() => goal === null ? null : buildCoachGoalProgress(entries, sessions, goal, now), [entries, sessions, goal, now]);
   const locale = localeOf(language);

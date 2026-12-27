@@ -52,7 +52,7 @@ export const FEATURE_FINDER_GROUPS: readonly FinderGroup[] = [
       alias(TIMER, "bam gio timer stopwatch scramble split smart cube"),
       alias(COACH, "rubik coach huan luyen thong ke ke hoach training progress"),
       alias(HISTORY, "ket qua lich su history solves replay xem lai"),
-      target("/history?view=ao5", "history.ao5Estimate.title", BarChart3, "ao5 sub-x du bao uoc tinh forecast chance probability thong ke"),
+      target("/history?view=ao5", "history.ao5Estimate.title", BarChart3, "ao5 sub-x sub20 sub15 sub10 sub-20 sub-15 sub-10 du bao tuan uoc tinh forecast weekly goal chance probability thong ke"),
       target("/history?backup", "nav.finder.backup", HISTORY.icon, "sao luu du lieu backup restore export import cstimer json csv"),
       alias(CUBES, "so khoi rubik my cubes collection"),
       alias(VIDEO, "phan tich video reconstruction replay slow motion"),

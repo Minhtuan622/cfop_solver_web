@@ -1,26 +1,34 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { buttonClass } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { PageHeader, pageContainerClass, StatTile } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { CoachCaseCard, CoachGoalCard, CoachPlan, buildCoachAnalysis, COACH_PHASE_REFERENCE, COACH_MIN_TREND_SAMPLES, COACH_MIN_PHASE_SAMPLES } from "@/features/coach";
+import { CoachCaseCard, CoachGoalCard, CoachPlan, buildCoachAnalysis, COACH_PHASE_REFERENCE, COACH_MIN_TREND_SAMPLES, COACH_MIN_PHASE_SAMPLES, type CoachCaseInsights, type CoachGoalTarget, readCoachGoal } from "@/features/coach";
+import { ACCOUNT_DATA_OWNER_CHANGED_EVENT } from "@/lib/accountData";
+import { coachTimerOwner } from "@/lib/coachTimerLink";
 import { CFOP_CLOUD_APPLIED_EVENT, CFOP_CLOUD_SYNC_EVENT } from "@/lib/cloudSyncSignal";
 import { formatSolveTime, readSolveHistory, SOLVE_HISTORY_TRIMMED_EVENT } from "@/lib/solveHistory";
 import { SOLVE_HISTORY_RESTORED_EVENT } from "@/lib/solveHistoryEvents";
 import { readStoredSessions } from "@/lib/solveSessions";
 import { formatNumber, localeOf } from "@/lib/locale";
 
-const readData = () => ({ entries: readSolveHistory(), sessions: readStoredSessions() });
+const readData = () => ({ entries: readSolveHistory(), sessions: readStoredSessions(), owner: coachTimerOwner() });
 const numberOfMs = (ms: number | null) => ms === null ? "—" : formatSolveTime(ms);
 
 /** Local, read-only coaching dashboard. Uses the same history and sync events as the timer. */
 export default function Coach() {
   const { t, language } = useLanguage();
   const [data, setData] = useState(readData);
+  const [goalSelection, setGoalSelection] = useState<{target: CoachGoalTarget | null; persisted: boolean}>(()=>({target:readCoachGoal(),persisted:true}));
+  const onGoalChange = useCallback((target: CoachGoalTarget | null, persisted: boolean) => setGoalSelection({target,persisted}), []);
+  const [caseReport, setCaseReport] = useState<{snapshot: typeof data; result: CoachCaseInsights | null} | null>(null);
+  const onInsights = useCallback((result: CoachCaseInsights | null) => {
+    setCaseReport(previous => previous?.snapshot === data && previous.result === result ? previous : {snapshot:data,result});
+  }, [data]);
   useEffect(() => {
     const refresh = () => setData(readData());
-    const events = [CFOP_CLOUD_APPLIED_EVENT, CFOP_CLOUD_SYNC_EVENT, SOLVE_HISTORY_RESTORED_EVENT, SOLVE_HISTORY_TRIMMED_EVENT, "storage", "focus"];
+    const events = [ACCOUNT_DATA_OWNER_CHANGED_EVENT, CFOP_CLOUD_APPLIED_EVENT, CFOP_CLOUD_SYNC_EVENT, SOLVE_HISTORY_RESTORED_EVENT, SOLVE_HISTORY_TRIMMED_EVENT, "storage", "focus"];
     events.forEach(event => window.addEventListener(event, refresh));
     return () => events.forEach(event => window.removeEventListener(event, refresh));
   }, []);
@@ -38,7 +46,7 @@ export default function Coach() {
       <PageHeader title={t("coach.title")} description={t("coach.subtitle")} mobileDescription className="mb-1" />
       <p className="m-0 text-center text-sm text-muted">{t("coach.scope")}</p>
       <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <CoachPlan analysis={analysis} entries={data.entries} sessions={data.sessions} now={now} />
+        <CoachPlan analysis={analysis} entries={data.entries} sessions={data.sessions} now={now} owner={data.owner} caseInsights={caseReport?.snapshot === data ? caseReport.result : null} goalSelection={goalSelection} />
         <Card padded className="flex min-w-0 flex-col gap-3">
           <h2 className="text-lg font-semibold text-ink">{t("coach.summary")}</h2>
           <div className="grid grid-cols-2 gap-3">
@@ -52,7 +60,7 @@ export default function Coach() {
       </div>
       <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-5">
-          <CoachGoalCard entries={data.entries} sessions={data.sessions} now={now} />
+          <CoachGoalCard entries={data.entries} sessions={data.sessions} now={now} onGoalChange={onGoalChange} />
           <Card padded className="flex min-w-0 flex-col gap-3">
             <h2 className="text-lg font-semibold text-ink">{t("coach.trend")}</h2>
             <div className="grid grid-cols-2 gap-3">
@@ -85,7 +93,7 @@ export default function Coach() {
           <p className="m-0 text-xs leading-relaxed text-muted">{t("coach.phaseBaseline")}</p>
         </Card>
       </div>
-      <CoachCaseCard entries={data.entries} sessions={data.sessions} now={now} />
+      <CoachCaseCard entries={data.entries} sessions={data.sessions} now={now} onInsights={onInsights} />
       <p className="m-0 text-center text-xs leading-relaxed text-muted">{t("coach.privacy")}</p>
     </div>
   );

@@ -1,5 +1,5 @@
 import { formatSeconds } from "@/lib/formatShortSolveTime";
-import { formatDate, localeOf } from "@/lib/locale";
+import { formatDate, formatNumber, localeOf } from "@/lib/locale";
 import { useMemo, useState } from "react";
 import {
   Bar,
@@ -15,12 +15,16 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { formatSolveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { WeakCasesCard } from "./WeakCasesCard";
 import {
+  consistencyComparison,
+  CONSISTENCY_MIN_SAMPLE,
+  CONSISTENCY_WINDOW,
   dailyHeatmap,
   monthComparison,
   subXStreak,
   suggestSubXThresholds,
   timeDistribution,
   weekComparison,
+  type ConsistencyWindow,
   type HeatmapDay,
   type PeriodComparison,
 } from "../lib/timerInsights";
@@ -86,12 +90,63 @@ function PeriodRow({
   );
 }
 
+function ConsistencyStats({ summary, label }: { summary: ConsistencyWindow; label: string }) {
+  const { language, t } = useLanguage();
+  const locale = localeOf(language);
+  const time = (ms: number) => {
+    // Keep sub-centisecond nonzero spread distinct from an actual zero spread.
+    if (ms > 0 && ms < 10) return `<${formatNumber(0.01, locale)}s`;
+    return `${formatNumber(ms / 1000, locale, { maximumFractionDigits: 2 })}s`;
+  };
+  return (
+    <div className="min-w-0 rounded-panel bg-surface-2 p-3">
+      <h4 className="m-0 text-sm font-semibold text-ink">{label}</h4>
+      <p className="m-0 mt-1 text-xs text-muted">
+        {t("timer.insights.consistencySample", { valid: summary.validCount, total: summary.attemptCount })}
+      </p>
+      <dl className="m-0 mt-3 flex flex-col gap-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+          <dt className="text-xs text-muted">{t("timer.insights.consistencyMedian")}</dt>
+          <dd className="m-0 break-all text-sm font-semibold tabular-nums text-ink">{summary.medianMs === null ? "—" : time(summary.medianMs)}</dd>
+        </div>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+          <dt className="text-xs text-muted">{t("timer.insights.consistencyIqr")}</dt>
+          <dd className="m-0 break-all text-sm font-semibold tabular-nums text-ink">{summary.iqrMs === null ? "—" : time(summary.iqrMs)}</dd>
+        </div>
+        {summary.q1Ms !== null && summary.q3Ms !== null ? (
+          <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+            <dt className="text-xs text-muted">Q1 – Q3</dt>
+            <dd className="m-0 break-words text-sm font-semibold tabular-nums text-ink">{time(summary.q1Ms)} – {time(summary.q3Ms)}</dd>
+          </div>
+        ) : null}
+        <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+          <dt className="text-xs text-muted">{t("timer.insights.consistencyDnf")}</dt>
+          <dd className="m-0 text-sm font-semibold tabular-nums text-ink">
+            {summary.dnfRate === null
+              ? t("timer.insights.consistencyDnfCount", { count: summary.dnfCount, total: summary.attemptCount })
+              : t("timer.insights.consistencyDnfRate", { count: summary.dnfCount, total: summary.attemptCount, percent: Math.round(summary.dnfRate * 100) })}
+          </dd>
+        </div>
+      </dl>
+      {summary.validCount < CONSISTENCY_MIN_SAMPLE ? (
+        <p className="m-0 mt-3 text-xs text-muted">{t("timer.insights.consistencyNeedValid", { count: CONSISTENCY_MIN_SAMPLE })}</p>
+      ) : null}
+      {summary.dnfRate === null ? (
+        <p className="m-0 mt-2 text-xs text-muted">{t("timer.insights.consistencyNeedAttempts", { count: CONSISTENCY_MIN_SAMPLE })}</p>
+      ) : null}
+    </div>
+  );
+}
+
 export function TimerInsightsPanel({
   entries,
 }: {
   entries: SolveHistoryEntry[];
 }) {
   const { language, t } = useLanguage();
+  // FMC is measured in moves, MBLD in points. Do not label either as time consistency.
+  const timed = !entries.some(entry => entry.eventId === "333fm" || entry.eventId === "333mbf" || entry.fmc || entry.multiBlind);
+  const consistency = useMemo(() => timed ? consistencyComparison(entries) : null, [entries, timed]);
   const bins = useMemo(() => timeDistribution(entries), [entries]);
   const heatmap = useMemo(
     () => dailyHeatmap(entries, HEATMAP_DAYS),
@@ -121,6 +176,19 @@ export function TimerInsightsPanel({
 
   return (
     <div className="flex flex-col gap-6">
+      {consistency ? (
+        <section aria-label={t("timer.insights.consistency")} className="min-w-0 rounded-card bg-surface p-5 sm:p-6">
+          <h3 className="m-0 text-sm font-semibold tracking-tight">{t("timer.insights.consistency")}</h3>
+          <p className="m-0 mt-1 text-sm text-muted">{t("timer.insights.consistencyHint", { count: CONSISTENCY_WINDOW })}</p>
+          <div className="mt-3 flex flex-col gap-2">
+            <ConsistencyStats summary={consistency.current} label={t("timer.insights.consistencyRecent", { count: consistency.current.attemptCount })} />
+            {consistency.previous ? (
+              <ConsistencyStats summary={consistency.previous} label={t("timer.insights.consistencyPrevious", { count: CONSISTENCY_WINDOW })} />
+            ) : <p className="m-0 text-xs text-muted">{t("timer.insights.consistencyNoBaseline", { count: CONSISTENCY_WINDOW * 2 })}</p>}
+          </div>
+          <p className="m-0 mt-3 text-xs leading-relaxed text-muted">{t("timer.insights.consistencyRule")}</p>
+        </section>
+      ) : null}
       <WeakCasesCard entries={entries} />
       <section className="rounded-card bg-surface p-5 sm:p-6">
         <h3 className="text-sm font-semibold tracking-tight">

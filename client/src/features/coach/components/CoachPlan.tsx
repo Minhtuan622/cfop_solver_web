@@ -5,6 +5,11 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { formatNumber, localeOf } from "@/lib/locale";
 import type { SolveHistoryEntry } from "@/lib/solveHistory";
 import type { SolveSession } from "@/lib/solveSessions";
+import { CoachWeeklyPlan } from "./CoachWeeklyPlan";
+import type { CoachGoalTarget } from "../lib/coachGoals";
+import type { CoachCaseInsights } from "../lib/coachCaseInsights";
+import { CoachCrossPractice } from "./CoachCrossPractice";
+import { crossPracticeKey } from "../lib/coachCrossPractice";
 import { CoachDrillCycleCard } from "./CoachDrillCycle";
 import { coachDrillStorageKey } from "../lib/coachDrillPreference";
 import { COACH_PHASE_REFERENCE, type CoachAnalysis } from "../lib/coachAnalysis";
@@ -19,7 +24,7 @@ const resources = {
   consistency: { href: "/timer", label: "coach.openTimer" },
 } as const;
 
-export function CoachPlan({ analysis, entries, sessions, now }: { analysis: CoachAnalysis; entries: readonly SolveHistoryEntry[]; sessions: readonly SolveSession[]; now: number }) {
+export function CoachPlan({ analysis, entries, sessions, now, owner, caseInsights, goalSelection }: { analysis: CoachAnalysis; entries: readonly SolveHistoryEntry[]; sessions: readonly SolveSession[]; now: number; owner: string; caseInsights: CoachCaseInsights | null; goalSelection: { target: CoachGoalTarget | null; persisted: boolean } }) {
   const { t, language } = useLanguage();
   const { recommendation, focusPhase, phases } = analysis;
   const focus = focusPhase ? phases.find(phase => phase.phase === focusPhase) : undefined;
@@ -33,6 +38,7 @@ export function CoachPlan({ analysis, entries, sessions, now }: { analysis: Coac
     : t("coach.why.consistency");
   const resource = resources[recommendation];
   const storageKey = coachDrillStorageKey();
+  const crossKey = crossPracticeKey();
   return (
     <Card padded className="flex min-w-0 flex-col gap-4 bg-surface">
       <div>
@@ -40,11 +46,13 @@ export function CoachPlan({ analysis, entries, sessions, now }: { analysis: Coac
         <h3 className="font-display text-2xl font-bold text-ink">{t(`coach.focus.${recommendation}`)}</h3>
         <p className="mt-2 text-sm leading-relaxed text-muted">{why}</p>
       </div>
+      <CoachWeeklyPlan analysis={analysis} entries={entries} sessions={sessions} owner={owner} drillKey={storageKey} crossKey={crossKey} caseInsights={caseInsights} goalSelection={goalSelection} />
       <ol className="list-decimal space-y-3 pl-5 text-sm leading-relaxed text-ink">
         <li>{t(`coach.drill.${recommendation}.1`)}</li>
         <li>{t(`coach.drill.${recommendation}.2`)}</li>
       </ol>
       <CoachDrillCycleCard key={storageKey} recommendation={recommendation} entries={entries} sessions={sessions} now={now} storageKey={storageKey} />
+      <CoachCrossPractice key={crossKey} storageKey={crossKey} historyEntries={entries} sessions={sessions} />
       <div className="flex flex-wrap gap-2">
         <Link href={resource.href} className={buttonClass("primary")}>{t(resource.label)}</Link>
         {resource.href !== "/timer" ? <Link href="/timer" className={buttonClass("soft")}>{t("coach.openTimer")}</Link> : null}

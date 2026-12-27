@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { CoachF2LInsightsView } from "./CoachF2LInsights";
 import { Link } from "wouter";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -24,10 +25,11 @@ type AnalysisState =
 
 const actionClass = "!min-h-[48px] !transform-none !transition-none";
 
-export function CoachCaseCard({ entries, sessions, now }: {
+export function CoachCaseCard({ entries, sessions, now, onInsights }: {
   entries: readonly SolveHistoryEntry[];
   sessions: readonly SolveSession[];
   now: number;
+  onInsights?: (result: CoachCaseInsights | null) => void;
 }) {
   const { t, language } = useLanguage();
   const candidates = useMemo(() => coachCaseCandidates(entries, sessions, now), [entries, sessions, now]);
@@ -40,6 +42,7 @@ export function CoachCaseCard({ entries, sessions, now }: {
       analyzeCoachCaseCandidates(candidates, {
         oll: CFOP_CATALOG.filter(item => item.family === "oll"),
         pll: CFOP_CATALOG.filter(item => item.family === "pll"),
+        f2l: CFOP_CATALOG.filter(item => item.family === "f2l"),
       }, () => cancelled)
     ).then(result => {
       if (!cancelled && result) setState({ snapshot: candidates, status: "ready", result });
@@ -52,6 +55,9 @@ export function CoachCaseCard({ entries, sessions, now }: {
   // The old owner's/old history's result must not flash while a new snapshot
   // is waiting for its own asynchronous analysis.
   const current = state?.snapshot === candidates ? state : null;
+  useEffect(() => {
+    onInsights?.(current?.status === "ready" ? current.result : null);
+  }, [current, onInsights]);
   const locale = localeOf(language);
   const count = (value: number) => formatNumber(value, locale);
   const retryAnalysis = () => { setState(null); setRetry(value => value + 1); };
@@ -107,6 +113,7 @@ export function CoachCaseCard({ entries, sessions, now }: {
         </>
       )}
       <p className="m-0 text-xs leading-relaxed text-muted">{t("coach.case.scope", { count: count(COACH_CASE_WINDOW) })}</p>
+      <CoachF2LInsightsView result={current?.status === "ready" ? current.result.f2l : undefined} />
     </Card>
   );
 }

@@ -1,6 +1,12 @@
 import { readStoredValue, removeStoredValue, writeStoredValue } from "./browserStorage";
 
 export const ACCOUNT_OWNER_KEY = "cfop-account-owner-v1";
+/** Same-tab consumers must refresh immediately on a real owner change.
+ * Storage events only notify other tabs; this is not a cloud sync event. */
+export const ACCOUNT_DATA_OWNER_CHANGED_EVENT = "cfop-account-data-owner-changed";
+const signalOwnerChanged = () => {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(ACCOUNT_DATA_OWNER_CHANGED_EVENT));
+};
 const HISTORY_KEY = "cfop-solve-history-v1";
 
 const STUDIES = ["4x4parity", "5x5l2e", "bld", "cfop", "fto-2-look-l3t", "fto-l3t", "last-layer", "pyraminx", "roux", "skewb", "sq1", "twobytwo"];
@@ -26,6 +32,14 @@ export const ACCOUNT_DATA_KEYS = [
 
 /** Khoá có đuôi theo từng lane luyện. */
 const KEY_PREFIXES = ["cfop-focus-set:", "cfop-active-cube-"];
+
+// Owner-scoped coaching data stays local and is never moved or uploaded.
+// It still counts as sensitive data if the first account claim cannot be saved.
+const GUEST_OWNER_SCOPED_KEYS = [
+  "cfop-coach-drill-v1:guest",
+  "cfop-coach-cross-v1:guest",
+  "cfop-coach-cross-cycle-v1:guest",
+];
 
 const stashKey = (accountId: number, key: string) => `cfop-stash:${accountId}:${key}`;
 
@@ -120,8 +134,9 @@ export function adoptAccountData(accountId: number): "kept" | "switched" | "bloc
       claimed = writeStoredValue(ACCOUNT_OWNER_KEY, String(accountId));
     }
     // Máy chưa có dữ liệu cá nhân nào thì không có gì để che: không chặn (và vẫn chưa đồng bộ).
-    const hasData = ACCOUNT_DATA_KEYS.some(key => readStoredValue(key) !== null);
+    const hasData = [...ACCOUNT_DATA_KEYS, ...GUEST_OWNER_SCOPED_KEYS].some(key => readStoredValue(key) !== null);
     setBlocked(!claimed && hasData);
+    if (claimed) signalOwnerChanged();
     return claimed || !hasData ? "kept" : "blocked";
   }
   let moved = swapOwner(owner, accountId);
@@ -130,5 +145,6 @@ export function adoptAccountData(accountId: number): "kept" | "switched" | "bloc
     moved = swapOwner(owner, accountId);
   }
   setBlocked(!moved);
+  if (moved) signalOwnerChanged();
   return moved ? "switched" : "blocked";
 }
