@@ -1387,3 +1387,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Xoay khối (x, y, z), nước rộng và lát giữa trong lời giải không còn làm mất nhận diện.
 - Lượt smart cube: xem lại, chia sẻ và sửa lượt dùng đúng thế cầm trắng ở trên, xanh lá ở trước.
 - Ô dán nhanh lời giải nhận phím Enter; nút "Add" đổi thành "Thêm".
+
+## Đề cử Pyraminx của năm (27/12)
+
+- Cubing Awards 2026 có ba đề cử cho Pyraminx của năm: MoYu WeiLong, QiYi M Pro, DaYan V3.
+- Luật của hạng này đổi thành "Pyraminx đáng dùng nhất trong năm" vì 2026 gần như không có mẫu đua mới ra.

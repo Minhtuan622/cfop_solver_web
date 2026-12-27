@@ -107,7 +107,7 @@ export const awardsWords: Dictionary = {
   "awards.cube2x2": ["2x2 của năm", "2x2 of the year"],
   "awards.cube2x2.rule": ["2x2 hay nhất ra trong năm", "Best 2x2 released this year"],
   "awards.cubePyraminx": ["Pyraminx của năm", "Pyraminx of the year"],
-  "awards.cubePyraminx.rule": ["Pyraminx hay nhất ra trong năm", "Best pyraminx released this year"],
+  "awards.cubePyraminx.rule": ["Pyraminx đáng dùng nhất trong năm", "Best pyraminx to use this year"],
 
   "awards.vote.notOpen": [
     "Bầu chọn mở từ 1/1 tới 15/1, mỗi hạng mục một phiếu, số phiếu giữ kín. Muốn bầu cần liên kết Google, Facebook, WCA hoặc chơi Thử thách ngày từ 3 ngày.",
