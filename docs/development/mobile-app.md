@@ -115,7 +115,7 @@ SHA-1 của keystore này dùng cho Application restrictions của Android API k
 
 ## Icon và splash
 
-Icon (Android: mipmap + adaptive icon nền `#5B5BD6`; iOS: `AppIcon-512@2x.png` 1024px không alpha) và splash (nền `#F8F7F3`, logo giữa) được vẽ lại từ `client/public/icon.svg`. Muốn đổi, thay các file trong `android/app/src/main/res` và `ios/App/App/Assets.xcassets`.
+Icon (Android: mipmap + adaptive icon nền `#F4EFE5`; iOS: `AppIcon-512@2x.png` 1024px không alpha) và splash (nền `#F8F7F3`, logo giữa) được vẽ lại từ `client/public/icon.svg`. Muốn đổi, thay các file trong `android/app/src/main/res` và `ios/App/App/Assets.xcassets`.
 
 ## Khác biệt của app so với web
 
