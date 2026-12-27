@@ -73,14 +73,60 @@ describe("deliverNotification", () => {
   });
 
   it("rechecks current member and RSVP before push, including removal after storage", async () => {
-    mocked.groupEventNotificationRecipients.mockResolvedValueOnce(new Set([3, 5])).mockResolvedValueOnce(new Set([5]));
+    mocked.groupEventNotificationRecipients.mockResolvedValueOnce(new Set([3, 5])).mockResolvedValueOnce(new Set());
     mocked.listAccountAlertSubscriptions.mockResolvedValue([device(3), device(5)] as never);
     const send = vi.fn<DevicePushSender>().mockResolvedValue(undefined);
     const result = await deliverNotification({ kind: "event_reminder", actorId: 9, recipients: [3, 5], refId: 40, snippet: "Private location" }, send, MIDDAY);
-    expect(mocked.groupEventNotificationRecipients).toHaveBeenCalledTimes(2);
+    expect(mocked.groupEventNotificationRecipients).toHaveBeenCalledTimes(3);
+    expect(mocked.groupEventNotificationRecipients).toHaveBeenNthCalledWith(1, 40, [3, 5], true);
+    expect(mocked.groupEventNotificationRecipients).toHaveBeenNthCalledWith(2, 40, [3], true);
+    expect(mocked.groupEventNotificationRecipients).toHaveBeenNthCalledWith(3, 40, [5], true);
     expect(result.pushed).toBe(1);
     expect(send).toHaveBeenCalledTimes(1);
     expect(send).toHaveBeenCalledWith(expect.objectContaining({ accountId: 5 }), expect.anything());
+  });
+
+  it.each([
+    { kind: "event_reminder" as const, devices: [device(3), device(5), device(7)], revoked: [5], expected: [30, 70] },
+    { kind: "event_update" as const, devices: [device(3), device(3, { id: 31 }), device(5)], revoked: [3], expected: [30, 50] },
+    { kind: "group_event" as const, devices: [device(3), device(5), device(7)], revoked: [3, 5, 7], expected: [30] },
+  ])("rechecks $kind after an earlier device send awaits", async ({ kind, devices, revoked, expected }) => {
+    const live = new Set([3, 5, 7]);
+    mocked.groupEventNotificationRecipients.mockImplementation(async (_id, ids) => new Set(ids.filter(id => live.has(id))));
+    mocked.listAccountAlertSubscriptions.mockResolvedValue(devices as never);
+    const sent: number[] = [];
+    const send = vi.fn<DevicePushSender>(async d => {
+      sent.push(d.id);
+      if (sent.length === 1) {
+        await Promise.resolve();
+        for (const id of revoked) live.delete(id);
+      }
+    });
+    const result = await deliverNotification({ kind, actorId: 9, recipients: [3, 5, 7], refId: 40, snippet: "Synthetic" }, send, MIDDAY);
+    expect(sent).toEqual(expected);
+    expect(result.pushed).toBe(expected.length);
+  });
+
+  it("fails closed when fresh event audience cannot be checked", async () => {
+    let unavailable = false;
+    mocked.groupEventNotificationRecipients.mockImplementation(async (_id, ids) => {
+      if (unavailable) throw new Error("synthetic DB outage");
+      return new Set(ids);
+    });
+    mocked.listAccountAlertSubscriptions.mockResolvedValue([device(3), device(5)] as never);
+    const sent: number[] = [];
+    const send = vi.fn<DevicePushSender>(async d => { sent.push(d.id); unavailable = true; });
+    await expect(deliverNotification({ kind: "event_update", actorId: 9, recipients: [3, 5], refId: 40 }, send, MIDDAY)).rejects.toThrow("synthetic DB outage");
+    expect(sent).toEqual([30]);
+  });
+
+  it("does not recheck event audience for devices suppressed by quiet hours", async () => {
+    const quiet = JSON.stringify({ quiet: { enabled: true, startHour: 0, endHour: 23 } });
+    mocked.listAccountAlertSubscriptions.mockResolvedValue([device(5, { prefs: quiet, tzOffsetMinutes: 0 })] as never);
+    const send = vi.fn<DevicePushSender>(async () => undefined);
+    await deliverNotification({ kind: "event_reminder", actorId: 9, recipients: [5], refId: 40 }, send, Date.UTC(2026, 11, 17, 12));
+    expect(send).not.toHaveBeenCalled();
+    expect(mocked.groupEventNotificationRecipients).toHaveBeenCalledTimes(1);
   });
 
   it("does not store or push deleted-event or nonmember notifications", async () => {
@@ -120,6 +166,7 @@ describe("deliverNotification", () => {
     const result = await deliverNotification({ kind: "comment", actorId: 9, recipients: [5, 6, 7], refId: 1, snippet: "  Sub   10 " }, send, MIDDAY);
     expect(mocked.listAccountAlertSubscriptions).toHaveBeenCalledWith([6, 7]);
     expect(result).toEqual({ stored: [5, 6, 7], pushed: 2 });
+    expect(mocked.groupEventNotificationRecipients).not.toHaveBeenCalled();
     expect(send).toHaveBeenCalledWith(
       expect.objectContaining({ endpoint: "https://push.example/6", locale: "vi" }),
       { title: "Lan đã bình luận về bài viết của bạn.", body: "Sub 10", url: "/community/u/6", tag: "community-comment:1" }

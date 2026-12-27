@@ -92,7 +92,8 @@ async function pushTo(accountIds: readonly number[], event: NotifyEvent, snippet
   if (devices.length === 0) return 0;
   const actor = await findSocialAccount(event.actorId);
   if (!actor) return 0;
-  const allowed = new Set(await liveEventRecipients(event, accountIds));
+  const allowed = new Set(accountIds);
+  const isEvent = event.kind === "group_event" || event.kind === "event_update" || event.kind === "event_reminder";
   let pushed = 0;
   for (const device of devices) {
     if (device.accountId === null || !allowed.has(device.accountId)) continue;
@@ -108,6 +109,10 @@ async function pushTo(accountIds: readonly number[], event: NotifyEvent, snippet
     };
     const text = notificationPushText(item, locale);
     const message: PushMessage = { ...text, url: notificationHref(item, device.accountId), tag: `community-${notificationGroupKey(event.kind, event.actorId, event.refId ?? null)}` };
+    // An earlier awaited send can outlive the recipient’s event access.
+    // Recheck only a device we are about to dispatch; never reuse an allowed
+    // result after another awaited send. A DB error aborts this push page.
+    if (isEvent && !(await liveEventRecipients(event, [device.accountId])).length) continue;
     try {
       await send({ ...device, locale }, message);
       pushed += 1;
