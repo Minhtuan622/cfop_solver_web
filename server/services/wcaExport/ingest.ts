@@ -246,7 +246,7 @@ export class ExportIngest {
     for (const needed of ["persons", "ranks_single", "ranks_average", "results", "competitions"])
       if (!this.filesSeen.has(needed)) throw new Error(`WCA export is missing ${needed}.tsv`);
     const snapshots = new Map<string, unknown>();
-    const meta: ExportMeta = { exportDate, formatVersion, ingestedAt: now, scrambles: true, countryRanks: true, continentRanks: true, awards: AWARDS_VERSION };
+    const meta: ExportMeta = { exportDate, formatVersion, ingestedAt: now, scrambles: true, countryRanks: true, continentRanks: true, awards: AWARDS_VERSION, packed: true };
     snapshots.set(exportKeys.meta, meta);
 
     for (const type of ["single", "average"] as const) {

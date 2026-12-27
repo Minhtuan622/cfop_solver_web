@@ -68,6 +68,10 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 16 (#379, 22/12)
 - Nhãn PB và PB ao5 trong danh sách lượt giải ở Kết quả và Bấm giờ.
 
+## Đợt chạy vừa gói Free (27/12, #623)
+- Web và cơ sở dữ liệu tốn ít RAM và ổ đĩa hơn: việc nhập bản export WCA chuyển sang GitHub Actions, dữ liệu xếp hạng và lịch sử đồng bộ được lưu nén.
+- Xếp hạng và giải năm từ WCA vẫn tự cập nhật trên gói Free (trước đó sẽ đứng yên).
+
 ## Đợt 17 (#380, 22/12)
 - Hồ sơ: số lượt giải trên tài khoản và trên máy này.
 

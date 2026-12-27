@@ -1,3 +1,4 @@
+import { unpackJson } from "./packed";
 import { and, desc, eq, gt, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import {
   cfopAccountCloudStates,
@@ -48,7 +49,7 @@ export async function replaceStoredBests(accountId: number, bests: StoredBests, 
 export async function accountsWithStaleBests(accountIds: readonly number[], limit: number) {
   if (accountIds.length === 0) return [];
   const db = await requireDb();
-  return db.select({ accountId: cfopAccountCloudStates.accountId, revision: cfopAccountCloudStates.version, payload: cfopAccountCloudStates.payload })
+  const rows = await db.select({ accountId: cfopAccountCloudStates.accountId, revision: cfopAccountCloudStates.version, payload: cfopAccountCloudStates.payload })
     .from(cfopAccountCloudStates)
     .leftJoin(cfopPersonalBestSyncs, eq(cfopPersonalBestSyncs.accountId, cfopAccountCloudStates.accountId))
     .where(and(
@@ -56,6 +57,7 @@ export async function accountsWithStaleBests(accountIds: readonly number[], limi
       or(isNull(cfopPersonalBestSyncs.revision), ne(cfopPersonalBestSyncs.revision, cfopAccountCloudStates.version)),
     ))
     .limit(limit);
+  return Promise.all(rows.map(async row => ({ ...row, payload: await unpackJson(row.payload) })));
 }
 
 /** Kỷ lục một nội dung của những người trong danh sách; người ẩn hoạt động ("nobody") không hiện, trừ chính mình. */
