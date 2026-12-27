@@ -1,0 +1,53 @@
+import { expect, test } from "@playwright/test";
+
+test.use({ viewport: { width: 320, height: 700 }, hasTouch: true, isMobile: true });
+
+test("compare two real WASM CFOP solutions, keep the original and switch only on demand", async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.addInitScript(() => {
+    localStorage.setItem("cfop-language", "vi");
+    localStorage.setItem("cfop-app-solver-settings-v1", JSON.stringify({
+      crossColor: "D", opening: "cross", lastLayer: "auto", openingDepth: 8, directNodeBudget: 5000,
+    }));
+  });
+  const sample = "R U R' U' L2 D F2 U R2 B' L F'";
+  await page.goto("/learn/solve?" + new URLSearchParams({ k: "cfop", s: sample }));
+  const moves = page.getByTestId("follow-moves");
+  await expect(moves).toBeVisible({ timeout: 120_000 });
+  // Compare the semantic token list, not rendered whitespace/line wrapping.
+  const moveTokens = async () => (await moves.getByRole("button").allTextContents()).map(token => token.trim());
+  const initialMoves = await moveTokens();
+  const next = page.getByRole("region", { name: "Làm theo" }).getByRole("button", { name: "Tiếp", exact: true });
+  await next.tap();
+  await expect(moves.locator('[aria-current="step"]')).toHaveCount(1);
+  const originalStep = await moves.locator('[aria-current="step"]').innerText();
+
+  const compare = page.getByRole("region", { name: "So sánh lời giải CFOP" });
+  const find = compare.getByRole("button", { name: "Tìm thêm: XCROSS" });
+  await expect(find).toBeVisible();
+  expect((await find.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await find.tap();
+  const followAlternative = compare.getByRole("button", { name: "Làm theo: Phương án khác" });
+  await expect(followAlternative).toBeVisible({ timeout: 60_000 });
+  await expect(compare.getByText("Yêu cầu XCROSS · đạt XCROSS")).toBeVisible();
+  expect((await followAlternative.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await expect(moves.locator('[aria-current="step"]')).toHaveText(originalStep);
+  expect(await moveTokens()).toEqual(initialMoves);
+
+  await followAlternative.tap();
+  await expect(followAlternative).toHaveAttribute("aria-pressed", "true");
+  await expect(compare.getByRole("button", { name: "Làm theo: Phương án gốc" })).toHaveAttribute("aria-pressed", "false");
+  await expect(moves.locator('[aria-current="step"]')).toHaveCount(0);
+  expect(await moveTokens()).not.toEqual(initialMoves);
+  for (const viewport of [{ width: 320, height: 700 }, { width: 844, height: 390 }, { width: 820, height: 1180 }, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(viewport);
+    await expect(async () => {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+      expect((await compare.boundingBox())!.width).toBeGreaterThan(0);
+    }).toPass({ timeout: 10_000 });
+  }
+  await compare.getByRole("button", { name: "Làm theo: Phương án gốc" }).tap();
+  await expect(compare.getByRole("button", { name: "Làm theo: Phương án gốc" })).toHaveAttribute("aria-pressed", "true");
+  expect(await moveTokens()).toEqual(initialMoves);
+  await expect(moves.locator('[aria-current="step"]')).toHaveCount(0);
+});

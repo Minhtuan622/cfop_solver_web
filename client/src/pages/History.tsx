@@ -1,4 +1,4 @@
-import { useSearch } from "wouter";
+import { Link, useSearch } from "wouter";
 import { ErrorNote } from "@/components/ui/ErrorNote";
 import { toastWithUndo } from "@/lib/toastWithUndo";
 import { FilePicker } from "@/components/common/FilePicker";
@@ -38,7 +38,8 @@ import { useCloudStateVersion } from "@/lib/useCloudStateVersion";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { downloadFile as saveFile } from "@/lib/browserDownload";
 import { useCallback, useEffect, useMemo, useRef, useState, type UIEvent } from "react";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClass } from "@/components/ui/Button";
+import { NextAo5EstimateView } from "@/features/history/components/NextAo5EstimateView";
 import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 import {
   ConfirmDeleteDialog,
@@ -96,6 +97,12 @@ const HISTORY_DESK_DEFAULT: readonly DeskColumn[] = [
 ];
 
 export default function History() {
+  const params = new URLSearchParams(useSearch());
+  if (params.get("view") === "ao5" && !params.has("backup") && !params.has("shared")) return <NextAo5EstimateView />;
+  return <HistoryDashboard />;
+}
+
+function HistoryDashboard() {
   const { language, t } = useLanguage();
   const numberLocale = localeOf(language);
   const [entries, setEntries] = useState<SolveHistoryEntry[]>(() =>
@@ -786,7 +793,7 @@ export default function History() {
 
   return (
     <div className={pageContainerClass("wide", desk ? "flex h-full flex-col" : undefined)}>
-      <PageHeader quiet className={desk ? "mt-0 shrink-0" : "mt-6"} title={t("history.title")} description={t("history.lead")} />
+      <PageHeader quiet className={desk ? "mt-0 shrink-0" : "mt-6"} title={t("history.title")} description={t("history.lead")} actions={<Link href="/history?view=ao5" className={`${buttonClass("soft")} min-h-11`}>{t("history.ao5Estimate.title")}</Link>} />
       <FilePicker ref={fileRef} accept="application/json,.json" label={t("history.importJson")} onFile={onImport} />
       <FilePicker ref={cstimerFileRef} accept="application/json,.json,.txt,text/plain" label={t("history.importCstimer")} onFile={onImportCstimer} />
       {importError ? (

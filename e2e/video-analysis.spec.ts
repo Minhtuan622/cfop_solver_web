@@ -41,6 +41,39 @@ test("kết quả hiện thời gian, số nước, rồi lưu vào lịch sử 
   await expect(page.getByRole("dialog")).toBeVisible();
 });
 
+test("chỉ số ETM/STM theo ký hiệu, TPS và khoảng trống cần xác nhận lại sau khi sửa", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/video");
+  await importSession(page, {
+    ...solvedSession,
+    endMs: 2000,
+    moves: [
+      { move: "U'", startMs: 100, endMs: 200, confidence: 0.3 },
+      { move: "R'", startMs: 700, endMs: 800, confidence: 1 },
+      { move: "x", startMs: 900, endMs: 1000, confidence: 1 },
+      { move: "y2", startMs: 1400, endMs: 1500, confidence: 1 },
+    ],
+  });
+  const metrics = page.getByTestId("video-metrics");
+  const rate = page.getByTestId("video-metrics-rate");
+  await expect(metrics.getByText("ETM (gồm xoay khối)").locator("..")).toContainText("4");
+  await expect(metrics.getByText("STM (xoay lớp)").locator("..")).toContainText("2");
+  await expect(rate).toContainText("—");
+  await expect(page.getByTestId("video-metrics-gaps")).toHaveCount(0);
+  await metrics.getByRole("button", { name: "Tôi đã đối chiếu các nước và mốc với video gốc" }).click();
+  await expect(rate).toContainText("1,00");
+  await expect(page.getByTestId("video-metrics-gaps")).toContainText("2 khoảng trống theo mốc");
+  await page.getByTestId("video-metrics-gaps").getByRole("button", { name: /Sau nước 1/ }).click();
+  await expect(page.getByTestId("video-move-list").getByRole("button").first()).toHaveAttribute("aria-current", "step");
+  await page.getByRole("button", { name: "Tùy chọn", exact: true }).click();
+  await page.getByRole("button", { name: "Sửa từng nước" }).click();
+  await page.getByTestId("video-editor").getByRole("button", { name: /Xóa nước 4/ }).click();
+  await expect(rate).toContainText("—");
+  await expect(page.getByTestId("video-metrics-gaps")).toHaveCount(0);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("cfop-solve-history-v1") ?? "[]").length)).toBe(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+});
+
 test("không cho lưu khi lời giải chưa ra khối đã giải", async ({ page }) => {
   await page.goto("/video");
   await importSession(page, { ...solvedSession, moves: [solvedSession.moves[0]] });

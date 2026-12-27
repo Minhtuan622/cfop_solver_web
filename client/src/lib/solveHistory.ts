@@ -13,6 +13,7 @@ import { formatMultiBlindTime, multiBlindResult, type MultiBlindAttempt } from "
 import { normalizeTimerEventId, type TimerEventId } from "./timerEvents";
 import { readSolverSettings } from "./appSettings";
 import { orientForCross, scrambledState } from "./scrambleOrientation";
+import { parseFastMoves } from "./fastCube";
 import { translate } from "./i18n";
 
 export const SPLIT_PHASES = ["Cross", "F2L", "OLL", "PLL"] as const;
@@ -211,7 +212,22 @@ function normalize(item: Imported): SolveHistoryEntry {
     return fallbackEntry();
   }
 }
-const edit = (entry: SolveHistoryEntry, patch: Partial<SolveHistoryEntry>) => normalize({ ...entry, ...patch, updatedAt: Date.now() });
+// A Smart Cube's move timestamps and automatically derived phase marks belong
+// to its actual recorded scramble/sequence, not to an edited solution that
+// happens to have the same move count and solve the cube. Formatting-only
+// changes and independent manual splits must not lose evidence.
+const normalizedTraceMoves = (value: string) => parseFastMoves(value).join(" ");
+function edit(entry: SolveHistoryEntry, patch: Partial<SolveHistoryEntry>) {
+  if (entry.source === "smartcube") {
+    const solutionChanged = patch.solution !== undefined &&
+      normalizedTraceMoves(patch.solution) !== normalizedTraceMoves(entry.solution);
+    const normalizeInput = entry.inputKind === "scramble" ? normalizedTraceMoves : (value: string) => value.trim();
+    const inputChanged = patch.input !== undefined && normalizeInput(patch.input) !== normalizeInput(entry.input);
+    if (patch.solution !== undefined) patch = { ...patch, solution: normalizedTraceMoves(patch.solution) };
+    if (solutionChanged || inputChanged) patch = { ...patch, moveTimes: undefined, phaseSplits: [] };
+  }
+  return normalize({ ...entry, ...patch, updatedAt: Date.now() });
+}
 
 /** Bản đã đọc gần nhất, để mỗi lần đọc không phải kiểm tra lại cả nghìn lượt khi dữ liệu chưa đổi. */
 let cache: { raw: string; entries: SolveHistoryEntry[] } | null = null;

@@ -2,6 +2,8 @@ import { publicOrigin } from "@/lib/nativeApp";
 import { copyText } from "@/lib/copyText";
 import { readStateDraft, writeStateDraft } from "@/features/solver/lib/stateDraft";
 import { stateMessage } from "@/features/solver/lib/stateMessage";
+import { SolutionComparison } from "@/features/solver/components/SolutionComparison";
+import { alternativeOpening, isReplayableSolution } from "@/features/solver/lib/solutionComparison";
 import { ViewPicker, viewGroup } from "@/components/common/ViewPicker";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Spinner } from "@/components/ui/Spinner";
@@ -93,8 +95,25 @@ import {
   warmSolverInBrowser,
   type BldResult,
   type CrossColor,
+  type LastLayerMode,
+  type XCrossOptions,
   type SolverResult,
 } from "@/lib/solverRuntime";
+
+type ComparisonRun = {
+  original: SolverResult;
+  alternative: SolverResult | null;
+  error: string;
+  mode: SolverInputMode;
+  value: string;
+  initialState: string;
+  crossColor: CrossColor;
+  lastLayer: LastLayerMode;
+  openingDepth: number;
+  openingFindResult: boolean;
+  directNodeBudget: number;
+  slots: XCrossOptions;
+};
 
 export default function Home() {
   const { language, t } = useLanguage();
@@ -152,6 +171,7 @@ export default function Home() {
     if (mode === "state" && !shared) writeStateDraft(value);
   }, [mode, value, shared]);
   const [result, setResult] = useState<SolverResult | null>(null);
+  const [comparison, setComparison] = useState<ComparisonRun | null>(null);
   const puzzleMoves = useMemo(
     () => (puzzleResult?.solution ? puzzleResult.solution.split(" ") : []),
     [puzzleResult]
@@ -196,7 +216,7 @@ export default function Home() {
     resetToStart,
   } = useSolverPlayback(playbackSource);
   const { begin, stop, loading, slow } = useSolveRun(
-    [puzzleKind, mode, methodId, value],
+    [puzzleKind, mode, methodId, step, value],
     cancelSolverInBrowser
   );
   const [solverStatus, setSolverStatus] = useState("");
@@ -269,9 +289,10 @@ export default function Home() {
       setSolverStatus(
         t("home.searching", { opening: openingModeLabel(opening, language) })
       );
+      const initialState = mode === "state" ? value.trim() : scrambledState(value.trim());
       const next = await solveInBrowser(
         "state",
-        mode === "state" ? value.trim() : scrambledState(value.trim()),
+        initialState,
         crossColor,
         opening,
         { preferredSlot, excludedSlots },
@@ -282,6 +303,20 @@ export default function Home() {
       );
       if (!run.current()) return;
       setResult(next);
+      setComparison({
+        original: next,
+        alternative: null,
+        error: "",
+        mode,
+        value: value.trim(),
+        initialState,
+        crossColor,
+        lastLayer,
+        openingDepth,
+        openingFindResult,
+        directNodeBudget,
+        slots: { preferredSlot, excludedSlots: [...excludedSlots] },
+      });
       setBldResult(null);
       setPuzzleResult(null);
       resetToStart();
@@ -304,6 +339,60 @@ export default function Home() {
     } finally {
       run.end();
     }
+  }
+
+  // Use the settings and exact state of the successful original run, not a later draft.
+  // Both solve paths share useSolveRun's cancellation/timeout handling.
+  const comparable =
+    comparison && result &&
+    (result === comparison.original || result === comparison.alternative) &&
+    comparison.mode === mode && comparison.value === value.trim() &&
+    comparison.crossColor === crossColor ? comparison : null;
+
+  async function compareSolution() {
+    if (!comparable || comparable.alternative || loading) return;
+    const source = comparable;
+    if (!isReplayableSolution(source.original, source.initialState)) {
+      setComparison({ ...source, error: t("solverCompare.invalid") });
+      return;
+    }
+    const run = begin();
+    setComparison({ ...source, error: "" });
+    try {
+      const alternate = await solveInBrowser(
+        "state",
+        source.initialState,
+        source.crossColor,
+        alternativeOpening(source.original),
+        source.slots,
+        source.lastLayer,
+        source.openingDepth,
+        source.openingFindResult,
+        source.directNodeBudget
+      );
+      if (!run.current()) return;
+      if (!isReplayableSolution(alternate, source.initialState)) {
+        setComparison({ ...source, error: t("solverCompare.invalid") });
+      } else {
+        setComparison({ ...source, alternative: alternate, error: "" });
+      }
+    } catch (reason) {
+      if (!run.current()) return;
+      setComparison({
+        ...source,
+        error: t(reason instanceof SolverTimeoutError ? "home.solverTimeout" : "solverCompare.failed"),
+      });
+    } finally {
+      run.end();
+    }
+  }
+
+  function followCandidate(candidate: SolverResult) {
+    if (!comparable?.alternative || loading ||
+      (candidate !== comparable.original && candidate !== comparable.alternative)) return;
+    setPlaying(false);
+    setResult(candidate);
+    resetToStart();
   }
 
   /** Phương pháp dùng bộ giải puzzle (Roux, FM...) dùng chung bước nhập với CFOP. */
@@ -698,6 +787,12 @@ export default function Home() {
             : undefined
         }
         onValueChange={next => {
+          if (next !== value) {
+            setResult(null);
+            setComparison(null);
+            setCursor(0);
+            setPlaying(false);
+          }
           setValue(next);
           setSavedScramble(next);
           setBldResult(null);
@@ -898,6 +993,21 @@ export default function Home() {
             />
           </div>
         </SolverFollowGuide>
+        {method.engine === "cfop" && comparable && result ? (
+          <SolutionComparison
+            original={comparable.original}
+            alternative={comparable.alternative}
+            current={result}
+            loading={loading}
+            slow={slow}
+            error={comparable.error}
+            onCompare={() => void compareSolution()}
+            onCancel={() => {
+              if (stop()) setComparison({ ...comparable, error: t("home.solverCancelled") });
+            }}
+            onFollow={followCandidate}
+          />
+        ) : null}
       </div>
     </div>
   );

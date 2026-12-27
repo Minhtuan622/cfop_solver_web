@@ -85,7 +85,7 @@ function ListSection({ title, people, empty, children }: {
 }
 
 /** Tab Bạn bè: ô tìm người, các lời mời đang chờ, gợi ý kết bạn, bảng xếp hạng (nếu có) và ba danh sách bạn bè, đang theo dõi, người theo dõi. */
-export function FriendsPanel({ leaderboard }: { leaderboard?: ReactNode } = {}) {
+export function FriendsPanel({ leaderboard, accountId = null }: { leaderboard?: ReactNode; accountId?: number | null } = {}) {
   const { t } = useLanguage();
   const trpc = useTRPC();
   const [query, setQuery] = useState("");
@@ -144,7 +144,7 @@ export function FriendsPanel({ leaderboard }: { leaderboard?: ReactNode } = {}) 
             <ListSection title={t("community.section.followRequests")} people={data.followRequests}>
               <PeopleList people={data.followRequests} actions={person => <FollowRequestActions accountId={person.id} />} />
             </ListSection>
-            <FriendSuggestions />
+            <FriendSuggestions discoveryAccountId={accountId ?? undefined} />
             <ListSection title={t("community.section.friends")} people={data.friends} empty={t("community.empty.friends")}>
               {/* Nhắn tin ngay trên dòng bạn bè, khỏi phải mở trang cá nhân. */}
               <PeopleList

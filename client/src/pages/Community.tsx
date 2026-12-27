@@ -50,7 +50,7 @@ function SignInPrompt() {
  * Một mục của Cộng đồng, chọn bằng đường dẫn (/community, /community/explore, …). Các mục mở từ menu
  * Cộng đồng trên navbar (máy tính) hay bấm lại tab Cộng đồng ở thanh dưới (điện thoại), nên trang không cần hàng tab.
  */
-function CommunitySection({ tab, signedIn, layout }: { tab: CommunityTab; signedIn: boolean; layout: CommunityLayout }) {
+function CommunitySection({ tab, signedIn, accountId, layout }: { tab: CommunityTab; signedIn: boolean; accountId: number | null; layout: CommunityLayout }) {
   const live = useChatEvents(signedIn);
   // Khung hai bên theo bố cục người dùng chọn. Khám phá đã có Nổi bật tuần này ở giữa nên bỏ khung đó.
   const left = signedIn ? railContent(railWidgets(layout, "left")) : undefined;
@@ -86,7 +86,7 @@ function CommunitySection({ tab, signedIn, layout }: { tab: CommunityTab; signed
           signedIn ? (
             <div className="flex flex-col gap-4 sm:gap-6">
               <RoomInvites />
-              <FriendsPanel leaderboard={<FriendsLeaderboard />} />
+              <FriendsPanel key={accountId} accountId={accountId} leaderboard={<FriendsLeaderboard />} />
             </div>
           ) : <SignInPrompt />
         ) : null}
@@ -137,7 +137,7 @@ export default function Community() {
       {account.isPending ? (
         <EmptyState flat title={t("community.loading")} />
       ) : (
-        <CommunitySection tab={tab ?? "feed"} signedIn={signedIn} layout={layout} />
+        <CommunitySection tab={tab ?? "feed"} signedIn={signedIn} accountId={account.data?.id ?? null} layout={layout} />
       )}
       {customizing ? <CommunityLayoutDialog layout={layout} onChange={saveLayout} onClose={() => setCustomizing(false)} /> : null}
     </div>

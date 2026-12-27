@@ -49,7 +49,7 @@ import {
   deleteNotificationGroup,
   dismissSuggestion,
 } from "../db";
-import { friendSuggestions } from "../services/suggestions";
+import { friendSuggestions, provinceSuggestions } from "../services/suggestions";
 import { clientAddress } from "../infrastructure/rateLimit";
 import { proxyTrustEnabled } from "../_core/proxy";
 import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } from "../_core/trpc";
@@ -250,6 +250,11 @@ export const socialRouter = router({
   /** Gợi ý kết bạn: người cùng thi giải WCA, cùng nhóm hay cùng tỉnh mà mình chưa kết nối. */
   suggestions: cfopAccountProcedure.query(async ({ ctx }) =>
     friendSuggestions(ctx.cfopAccount.id, clientAddress(ctx.req, proxyTrustEnabled()))),
+
+  /** Opt-in discovery in the viewer's own province only; no client-supplied location. */
+  provinceSuggestions: cfopAccountProcedure.input(z.void())
+    .use(rateLimitMiddleware("socialSearch", () => ""))
+    .query(({ ctx }) => provinceSuggestions(ctx.cfopAccount.id)),
 
   dismissSuggestion: cfopAccountProcedure.input(accountInput).use(socialAction).mutation(async ({ ctx, input }) => {
     if (input.accountId === ctx.cfopAccount.id) throw new TRPCError({ code: "BAD_REQUEST", message: SELF });

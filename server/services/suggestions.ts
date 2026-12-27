@@ -13,7 +13,7 @@ import {
   suggestionPeople,
 } from "../db";
 import { SUGGESTION_LIMIT, WCA_COMPETITION_SYNC_MS, suggestionReasons, suggestionScore, type SuggestionSignals } from "../../shared/suggestions";
-import { PROVINCE_ABROAD } from "../../shared/provinces";
+import { PROVINCE_ABROAD, provinceName } from "../../shared/provinces";
 import { getWcaMyCompetitions } from "./wca/myCompetitions";
 import type { WcaMyCompetitions } from "./wca/types";
 import type { WcaCallerKey } from "./wca/http";
@@ -92,4 +92,53 @@ export async function friendSuggestions(accountId: number, caller: WcaCallerKey,
       reasons: suggestionReasons(signals),
     };
   });
+}
+
+/** Separate, explicitly requested province discovery. The province comes only
+ * from the signed-in viewer's published profile, never from request data. No
+ * WCA sync, location collection, or unrestricted province/user search is done. */
+export async function provinceSuggestions(accountId: number) {
+  const viewer = await findSocialAccount(accountId);
+  const province = viewer?.province ?? "";
+  if (!viewer || viewer.isPrivate || !provinceName(province)) {
+    return { viewerId: accountId, status: "unavailable" as const, people: [] };
+  }
+
+  const exclude = await suggestionExclusions(accountId);
+  const candidateIds = [...new Set(await sameProvinceCandidates(accountId, province, exclude))]
+    .filter(id => id !== accountId && !exclude.has(id));
+  const candidates = new Set(candidateIds);
+  // Recheck privacy and province on the actual profile row: either can have
+  // changed since the initial candidate query. Omit stale/out-of-scope rows.
+  const people = (await suggestionPeople(candidateIds)).filter(person =>
+    candidates.has(person.id) && person.province === province && person.isPrivate === false
+  );
+  const ids = people.map(person => person.id);
+  const [mutual, relations] = await Promise.all([
+    mutualFriendCounts(accountId, ids),
+    relationsWith(accountId, ids),
+  ]);
+  const ranked = people.flatMap(person => {
+    const relation = relations.get(person.id);
+    // Exclusions are also checked against current relationships before returning
+    // public data, in case a request/block/follow has changed while querying.
+    if (!relation || relation.blockedByMe || relation.blockedByThem || relation.friend ||
+        relation.requestSent || relation.requestReceived || relation.following || relation.followPending) return [];
+    return [{ person, relation, mutualFriends: mutual.get(person.id) ?? 0 }];
+  }).sort((left, right) => right.mutualFriends - left.mutualFriends || left.person.id - right.person.id)
+    .slice(0, SUGGESTION_LIMIT);
+  return {
+    viewerId: accountId,
+    status: "ready" as const,
+    people: ranked.map(({ person, relation, mutualFriends }) => ({
+      id: person.id,
+      displayName: person.displayName,
+      avatarUrl: person.avatarUrl,
+      wcaId: person.wcaId,
+      isPrivate: false,
+      relation,
+      mutualFriends,
+      reasons: suggestionReasons({ competitions: [], groups: [], sameProvince: province, mutualFriends }),
+    })),
+  };
 }

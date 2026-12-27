@@ -1,0 +1,135 @@
+import { useEffect, useId, useRef } from "react";
+import { Button } from "@/components/ui/Button";
+import { useLanguage } from "@/contexts/LanguageContext";
+import type { SolverResult } from "@/lib/solverRuntime";
+import { alternativeOpening, sameSolutionSequence, solutionMeasures } from "../lib/solutionComparison";
+
+export function SolutionComparison({
+  original,
+  alternative,
+  current,
+  loading,
+  slow,
+  error,
+  onCompare,
+  onCancel,
+  onFollow,
+}: {
+  original: SolverResult;
+  alternative: SolverResult | null;
+  current: SolverResult;
+  loading: boolean;
+  slow: boolean;
+  error: string;
+  onCompare: () => void;
+  onCancel: () => void;
+  onFollow: (result: SolverResult) => void;
+}) {
+  const { t } = useLanguage();
+  const titleId = useId();
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const searchRef = useRef<HTMLButtonElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const restoreSearchFocus = useRef(false);
+  // Search replaces an action with a new control. Keep keyboard focus in the panel
+  // only if the user has not deliberately moved it elsewhere during the wait.
+  useEffect(() => {
+    if (!restoreSearchFocus.current) return;
+    const focused = document.activeElement;
+    if (focused !== document.body && focused !== searchRef.current && focused !== cancelRef.current) {
+      restoreSearchFocus.current = false;
+      return;
+    }
+    if (loading) cancelRef.current?.focus();
+    else {
+      if (alternative) headingRef.current?.focus();
+      else searchRef.current?.focus();
+      restoreSearchFocus.current = false;
+    }
+  }, [loading, alternative]);
+  const duplicate = alternative ? sameSolutionSequence(original, alternative) : false;
+  return (
+    <section aria-labelledby={titleId} className="flex min-w-0 flex-col gap-3 rounded-card bg-surface p-4 sm:p-6 short:sm:p-3">
+      <h2 id={titleId} ref={headingRef} tabIndex={-1} className="mb-0 text-base font-semibold text-ink">{t("solverCompare.title")}</h2>
+      <p className="mb-0 text-sm text-muted">{t("solverCompare.hint")}</p>
+      <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2 short:sm:grid-cols-1">
+        <Candidate
+          label={t("solverCompare.original")}
+          result={original}
+          active={current === original}
+          follow={!duplicate && alternative ? () => { if (current !== original) onFollow(original); } : undefined}
+        />
+        {alternative ? (
+          <Candidate
+            label={t("solverCompare.alternative")}
+            result={alternative}
+            active={!duplicate && current === alternative}
+            follow={!duplicate ? () => { if (current !== alternative) onFollow(alternative); } : undefined}
+          />
+        ) : null}
+      </div>
+      <p role="status" aria-live="polite" className={alternative || loading ? "mb-0 text-sm text-muted" : "sr-only"}>
+        {alternative
+          ? t(duplicate ? "solverCompare.identical" : "solverCompare.ready")
+          : loading ? t(slow ? "otherPuzzles.solvingLong" : "solverCompare.searching") : ""}
+      </p>
+      {!alternative ? (
+        <div className="flex flex-wrap items-center gap-2">
+          {loading ? (
+            <>
+              <Button ref={cancelRef} variant="soft" className="min-h-11 whitespace-normal leading-normal" onClick={onCancel}>{t("home.cancelSolver")}</Button>
+            </>
+          ) : (
+            <Button ref={searchRef} variant="soft" className="min-h-11 w-full whitespace-normal leading-normal sm:w-auto" onClick={event => {
+              restoreSearchFocus.current = document.activeElement === event.currentTarget;
+              onCompare();
+            }}>
+              {t("solverCompare.search", { opening: alternativeOpening(original).toUpperCase() })}
+            </Button>
+          )}
+        </div>
+      ) : null}
+      {error ? <p role="alert" className="mb-0 text-sm text-danger">{error}</p> : null}
+      <p className="mb-0 text-xs leading-relaxed text-muted">{t("solverCompare.metricsHint")}</p>
+      {alternative && !duplicate ? <p className="mb-0 text-xs text-muted">{t("solverCompare.sharing")}</p> : null}
+    </section>
+  );
+}
+
+function Candidate({
+  label,
+  result,
+  active,
+  follow,
+}: {
+  label: string;
+  result: SolverResult;
+  active: boolean;
+  follow?: () => void;
+}) {
+  const { t } = useLanguage();
+  const metrics = solutionMeasures(result);
+  return (
+    <article aria-current={active ? "true" : undefined} className="flex min-w-0 flex-col gap-2 rounded-panel bg-surface-2 p-3">
+      <h3 className="mb-0 text-sm font-semibold text-ink">{label}</h3>
+      <p className="mb-0 break-words text-xs text-muted">
+        {t("solverCompare.requestedAchieved", {
+          requested: result.opening.requested.toUpperCase(),
+          achieved: result.opening.achieved.toUpperCase(),
+        })}
+        {result.opening.did_fallback ? ` · ${t("home.autoFallback")}` : ""}
+      </p>
+      <dl className="m-0 grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-1 text-sm tabular-nums text-ink">
+        <dt>{t("solverCompare.turns")}</dt><dd className="m-0 font-semibold">{metrics.turns}</dd>
+        <dt>{t("solverCompare.openingTurns")}</dt><dd className="m-0">{metrics.openingTurns}</dd>
+        <dt>{t("solverCompare.rotations")}</dt><dd className="m-0">{metrics.rotations}</dd>
+      </dl>
+      {active ? <p className="mb-0 text-xs font-semibold text-primary">{t("solverCompare.following")}</p> : null}
+      {follow ? (
+        <Button variant={active ? "selected" : "soft"} aria-pressed={active} className="mt-auto min-h-11 whitespace-normal leading-normal" onClick={follow}>
+          {t("solverCompare.follow", { candidate: label })}
+        </Button>
+      ) : null}
+    </article>
+  );
+}

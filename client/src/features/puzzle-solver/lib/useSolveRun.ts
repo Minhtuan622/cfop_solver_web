@@ -1,8 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { stopSolving } from "./stopSolving";
 
 /** Sau chừng này thì dòng "Đang giải…" nói thêm là lượt này lâu hơn thường. */
 const SLOW_AFTER_MS = 5_000;
+
+function sameInputs(a: readonly unknown[], b: readonly unknown[]) {
+  return a.length === b.length && a.every((input, index) => Object.is(input, b[index]));
+}
 
 /**
  * Một lượt giải tại một thời điểm. `begin()` trả về hàm `current()`: kết quả của lượt đã bị dừng (bấm Dừng, đổi một
@@ -12,6 +16,11 @@ const SLOW_AFTER_MS = 5_000;
 export function useSolveRun(inputs: readonly unknown[], onStop?: () => void) {
   const run = useRef(0);
   const busy = useRef(false);
+  const latestInputs = useRef(inputs);
+  // Keep committed input values, including for a run started in a caller's
+  // layout effect before this hook's passive cancellation check.
+  useLayoutEffect(() => { latestInputs.current = inputs; });
+  const startedInputs = useRef<readonly unknown[] | null>(null);
   const stopRef = useRef(onStop);
   stopRef.current = onStop;
   const [running, setRunning] = useState(0);
@@ -20,6 +29,7 @@ export function useSolveRun(inputs: readonly unknown[], onStop?: () => void) {
   const stop = useCallback(() => {
     if (!busy.current) return false;
     busy.current = false;
+    startedInputs.current = null;
     run.current += 1;
     setRunning(0);
     stopRef.current?.();
@@ -30,22 +40,28 @@ export function useSolveRun(inputs: readonly unknown[], onStop?: () => void) {
   const begin = useCallback(() => {
     stop();
     busy.current = true;
+    // Snapshot the inputs of the render that owns this new run. A passive
+    // effect from an earlier input→follow transition must not cancel it.
+    const snapshot = [...latestInputs.current];
+    startedInputs.current = snapshot;
     const id = ++run.current;
     setRunning(id);
-    const current = () => id === run.current;
+    // A worker can complete between a genuine input commit and passive
+    // cancellation. Its result is already stale at that commit.
+    const current = () => id === run.current && sameInputs(snapshot, latestInputs.current);
     const end = () => {
       if (!current()) return;
       busy.current = false;
+      startedInputs.current = null;
       setRunning(0);
     };
     return { current, end };
   }, [stop]);
 
-  const previousInputs = useRef(inputs);
   useEffect(() => {
-    const changed = inputs.some((input, index) => !Object.is(input, previousInputs.current[index]));
-    previousInputs.current = inputs;
-    if (changed) stop();
+    const started = startedInputs.current;
+    const committed = latestInputs.current;
+    if (started && !sameInputs(started, committed)) stop();
   });
 
   useEffect(() => {

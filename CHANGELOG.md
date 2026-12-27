@@ -1400,3 +1400,13 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Icon app Android, iOS (27/12)
 
 - Icon và màn hình chào của app đổi sang bốn ô màu giống web (trước là khối Rubik trên nền tím).
+
+## Sáu nhóm tính năng chuyên sâu – đợt 1 (#599, 27/12)
+
+- Coach: nhận diện case OLL/PLL chậm hơn trên dữ liệu Smart Cube đã đối chiếu trạng thái, mốc và số mẫu; mở đúng case để luyện. Không suy diễn thiếu mốc hoặc kết quả video.
+- Bộ giải: tùy chọn tính phương án Cross/XCross thứ hai từ cùng trạng thái; kiểm chứng từng nước, thuật toán sao chép và xuất JSON theo đúng hướng cầm, theo dõi chỉ số khách quan. Hủy tác vụ đúng lượt, không ghi đè đầu vào mới.
+- Video: chỉ số ETM/STM, rotation, thời gian và khoảng trống timestamp sau xác nhận của người dùng; thao tác không đổi nước không hủy xác nhận. Không đồng nghĩa nhận diện chính xác video thật hoặc sửa lịch sử.
+- Thi đấu: lõi quy tắc Elo và điều kiện Ranked nghiêm ngặt, xử lý trùng vé/phòng; chưa bật xếp hạng hoặc thay đổi database.
+- Thống kê: ước tính điều kiện Ao5 kế tiếp từ bốn lượt cố định và mẫu lịch sử cùng phiên, áp dụng WCA +2/DNF. Không bảo đảm kết quả tương lai; điểm vào trực tiếp từ Kết quả/Tìm tính năng.
+- Cộng đồng: lọc cuber cùng tỉnh/thành từ thông tin công khai tự nguyện, giới hạn truy vấn và kiểm tra quyền riêng tư/chặn; không tự chia sẻ vị trí hoặc kết bạn.
+- Khi sửa thật sự scramble hoặc thuật toán của lượt Smart Cube, bỏ mốc thời gian đo từ chuỗi cũ; giữ tổng thời gian và dữ liệu không liên quan, tránh gợi ý OLL/PLL dựa trên bằng chứng sai.

@@ -132,7 +132,6 @@ function StandaloneVideoAnalysis() {
   const hasResult = session.moves.length > 0;
   const entry = useMemo(() => (hasResult ? sessionToHistoryEntry(session) : null), [hasResult, session]);
   const flaggedCount = useMemo(() => session.moves.filter(isFlagged).length, [session.moves]);
-  const durationMs = Math.max(0, (session.endMs ?? 0) - (session.startMs ?? 0));
   const groups = useMemo(() => groupMovesByPhase(session.moves, session.startMs ?? 0, entry?.phaseSplits), [session.moves, session.startMs, entry]);
   const now = useCallback(() => player.current?.currentMs() ?? timeMs, [timeMs]);
 
@@ -307,7 +306,7 @@ function StandaloneVideoAnalysis() {
         ) : hasResult || manual ? (
           <>
             {manual && !hasResult ? <p className="text-sm text-muted">{t("video.manual.hint")}</p> : null}
-            {hasResult ? <SolveResult timeMs={entry?.elapsedMs ?? durationMs} moveCount={entry?.moves ?? session.moves.length} groups={groups} selected={selected} flaggedCount={flaggedCount} onSelect={selectMove} onNextFlagged={goToNextFlagged} /> : null}
+            {hasResult ? <SolveResult session={session} sourceKey={source?.kind === "file" ? `file:${source.url}` : source?.kind === "youtube" ? `youtube:${source.id}` : null} canReview={Boolean(entry)} groups={groups} selected={selected} flaggedCount={flaggedCount} onSelect={selectMove} onNextFlagged={goToNextFlagged} /> : null}
             {hasResult && !entry ? <p className="text-sm text-muted">{t("video.result.cannotSave")}</p> : null}
             <div className="flex flex-wrap items-center gap-2">
               <Button type="button" variant="primary" disabled={!entry || saved !== null} onClick={save}>
