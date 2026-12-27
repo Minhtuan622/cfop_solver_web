@@ -24,25 +24,25 @@ export function CompStandings({ event, people, onPick }: {
         // Điện thoại: tên và kết quả ở hàng trên, các lượt trải hết hàng dưới. Màn rộng: tất cả trên một hàng.
         const content = (
           <>
-            <span className="w-7 shrink-0 text-center text-sm font-semibold tabular-nums text-muted max-sm:row-span-2">
+            <span className="w-7 shrink-0 text-center text-sm font-semibold tabular-nums text-muted max-lg:row-span-2">
               {row.rank === 1 ? <Trophy className="inline text-base text-primary" aria-label="1" /> : row.rank ?? "–"}
             </span>
-            <span className="min-w-0 truncate text-sm font-semibold text-ink sm:flex-1">{row.name}</span>
-            <span className="grid grid-cols-5 gap-1 text-xs tabular-nums text-muted max-sm:col-span-2 max-sm:col-start-2 max-sm:row-start-2 sm:flex sm:gap-2">
+            <span data-standing-name className="min-w-0 break-words text-sm font-semibold text-ink lg:flex-1">{row.name}</span>
+            <span className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(3.25rem,1fr))] gap-1 text-xs tabular-nums text-muted max-lg:col-span-2 max-lg:col-start-2 max-lg:row-start-2 lg:flex lg:gap-2">
               {Array.from({ length: count }, (_, index) => {
                 const attempt = row.attempts[index];
-                return <span key={index} className="whitespace-nowrap sm:w-16 sm:text-right">{attempt ? formatAttempt(attempt) : "–"}</span>;
+                return <span key={index} data-standing-attempt className="whitespace-nowrap lg:w-16 lg:text-right">{attempt ? formatAttempt(attempt) : "–"}</span>;
               })}
             </span>
-            <span className="flex shrink-0 flex-col items-end whitespace-nowrap tabular-nums max-sm:col-start-3 max-sm:row-start-1 sm:w-28">
+            <span className="flex shrink-0 flex-col items-end whitespace-nowrap tabular-nums max-lg:col-start-3 max-lg:row-start-1 lg:w-28">
               <b className="text-base text-ink">{main}</b>
               {event.format !== "bo3" && entered ? <span className="text-xs text-muted">{`${t("groupComp.best")} ${bestText}`}</span> : null}
             </span>
           </>
         );
-        const rowClass = cn("grid w-full grid-cols-[1.75rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 rounded-panel px-3 py-2.5 text-left sm:flex", row.rank === 1 ? "bg-primary-soft" : "bg-surface");
+        const rowClass = cn("grid w-full grid-cols-[1.75rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 rounded-panel px-3 py-2.5 text-left lg:flex", row.rank === 1 ? "bg-primary-soft" : "bg-surface");
         return (
-          <li key={row.id}>
+          <li key={row.id} data-standing-row>
             {onPick ? (
               <button type="button" className={cn(rowClass, "transition hover:bg-surface-2 focus-visible:ring-4 focus-visible:ring-primary/20")} onClick={() => onPick(row.id)}>
                 {content}

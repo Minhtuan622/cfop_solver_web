@@ -11,7 +11,7 @@ const competition = {
   competitors: [{ id: 11, name: "Fixture participant" }],
   results: [{ competitorId: 11, eventId: "222", attempts: [{ ms: 0, penalty: "DNS" }, null, null] }],
 };
-async function fixture(context: BrowserContext, signedIn: boolean) {
+async function fixture(context: BrowserContext, signedIn: boolean, compData = competition) {
   const reads: unknown[] = [];
   const posts: unknown[] = [];
   const compWrites: string[] = [];
@@ -29,7 +29,7 @@ async function fixture(context: BrowserContext, signedIn: boolean) {
       if (name === "cfopAccount.me") json = signedIn ? account : null;
       if (name === "feed.tag") { reads.push(input); json = { posts: [], nextCursor: null }; }
       if (name === "feed.create") { posts.push(input); json = { id: 123 }; }
-      if (name === "groupComps.get") json = competition;
+      if (name === "groupComps.get") json = compData;
       if (name.startsWith("groupComps.") && request.method() === "POST") compWrites.push(name);
       if (name === "cfopAccount.cloudState.save") json = { revision: 1, updatedAt: "2026-12-27T00:00:00.000Z" };
       if (name === "cfopAccount.background.get") json = { updatedAt: null, image: null };
@@ -93,6 +93,32 @@ for (const device of [
       await expect(page).toHaveURL(/\/learn\/review\?lane=cfop&family=oll&case=OLL-26$/);
       await expect(link).toBeVisible();
       expect(errors).toEqual([]);
+    });
+
+    test("long competition name and five valid long attempts remain readable without overlap", async ({ page, context }) => {
+      const name = "W".repeat(40);
+      const state = await fixture(context, true, {
+        ...competition,
+        competitors: [{ id: 11, name }],
+        results: [{ competitorId: 11, eventId: "333", attempts: Array.from({ length: 5 }, () => ({ ms: 7_198_000, penalty: "+2" })) }],
+      });
+      await page.goto(`${compHref}?view=results&event=333`);
+      const row = page.locator("[data-standing-row]");
+      await expect(row.locator("[data-standing-name]")).toHaveText(name);
+      const attempts = row.locator("[data-standing-attempt]");
+      await expect(attempts).toHaveCount(5);
+      // Compare actual per-cell text and layout bounds, not only document overflow.
+      expect(await row.evaluate(element => {
+        const cells = Array.from(element.querySelectorAll<HTMLElement>("[data-standing-attempt]"));
+        const person = element.querySelector<HTMLElement>("[data-standing-name]")!;
+        const bounds = cells.map(cell => cell.getBoundingClientRect());
+        return element.scrollWidth <= element.clientWidth + 2
+          && person.scrollWidth <= person.clientWidth + 2
+          && cells.every(cell => cell.scrollWidth <= cell.clientWidth + 2)
+          && bounds.every((a, i) => bounds.slice(i + 1).every(b => Math.min(a.right, b.right) <= Math.max(a.left, b.left) + 1 || Math.min(a.bottom, b.bottom) <= Math.max(a.top, b.top) + 1));
+      })).toBe(true);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+      expect(state.compWrites).toEqual([]);
     });
 
     test("manager opens read-only selected event and copies canonical link without a write", async ({ page, context }) => {

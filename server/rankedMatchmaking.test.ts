@@ -14,4 +14,13 @@ describe("ranked matchmaking",()=>{
  it("requires both exact authenticated accepts and repeats are stable",()=>{const {snap,record}=pending();expect(decideRankedReservation(record,snap,{type:"accept",actorAccountId:99})).toEqual({type:"forbidden"});const first=decideRankedReservation(record,snap,{type:"accept",actorAccountId:1});if(first.type!=="accepted")throw Error();const next={...record,acceptances:first.acceptances};expect(decideRankedReservation(next,snap,{type:"accept",actorAccountId:1})).toEqual(first);expect(decideRankedReservation(next,snap,{type:"accept",actorAccountId:2})).toMatchObject({type:"ticket-ready",idempotencyKey:record.proposal.id});});
  it("stale generation, late acceptance, changed block/revision reject",()=>{const {snap,record}=pending();for(const changed of [{...snap,queue:snap.queue.map(x=>({...x,generation:2}))},{...snap,blocks:[{blockerId:1,blockedId:2}]},{...snap,ratings:snap.ratings.map(x=>({...x,revision:1}))}])expect(decideRankedReservation(record,changed,{type:"accept",actorAccountId:1})).toMatchObject({type:"release",reason:"changed"});expect(decideRankedReservation(record,{...snap,now:record.proposal.acceptBy},{type:"accept",actorAccountId:1})).toMatchObject({type:"release",reason:"expired"});});
  it("cancel/partial snapshot never promises blind requeue",()=>{const {snap,record}=pending();expect(decideRankedReservation(record,{...snap,complete:false},{type:"cancel",actorAccountId:1})).toMatchObject({type:"release",reason:"cancelled",requeueNeedsValidation:true,requeue:[{accountId:2}]});});
+ it("unknown runtime commands cannot count as either participant's consent",()=>{
+  const {snap,record}=pending();
+  const first=decideRankedReservation(record,snap,{type:"accept",actorAccountId:1});
+  if(first.type!=="accepted")throw Error("fixture missing first consent");
+  const malformed={type:"unknown",actorAccountId:2} as unknown as Parameters<typeof decideRankedReservation>[2];
+  expect(decideRankedReservation(record,snap,malformed)).toEqual({type:"invalid"});
+  expect(decideRankedReservation({...record,acceptances:first.acceptances},snap,malformed)).toEqual({type:"invalid"});
+ });
+
 });
