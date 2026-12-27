@@ -184,3 +184,16 @@ test("bỏ qua đọc tự động để nhập tay ngay trên video", async ({ 
   await expect(page.getByTestId("video-move-list").locator("button")).toHaveCount(3);
   await expect(page.getByRole("button", { name: "Lưu vào lịch sử" })).toBeEnabled();
 });
+
+test("file video hỏng báo cách thử lại và trở về chọn video", async ({ page }) => {
+  await page.goto("/video");
+  await page.getByTestId("video-file").setInputFiles({
+    name: "corrupt.mp4",
+    mimeType: "video/mp4",
+    buffer: Buffer.from("not a media container"),
+  });
+  await expect(page.getByTestId("video-drop")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("alert")).toContainText(/codec|không tải hoặc tua/);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("cfop-solve-history-v1") ?? "[]").length)).toBe(0);
+  await expect(page.getByTestId("video-editor")).toHaveCount(0);
+});

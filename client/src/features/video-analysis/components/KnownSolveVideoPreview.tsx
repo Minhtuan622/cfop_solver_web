@@ -1,8 +1,7 @@
-import { useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import { Link } from "wouter";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormControls";
-import { CubeNet } from "@/components/common/CubeNet";
 import { FilePicker } from "@/components/common/FilePicker";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { pageContainerClass } from "@/components/ui/StudioUI";
@@ -12,11 +11,14 @@ import { formatDateTime, localeOf } from "@/lib/locale";
 import { formatSolveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { isSameVideoSolveTarget, previewInspection, readVideoSolveTarget } from "@/lib/videoSolveLink";
 import { autoReadVideo } from "../engine/autoRead";
+import { LocalVideoError } from "../lib/localMedia";
 import { detectFps, probeDurationMs } from "../lib/detectFps";
 import { checkReconstruction } from "../lib/reconstruction";
-import { EMPTY_SESSION, MAX_SESSION_MOVES, sessionReducer, viewSession } from "../lib/manualSession";
+import { EMPTY_SESSION, MAX_SESSION_MOVES, sessionReducer } from "../lib/manualSession";
 import { isFlagged, nextFlaggedIndex } from "../lib/flaggedMoves";
 import { ManualEditor } from "./ManualEditor";
+import { VideoReplayPanel } from "./VideoReplayPanel";
+import { VideoReferenceComparisonPanel } from "./VideoReferenceComparisonPanel";
 import { VideoPlayer, MAX_VIDEO_SECONDS, type VideoPlayerHandle } from "./VideoPlayer";
 
 /** A read-only comparison. The source Timer solve is never edited and the preview is never saved or synced. */
@@ -43,6 +45,7 @@ function SolvePreview({ entry }: { entry: SolveHistoryEntry }) {
   const [invalidated, setInvalidated] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [fps, setFps] = useState(30);
+  const [timeMs, setTimeMs] = useState<number | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const player = useRef<VideoPlayerHandle>(null);
   const picker = useRef<HTMLInputElement>(null);
@@ -50,7 +53,6 @@ function SolvePreview({ entry }: { entry: SolveHistoryEntry }) {
   const inspection = orientation === null ? null : previewInspection(orientation);
   const reading = progress !== null;
   const flagged = session.moves.filter(isFlagged).length;
-  const view = useMemo(() => viewSession(session), [session]);
 
   useEffect(() => () => { if (source) URL.revokeObjectURL(source.url); }, [source]);
   useEffect(() => () => abort.current?.abort(), []);
@@ -81,6 +83,7 @@ function SolvePreview({ entry }: { entry: SolveHistoryEntry }) {
       return;
     }
     setOrientation(null);
+    setTimeMs(null);
     resetMoves("");
     setSource({ blob: file, url: URL.createObjectURL(file) });
   };
@@ -102,16 +105,18 @@ function SolvePreview({ entry }: { entry: SolveHistoryEntry }) {
     abort.current = controller;
     setProgress(0);
     try {
-      const [duration, detected] = await Promise.all([probeDurationMs(source.blob), detectFps(source.blob)]);
+      const duration = await probeDurationMs(source.blob, controller.signal);
       if (controller.signal.aborted) return;
       if (duration > MAX_VIDEO_SECONDS * 1000 + 500) {
         setMessage(t("video.fileTooLong"));
         return;
       }
       if (duration <= 0) {
-        setMessage(t("video.cannotPlay"));
+        setMessage(t("video.local.duration"));
         return;
       }
+      const detected = await detectFps(source.blob, 1500, controller.signal);
+      if (controller.signal.aborted) return;
       setFps(detected);
       const result = await autoReadVideo({
         source: source.blob,
@@ -141,8 +146,8 @@ function SolvePreview({ entry }: { entry: SolveHistoryEntry }) {
         scramble: target.input, inspection, startMs: result.moves[0].startMs,
         endMs: result.moves.at(-1)!.endMs, moves: result.moves,
       } });
-    } catch {
-      if (!controller.signal.aborted) setMessage(t("video.auto.failed"));
+    } catch (error) {
+      if (!controller.signal.aborted) setMessage(t(error instanceof LocalVideoError ? (error.reason === "duration" ? "video.local.duration" : error.reason === "timeout" ? "video.local.timeout" : "video.cannotPlay") : "video.auto.failed"));
     } finally {
       if (abort.current === controller) {
         abort.current = null;
@@ -153,7 +158,7 @@ function SolvePreview({ entry }: { entry: SolveHistoryEntry }) {
 
   const seek = (index: number) => {
     setSelected(index + 1);
-    player.current?.seekMs(session.moves[index].endMs);
+    player.current?.seekMs(index < 0 ? Math.max(0, (session.moves[0]?.startMs ?? 0) - 1) : session.moves[index].endMs);
   };
   const solved = session.moves.length > 0 && checkReconstruction({ ...session, scramble: target.input, inspection: inspection ?? "" }).valid;
   const first = session.moves[0]?.startMs;
@@ -181,7 +186,10 @@ function SolvePreview({ entry }: { entry: SolveHistoryEntry }) {
         {source ? (
           <>
             <Button type="button" variant="ghost" className="coarse:min-h-11" disabled={reading} onClick={() => { setSource(null); setOrientation(null); resetMoves(""); }}>{t("video.removeVideo")}</Button>
-            <VideoPlayer key={source.url} ref={player} src={source.url} fps={fps} onFpsChange={setFps} onTime={() => {}} onError={reason => setMessage(t(reason === "long" ? "video.fileTooLong" : "video.cannotPlay"))} />
+            <div className={inspection !== null ? "grid items-start gap-4 md:grid-cols-2" : undefined}>
+              <VideoPlayer key={source.url} ref={player} src={source.url} fps={fps} onFpsChange={setFps} onTime={setTimeMs} onError={reason => { setTimeMs(null); setMessage(t(reason === "long" ? "video.fileTooLong" : "video.cannotPlay")); }} />
+              {inspection !== null ? <div data-testid="known-video-cube-net"><VideoReplayPanel session={session} selected={selected} timeMs={timeMs} hasVideo knownStart onSelect={seek} /></div> : null}
+            </div>
             <section className="space-y-3">
               <h2 className="font-semibold">{t("video.preview.orientation")}</h2>
               <p className="text-sm text-muted">{t("video.preview.orientationHint")}</p>
@@ -192,12 +200,6 @@ function SolvePreview({ entry }: { entry: SolveHistoryEntry }) {
               <label className="block text-sm" htmlFor="known-video-orientation">{t("video.preview.customOrientation")}</label>
               <Input id="known-video-orientation" value={orientation ?? ""} placeholder="x y' z2" maxLength={80} aria-invalid={orientation !== null && inspection === null} disabled={reading} autoComplete="off" spellCheck={false} onChange={event => selectOrientation(event.target.value)} />
               {orientation !== null && inspection === null ? <p className="text-sm text-danger">{t("video.preview.invalidOrientation")}</p> : null}
-              {inspection !== null && view.states[0] ? (
-                <div className="space-y-2" data-testid="known-video-cube-net">
-                  <p className="text-sm text-muted">{t(selected ? "video.preview.estimatedState" : "video.preview.startState")}</p>
-                  <div className="flex justify-center"><CubeNet whiteTop state={view.states[selected ?? 0] ?? view.states[0]} compact /></div>
-                </div>
-              ) : null}
               <Button className="coarse:min-h-11" disabled={reading || inspection === null} onClick={() => void read()} data-testid="known-video-read">{t("video.preview.read")}</Button>
               {reading ? (
                 <div className="space-y-2">
@@ -227,6 +229,11 @@ function SolvePreview({ entry }: { entry: SolveHistoryEntry }) {
                 ) : null}
                 <ManualEditor moves={session.moves} dispatch={dispatch} nowMs={() => player.current?.currentMs() ?? 0} onSelect={setSelected} />
               </section>
+            ) : null}
+            {!reading && inspection !== null && session.moves.length > 0 ? (
+              <VideoReferenceComparisonPanel scramble={target.input} inspection={inspection} session={session} sourceKey={source.url}
+                isCurrent={() => isSameVideoSolveTarget(target, readVideoSolveTarget(target.id))}
+                onTargetChanged={() => { setInvalidated(true); setSource(null); }} />
             ) : null}
           </>
         ) : null}

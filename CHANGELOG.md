@@ -1420,3 +1420,12 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Luyện case: xu hướng thời gian theo case đã ghi nhận, cùng phiên và nguồn, có đủ số mẫu; không suy diễn người dùng đã thực hiện đúng công thức vật lý.
 - Ước tính mục tiêu tuần chỉ xuất hiện khi dữ liệu đủ và hai giai đoạn kiểm tra quá khứ tốt hơn đường cơ sở; nếu thiếu bằng chứng, chỉ trình bày số liệu lịch sử. Giữ đường dẫn từ Tìm tính năng và bố cục thích ứng.
 - PWA: kích hoạt bản mới sau khi precache hoàn tất dù còn tab cũ đang mở; không tự tải lại trang hay xóa lịch sử. Sau khi lưu lượt, người dùng tải lại để mở tính năng mới thay vì bị giữ ở ứng dụng cũ.
+
+## Bộ giải nâng cao và Phân tích video – đợt 3 (#606, 27/12)
+
+- Bộ giải: nhập lời giải của mình, xác minh trên cùng trạng thái/hướng cầm rồi đối chiếu mốc CFOP, nước đi và cặp bị phá lại; không suy diễn thời gian hay kỹ năng từ số nước.
+- Học F2L: bài tập Keyhole có trạng thái kiểm chứng và từng bước tương tác, mở trực tiếp qua Tìm tính năng (73 mục).
+- Bộ giải: tạo thuật toán viết không có phép xoay cả khối tương đương, kiểm tra hoán vị sticker và hướng cầm cuối; chỉ hỗ trợ sao chép ký hiệu, không bảo đảm fingertrick hoặc regrip.
+- Video: so sánh lời giải ghi nhận với phương án bộ giải từ cùng trạng thái đã xác minh; đọc dữ liệu cục bộ, không sửa PB/lịch sử hoặc tự ghi kết quả.
+- Video: bổ sung kiểm tra hỗ trợ định dạng, metadata, tua có thể hủy; đồng bộ khối 2D/3D với nước đã ghi hoàn tất. Đây là trạng thái dựng lại từ nhật ký, không phải camera trực tiếp nhận biết sticker.
+- Công cụ kiểm định video cục bộ chuẩn hóa dữ liệu, xác minh trạng thái/metadata và hai người đánh giá độc lập; phân biệt mẫu tổng hợp và video thật. Chưa tuyên bố độ chính xác nhận diện video thật khi thiếu dữ liệu và đánh giá.

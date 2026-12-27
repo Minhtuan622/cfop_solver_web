@@ -22,6 +22,7 @@ export function MovePad({ onMove }: { onMove: (move: string) => void }) {
             key={item.id || "normal"}
             type="button"
             size="xs"
+            className="min-h-11 min-w-11"
             role="radio"
             aria-checked={modifier === item.id}
             variant={modifier === item.id ? "selected" : "soft"}
@@ -31,17 +32,17 @@ export function MovePad({ onMove }: { onMove: (move: string) => void }) {
           </Button>
         ))}
       </div>
-      <div className="grid grid-cols-6 gap-1">
+      <div className="grid grid-cols-3 gap-1 sm:grid-cols-6">
         {FACE_MOVES.map(face => (
-          <Button key={face} type="button" size="sm" variant="secondary" onClick={() => onMove(face + modifier)}>
+          <Button key={face} type="button" size="sm" variant="secondary" className="min-h-11 min-w-11" onClick={() => onMove(face + modifier)}>
             {face}
             {modifier}
           </Button>
         ))}
       </div>
-      <div className="grid grid-cols-6 gap-1">
+      <div className="grid grid-cols-3 gap-1 sm:grid-cols-6">
         {OTHER_MOVES.map(move => (
-          <Button key={move} type="button" size="xs" variant="soft" onClick={() => onMove(move + modifier)}>
+          <Button key={move} type="button" size="xs" variant="soft" className="min-h-11 min-w-11" onClick={() => onMove(move + modifier)}>
             {move}
             {modifier}
           </Button>

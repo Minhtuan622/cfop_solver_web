@@ -9,6 +9,9 @@ const Home = lazy(() => import("./Home"));
 const LearnPath = lazy(() =>
   import("@/features/learn/components/LearnPath").then(module => ({ default: module.LearnPath }))
 );
+const KeyholeExercisePage = lazy(() =>
+  import("@/features/learn/components/KeyholeExercisePage").then(module => ({ default: module.KeyholeExercisePage }))
+);
 const LastLayerCatalogPage = lazy(() =>
   import("@/features/last-layer/components/LastLayerCatalogPage").then(module => ({
     default: module.LastLayerCatalogPage,
@@ -20,7 +23,7 @@ const LastLayerStudyLab = lazy(() =>
   }))
 );
 
-type LearnTab = "path" | "solve" | "review" | "catalog";
+type LearnTab = "path" | "solve" | "review" | "catalog" | "keyhole";
 
 /**
  * Trang "Giải Rubik": một chỗ cho cả học lẫn giải.
@@ -30,7 +33,7 @@ type LearnTab = "path" | "solve" | "review" | "catalog";
 export default function Learn() {
   const { language, t } = useLanguage();
   const [, params] = useRoute<{ tab?: string }>("/learn/:tab");
-  const tab: LearnTab = params?.tab === "review" ? "review" : params?.tab === "catalog" ? "catalog" : params?.tab === "solve" ? "solve" : "path";
+  const tab: LearnTab = params?.tab === "review" ? "review" : params?.tab === "catalog" ? "catalog" : params?.tab === "keyhole" ? "keyhole" : params?.tab === "solve" ? "solve" : "path";
 
   return (
     <div className="desk:flex desk:h-full desk:min-h-0 desk:flex-col">
@@ -39,6 +42,8 @@ export default function Learn() {
       <Suspense fallback={<SkeletonCard />}>
         {tab === "path" ? (
           <LearnPath />
+        ) : tab === "keyhole" ? (
+          <KeyholeExercisePage />
         ) : tab === "catalog" ? (
           <LastLayerCatalogPage />
         ) : tab === "review" ? (

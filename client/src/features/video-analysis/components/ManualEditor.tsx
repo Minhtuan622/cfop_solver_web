@@ -45,7 +45,7 @@ export function ManualEditor({ moves, dispatch, nowMs, onSelect }: Props) {
             <Input
               aria-label={t("video.editMove", { index: index + 1 })}
               defaultValue={item.move}
-              className="!w-16 !px-2 !py-1"
+              className="!w-16 !px-2 !py-1 min-h-11"
               onFocus={() => onSelect(index + 1)}
               onBlur={event => {
                 const next = parseMoveInput(event.target.value);
@@ -57,7 +57,7 @@ export function ManualEditor({ moves, dispatch, nowMs, onSelect }: Props) {
               }}
             />
             <span className="text-xs tabular-nums text-muted">{formatSolveTime(item.endMs)}</span>
-            <Button type="button" size="xs" variant="ghost" className="ml-auto" aria-label={t("video.removeMove", { index: index + 1 })} onClick={() => dispatch({ type: "removeMove", index })}>
+            <Button type="button" size="xs" variant="ghost" className="ml-auto min-h-11 min-w-11 shrink-0" aria-label={t("video.removeMove", { index: index + 1 })} onClick={() => dispatch({ type: "removeMove", index })}>
               <X className="h-3.5 w-3.5" aria-hidden />
             </Button>
           </li>
@@ -69,13 +69,13 @@ export function ManualEditor({ moves, dispatch, nowMs, onSelect }: Props) {
         </label>
         <div className="flex gap-2">
           <Input id="video-moves" value={text} placeholder={t("video.moveInputPlaceholder")} autoComplete="off" autoCapitalize="off" spellCheck={false} onChange={event => setText(event.target.value)} onKeyDown={onKey} />
-          <Button type="button" variant="primary" disabled={!parsed.moves.length || parsed.invalid.length > 0} onClick={commit}>
+          <Button type="button" variant="primary" className="min-h-11 min-w-11" disabled={!parsed.moves.length || parsed.invalid.length > 0} onClick={commit}>
             {t("video.add")}
           </Button>
         </div>
         {parsed.invalid.length ? <ErrorNote>{t("video.invalidMoves", { moves: parsed.invalid.join(" ") })}</ErrorNote> : null}
         <MovePad onMove={move => add([move])} />
-        <Button type="button" size="sm" variant="soft" disabled={!moves.length} onClick={() => dispatch({ type: "removeLast" })}>
+        <Button type="button" size="sm" variant="soft" className="min-h-11" disabled={!moves.length} onClick={() => dispatch({ type: "removeLast" })}>
           <Undo2 className="h-4 w-4" aria-hidden />
           {t("video.undoMove")}
         </Button>

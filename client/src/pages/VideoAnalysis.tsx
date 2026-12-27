@@ -33,12 +33,14 @@ import {
   sessionToHistoryEntry,
   SolveResult,
   VideoPlayer,
+  VideoReplayPanel,
   writeVideoDraft,
   YouTubePlayer,
   type SessionAction,
   type VideoPlayerHandle,
 } from "@/features/video-analysis";
 import { SolveAnalysisDialog } from "@/features/timer";
+import { LocalVideoError, mediaAbortError } from "@/features/video-analysis/lib/localMedia";
 import { autoReadVideo } from "@/features/video-analysis/engine/autoRead";
 import { CAPTURE_DENIED, CAPTURE_LAGGED, CAPTURE_STALLED, captureReadVideo, captureSupported } from "@/features/video-analysis/engine/captureRead";
 import { downloadFile } from "@/lib/browserDownload";
@@ -86,6 +88,8 @@ function StandaloneVideoAnalysis() {
   const [videoError, setVideoError] = useState<"play" | "long" | "youtube" | null>(null);
   const [fps, setFps] = useState(30);
   const [timeMs, setTimeMs] = useState(0);
+  const [clockReady, setClockReady] = useState(false);
+  const reportClock = useCallback((ms: number) => { setTimeMs(ms); setClockReady(true); }, []);
   const [selected, setSelected] = useState<number | null>(null);
   const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   const [saved, setSaved] = useState<SolveHistoryEntry | null>(null);
@@ -142,13 +146,17 @@ function StandaloneVideoAnalysis() {
     setProgress(0);
     setMessage(null);
     skipToManual.current = false;
+    let metadataReady = false;
     try {
       let result;
-      const common = { signal: controller.signal, onProgress: (done: number, total: number) => setProgress(done / total) };
+      const common = { signal: controller.signal, onProgress: (done: number, total: number) => { if (!controller.signal.aborted) setProgress(total > 0 ? done / total : 0); } };
       if (target.kind === "file") {
-        const [length, detected] = await Promise.all([probeDurationMs(target.blob), detectFps(target.blob)]);
+        const length = await probeDurationMs(target.blob, controller.signal);
         if (length > MAX_VIDEO_SECONDS * 1000 + 500) throw new Error(AUTO_TOO_LONG);
-        if (length <= 0) throw new Error("video");
+        if (length <= 0) throw new LocalVideoError("duration");
+        metadataReady = true;
+        const detected = await detectFps(target.blob, 1500, controller.signal);
+        if (controller.signal.aborted) throw mediaAbortError();
         setFps(detected);
         result = await autoReadVideo({ ...common, source: target.blob, fps: detected, durationMs: length });
       } else {
@@ -165,6 +173,7 @@ function StandaloneVideoAnalysis() {
           clock: { currentMs: () => handle.currentMs(), playFromStart: () => handle.playFromStart?.(), pause: () => handle.pause?.() },
         });
       }
+      if (controller.signal.aborted) throw mediaAbortError();
       if (result.failure || !result.moves.length) {
         setMessage({ tone: "error", text: t(result.failure === "no-cube" ? "video.error.noCube" : result.failure === "no-solved-end" ? "video.error.noSolved" : "video.auto.empty") });
         if (target.kind === "file") setManual(true);
@@ -175,7 +184,7 @@ function StandaloneVideoAnalysis() {
         session: { scramble: result.scramble ?? "", inspection: "", startMs: result.moves[0].startMs, endMs: result.moves[result.moves.length - 1].endMs, moves: result.moves },
       });
     } catch (error) {
-      if (!(error instanceof DOMException && error.name === "AbortError")) {
+      if (!controller.signal.aborted && !(error instanceof DOMException && error.name === "AbortError")) {
         const reason = error instanceof Error ? error.message : "";
         const key =
           reason === CAPTURE_DENIED ? "video.auto.denied"
@@ -183,9 +192,13 @@ function StandaloneVideoAnalysis() {
           : reason === CAPTURE_LAGGED ? "video.auto.lagged"
           : reason === AUTO_NOT_READY ? "video.auto.notReady"
           : reason === AUTO_TOO_LONG ? "video.fileTooLong"
+          : error instanceof LocalVideoError ? (error.reason === "duration" ? "video.local.duration" : error.reason === "timeout" ? "video.local.timeout" : "video.cannotPlay")
           : "video.auto.failed";
         setMessage({ tone: "error", text: t(key) });
-        if (target.kind === "file") setManual(true);
+        if (target.kind === "file") {
+          if (metadataReady && !(error instanceof LocalVideoError && error.reason === "decode")) setManual(true);
+          else setSource(null);
+        }
       } else if (target.kind === "file") {
         if (skipToManual.current) setManual(true);
         else setSource(null);
@@ -199,6 +212,7 @@ function StandaloneVideoAnalysis() {
   const useBlob = (blob: Blob, name: string) => {
     setVideoError(null);
     setTimeMs(0);
+    setClockReady(false);
     const next: Source = { kind: "file", url: URL.createObjectURL(blob), blob, name };
     setSource(next);
     void read(next);
@@ -206,6 +220,7 @@ function StandaloneVideoAnalysis() {
   const useYoutube = (id: string) => {
     setVideoError(null);
     setTimeMs(0);
+    setClockReady(false);
     setSource({ kind: "youtube", id });
   };
 
@@ -226,7 +241,7 @@ function StandaloneVideoAnalysis() {
     setSelected(index + 1);
   };
   const selectMove = (index: number) => {
-    player.current?.seekMs(session.moves[index].endMs);
+    player.current?.seekMs(index < 0 ? Math.max(0, (session.moves[0]?.startMs ?? 0) - 1) : session.moves[index].endMs);
     setSelected(index + 1);
   };
 
@@ -262,9 +277,9 @@ function StandaloneVideoAnalysis() {
   const youtubeId = source?.kind === "youtube" ? source.id : null;
   const showFilePlayer = source?.kind === "file" && (hasResult || manual) && !reading;
   const playerNode = youtubeId ? (
-    <YouTubePlayer ref={player} videoId={youtubeId} fps={fps} onFpsChange={setFps} onTime={setTimeMs} onError={setVideoError} />
+    <YouTubePlayer ref={player} videoId={youtubeId} fps={fps} onFpsChange={setFps} onTime={reportClock} onError={setVideoError} />
   ) : showFilePlayer ? (
-    <VideoPlayer ref={player} src={source.url} fps={fps} onFpsChange={setFps} onTime={setTimeMs} onError={setVideoError} />
+    <VideoPlayer ref={player} src={source.url} fps={fps} onFpsChange={setFps} onTime={reportClock} onError={setVideoError} />
   ) : null;
 
   return (
@@ -272,7 +287,13 @@ function StandaloneVideoAnalysis() {
       <h1 className="sr-only">{t("video.title")}</h1>
       <div className="mx-auto max-w-5xl">
       <div className="space-y-4">
-        {playerNode}
+        {playerNode && hasResult && !reading ? (
+          <div className="grid items-start gap-4 md:grid-cols-2">
+            {playerNode}
+            <VideoReplayPanel session={session} selected={selected} timeMs={clockReady && !videoError ? timeMs : null} hasVideo onSelect={selectMove} />
+          </div>
+        ) : playerNode}
+        {hasResult && !reading && !playerNode ? <VideoReplayPanel session={session} selected={selected} timeMs={clockReady && !videoError ? timeMs : null} hasVideo={false} onSelect={selectMove} /> : null}
         {videoError ? (
           <ErrorNote>
             {t(videoError === "long" ? "video.fileTooLong" : videoError === "youtube" ? "video.youtubeFailed" : "video.cannotPlay")}

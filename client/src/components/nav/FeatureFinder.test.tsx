@@ -27,7 +27,7 @@ describe("global feature registry", () => {
     expect(missing).toEqual([]);
     expect(paths(all())).toContain("/history");
     expect(new Set(paths(all())).size).toBe(paths(all()).length);
-    expect(all()).toHaveLength(72);
+    expect(all()).toHaveLength(73);
   });
 
   it("lists real deep links for study, WCA, backup and settings, in one selection", () => {
@@ -39,6 +39,7 @@ describe("global feature registry", () => {
     expect(hrefs).toContain("/history?view=ao5");
     expect(hrefs).toContain("/learn/review?lane=bld&memo");
     expect(hrefs).toContain("/wca/compare");
+    expect(hrefs).toContain("/learn/keyhole?example=fr");
     expect(hrefs).toContain("/profile?view=competitions");
     expect(hrefs).not.toContain("/profile#wca-competitions");
   });
@@ -48,6 +49,7 @@ describe("global feature registry", () => {
     const search = (query: string) => paths(filterFinderGroups(groups, query, t).flatMap(group => [...group.entries]));
     expect(search("bam gio")).toContain("/timer");
     expect(search("huan luyen")).toContain("/coach");
+    expect(search("keyhole f2l")).toEqual(["/learn/keyhole?example=fr"]);
     expect(search("sao luu cstimer")).toEqual(["/history?backup"]);
     expect(search("ao5 du bao")).toEqual(["/history?view=ao5"]);
     expect(search("wca so sanh")).toContain("/wca/compare");

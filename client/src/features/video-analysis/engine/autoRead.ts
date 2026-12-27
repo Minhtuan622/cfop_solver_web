@@ -1,3 +1,4 @@
+import { mediaAbortError, waitForMedia } from "../lib/localMedia";
 import { readSize, runReadSession, type AutoReadResult } from "./readSession";
 
 export { MAX_READ_WIDTH, readSize } from "./readSession";
@@ -19,16 +20,16 @@ export type AutoReadOptions = {
  * Việc tua khung kế tiếp chạy chồng với lúc Worker xử lý khung hiện tại.
  */
 export async function autoReadVideo(options: AutoReadOptions): Promise<AutoReadResult> {
+  if (options.signal?.aborted) throw mediaAbortError();
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  options.signal?.addEventListener("abort", abort, { once: true });
   const objectUrl = URL.createObjectURL(options.source);
   const video = document.createElement("video");
   video.muted = true;
   video.preload = "auto";
-  video.src = objectUrl;
   try {
-    await new Promise<void>((resolve, reject) => {
-      video.onloadeddata = () => resolve();
-      video.onerror = () => reject(new Error("video"));
-    });
+    await waitForMedia(video, "loadeddata", () => { video.src = objectUrl; }, controller.signal);
     const size = readSize(video.videoWidth, video.videoHeight);
     const canvas = document.createElement("canvas");
     canvas.width = size.width;
@@ -39,11 +40,16 @@ export async function autoReadVideo(options: AutoReadOptions): Promise<AutoReadR
     const extract = async (index: number): Promise<ArrayBuffer> => {
       const time = index / options.fps;
       if (Math.abs(video.currentTime - time) > 1e-4) {
-        video.currentTime = time;
-        await new Promise<void>(done => (video.onseeked = () => done()));
+        await waitForMedia(video, "seeked", () => { video.currentTime = time; }, controller.signal);
       }
       context.drawImage(video, 0, 0, size.width, size.height);
       return context.getImageData(0, 0, size.width, size.height).data.buffer;
+    };
+    // Attach a rejection observer now, as the worker might fail or cancel before requesting it.
+    const prefetch = (index: number) => {
+      const buffer = extract(index);
+      void buffer.catch(() => {});
+      return { index, buffer };
     };
     let prefetched: { index: number; buffer: Promise<ArrayBuffer> } | null = null;
     return await runReadSession({
@@ -53,14 +59,16 @@ export async function autoReadVideo(options: AutoReadOptions): Promise<AutoReadR
       frameCount,
       size,
       onProgress: options.onProgress,
-      signal: options.signal,
+      signal: controller.signal,
       getFrame: async index => {
         const buffer = await (prefetched?.index === index ? prefetched.buffer : extract(index));
-        prefetched = index + 1 < frameCount ? { index: index + 1, buffer: extract(index + 1) } : null;
+        prefetched = index + 1 < frameCount ? prefetch(index + 1) : null;
         return buffer;
       },
     });
   } finally {
+    controller.abort();
+    options.signal?.removeEventListener("abort", abort);
     URL.revokeObjectURL(objectUrl);
     video.removeAttribute("src");
     video.load();

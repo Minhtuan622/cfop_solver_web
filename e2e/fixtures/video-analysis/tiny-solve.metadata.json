@@ -1,0 +1,13 @@
+{
+  "source": "synthetic",
+  "sha256": "3a9ae770523a3ef771e79be975bd298a0ac97930df13e2973f548a000f896cbd",
+  "codec": "vp9",
+  "frameCount": 466,
+  "video": {
+    "file": "synthetic-smoke.webm",
+    "width": 320,
+    "height": 180,
+    "fps": 30,
+    "durationMs": 15533.333
+  }
+}

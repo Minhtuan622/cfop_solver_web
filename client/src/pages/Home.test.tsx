@@ -418,6 +418,94 @@ describe("the Rubik solver workspace", () => {
     expect(screen.getByRole("textbox")).toHaveValue("R U");
   });
 
+  it("verifies an entered solution from the original held state, not the playback cursor, without touching data", async () => {
+    const compare = await solveForComparison();
+    const user = within(screen.getByRole("region", { name: "So sánh lời giải của bạn" }));
+    const next = within(screen.getByRole("region", { name: "Làm theo" })).getByRole("button", { name: "Tiếp" });
+    fireEvent.click(next);
+    expect(screen.getAllByRole("region", { name: /^So sánh lời giải của bạn$/ })).toHaveLength(1);
+    expect(screen.getAllByRole("region", { name: /^Viết lại ký hiệu bỏ xoay cả khối$/ })).toHaveLength(1);
+    const shareUrl = document.querySelector("[data-share-url]")?.getAttribute("data-share-url");
+    const storedBefore = JSON.stringify(localStorage);
+    const draftBefore = JSON.stringify(sessionStorage);
+    expect(user.queryByTestId("user-solution-metrics")).not.toBeInTheDocument();
+    fireEvent.click(user.getByRole("button", { name: "Nhập lời giải của bạn" }));
+    const field = user.getByRole("textbox", { name: "Chuỗi nước giải hoàn chỉnh" });
+    const verify = user.getByRole("button", { name: "Kiểm tra và so sánh" });
+    fireEvent.change(field, { target: { value: "L'" } });
+    expect(user.queryByTestId("user-solution-metrics")).not.toBeInTheDocument();
+    fireEvent.click(verify);
+    expect(user.getByTestId("user-solution-metrics")).toBeInTheDocument();
+    expect(user.getByRole("status")).toHaveTextContent(/Cả hai chuỗi/);
+    expect(screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')).toHaveTextContent("L'");
+    expect(mocks.solve).toHaveBeenCalledTimes(1);
+    expect(document.querySelector("[data-share-url]")).toHaveAttribute("data-share-url", shareUrl);
+    expect(JSON.stringify(localStorage)).toBe(storedBefore);
+    expect(JSON.stringify(sessionStorage)).toBe(draftBefore);
+
+    // A new engine selection cannot leave a stale comparison displayed.
+    mocks.solve.mockResolvedValueOnce(comparisonFixture(["U", "U'", "L'"], "xcross"));
+    fireEvent.click(compare.getByRole("button", { name: "Tìm thêm: XCROSS" }));
+    fireEvent.click(await compare.findByRole("button", { name: "Làm theo: Phương án khác" }));
+    expect(screen.getAllByRole("region", { name: /^So sánh lời giải của bạn$/ })).toHaveLength(1);
+    expect(screen.getAllByRole("region", { name: /^Viết lại ký hiệu bỏ xoay cả khối$/ })).toHaveLength(1);
+    expect(user.queryByTestId("user-solution-metrics")).not.toBeInTheDocument();
+    expect(user.getByRole("status")).toHaveTextContent(/Phương án bộ giải đã đổi/);
+    expect(field).toHaveValue("L'");
+    fireEvent.click(verify);
+    expect(user.getByTestId("user-solution-metrics")).toBeInTheDocument();
+    const turns = within(user.getByRole("row", { name: /Nước xoay 3 1/ }));
+    expect(turns.getAllByRole("cell").map(cell => cell.textContent)).toEqual(["3", "1"]);
+    expect(mocks.solve).toHaveBeenCalledTimes(2);
+
+    fireEvent.change(field, { target: { value: "R" } });
+    expect(user.queryByTestId("user-solution-metrics")).not.toBeInTheDocument();
+    fireEvent.click(verify);
+    expect(user.getByRole("alert")).toHaveTextContent(/chưa giải xong/);
+    expect(user.queryByTestId("user-solution-metrics")).not.toBeInTheDocument();
+    fireEvent.change(field, { target: { value: "R Q" } });
+    fireEvent.click(verify);
+    expect(user.getByRole("alert")).toHaveTextContent(/ký hiệu nước đi không hợp lệ/);
+    expect(user.queryByTestId("user-solution-metrics")).not.toBeInTheDocument();
+    expect(mocks.solve).toHaveBeenCalledTimes(2);
+  });
+
+  it("rewrites and copies only a selected solution's notation, leaving replay/share and storage intact", async () => {
+    mocks.solve.mockResolvedValueOnce(comparisonFixture(["x", "x'", "L'"]));
+    render(<Home />);
+    goToInput();
+    pickView("Ký hiệu scramble");
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "R" } });
+    fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
+    const region = within(await screen.findByRole("region", { name: "Viết lại ký hiệu bỏ xoay cả khối" }));
+    const next = within(screen.getByRole("region", { name: "Làm theo" })).getByRole("button", { name: "Tiếp" });
+    fireEvent.click(next);
+    const storedBefore = JSON.stringify(localStorage);
+    const draftBefore = JSON.stringify(sessionStorage);
+    const shareUrl = document.querySelector("[data-share-url]")?.getAttribute("data-share-url");
+    expect(region.queryByTestId("rotation-free-notation")).not.toBeInTheDocument();
+    fireEvent.click(region.getByRole("button", { name: "Kiểm tra và bỏ ký hiệu x/y/z" }));
+    expect(region.getByTestId("rotation-free-moves")).toHaveTextContent("L'");
+    expect(region.getByRole("status")).toHaveTextContent(/Đã kiểm tra/);
+    expect(screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')).toHaveTextContent("x");
+    expect(document.querySelector("[data-share-url]")).toHaveAttribute("data-share-url", shareUrl);
+    expect(mocks.solve).toHaveBeenCalledTimes(1);
+    fireEvent.click(region.getByRole("button", { name: "Sao chép chuỗi mới (không xoay cuối)" }));
+    expect(mocks.copy).toHaveBeenLastCalledWith("L'");
+    expect(JSON.stringify(localStorage)).toBe(storedBefore);
+    expect(JSON.stringify(sessionStorage)).toBe(draftBefore);
+
+    const compare = within(screen.getByRole("region", { name: "So sánh lời giải CFOP" }));
+    mocks.solve.mockResolvedValueOnce(comparisonFixture(["L'"], "xcross"));
+    fireEvent.click(compare.getByRole("button", { name: "Tìm thêm: XCROSS" }));
+    fireEvent.click(await compare.findByRole("button", { name: "Làm theo: Phương án khác" }));
+    expect(region.queryByTestId("rotation-free-notation")).not.toBeInTheDocument();
+    fireEvent.click(region.getByRole("button", { name: "Kiểm tra và bỏ ký hiệu x/y/z" }));
+    expect(region.getByRole("status")).toHaveTextContent(/không có ký hiệu/);
+    expect(region.queryByTestId("rotation-free-notation")).not.toBeInTheDocument();
+    expect(mocks.solve).toHaveBeenCalledTimes(2);
+  });
+
   it("solves with Fewest Moves (FM) through the same cube input", async () => {
     render(<Home />);
     goToInput(/^FM/);
