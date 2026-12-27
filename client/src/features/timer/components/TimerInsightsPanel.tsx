@@ -1,4 +1,6 @@
 import { formatSeconds } from "@/lib/formatShortSolveTime";
+import { periodEvidenceLabels } from "@/lib/periodEvidenceLabels";
+import { PERIOD_MIN_VALID_TIMES } from "@/lib/observedPeriodStats";
 import { formatDate, formatNumber, localeOf } from "@/lib/locale";
 import { useMemo, useState } from "react";
 import {
@@ -59,6 +61,7 @@ function PeriodRow({
   const { t } = useLanguage();
   const time = (ms: number | null) => (ms === null ? "—" : formatSolveTime(ms));
   const delta = comparison.meanDeltaMs;
+  const evidence = periodEvidenceLabels(comparison.current.evidence, comparison.previous.evidence, t);
   return (
     <tr>
       <th scope="row" className="py-2 pr-4 text-left font-semibold">
@@ -66,12 +69,15 @@ function PeriodRow({
       </th>
       <td className="py-2 pr-4">
         {comparison.current.count} / {comparison.previous.count}
+        {evidence ? <span className="block whitespace-normal break-words text-xs text-muted">{evidence.count}</span> : null}
       </td>
       <td className="py-2 pr-4">
         {time(comparison.current.meanMs)} / {time(comparison.previous.meanMs)}
+        {evidence ? <span className="block whitespace-normal break-words text-xs text-muted">{evidence.median}</span> : null}
       </td>
       <td className="py-2 pr-4">
         {time(comparison.current.bestMs)} / {time(comparison.previous.bestMs)}
+        {evidence ? <span className="block whitespace-normal break-words text-xs text-muted">{evidence.iqr}</span> : null}
       </td>
       <td
         className={
@@ -321,6 +327,9 @@ export function TimerInsightsPanel({
         <p className="mt-1 mb-0 text-sm text-muted">
           {t("timer.insights.compareHint")}
         </p>
+        {week.current.evidence || month.current.evidence ? (
+          <p className="m-0 mt-2 text-xs text-muted">{t("history.period.evidenceNote", { min: PERIOD_MIN_VALID_TIMES })}</p>
+        ) : null}
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-xs text-muted">

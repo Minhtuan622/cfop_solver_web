@@ -1,5 +1,5 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import type { SolveHistoryEntry } from "@/lib/solveHistory";
 import { TimerInsightsPanel } from "./TimerInsightsPanel";
@@ -28,6 +28,25 @@ describe("TimerInsightsPanel", () => {
     renderPanel([]);
     expect(screen.queryByRole("table")).toBeNull();
     expect(screen.getByText(/lượt giải/i)).toBeTruthy();
+  });
+
+  it("shows matched-period evidence in existing table cells with explicit seconds and sample counts", () => {
+    const now = new Date(2026, 11, 21, 12).getTime();
+    const monday = new Date(2026, 11, 21).getTime();
+    const priorMonday = new Date(2026, 11, 14).getTime();
+    const date = vi.spyOn(Date, "now").mockReturnValue(now);
+    try {
+      renderPanel([
+        ...Array.from({ length: 10 }, (_, i) => ({ ...entry(i + 1, 10009 + i * 1000), createdAt: monday + i })),
+        ...Array.from({ length: 10 }, (_, i) => ({ ...entry(i + 20, 20000), createdAt: priorMonday + i })),
+        { ...entry(99, 0), createdAt: monday + 11, penalty: "DNF" },
+      ]);
+      const table = screen.getByRole("table");
+      expect(within(table).getAllByText("Hợp lệ 10 / 10 · DNF 1 / 0")).toHaveLength(1); // weekly row only
+      expect(within(table).getByText("Trung vị 14.50s / 20.00s")).toBeTruthy();
+      expect(within(table).getByText("IQR 4.50s / 0.00s")).toBeTruthy();
+      expect(screen.getByText(/chỉ hiện cho kỳ có ≥10 lượt hợp lệ/)).toBeTruthy();
+    } finally { date.mockRestore(); }
   });
 
   it("renders the heatmap, the sub-X picker and the comparison table", () => {

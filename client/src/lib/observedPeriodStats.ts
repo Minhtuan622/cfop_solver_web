@@ -1,10 +1,32 @@
 import { DEFAULT_TIMER_EVENT, isTimerEventId } from "@shared/timerEvents";
+import { toCentis } from "@shared/wcaAverage";
 import { effectiveTime, type SolveHistoryEntry } from "./solveHistory";
 
 export type ObservedPeriodAttempt = Pick<SolveHistoryEntry, "createdAt" | "elapsedMs" | "penalty"> &
   Partial<Pick<SolveHistoryEntry, "id" | "deletedAt" | "eventId" | "fmc" | "multiBlind">>;
 export type PeriodBounds = { from: number; to: number };
-export type ObservedPeriodStats = { count: number; meanMs: number | null; bestMs: number | null };
+export const PERIOD_MIN_VALID_TIMES = 10;
+export type PeriodSampleEvidence = {
+  validCount: number;
+  dnfCount: number;
+  medianMs: number | null;
+  iqrMs: number | null;
+};
+export type ObservedPeriodStats = {
+  count: number;
+  meanMs: number | null;
+  bestMs: number | null;
+  /** Null when both periods are not one comparable timed event. */
+  evidence: PeriodSampleEvidence | null;
+};
+
+// Type-7 quantiles: interpolate at (n - 1) * p, as Timer consistency does.
+function quantile(sorted: readonly number[], p: number) {
+  const position = (sorted.length - 1) * p;
+  const lower = Math.floor(position);
+  const upper = Math.ceil(position);
+  return sorted[lower] + (sorted[upper] - sorted[lower]) * (position - lower);
+}
 
 /** One eligibility/scope policy for History and Timer matched-period reports.
  * Keep genuine DNFs (including explicit zero elapsed) and scored events in
@@ -41,10 +63,20 @@ export function observedPeriodComparison(
     both.every(entry => !entry.fmc && !entry.multiBlind);
   const summarize = (rows: readonly ObservedPeriodAttempt[]): ObservedPeriodStats => {
     const times = comparable ? rows.map(entry => effectiveTime(entry as SolveHistoryEntry)).filter((time): time is number => time !== null) : [];
+    const enough = times.length >= PERIOD_MIN_VALID_TIMES;
+    // Keep existing raw effective mean/best unchanged; robust quantiles
+    // use WCA recorded centisecond precision.
+    const sorted = enough ? times.map(time => toCentis(time) * 10).sort((a, b) => a - b) : [];
     return {
       count: rows.length,
       meanMs: times.length ? times.reduce((sum, time) => sum + time, 0) / times.length : null,
       bestMs: times.length ? times.reduce((best, time) => Math.min(best, time)) : null,
+      evidence: comparable ? {
+        validCount: times.length,
+        dnfCount: rows.length - times.length,
+        medianMs: enough ? quantile(sorted, 0.5) : null,
+        iqrMs: enough ? quantile(sorted, 0.75) - quantile(sorted, 0.25) : null,
+      } : null,
     };
   };
   return { current: summarize(currentRows), previous: summarize(previousRows) };

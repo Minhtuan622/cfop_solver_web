@@ -130,8 +130,8 @@ describe("period comparison", () => {
       solve(at(10, 10), 5000),
     ];
     const result = weekComparison(entries, now);
-    expect(result.current).toEqual({ count: 2, meanMs: 11_000, bestMs: 10_000 });
-    expect(result.previous).toEqual({ count: 2, meanMs: 16_000, bestMs: 14_000 });
+    expect(result.current).toMatchObject({ count: 2, meanMs: 11_000, bestMs: 10_000 });
+    expect(result.previous).toMatchObject({ count: 2, meanMs: 16_000, bestMs: 14_000 });
     expect(result.meanDeltaMs).toBe(-5000);
   });
 
@@ -159,8 +159,8 @@ describe("period comparison", () => {
       solve(currentStart - 1, 1000),
     ];
     const result = weekComparison(entries, now);
-    expect(result.current).toEqual({ count: 2, meanMs: 10_000, bestMs: 10_000 });
-    expect(result.previous).toEqual({ count: 2, meanMs: 12_000, bestMs: 12_000 });
+    expect(result.current).toMatchObject({ count: 2, meanMs: 10_000, bestMs: 10_000 });
+    expect(result.previous).toMatchObject({ count: 2, meanMs: 12_000, bestMs: 12_000 });
     expect(result.meanDeltaMs).toBe(-2000);
   });
 
@@ -176,8 +176,8 @@ describe("period comparison", () => {
       solve(now, 12000),
       solve(now + 1, 1000),
     ], now);
-    expect(result.current).toEqual({ count: 2, meanMs: 11_000, bestMs: 10_000 });
-    expect(result.previous).toEqual({ count: 2, meanMs: 16_000, bestMs: 15_000 });
+    expect(result.current).toMatchObject({ count: 2, meanMs: 11_000, bestMs: 10_000 });
+    expect(result.previous).toMatchObject({ count: 2, meanMs: 16_000, bestMs: 15_000 });
   });
 
   it("compares equal elapsed durations across a possible DST transition", () => {
@@ -186,7 +186,7 @@ describe("period comparison", () => {
     const previousStart = new Date(2024, 2, 4).getTime();
     const cutoff = previousStart + now - currentStart;
     const result = weekComparison([solve(cutoff, 12000), solve(cutoff + 1, 1000), solve(now, 10000)], now);
-    expect(result.previous).toEqual({ count: 1, meanMs: 12_000, bestMs: 12_000 });
+    expect(result.previous).toMatchObject({ count: 1, meanMs: 12_000, bestMs: 12_000 });
   });
 });
 

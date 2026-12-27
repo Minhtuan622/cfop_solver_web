@@ -36,11 +36,11 @@ describe("Matched-period analytics from persisted attempts", () => {
       const stored = readSolveHistory();
       expect(stored.find(row => row.id === "bad")?.elapsedMs).toBe(0);
       const before = localStorage.getItem("cfop-solve-history-v1");
-      expect.soft(periodCompare(stored, period, NOW)).toEqual({
+      expect.soft(periodCompare(stored, period, NOW)).toMatchObject({
         thisWeek: { count: 3, mean: 15000, best: 15000 },
         lastWeek: { count: 2, mean: 20000, best: 20000 },
       });
-      expect.soft(timer(stored, period)).toEqual({
+      expect.soft(timer(stored, period)).toMatchObject({
         current: { count: 3, meanMs: 15000, bestMs: 15000 },
         previous: { count: 2, meanMs: 20000, bestMs: 20000 }, meanDeltaMs: -5000,
       });
@@ -58,16 +58,16 @@ describe("Matched-period analytics from persisted attempts", () => {
       solve("bad-zero-plus2", monday, { elapsedMs: 0, penalty: "+2" }),
       solve("malformed", monday, { elapsedMs: Infinity }),
     ];
-    expect(periodCompare(entries, "week", NOW)).toEqual({
+    expect(periodCompare(entries, "week", NOW)).toMatchObject({
       thisWeek: { count: 1, mean: 15000, best: 15000 },
       lastWeek: { count: 1, mean: 20000, best: 20000 },
     });
     expect(timer(entries, "week").meanDeltaMs).toBe(-5000);
     const mixed = [...entries, solve("other-event", priorMonday, { eventId: "222", elapsedMs: 2000 })];
-    expect(periodCompare(mixed, "week", NOW)).toEqual({
+    expect(periodCompare(mixed, "week", NOW)).toMatchObject({
       thisWeek: { count: 1, mean: null, best: null }, lastWeek: { count: 2, mean: null, best: null },
     });
-    expect(timer(mixed, "week")).toEqual({
+    expect(timer(mixed, "week")).toMatchObject({
       current: { count: 1, meanMs: null, bestMs: null },
       previous: { count: 2, meanMs: null, bestMs: null }, meanDeltaMs: null,
     });
@@ -79,8 +79,8 @@ describe("Matched-period analytics from persisted attempts", () => {
       solve("mbld", monday, { eventId: "333mbf", elapsedMs: 180000, multiBlind: { attempted: 2, solved: 2 } }),
       solve("legacy-fmc", monday, { eventId: "333fm" }),
     ]) {
-      expect.soft(periodCompare([entry], "week", NOW).thisWeek).toEqual({ count: 1, mean: null, best: null });
-      expect.soft(timer([entry], "week").current).toEqual({ count: 1, meanMs: null, bestMs: null });
+      expect.soft(periodCompare([entry], "week", NOW).thisWeek).toMatchObject({ count: 1, mean: null, best: null });
+      expect.soft(timer([entry], "week").current).toMatchObject({ count: 1, meanMs: null, bestMs: null });
     }
   });
 });

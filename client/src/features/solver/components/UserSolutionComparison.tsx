@@ -13,6 +13,8 @@ import {
   type UserSolutionComparison as Comparison,
 } from "../lib/userSolutionComparison";
 
+import { MoveFamilyDetails } from "./MoveFamilyDetails";
+
 export function UserSolutionComparison({
   reference,
   initialState,
@@ -109,6 +111,10 @@ function ComparisonMetrics({ comparison }: { comparison: Extract<Comparison, { o
           ))}
         </tbody>
       </table>
+      <MoveFamilyDetails entries={[
+        { label: t("solverOwnCompare.reference"), profile: comparison.reference.profile },
+        { label: t("solverOwnCompare.yours"), profile: comparison.submitted.profile },
+      ]} />
       <p className="mb-0 text-xs leading-relaxed text-muted">{t("solverOwnCompare.metricsHint")}</p>
       <p className="mb-0 text-xs leading-relaxed text-muted">{t("solverOwnCompare.lost")}</p>
     </div>

@@ -1532,3 +1532,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Coach: Chỉ tính lượt luyện đúng case bắt đầu sau mốc mở vòng F2L/OLL/PLL vào tiến độ vòng hiện tại; lượt cũ bắt đầu trước hoặc đúng mốc không thể mở đo lại. Giữ thống kê lượt lưu trong bảy ngày và xử lý +2/DNF đúng.
 - Giải đấu câu lạc bộ: Kiểm tra ngày lịch thực khi tạo hoặc chỉnh sửa giải, không tự chuyển ngày sai sang tháng khác; với dữ liệu cũ không hợp lệ hiển thị giá trị gốc, không thay đổi bản ghi.
 - Analytics: So sánh tuần/tháng trong History và Timer dùng chung bằng chứng hợp lệ; giữ lượt DNF và hoạt động FMC/MBLD, không dùng kết quả lỗi 0 ms hoặc điểm/số nước để suy ra tốc độ, không so thời gian thô giữa nội dung khác.
+
+## Đợt 23: Độ ổn định theo tuần/tháng (#628, 28/12)
+- Analytics: Bổ sung số lượt hợp lệ/DNF, trung vị và IQR trong so sánh tuần/tháng hiện có ở History và Timer; chỉ hiện trung vị/IQR cho kỳ có ít nhất 10 lượt hợp lệ cùng nội dung bấm giờ, không coi số liệu mô tả là bằng chứng chắc chắn tiến bộ. Không đổi trung bình/tốt nhất hoặc dữ liệu đã lưu.
+- Solver: Trong phần so sánh hiện có, xem số ký hiệu nước từng mặt R/L/U/D/F/B, wide/slice, nước 180° và xoay khối theo hướng cầm đang xem; không diễn giải thành mức khó fingertrick hoặc thời gian thực tế.

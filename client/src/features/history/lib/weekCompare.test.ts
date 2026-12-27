@@ -30,8 +30,8 @@ describe("tuần này so với tuần trước", () => {
       solve(priorCutoff, 14000, "+2"),
       solve(priorCutoff + 1, 1000),
     ], now);
-    expect(result.thisWeek).toEqual({ count: 2, mean: 10000, best: 10000 });
-    expect(result.lastWeek).toEqual({ count: 2, mean: 14000, best: 12000 });
+    expect(result.thisWeek).toMatchObject({ count: 2, mean: 10000, best: 10000 });
+    expect(result.lastWeek).toMatchObject({ count: 2, mean: 14000, best: 12000 });
   });
 
   it("đếm, trung bình và tốt nhất, tuần trước chỉ tính tới cùng thời điểm, DNF không tính vào thời gian", () => {
@@ -42,8 +42,8 @@ describe("tuần này so với tuần trước", () => {
       solve(at(16, 19), 11_000), solve(at(15), 12_000, "+2"),
       solve(at(10), 8_000),
     ], now);
-    expect(result.thisWeek).toEqual({ count: 3, mean: 11_000, best: 10_000 });
-    expect(result.lastWeek).toEqual({ count: 2, mean: 12_500, best: 11_000 });
+    expect(result.thisWeek).toMatchObject({ count: 3, mean: 11_000, best: 10_000 });
+    expect(result.lastWeek).toMatchObject({ count: 2, mean: 12_500, best: 11_000 });
   });
 });
 
@@ -55,7 +55,7 @@ describe("periodCompare theo tháng", () => {
     const solve = (createdAt: number, elapsedMs: number) => ({ id: String(createdAt), createdAt, elapsedMs, inspectionMs: 0, input: "", inputKind: "scramble" as const, moves: 0, penalty: "none" as const, solution: "", note: "", tags: [], phaseSplits: [] });
     const entries = [solve(at(11, 2), 10_000), solve(at(11, 9), 12_000), solve(at(10, 5), 11_000), solve(at(10, 20), 9_000)];
     const { thisWeek, lastWeek } = periodCompare(entries, "month", now);
-    expect(thisWeek).toEqual({ count: 2, mean: 11_000, best: 10_000 });
-    expect(lastWeek).toEqual({ count: 1, mean: 11_000, best: 11_000 });
+    expect(thisWeek).toMatchObject({ count: 2, mean: 11_000, best: 10_000 });
+    expect(lastWeek).toMatchObject({ count: 1, mean: 11_000, best: 11_000 });
   });
 });
