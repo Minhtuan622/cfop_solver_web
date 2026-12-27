@@ -1388,9 +1388,18 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Lượt smart cube: xem lại, chia sẻ và sửa lượt dùng đúng thế cầm trắng ở trên, xanh lá ở trước.
 - Ô dán nhanh lời giải nhận phím Enter; nút "Add" đổi thành "Thêm".
 
+## Đề cử Pyraminx của năm (27/12)
+
+- Cubing Awards 2026 có ba đề cử cho Pyraminx của năm: MoYu WeiLong, QiYi M Pro, DaYan V3.
+- Luật của hạng này đổi thành "Pyraminx đáng dùng nhất trong năm" vì 2026 gần như không có mẫu đua mới ra.
+
 ## Link chia sẻ trong app Android, iOS (27/12)
 
 - Link chia sẻ từ app (phòng thi, bài viết, sự kiện nhóm, replay, lời giải, mẫu Rubik ảo, thử thách ngày, phân tích video) giờ trỏ về web thật thay vì https://localhost.
+
+## Icon app Android, iOS (27/12)
+
+- Icon và màn hình chào của app đổi sang bốn ô màu giống web (trước là khối Rubik trên nền tím).
 
 ## Sáu nhóm tính năng chuyên sâu – đợt 1 (#599, 27/12)
 
