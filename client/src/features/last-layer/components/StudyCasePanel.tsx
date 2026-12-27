@@ -1,3 +1,4 @@
+import { CaseDiscussionLink } from "@/features/cfop/components/CaseDiscussionLink";
 import { Case3DPreview } from "./Case3DPreview";
 import { CaseHeader } from "@/features/case-study/components/CaseHeader";
 import { CaseResultGrades, ShowAlgorithmButton } from "@/features/case-study/components/CaseParts";
@@ -171,6 +172,7 @@ export function StudyCasePanel({
             {showAlgorithm ? (
               <AlgorithmBlock key={activeCase.algorithm} algorithm={activeCase.algorithm} className="mt-4" />
             ) : null}
+            <div className="mt-2 empty:hidden"><CaseDiscussionLink item={activeCase} /></div>
             </div>
             <div className={stacked && view === "2d" ? "col-span-12" : undefined}>
               <CaseScrambleRow

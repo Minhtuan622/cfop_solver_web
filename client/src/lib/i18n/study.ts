@@ -1,6 +1,8 @@
 ﻿import type { Dictionary } from "./index";
 
 export const studyWords: Dictionary = {
+  "study.discussCase": ["Thảo luận {case} (tab mới)", "Discuss {case} (new tab)"],
+  "study.discussCaseBrowser": ["Thảo luận {case} (trình duyệt)", "Discuss {case} (web browser)"],
   "study.eyebrow": ["Ôn tập", "Review"],
   "study.title": ["Ôn tập", "Review"],
   "study.description.lastLayer": ["Ôn tầng cuối theo từng trường hợp.", "Review Last Layer case by case."],

@@ -1,0 +1,5 @@
+# D2 ranked matchmaking (internal planner only)
+
+Server-authoritative season, ratings/revisions, availability and complete block/activity snapshot; never accept browser rating data. Oldest eligible compatible opponent first, mutual bands 100 + 50/30s capped 400, 5min queue TTL, 15s consent deadline, 5min season-close buffer; cooldown 60s and three held/pending-review/played pairs per UTC played day. Reject missing/ambiguous rows; deterministic idempotency ID is not an auth token. Both exact generations and authenticated actors must consent. Cancel/expiry releases only matching locked rows; incomplete snapshot requires revalidation before requeue. No public routing, actual matchmaking or ticket issuance.
+
+Future storage must atomically lock exact generations/hold, read authoritative ledger/blocks, and persist one consent intent under unique constraints. Shared exclusion boundary for room player joins and block/account changes; never deny privacy blocks for rank. Provider failure rolls back before separate guarded cancellation recovery. Real MySQL concurrency, privacy/deletion, capacity and deployment review mandatory. No migrations in D2.

@@ -1,3 +1,4 @@
+import { CaseDiscussionLink } from "@/features/cfop/components/CaseDiscussionLink";
 import type { ComponentType, ReactNode } from "react";
 import { IconButton } from "@/components/ui/StudioUI";
 import { Button } from "@/components/ui/Button";
@@ -78,6 +79,7 @@ export function CatalogPreviewDialog({
               />
             </div>
             <AlgorithmBlock key={previewCase.algorithm} algorithm={previewCase.algorithm} className="w-full" />
+            <CaseDiscussionLink item={previewCase} />
             {extra ? extra(previewCase) : null}
           </div>
         ) : null}

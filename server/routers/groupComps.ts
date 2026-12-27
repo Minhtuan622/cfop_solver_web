@@ -94,7 +94,7 @@ export const groupCompsRouter = router({
     const comp = await requireComp(input.compId);
     const { group, role } = await requireReadable(comp.groupId, ctx.cfopAccount?.id ?? null);
     const [competitors, results] = await Promise.all([listCompCompetitors(comp.id), listCompResults(comp.id)]);
-    return { ...comp, groupName: group.name, canManage: canManageGroup(role), competitors, results };
+    return { ...comp, groupName: group.name, groupJoinPolicy: group.joinPolicy, canManage: canManageGroup(role), competitors, results };
   }),
 
   create: cfopAccountProcedure.input(compFields.extend({ groupId: id })).use(action).mutation(async ({ ctx, input }) => {
