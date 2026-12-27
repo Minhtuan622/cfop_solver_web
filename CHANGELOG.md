@@ -1481,3 +1481,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Đợt 12: Mốc CFOP và quyền ghi sự kiện (#616, 27/12)
 - Coach: Chỉ nhận mốc OLL khi 4 cặp F2L cùng được giải tại đúng trạng thái; loại bằng chứng phase của Smart Cube có trace giữ lại nhưng mâu thuẫn với replay, không thay đổi tổng thời gian hoặc dữ liệu lịch sử không còn mốc nước.
 - Cộng đồng: Kiểm tra quyền hiện tại và sửa/xóa sự kiện trong cùng giao dịch; người vừa mất quyền không thể ghi bằng quyền cũ, không gửi thông báo cho thao tác bị từ chối.
+
+## Đợt 13: Kiểm tra phương án dự phòng và tuần theo múi giờ (#617, 27/12)
+- Solver: Phân biệt đúng kết quả Cross dự phòng với trạng thái không tìm được opening nâng cao, theo tùy chọn Find result của yêu cầu ban đầu.
+- Analytics: Tuần lịch sử bắt đầu đúng sáng thứ Hai theo múi giờ địa phương, thống nhất với Timer cả ngày đổi giờ mùa hè.

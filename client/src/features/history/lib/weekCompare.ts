@@ -6,9 +6,11 @@ export type WeekCompare = { thisWeek: WeekStats; lastWeek: WeekStats };
 /** Thứ Hai 00:00 của tuần chứa `now`, theo giờ máy. */
 export function weekStart(now: number) {
   const date = new Date(now);
-  date.setHours(0, 0, 0, 0);
-  date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
-  return date.getTime();
+  // Construct the target Monday directly, as Timer analytics does. If the
+  // reference day's local midnight is skipped, normalizing it first can
+  // carry 01:00 (rather than 00:00) into the actual Monday boundary.
+  const monday = date.getDate() - ((date.getDay() + 6) % 7);
+  return new Date(date.getFullYear(), date.getMonth(), monday).getTime();
 }
 
 function stats(entries: readonly SolveHistoryEntry[]): WeekStats {

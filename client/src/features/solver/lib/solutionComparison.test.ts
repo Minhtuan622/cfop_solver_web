@@ -120,13 +120,18 @@ describe("independent CFOP candidate verification", () => {
     const options = { crossColor: "F", excludedSlots: ["FR", "FL", "BR", "BL"] } as const;
     const fallback = wasm.solve(initialState, { ...options, opening: "xcross" });
     expect(fallback.opening.achieved).toBe("cross");
-    expect(isVerifiedOpeningCandidate(fallback, initialState, "F", "xcross")).toBe(true);
+    expect(isVerifiedOpeningCandidate(fallback, initialState, "F", "xcross", { openingFindResult: false })).toBe(true);
+    expect(isReplayableSolution(fallback, initialState)).toBe(true);
+    expect(isVerifiedOpeningCandidate(fallback, initialState, "F", "xcross", { openingFindResult: true })).toBe(false);
     const unavailable = wasm.solve(initialState, { ...options, opening: "xcross", openingFindResult: true });
     expect(unavailable.opening.achieved).toBe("none");
-    expect(isVerifiedOpeningCandidate(unavailable, initialState, "F", "xcross")).toBe(true);
+    expect(isVerifiedOpeningCandidate(unavailable, initialState, "F", "xcross", { openingFindResult: true })).toBe(true);
+    expect(isReplayableSolution(unavailable, initialState)).toBe(true);
+    expect(isVerifiedOpeningCandidate(unavailable, initialState, "F", "xcross", { openingFindResult: false })).toBe(false);
     const auto = wasm.solve(initialState, { ...options, opening: "auto" });
     expect(auto.opening.achieved).toBe("cross");
-    expect(isVerifiedOpeningCandidate(auto, initialState, "F", "auto")).toBe(true);
+    expect(isVerifiedOpeningCandidate(auto, initialState, "F", "auto", { openingFindResult: false })).toBe(true);
+    expect(isVerifiedOpeningCandidate(auto, initialState, "F", "auto", { openingFindResult: true })).toBe(true);
   });
 
   it.each(colors)("verifies named slots, not just their number, in the original grip (%s)", color => {
@@ -152,6 +157,26 @@ describe("independent CFOP candidate verification", () => {
     expect(isVerifiedOpeningCandidate(multi, multi.initial_state, color, "xxcross", { excludedSlots: ["FL"] })).toBe(false);
     const repeated = slotClaimFixture(color, "xxcross_FL_FL", "xxcross");
     expect(isVerifiedOpeningCandidate(repeated, repeated.initial_state, color, "xxcross")).toBe(false);
+  });
+
+  it.each(["xcross", "xxcross", "xxxcross", "xxxxcross"] as const)("distinguishes Cross fallback from unavailable for explicit %s", requested => {
+    const fallback = slotClaimFixture("D", "cross", requested);
+    fallback.opening = { ...fallback.opening, achieved: "cross", did_fallback: true };
+    const unavailable = structuredClone(fallback);
+    unavailable.opening.achieved = "none";
+    const options: XCrossOptions = { excludedSlots: ["FR", "FL", "BL", "BR"] };
+    expect(isReplayableSolution(fallback, fallback.initial_state)).toBe(true);
+    expect(isReplayableSolution(unavailable, unavailable.initial_state)).toBe(true);
+    expect(isVerifiedOpeningCandidate(fallback, fallback.initial_state, "D", requested, { ...options, openingFindResult: false })).toBe(true);
+    expect(isVerifiedOpeningCandidate(fallback, fallback.initial_state, "D", requested, { ...options, openingFindResult: true })).toBe(false);
+    expect(isVerifiedOpeningCandidate(unavailable, unavailable.initial_state, "D", requested, { ...options, openingFindResult: false })).toBe(false);
+    expect(isVerifiedOpeningCandidate(unavailable, unavailable.initial_state, "D", requested, { ...options, openingFindResult: true })).toBe(true);
+    const cross = slotClaimFixture("D", "cross", "cross");
+    expect(isVerifiedOpeningCandidate(cross, cross.initial_state, "D", "cross", { openingFindResult: true })).toBe(true);
+    const achieved = slotClaimFixture("D", "xcross_FL", requested);
+    achieved.opening.achieved = "xcross";
+    achieved.opening.did_fallback = requested !== "xcross";
+    expect(isVerifiedOpeningCandidate(achieved, achieved.initial_state, "D", requested, { openingFindResult: true })).toBe(true);
   });
 
   it("accepts real Rust soft XCross preference and hard multi-slot preference", () => {

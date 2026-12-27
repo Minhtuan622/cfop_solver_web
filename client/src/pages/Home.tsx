@@ -307,7 +307,7 @@ export default function Home() {
       );
       if (!run.current()) return;
       setResult(next);
-      setComparison(isVerifiedOpeningCandidate(next, initialState, crossColor, opening, { preferredSlot, excludedSlots }) ? {
+      setComparison(isVerifiedOpeningCandidate(next, initialState, crossColor, opening, { preferredSlot, excludedSlots, openingFindResult }) ? {
         original: next,
         alternative: null,
         error: "",
@@ -357,7 +357,7 @@ export default function Home() {
   async function compareSolution() {
     if (!comparable || comparable.alternative || loading) return;
     const source = comparable;
-    if (!isVerifiedOpeningCandidate(source.original, source.initialState, source.crossColor, source.requestedOpening, source.slots)) {
+    if (!isVerifiedOpeningCandidate(source.original, source.initialState, source.crossColor, source.requestedOpening, { ...source.slots, openingFindResult: source.openingFindResult })) {
       setComparison({ ...source, error: t("solverCompare.invalid") });
       return;
     }
@@ -377,7 +377,7 @@ export default function Home() {
         source.directNodeBudget
       );
       if (!run.current()) return;
-      if (!isVerifiedOpeningCandidate(alternate, source.initialState, source.crossColor, requested, source.slots)) {
+      if (!isVerifiedOpeningCandidate(alternate, source.initialState, source.crossColor, requested, { ...source.slots, openingFindResult: source.openingFindResult })) {
         setComparison({ ...source, error: t("solverCompare.invalid") });
       } else {
         setComparison({ ...source, alternative: alternate, error: "" });

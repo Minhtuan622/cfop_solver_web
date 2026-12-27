@@ -75,7 +75,7 @@ const centerOrder = (state: string) => FACES.map((_, index) => state[index * 9 +
  */
 export function isVerifiedOpeningCandidate(
   result: SolverResult, initialState: string, crossColor: CrossColor, requested: OpeningMode,
-  options: XCrossOptions = {}
+  options: XCrossOptions & { openingFindResult?: boolean } = {}
 ): boolean {
   if (!isReplayableSolution(result, initialState)) return false;
   const opening = result.opening;
@@ -95,9 +95,12 @@ export function isVerifiedOpeningCandidate(
   // prefers the requested slot, but XXCross and higher require it.
   if (slots.some(slot => options.excludedSlots?.includes(slot)) ||
     (pairs > 1 && options.preferredSlot && !slots.includes(options.preferredSlot))) return false;
-  // The Rust pipeline uses "none" for an unavailable explicit extended
-  // opening that still falls back to a valid Cross. Auto reports Cross.
-  if (opening.achieved === "none" && (requested === "auto" || requested === "cross")) return false;
+  // Rust pipeline.rs uses "none" only when Find result is enabled for an
+  // explicit extended opening and no extended tier is available. The
+  // identical Cross replay must report "cross" for Auto or Find result off.
+  const expectedUnavailable = requested !== "auto" && requested !== "cross" &&
+    options.openingFindResult === true && achieved === "cross";
+  if ((opening.achieved === "none") !== expectedUnavailable) return false;
   const expectedFallback = requested === "auto" ? achieved === "cross" : opening.achieved !== target;
   if (opening.did_fallback !== expectedFallback) return false;
 
