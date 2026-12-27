@@ -13,7 +13,7 @@ import {
   suggestionPeople,
 } from "../db";
 import { SUGGESTION_LIMIT, WCA_COMPETITION_SYNC_MS, suggestionReasons, suggestionScore, type SuggestionSignals } from "../../shared/suggestions";
-import { PROVINCE_ABROAD, provinceName } from "../../shared/provinces";
+import { provinceName } from "../../shared/provinces";
 import { getWcaMyCompetitions } from "./wca/myCompetitions";
 import type { WcaMyCompetitions } from "./wca/types";
 import type { WcaCallerKey } from "./wca/http";
@@ -52,6 +52,13 @@ async function refreshOwnCompetitions(accountId: number, caller: WcaCallerKey, n
   }
 }
 
+/** Both suggestion modes require publication of a concrete Vietnamese province.
+ * "Outside Vietnam", invalid legacy IDs, private and unavailable profiles are
+ * never location-matching inputs. */
+function publishedVietnamProvince(viewer: { province: string; isPrivate: boolean } | null) {
+  return viewer && !viewer.isPrivate && provinceName(viewer.province) ? viewer.province : "";
+}
+
 export async function friendSuggestions(accountId: number, caller: WcaCallerKey, now = Date.now()) {
   await refreshOwnCompetitions(accountId, caller, now);
   const [viewer, exclude, competitions, groups] = await Promise.all([
@@ -60,20 +67,19 @@ export async function friendSuggestions(accountId: number, caller: WcaCallerKey,
     sharedCompetitionCandidates(accountId),
     sharedGroupCandidates(accountId),
   ]);
-  // Ở nước ngoài không phải một nơi cụ thể nên không dùng để gợi ý.
-  const province = viewer?.province && viewer.province !== PROVINCE_ABROAD ? viewer.province : "";
-  const nearby = await sameProvinceCandidates(accountId, province, exclude);
+  const province = publishedVietnamProvince(viewer);
+  const nearby = province ? await sameProvinceCandidates(accountId, province, exclude) : [];
 
   const candidateIds = [...new Set([...competitions.keys(), ...groups.keys(), ...nearby])].filter(id => !exclude.has(id));
   const people = await suggestionPeople(candidateIds);
   const mutual = await mutualFriendCounts(accountId, people.map(person => person.id));
-
-  const ranked = people
+  const rank = (currentProvince: string) => people
+    .filter(person => !person.isPrivate && (competitions.has(person.id) || groups.has(person.id) || (currentProvince && person.province === currentProvince)))
     .map(person => {
       const signals: SuggestionSignals = {
         competitions: competitions.get(person.id) ?? [],
         groups: groups.get(person.id) ?? [],
-        sameProvince: province && person.province === province ? province : null,
+        sameProvince: currentProvince && person.province === currentProvince ? currentProvince : null,
         mutualFriends: mutual.get(person.id) ?? 0,
       };
       return { person, signals, score: suggestionScore(signals) };
@@ -82,7 +88,14 @@ export async function friendSuggestions(accountId: number, caller: WcaCallerKey,
     .sort((left, right) => right.score - left.score || left.person.id - right.person.id)
     .slice(0, SUGGESTION_LIMIT);
 
-  const relations = await relationsWith(accountId, ranked.map(entry => entry.person.id));
+  let ranked = rank(province);
+  let relations = await relationsWith(accountId, ranked.map(entry => entry.person.id));
+  // Recheck after the candidate and relation queries. If publication changed,
+  // discard province-only candidates and re-rank the independent reasons.
+  if (province && publishedVietnamProvince(await findSocialAccount(accountId)) !== province) {
+    ranked = rank("");
+    relations = await relationsWith(accountId, ranked.map(entry => entry.person.id));
+  }
   return ranked.map(({ person, signals }) => {
     const { province: _province, ...rest } = person;
     return {
@@ -99,8 +112,8 @@ export async function friendSuggestions(accountId: number, caller: WcaCallerKey,
  * WCA sync, location collection, or unrestricted province/user search is done. */
 export async function provinceSuggestions(accountId: number) {
   const viewer = await findSocialAccount(accountId);
-  const province = viewer?.province ?? "";
-  if (!viewer || viewer.isPrivate || !provinceName(province)) {
+  const province = publishedVietnamProvince(viewer);
+  if (!province) {
     return { viewerId: accountId, status: "unavailable" as const, people: [] };
   }
 
@@ -118,6 +131,9 @@ export async function provinceSuggestions(accountId: number) {
     mutualFriendCounts(accountId, ids),
     relationsWith(accountId, ids),
   ]);
+  if (publishedVietnamProvince(await findSocialAccount(accountId)) !== province) {
+    return { viewerId: accountId, status: "unavailable" as const, people: [] };
+  }
   const ranked = people.flatMap(person => {
     const relation = relations.get(person.id);
     // Exclusions are also checked against current relationships before returning

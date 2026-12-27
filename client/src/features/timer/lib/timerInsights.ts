@@ -166,11 +166,16 @@ function compare(
   previousFrom: Date,
   now: number
 ): PeriodComparison {
-  const current = periodStats(entries, currentFrom.getTime(), now + 1);
+  const currentStart = currentFrom.getTime();
+  const previousStart = previousFrom.getTime();
+  // Match the History comparison: two periods of the same elapsed duration,
+  // including the current timestamp, capped at the previous period's end.
+  // This also handles shortened calendar months and DST offset changes.
+  const current = periodStats(entries, currentStart, now + 1);
   const previous = periodStats(
     entries,
-    previousFrom.getTime(),
-    currentFrom.getTime()
+    previousStart,
+    Math.min(currentStart, previousStart + (now - currentStart) + 1)
   );
   return {
     current,
@@ -186,11 +191,12 @@ export function weekComparison(
   entries: ReadonlyArray<TimedEntry>,
   now = Date.now()
 ) {
-  const currentFrom = new Date(now);
-  currentFrom.setHours(0, 0, 0, 0);
-  currentFrom.setDate(currentFrom.getDate() - ((currentFrom.getDay() + 6) % 7));
-  const previousFrom = new Date(currentFrom);
-  previousFrom.setDate(previousFrom.getDate() - 7);
+  const date = new Date(now);
+  const monday = date.getDate() - ((date.getDay() + 6) % 7);
+  // Construct local Monday boundaries directly instead of carrying a
+  // normalized 01:00 from a day whose midnight was skipped by DST.
+  const currentFrom = new Date(date.getFullYear(), date.getMonth(), monday);
+  const previousFrom = new Date(date.getFullYear(), date.getMonth(), monday - 7);
   return compare(entries, currentFrom, previousFrom, now);
 }
 

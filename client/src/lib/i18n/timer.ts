@@ -611,7 +611,7 @@ export const timerWords: Dictionary = {
   "timer.insights.streakCurrent": ["CHUỖI HIỆN TẠI", "CURRENT STREAK"],
   "timer.insights.streakBest": ["CHUỖI DÀI NHẤT", "BEST STREAK"],
   "timer.insights.compare": ["So sánh tuần và tháng", "Week and month comparison"],
-  "timer.insights.compareHint": ["Mỗi ô ghi kỳ này / kỳ trước. Tuần tính từ thứ hai.", "Each cell shows this period / previous period. Weeks start on Monday."],
+  "timer.insights.compareHint": ["Mỗi ô ghi kỳ này / kỳ trước, từ đầu kỳ tới cùng khoảng thời gian đã trôi qua (không vượt cuối kỳ trước). Tuần tính từ thứ hai, theo giờ máy.", "Each cell shows this period / previous period, using equal elapsed duration from each start (capped at the prior period end). Weeks start on Monday in device local time."],
   "timer.insights.week": ["Tuần", "Week"],
   "timer.insights.month": ["Tháng", "Month"],
   "timer.insights.colCount": ["Số lượt", "Solves"],

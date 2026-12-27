@@ -124,8 +124,9 @@ describe("period comparison", () => {
     const entries = [
       solve(at(10, 24), 10_000),
       solve(at(10, 23), 12_000),
-      solve(at(10, 20), 14_000),
+      solve(at(10, 16), 14_000),
       solve(at(10, 18), 18_000),
+      solve(at(10, 20), 1_000), // later than the corresponding Wednesday in the prior week
       solve(at(10, 10), 5000),
     ];
     const result = weekComparison(entries, now);
@@ -141,6 +142,51 @@ describe("period comparison", () => {
     expect(result.previous.bestMs).toBe(11_000);
     expect(result.meanDeltaMs).toBe(-2000);
     expect(monthComparison([], now).meanDeltaMs).toBeNull();
+  });
+
+  it("matches elapsed time exactly, includes boundary DNFs and +2, excludes later and future records", () => {
+    const now = new Date(2026, 10, 23, 10).getTime(); // Monday morning
+    const currentStart = new Date(2026, 10, 23).getTime();
+    const previousStart = new Date(2026, 10, 16).getTime();
+    const priorCutoff = previousStart + (now - currentStart);
+    const entries = [
+      solve(currentStart, 8000, "+2"),
+      solve(now, 0, "DNF"),
+      solve(now + 1, 1000),
+      solve(previousStart, 12000),
+      solve(priorCutoff, 0, "DNF"),
+      solve(priorCutoff + 1, 1000),
+      solve(currentStart - 1, 1000),
+    ];
+    const result = weekComparison(entries, now);
+    expect(result.current).toEqual({ count: 2, meanMs: 10_000, bestMs: 10_000 });
+    expect(result.previous).toEqual({ count: 2, meanMs: 12_000, bestMs: 12_000 });
+    expect(result.meanDeltaMs).toBe(-2000);
+  });
+
+  it("caps comparison at the prior month end when the elapsed current month is longer", () => {
+    const now = new Date(2024, 2, 31, 12).getTime();
+    const currentStart = new Date(2024, 2, 1).getTime();
+    const previousStart = new Date(2024, 1, 1).getTime();
+    const result = monthComparison([
+      solve(previousStart - 1, 1000),
+      solve(previousStart, 15000),
+      solve(currentStart - 1, 17000),
+      solve(currentStart, 10000),
+      solve(now, 12000),
+      solve(now + 1, 1000),
+    ], now);
+    expect(result.current).toEqual({ count: 2, meanMs: 11_000, bestMs: 10_000 });
+    expect(result.previous).toEqual({ count: 2, meanMs: 16_000, bestMs: 15_000 });
+  });
+
+  it("compares equal elapsed durations across a possible DST transition", () => {
+    const now = new Date(2024, 2, 11, 12).getTime();
+    const currentStart = new Date(2024, 2, 11).getTime();
+    const previousStart = new Date(2024, 2, 4).getTime();
+    const cutoff = previousStart + now - currentStart;
+    const result = weekComparison([solve(cutoff, 12000), solve(cutoff + 1, 1000), solve(now, 10000)], now);
+    expect(result.previous).toEqual({ count: 1, meanMs: 12_000, bestMs: 12_000 });
   });
 });
 

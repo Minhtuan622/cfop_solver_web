@@ -16,6 +16,11 @@ export const benchmarkMetadataSchema = z.object({
 
 export const benchmarkPredictionSchema = videoReconstructionSchema.extend({
   benchmark: benchmarkMetadataSchema.optional(),
+  frozenInput: z.object({
+    manifestSha256: z.string().regex(/^[a-f0-9]{64}$/),
+    labelSha256: z.string().regex(/^[a-f0-9]{64}$/),
+    videoSha256: z.string().regex(/^[a-f0-9]{64}$/),
+  }).optional(),
 });
 
 export type BenchmarkPrediction = z.infer<typeof benchmarkPredictionSchema>;

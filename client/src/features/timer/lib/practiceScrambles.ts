@@ -1,4 +1,4 @@
-import { invertAlgorithm } from "@/lib/fastCube";
+import { invertAlgorithm, parseFastMoves } from "@/lib/fastCube";
 
 /**
  * Chế độ luyện của bấm giờ 3×3: thay vì scramble ngẫu nhiên cả khối, chọn một loại case
@@ -16,6 +16,15 @@ export function isPracticeKind(value: unknown): value is PracticeKind {
 }
 
 const AUF = ["", "U", "U2", "U'"] as const;
+
+/** Same concrete scramble construction as drawPractice, not a guessed case
+ * from a manually edited tag. Accept notation formatting, not a different
+ * sequence that happens to reach an equivalent state. */
+export function matchesGeneratedPracticeScramble(scramble: string, algorithm: string): boolean {
+  const normalized = parseFastMoves(scramble).join(" ");
+  const inverse = invertAlgorithm(algorithm);
+  return AUF.some(auf => normalized === [inverse, auf].filter(Boolean).join(" "));
+}
 
 /** Nhãn tag gắn vào lượt giải luyện, ví dụ `OLL-21`, để lọc trong Lịch sử. */
 export function practiceTag(draw: Pick<PracticeDraw, "caseId">) {

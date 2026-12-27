@@ -5,7 +5,7 @@ import { stateMessage } from "@/features/solver/lib/stateMessage";
 import { SolutionComparison } from "@/features/solver/components/SolutionComparison";
 import { UserSolutionComparison } from "@/features/solver/components/UserSolutionComparison";
 import { RotationFreeNotation } from "@/features/solver/components/RotationFreeNotation";
-import { alternativeOpening, isReplayableSolution } from "@/features/solver/lib/solutionComparison";
+import { alternativeOpening, isVerifiedOpeningCandidate } from "@/features/solver/lib/solutionComparison";
 import { ViewPicker, viewGroup } from "@/components/common/ViewPicker";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Spinner } from "@/components/ui/Spinner";
@@ -98,6 +98,7 @@ import {
   type BldResult,
   type CrossColor,
   type LastLayerMode,
+  type OpeningMode,
   type XCrossOptions,
   type SolverResult,
 } from "@/lib/solverRuntime";
@@ -110,6 +111,7 @@ type ComparisonRun = {
   value: string;
   initialState: string;
   crossColor: CrossColor;
+  requestedOpening: OpeningMode;
   lastLayer: LastLayerMode;
   openingDepth: number;
   openingFindResult: boolean;
@@ -305,7 +307,7 @@ export default function Home() {
       );
       if (!run.current()) return;
       setResult(next);
-      setComparison({
+      setComparison(isVerifiedOpeningCandidate(next, initialState, crossColor, opening) ? {
         original: next,
         alternative: null,
         error: "",
@@ -313,12 +315,13 @@ export default function Home() {
         value: value.trim(),
         initialState,
         crossColor,
+        requestedOpening: opening,
         lastLayer,
         openingDepth,
         openingFindResult,
         directNodeBudget,
         slots: { preferredSlot, excludedSlots: [...excludedSlots] },
-      });
+      } : null);
       setBldResult(null);
       setPuzzleResult(null);
       resetToStart();
@@ -354,10 +357,11 @@ export default function Home() {
   async function compareSolution() {
     if (!comparable || comparable.alternative || loading) return;
     const source = comparable;
-    if (!isReplayableSolution(source.original, source.initialState)) {
+    if (!isVerifiedOpeningCandidate(source.original, source.initialState, source.crossColor, source.requestedOpening)) {
       setComparison({ ...source, error: t("solverCompare.invalid") });
       return;
     }
+    const requested = alternativeOpening(source.original);
     const run = begin();
     setComparison({ ...source, error: "" });
     try {
@@ -365,7 +369,7 @@ export default function Home() {
         "state",
         source.initialState,
         source.crossColor,
-        alternativeOpening(source.original),
+        requested,
         source.slots,
         source.lastLayer,
         source.openingDepth,
@@ -373,7 +377,7 @@ export default function Home() {
         source.directNodeBudget
       );
       if (!run.current()) return;
-      if (!isReplayableSolution(alternate, source.initialState)) {
+      if (!isVerifiedOpeningCandidate(alternate, source.initialState, source.crossColor, requested)) {
         setComparison({ ...source, error: t("solverCompare.invalid") });
       } else {
         setComparison({ ...source, alternative: alternate, error: "" });

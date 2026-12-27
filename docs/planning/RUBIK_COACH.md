@@ -186,3 +186,5 @@ Thử với nhóm nhỏ người chơi thật: tỷ lệ người mới hoàn th
 - Một tuần dùng thử tự nguyện: người chơi hiểu vì sao chọn việc ưu tiên, có hoàn thành bài luyện
   thực tế và quay lại đo hay không. Hỏi liệu gợi ý có giúp quyết định tập gì; không thu video,
   lịch sử chi tiết hoặc tự tuyên bố mức cải thiện nhân quả.
+
+**Bằng chứng luyện đúng case:** số lượt 7 ngày của case cụ thể yêu cầu phiên luyện, đúng tag duy nhất và đề trộn trùng chuỗi nghịch đảo công thức catalog cộng một AUF như Timer sinh; sửa tag của case khác không được tính. Không khẳng định kỹ thuật vật lý hay nguyên nhân cải thiện.

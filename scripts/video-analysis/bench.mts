@@ -1,32 +1,24 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import {
-  createRandom,
-  createRecordedLabel,
-  DEFAULT_FLAG_THRESHOLD,
-  RECOGNITION_GATE,
-  scoreMissingPrediction,
-  scoreReconstruction,
-  summarizeScores,
-  videoLabelSchema,
-  type KitItem,
-  type ReconstructionScore,
-  type VideoLabel,
-  type VideoReconstruction,
-} from "../../client/src/features/video-analysis";
+import { createRandom } from "../../client/src/features/video-analysis/lib/syntheticPlan";
+import { createRecordedLabel, type KitItem } from "../../client/src/features/video-analysis/lib/recordingKit";
+import { videoLabelSchema, type VideoLabel, type VideoReconstruction } from "../../client/src/features/video-analysis/lib/reconstruction";
+import { DEFAULT_FLAG_THRESHOLD, RECOGNITION_GATE, scoreMissingPrediction, scoreReconstruction, summarizeScores, type ReconstructionScore } from "../../client/src/features/video-analysis/lib/reconstructionMetrics";
 import { benchmarkPredictionSchema, scoreBlindPrediction, type BlindDiagnostics } from "../../client/src/features/video-analysis/lib/benchmarkPrediction";
 import { ROOT } from "./node-solver.mts";
+import { verifyFrozenSplit } from "./frozenSplit.mts";
 
 const HELP = `Chấm kết quả dựng lại so với đáp án.
 
-  pnpm video:bench --labels <thư mục đáp án | kit.json> --predictions <thư mục> [--threshold 0.6] [--report out.json] [--blind] [--enforce-gate]
+  pnpm video:bench --labels <thư mục đáp án | kit.json> --predictions <thư mục> [--threshold 0.6] [--report out.json] [--blind] [--enforce-gate] [--require-frozen]
   pnpm video:bench --self-test [--labels ...]
 
 Đáp án: thư mục *.json (VideoLabel, ví dụ đầu ra của video:synth) hoặc file kit trong scripts/video-analysis/kits/.
 Kết quả: <thư mục>/<id>.json (VideoReconstruction). Lượt thiếu kết quả bị tính 0 điểm.
 --blind chỉ nhận kết quả được đánh dấu đọc mù; không chấp nhận dự đoán legacy không rõ nguồn.
 --enforce-gate trả mã thoát 1 nếu không đạt gate, thiếu/lỗi/huỷ kết quả hoặc kiểm trạng thái mù thất bại (vẫn ghi báo cáo).
+--require-frozen xác minh toàn bộ split và đúng hash đầu vào của dự đoán.
 --self-test tạo kết quả giả có lỗi biết trước để kiểm chính bộ chấm (không cần video).
 Điểm quyết định: độ chính xác >= ${RECOGNITION_GATE.accuracy * 100}% và lỗi được đánh dấu >= ${RECOGNITION_GATE.flagRecall * 100}%.`;
 
@@ -39,6 +31,7 @@ const { values } = parseArgs({
     "enforce-gate": { type: "boolean", default: false },
     blind: { type: "boolean", default: false },
     "self-test": { type: "boolean", default: false },
+    "require-frozen": { type: "boolean", default: false },
     help: { type: "boolean", default: false },
   },
 });
@@ -111,10 +104,16 @@ function simulatePrediction(label: VideoLabel, seed: number, errorRate: number, 
   return { version: 1, scramble: label.scramble, inspection: label.inspection, moves, producer: "engine" };
 }
 
-const labels = loadLabels(values.labels);
+if (values["self-test"] && values["require-frozen"]) throw new Error("Self-test simulates predictions, not frozen evidence");
+const frozen = verifyFrozenSplit(path.resolve(ROOT, values.labels), values["require-frozen"]);
+const labels = frozen ? [...frozen.entries.values()].map(entry => videoLabelSchema.parse(JSON.parse(entry.labelBytes.toString("utf8")))) : loadLabels(values.labels);
+if (!frozen && values["enforce-gate"] && !values["self-test"] && labels.some(label => label.source === "recorded")) {
+  throw new Error("Recorded strict benchmark requires a verified frozen split; use ground-truth.mts and --require-frozen");
+}
 const threshold = Number(values.threshold);
 if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1) throw new Error(`--threshold must be between 0 and 1.\n\n${HELP}`);
 const report: Record<string, unknown> = { labels: values.labels, threshold, gate: RECOGNITION_GATE };
+if (frozen) report.frozen = { mode: frozen.mode, split: frozen.split, total: frozen.entries.size, manifestSha256: frozen.manifestSha256 };
 
 if (values["self-test"]) {
   const run = (title: string, seed: number, errorRate: number, catchRate: number) =>
@@ -148,6 +147,12 @@ if (values["self-test"]) {
       prediction = benchmarkPredictionSchema.parse(JSON.parse(readFileSync(file, "utf8")));
     } catch {
       unavailable.push({ id: label.id, reason: "invalid-prediction" });
+      return scoreMissingPrediction(label);
+    }
+    const input = frozen?.entries.get(label.id)?.input;
+    if (input && (!prediction.frozenInput || prediction.frozenInput.manifestSha256 !== input.manifestSha256
+      || prediction.frozenInput.labelSha256 !== input.labelSha256 || prediction.frozenInput.videoSha256 !== input.videoSha256)) {
+      unavailable.push({ id: label.id, reason: "wrong-frozen-input" });
       return scoreMissingPrediction(label);
     }
     if (values.blind && prediction.benchmark?.mode !== "blind") {
