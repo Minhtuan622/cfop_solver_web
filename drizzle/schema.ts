@@ -902,3 +902,39 @@ export const cfopGroupCompResults = mysqlTable("cfop_club_results", {
   primaryKey({ columns: [table.competitorId, table.eventId], name: "cfop_club_results_pk" }),
   index("cfop_club_results_comp_idx").on(table.compId),
 ]);
+
+// Review-only ranked storage: not connected to a production router/worker.
+export const cfopRankedGuard = mysqlTable("cfop_ranked_guard", { id: int("id").primaryKey() });
+export const cfopRankedQueue = mysqlTable("cfop_ranked_queue", {
+  accountId: int("accountId").primaryKey().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  requestId: varchar("requestId", { length: 36 }).notNull().unique(),
+  generation: int("generation").notNull(), seasonId: varchar("seasonId", { length: 80 }).notNull(),
+  enqueuedAt: bigint("enqueuedAt", { mode: "number" }).notNull(), expiresAt: bigint("expiresAt", { mode: "number" }).notNull(),
+  state: mysqlEnum("state", ["queued", "reserved", "cancelled"]).notNull(),
+  reservationId: varchar("reservationId", { length: 64 }),
+}, t => [index("cfop_ranked_queue_state_age_idx").on(t.seasonId, t.state, t.enqueuedAt, t.accountId)]);
+export const cfopRankedOffers = mysqlTable("cfop_ranked_offers", {
+  id: varchar("id", { length: 64 }).primaryKey(),
+  accountA: int("accountA").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  accountB: int("accountB").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  createdAt: bigint("createdAt", { mode: "number" }).notNull(), acceptBy: bigint("acceptBy", { mode: "number" }).notNull(),
+  state: mysqlEnum("state", ["pending", "ticketed", "cancelled", "expired"]).notNull(),
+  proposal: json("proposal").$type<import("../server/services/rankedMatchmaking").MatchProposal>().notNull(),
+  acceptances: json("acceptances").$type<import("../server/services/rankedMatchmaking").ReservationRecord["acceptances"]>().notNull(),
+  ticketIntentId: varchar("ticketIntentId", { length: 36 }).unique(),
+}, t => [
+  index("cfop_ranked_offers_a_idx").on(t.accountA, t.state, t.createdAt),
+  index("cfop_ranked_offers_b_idx").on(t.accountB, t.state, t.createdAt),
+  index("cfop_ranked_offers_expiry_idx").on(t.state, t.acceptBy),
+]);
+// Nullable identifying references permit ordinary account deletion; the room
+// stays fenced until it is removed. A ticket is not verified solve evidence.
+export const cfopRankedTickets = mysqlTable("cfop_ranked_tickets", {
+  id: varchar("id", { length: 36 }).primaryKey(), intentId: varchar("intentId", { length: 36 }).notNull().unique(),
+  offerId: varchar("offerId", { length: 64 }).unique().references(() => cfopRankedOffers.id, { onDelete: "set null" }),
+  roomId: int("roomId").notNull().unique().references(() => cfopCompetitionRooms.id, { onDelete: "cascade" }),
+  accountA: int("accountA").references(() => cfopAccounts.id, { onDelete: "set null" }),
+  accountB: int("accountB").references(() => cfopAccounts.id, { onDelete: "set null" }),
+  seasonId: varchar("seasonId", { length: 80 }).notNull(), rules: varchar("rules", { length: 40 }).notNull(),
+  origin: mysqlEnum("origin", ["matchmaker"]).notNull(), createdAt: bigint("createdAt", { mode: "number" }).notNull(),
+});

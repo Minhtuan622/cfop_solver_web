@@ -2,6 +2,7 @@ import { and, desc, eq, gte, inArray, isNull, like, or, sql, type SQL } from "dr
 import type { AnyMySqlColumn } from "drizzle-orm/mysql-core";
 import { cfopAccounts, cfopSocialBlocks, cfopSocialFollows, cfopSocialFriendRequests, cfopSocialFriendships, cfopSocialReports } from "../../drizzle/schema";
 import { requireDb } from "./core";
+import { lockRankedGuard } from "./rankedGuard";
 import { effectiveAvatarUrl } from "./accountSelectors";
 import { sessionAccountCache } from "./account";
 
@@ -369,6 +370,11 @@ export async function deleteFriendship(a: number, b: number) {
 export async function blockAccount(blockerId: number, blockedId: number) {
   const db = await requireDb();
   await db.transaction(async tx => {
+    // First lock: serialize privacy changes with ranked eligibility/promotion.
+    // Existing edge-delete/insert ordering remains unchanged; no added
+    // account/room locks or rating provider call. Never reject a privacy block
+    // because a ranked hold or ticket exists.
+    await lockRankedGuard(tx);
     await tx.delete(cfopSocialFollows).where(or(
       and(eq(cfopSocialFollows.followerId, blockerId), eq(cfopSocialFollows.followeeId, blockedId)),
       and(eq(cfopSocialFollows.followerId, blockedId), eq(cfopSocialFollows.followeeId, blockerId)),
@@ -388,8 +394,11 @@ export async function blockAccount(blockerId: number, blockedId: number) {
 
 export async function unblockAccount(blockerId: number, blockedId: number) {
   const db = await requireDb();
-  await db.delete(cfopSocialBlocks)
-    .where(and(eq(cfopSocialBlocks.blockerId, blockerId), eq(cfopSocialBlocks.blockedId, blockedId)));
+  await db.transaction(async tx => {
+    await lockRankedGuard(tx);
+    await tx.delete(cfopSocialBlocks)
+      .where(and(eq(cfopSocialBlocks.blockerId, blockerId), eq(cfopSocialBlocks.blockedId, blockedId)));
+  });
 }
 
 export async function listBlockedAccounts(blockerId: number): Promise<SocialPerson[]> {
