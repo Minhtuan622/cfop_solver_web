@@ -36,6 +36,49 @@ function slotClaimFixture(color: CrossColor, label: string, tier: OpeningMode, r
   };
 }
 
+// Independent face-turn scrambles isolate FR and FL. A planar F2L phase
+// can solve two pairs incidentally, but cannot claim the wrong slot or
+// break Cross/previous pairs at its declared boundary.
+function namedF2lFixture(
+  color: CrossColor,
+  scenario: "ordered" | "swapped" | "lost" | "crossLost" | "incidental",
+  partial = false,
+  rotation = ""
+): SolverResult {
+  const a = "R U R'", b = "L' U' L";
+  const grip = CROSS_TO_D_ROTATION[color];
+  const frame = (algorithm: string) => [grip, algorithm, invertAlgorithm(grip)].filter(Boolean).join(" ");
+  const setup = scenario === "lost" || scenario === "crossLost" ? a : [a, b].join(" ");
+  const initial = applyFastMoves(SOLVED_FAST_STATE, frame(setup));
+  const first = scenario === "lost" ? [invertAlgorithm(a), b].join(" ")
+    : scenario === "crossLost" ? [invertAlgorithm(a), "L"].join(" ")
+      : scenario === "incidental" ? [invertAlgorithm(b), invertAlgorithm(a)].join(" ") : invertAlgorithm(b);
+  const second = scenario === "lost" ? invertAlgorithm(b) : scenario === "crossLost" ? "L'" : invertAlgorithm(a);
+  const opening = partial ? "xcross" : "cross";
+  const plan = [
+    { name: partial ? "xcross_BR" : "cross", text: rotation },
+    { name: scenario === "swapped" || scenario === "lost" || scenario === "crossLost" ? "f2l_FR" : "f2l_FL",
+      text: [invertAlgorithm(rotation), frame(first)].filter(Boolean).join(" ") },
+    ...(scenario === "incidental" ? [] : [{ name: scenario === "ordered" ? "f2l_FR" : "f2l_FL", text: frame(second) }]),
+  ];
+  let state = initial;
+  const trace: SolverResult["trace"] = [];
+  const phases = plan.map(({ name, text }) => {
+    const moves = text ? text.split(" ") : [];
+    const start = trace.length;
+    for (const move of moves) {
+      state = applyFastMoves(state, move);
+      trace.push({ index: trace.length + 1, phase: name, move, state });
+    }
+    return { name, moves, algorithm: text, state_after: state, start, end: trace.length, valid_after: true, predicate_after: true, case_id: null };
+  });
+  return {
+    initial_state: initial, final_state: state, trace, phases, algorithm: trace.map(step => step.move).join(" "),
+    opening: { requested: opening, target: opening, achieved: opening, attempts: [opening], did_fallback: false, fallback_count: 0 },
+    last_layer: { requested: "auto", achieved: "oll_pll", attempts: ["oll_pll"], did_fallback: false, fallback_count: 0 },
+  };
+}
+
 beforeAll(() => {
   const file = path.resolve(import.meta.dirname, "../../../../../packages/solver/solver-wasm/pkg/solver_wasm_bg.wasm");
   wasm.initSync({ module: readFileSync(file) });
@@ -219,6 +262,40 @@ describe("independent CFOP candidate verification", () => {
       expect(isReplayableSolution(legacy, initial)).toBe(true);
       expect(isVerifiedOpeningCandidate(legacy, initial, "D", "cross", { lastLayer: requested })).toBe(false);
     }
+  });
+
+  it.each(colors)("checks named F2L objectives, prior pairs and Cross at the phase boundary (%s)", color => {
+    for (const partial of [false, true]) {
+      for (const rotation of ["", "y", "x"]) {
+        for (const scenario of ["ordered", "swapped", "lost", "crossLost", "incidental"] as const) {
+          const result = namedF2lFixture(color, scenario, partial, rotation);
+          expect(result.final_state).toBe(SOLVED_FAST_STATE);
+          // All five cases replay fully and report predicate_after=true.
+          expect(isReplayableSolution(result, result.initial_state)).toBe(true);
+          expect(isVerifiedOpeningCandidate(result, result.initial_state, color, partial ? "xcross" : "cross")).toBe(
+            scenario === "ordered" || scenario === "incidental"
+          );
+        }
+      }
+    }
+    const fallback = namedF2lFixture(color, "ordered");
+    fallback.opening = { requested: "xcross", target: "xcross", achieved: "none", attempts: ["xcross", "cross"], did_fallback: true, fallback_count: 1 };
+    expect(isVerifiedOpeningCandidate(fallback, fallback.initial_state, color, "xcross", { openingFindResult: true })).toBe(true);
+
+    // A generic older F2L phase has no named claim; do not demand a fixed
+    // count or reject legitimate omitted/incidentally solved substeps.
+    const generic = namedF2lFixture(color, "ordered");
+    const first = generic.phases[1]!;
+    first.name = "f2l";
+    for (const step of generic.trace.slice(first.start, first.end)) step.phase = first.name;
+    expect(isVerifiedOpeningCandidate(generic, generic.initial_state, color, "cross")).toBe(true);
+
+    const repeated = namedF2lFixture(color, "ordered");
+    const second = repeated.phases[2]!;
+    second.name = "f2l_FL";
+    for (const step of repeated.trace.slice(second.start, second.end)) step.phase = second.name;
+    expect(isReplayableSolution(repeated, repeated.initial_state)).toBe(true);
+    expect(isVerifiedOpeningCandidate(repeated, repeated.initial_state, color, "cross")).toBe(false);
   });
 
   it("counts written rotations separately; half turns count once", () => {
