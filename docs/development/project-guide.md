@@ -731,6 +731,21 @@ Worker và file `.wasm` (~300 KB) của bộ giải nằm trong `dist/public/ass
 
 Alias ổn định `assets/search-worker-entry.js` của Cubing không có hash trong tên, nhưng nội dung trỏ tới chunk có hash của mỗi bản build. Alias được HTTP revalidate (`Cache-Control: no-cache`) và Workbox dùng revision theo nội dung để khi cập nhật PWA không giữ worker cũ; các asset có hash vẫn cache immutable.
 
+### Cập nhật PWA sau khi deploy
+
+`registerType: "autoUpdate"` không tự đặt `skipWaiting` khi dùng `injectRegister: false` và tự đăng ký SW. Workbox cũ chờ
+mọi tab đóng, vẫn trả `index.html` cũ từ precache ngay cả khi tải lại; route mới có thể báo 404 phía client dù server
+đã phục vụ bản mới. Khi kiểm tra bản deploy bcea0cc, HTML mạng trỏ tới `index-5lAny1U9.js` có route Coach, trong khi tab
+đang mở vẫn tải `index-9X0y05kc.js` và báo 404. Không phải bằng chứng bản deploy/server thiếu route.
+
+Cấu hình nay đặt rõ `skipWaiting: true` để SW mới kích hoạt sau khi cài precache thành công, kể cả còn tab cũ.
+Không dùng `clientsClaim` và **không tự tải lại trang** khi SW đổi: lượt bấm giờ đang chạy vẫn là trạng thái trong tab.
+Sau khi dừng và lưu lượt/việc đang làm, người dùng có thể tải lại trang để mở bản mới. Nếu bản quá cũ còn kẹt,
+đóng mọi tab/cửa sổ app đã lưu lượt rồi mở lại khi có mạng. Không cần xóa site data, cache hay lịch sử.
+Chunk lazy của tab cũ có thể không còn sau deploy/cập nhật precache; cơ chế lỗi tải chunk hiện có thử reload một lần,
+không cam kết mọi chunk của mọi bản cũ vẫn offline. Bản mới vẫn precache WASM và hỗ trợ lần giải offline đầu tiên.
+
+
 Đường dẫn `/assets/` không có file trả 404 JSON chứ không rơi vào `index.html` (`server/_core/vite.ts`, `server/assetRoute.test.ts`): một tab cũ xin worker hoặc `.wasm` của bản deploy trước sẽ nhận lỗi rõ ràng thay vì HTML.
 
 ### Nâng cấp toolchain Rust

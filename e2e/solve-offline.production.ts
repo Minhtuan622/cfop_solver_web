@@ -1,4 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { createServer } from "node:http";
+import { createRequire } from "node:module";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { pickView } from "./helpers/pickView";
 
 test("PWA giải CFOP lần đầu khi offline, chưa từng mở trang giải", async ({ page, context }) => {
@@ -48,5 +53,88 @@ test("PWA giải CFOP lần đầu khi offline, chưa từng mở trang giải",
     expect(externalWasm).toEqual([]);
   } finally {
     await context.setOffline(false);
+  }
+});
+
+
+test("new PWA worker activates while an older tab stays open, without reloading its document", async ({ page, context }) => {
+  // Check actual production output, then exercise the two-worker lifecycle in
+  // a tiny isolated localhost origin rather than rebuilding/deploying twice.
+  const production = await page.request.get("/sw.js");
+  expect(production.ok()).toBe(true);
+  const script = await production.text();
+  expect(script).toMatch(/self\.skipWaiting\(\)/);
+  expect(script).not.toContain("SKIP_WAITING");
+  expect(script).not.toMatch(/clientsClaim\s*\(/);
+
+  const require = createRequire(import.meta.url);
+  const { generateSW } = createRequire(require.resolve("vite-plugin-pwa"))("workbox-build");
+  const dir = mkdtempSync(path.join(tmpdir(), "cfop-pwa-two-builds-"));
+  const builds = ["old", "new"].map(version => path.join(dir, version));
+  let current = 0;
+  const server = createServer((req, res) => {
+    const name = new URL(req.url ?? "/", "http://127.0.0.1").pathname.slice(1);
+    const file = name.endsWith(".js") ? name : "index.html";
+    const absolute = path.join(builds[current], path.basename(file));
+    if (!existsSync(absolute)) { res.writeHead(404); res.end(); return; }
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Content-Type", file.endsWith(".js") ? "application/javascript" : "text/html");
+    res.end(readFileSync(absolute));
+  });
+  let other: Awaited<ReturnType<typeof context.newPage>> | undefined;
+  try {
+    for (const [index, folder] of builds.entries()) {
+      mkdirSync(folder);
+      writeFileSync(path.join(folder, "index.html"), `<html><body><h1>${index === 0 ? "old-shell" : "new-shell"}</h1></body></html>`);
+      await generateSW({ globDirectory: folder, globPatterns: ["index.html"], swDest: path.join(folder, "sw.js"), mode: "development",
+        navigateFallback: "/index.html", skipWaiting: index === 1, clientsClaim: false });
+    }
+    await new Promise<void>((resolve, reject) => {
+      server.once("error", reject);
+      server.listen(0, "127.0.0.1", resolve);
+    });
+    const address = server.address();
+    if (!address || typeof address === "string") throw new Error("Expected temporary local HTTP server");
+    const origin = `http://127.0.0.1:${address.port}`;
+    await page.goto(origin);
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.register("/sw.js");
+      await navigator.serviceWorker.ready;
+    });
+    await page.reload();
+    other = await context.newPage();
+    await other.goto(origin);
+    await expect(other.getByRole("heading", { name: "old-shell" })).toBeVisible();
+    await expect.poll(() => other!.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+    await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+    await page.evaluate(async () => {
+      const registration = await navigator.serviceWorker.getRegistration();
+      (window as unknown as { oldWorker: ServiceWorker | null }).oldWorker = registration?.active ?? null;
+    });
+
+    // Deploy fixture #2 and deliberately keep both old clients open.
+    current = 1;
+    await page.evaluate(async () => { await (await navigator.serviceWorker.getRegistration())!.update(); });
+    await expect.poll(() => page.evaluate(async () => {
+      const registration = await navigator.serviceWorker.getRegistration();
+      const old = (window as unknown as { oldWorker: ServiceWorker | null }).oldWorker;
+      return Boolean(registration?.active && registration.active !== old && registration.active.state === "activated");
+    }), { timeout: 20_000 }).toBe(true);
+    // The loaded page (and hypothetical active Timer state) is not reloaded.
+    await expect(other.getByRole("heading", { name: "old-shell" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "old-shell" })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "new-shell" })).toBeVisible();
+    await expect(other.getByRole("heading", { name: "old-shell" })).toBeVisible();
+    await context.setOffline(true);
+    await page.goto(origin + "/coach");
+    await expect(page.getByRole("heading", { name: "new-shell" })).toBeVisible();
+  } finally {
+    await context.setOffline(false);
+    await other?.close();
+    await page.close();
+    server.closeAllConnections();
+    if (server.listening) await new Promise<void>(resolve => server.close(() => resolve()));
+    rmSync(dir, { recursive: true, force: true });
   }
 });

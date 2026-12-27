@@ -1419,3 +1419,4 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Tổng kết năm: so sánh cùng phần thời gian đã qua, xuất CSV số liệu tổng hợp; không xuất danh sách lượt cá nhân.
 - Luyện case: xu hướng thời gian theo case đã ghi nhận, cùng phiên và nguồn, có đủ số mẫu; không suy diễn người dùng đã thực hiện đúng công thức vật lý.
 - Ước tính mục tiêu tuần chỉ xuất hiện khi dữ liệu đủ và hai giai đoạn kiểm tra quá khứ tốt hơn đường cơ sở; nếu thiếu bằng chứng, chỉ trình bày số liệu lịch sử. Giữ đường dẫn từ Tìm tính năng và bố cục thích ứng.
+- PWA: kích hoạt bản mới sau khi precache hoàn tất dù còn tab cũ đang mở; không tự tải lại trang hay xóa lịch sử. Sau khi lưu lượt, người dùng tải lại để mở tính năng mới thay vì bị giữ ở ứng dụng cũ.
