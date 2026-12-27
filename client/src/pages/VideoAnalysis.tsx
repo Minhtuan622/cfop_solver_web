@@ -1,3 +1,4 @@
+import { publicOrigin } from "@/lib/nativeApp";
 import { ErrorNote } from "@/components/ui/ErrorNote";
 import { FilePicker } from "@/components/common/FilePicker";
 import { copyText } from "@/lib/copyText";
@@ -243,7 +244,7 @@ function StandaloneVideoAnalysis() {
     }
   };
   const copyShareLink = async () => {
-    const link = `${window.location.origin}${window.location.pathname}${encodeShareHash(session)}`;
+    const link = `${publicOrigin()}${window.location.pathname}${encodeShareHash(session)}`;
     if (await copyText(link)) setMessage({ tone: "ok", text: t("video.shareCopied") });
     else setMessage({ tone: "error", text: t("video.shareFailed") });
   };

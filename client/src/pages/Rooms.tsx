@@ -1,3 +1,4 @@
+import { publicOrigin } from "@/lib/nativeApp";
 import { copyText } from "@/lib/copyText";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { StatusFeedback } from "@/components/ui/StudioFeedback";
@@ -95,12 +96,12 @@ export default function Rooms() {
   const layoutPrefs = useLayoutPrefs("rooms", ROOMS_LAYOUT_BLOCKS);
   const showSidebar = layoutPrefs.isVisible("sidebar");
   const copyInvite = useAsync(async () => {
-    if (!(await copyText(`${window.location.origin}/rooms/${code}`))) throw new Error("copy failed");
+    if (!(await copyText(`${publicOrigin()}/rooms/${code}`))) throw new Error("copy failed");
   });
   const [inviteSentFor, setInviteSentFor] = useState("");
   // Điện thoại mở bảng chia sẻ của máy; nơi không có thì chép link.
   const sendInvite = useAsync(async () => {
-    const url = `${window.location.origin}/rooms/${code}`;
+    const url = `${publicOrigin()}/rooms/${code}`;
     if (typeof navigator.share === "function") await navigator.share({ url });
     else if (!(await copyText(url))) throw new Error("copy failed");
     setInviteSentFor(code);
