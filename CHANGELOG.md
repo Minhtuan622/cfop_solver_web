@@ -1477,3 +1477,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Video: Bộ kiểm thử frozen phân biệt đúng known/blind và metadata đầu vào; không tính dự đoán sai nguồn hoặc chế độ.
 - Analytics: Tiến độ mục tiêu và chuỗi ngày không đếm lượt có thời gian trong tương lai, trùng hoặc đã xóa.
 - Cộng đồng: Người đã rời nhóm mất quyền chỉnh/xóa sự kiện và không nhận thông báo riêng tư mới; vẫn hủy RSVP của chính mình mà không lộ số người tham gia khi không có quyền xem.
+
+## Đợt 12: Mốc CFOP và quyền ghi sự kiện (#616, 27/12)
+- Coach: Chỉ nhận mốc OLL khi 4 cặp F2L cùng được giải tại đúng trạng thái; loại bằng chứng phase của Smart Cube có trace giữ lại nhưng mâu thuẫn với replay, không thay đổi tổng thời gian hoặc dữ liệu lịch sử không còn mốc nước.
+- Cộng đồng: Kiểm tra quyền hiện tại và sửa/xóa sự kiện trong cùng giao dịch; người vừa mất quyền không thể ghi bằng quyền cũ, không gửi thông báo cho thao tác bị từ chối.
