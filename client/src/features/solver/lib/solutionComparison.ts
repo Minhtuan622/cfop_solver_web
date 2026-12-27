@@ -1,5 +1,6 @@
 import { applyFastMoves, isSolvedAnyOrientation, parseFastMoves } from "@/lib/fastCube";
-import type { OpeningMode, SolverResult } from "@/lib/solverRuntime";
+import { orientForCross } from "@/lib/scrambleOrientation";
+import type { CrossColor, OpeningMode, SolverResult } from "@/lib/solverRuntime";
 
 export type ComparisonOpening = Extract<OpeningMode, "cross" | "xcross">;
 
@@ -47,6 +48,56 @@ export function isReplayableSolution(result: SolverResult, initialState: string)
     }
     return offset === result.trace.length && state === result.final_state && isSolvedAnyOrientation(state) &&
       replayNotation(initialState, result.algorithm) === state;
+  } catch {
+    return false;
+  }
+}
+
+const OPENING_PAIRS = new Map<string, number>([
+  ["cross", 0], ["xcross", 1], ["xxcross", 2], ["xxxcross", 3], ["xxxxcross", 4],
+]);
+const FACES = ["U", "R", "F", "D", "L", "B"] as const;
+const CROSS_STICKERS = [28, 25, 32, 16, 34, 52, 30, 43];
+const SLOT_STICKERS = [
+  [29, 15, 26, 23, 12], // FR
+  [27, 24, 44, 21, 41], // FL
+  [35, 51, 17, 48, 14], // BR
+  [33, 42, 53, 50, 39], // BL
+];
+
+/**
+ * The comparison displays the engine's requested and achieved opening.
+ * Exact replay alone does not prove the label: a solved full sequence can
+ * still attach false opening telemetry. Check the original request and the
+ * actual first phase's cross and pair count in its current physical hold.
+ * More pairs can happen incidentally; we only require the claimed minimum.
+ */
+export function isVerifiedOpeningCandidate(
+  result: SolverResult, initialState: string, crossColor: CrossColor, requested: OpeningMode
+): boolean {
+  if (!isReplayableSolution(result, initialState)) return false;
+  const opening = result.opening;
+  const phase = result.phases[0];
+  if (!phase || opening.requested !== requested) return false;
+  const target = requested === "auto" ? "xxxxcross" : requested;
+  const achieved = opening.achieved === "none" ? "cross" : opening.achieved;
+  const pairs = OPENING_PAIRS.get(achieved);
+  const targetPairs = OPENING_PAIRS.get(target);
+  if (pairs === undefined || targetPairs === undefined || pairs > targetPairs ||
+    opening.target !== target || phase.name.split("_")[0] !== achieved) return false;
+  // The Rust pipeline uses "none" for an unavailable explicit extended
+  // opening that still falls back to a valid Cross. Auto reports Cross.
+  if (opening.achieved === "none" && (requested === "auto" || requested === "cross")) return false;
+  const expectedFallback = requested === "auto" ? achieved === "cross" : opening.achieved !== target;
+  if (opening.did_fallback !== expectedFallback) return false;
+
+  try {
+    const crossFace = FACES.find((_, index) => phase.state_after[index * 9 + 4] === crossColor);
+    if (!crossFace) return false;
+    const held = orientForCross(phase.state_after, crossFace);
+    const matches = (index: number) => held[index] === held[Math.floor(index / 9) * 9 + 4];
+    return CROSS_STICKERS.every(matches) &&
+      SLOT_STICKERS.filter(slot => slot.every(matches)).length >= pairs;
   } catch {
     return false;
   }

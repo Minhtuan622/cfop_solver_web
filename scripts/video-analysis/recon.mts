@@ -3,22 +3,23 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { build } from "esbuild";
 import { chromium } from "@playwright/test";
-import { videoLabelSchema } from "../../client/src/features/video-analysis";
+import { videoLabelSchema } from "../../client/src/features/video-analysis/lib/reconstruction";
 import type { BlindResult, ReconstructResult } from "../../client/src/features/video-analysis/engine";
 import { enginePrediction, unavailablePrediction, type BenchmarkPrediction } from "../../client/src/features/video-analysis/lib/benchmarkPrediction";
 import { ROOT } from "./node-solver.mts";
+import { verifyFrozenSplit, sha256Bytes } from "./frozenSplit.mts";
 
 const HELP = `Dựng lại move từ video tổng hợp bằng engine v1 rồi ghi kết quả để chấm bằng video:bench.
 
-  pnpm video:recon --dir tmp/video-synthetic [--out tmp/video-predictions] [--limit N] [--debug] [--blind]
+  pnpm video:recon --dir tmp/video-synthetic [--out tmp/video-predictions] [--limit N] [--debug] [--blind] [--require-frozen]
   pnpm video:bench --labels tmp/video-synthetic --predictions tmp/video-predictions [--blind --enforce-gate]
 
 Engine chạy trong Chromium: đọc từng khung hình, theo dõi tư thế khối, đo mức đổi màu sticker rồi tìm move.
 Mặc định dùng scramble/hướng cầm từ đáp án; --blind không truyền chúng vào engine và ghi đúng dự đoán mù.
-Lượt chưa đọc, lỗi hoặc huỷ có trạng thái riêng, không được dùng lại dự đoán cũ. --debug ghi năng lượng từng khung.`;
+Lượt chưa đọc, lỗi hoặc huỷ có trạng thái riêng, không được dùng lại dự đoán cũ. --require-frozen xác minh toàn bộ cohort và hash trước khi đọc. --debug ghi năng lượng từng khung.`;
 
 const { values } = parseArgs({
-  options: { dir: { type: "string", default: "tmp/video-synthetic" }, out: { type: "string", default: "tmp/video-predictions" }, limit: { type: "string" }, debug: { type: "boolean", default: false }, blind: { type: "boolean", default: false }, help: { type: "boolean", default: false } },
+  options: { dir: { type: "string", default: "tmp/video-synthetic" }, out: { type: "string", default: "tmp/video-predictions" }, limit: { type: "string" }, debug: { type: "boolean", default: false }, blind: { type: "boolean", default: false }, "require-frozen": { type: "boolean", default: false }, help: { type: "boolean", default: false } },
 });
 if (values.help) {
   console.log(HELP);
@@ -26,7 +27,8 @@ if (values.help) {
 }
 
 const mode = values.blind ? "blind" : "known";
-const labels = readdirSync(values.dir)
+const frozen = verifyFrozenSplit(values.dir, values["require-frozen"]);
+const labels = frozen ? [...frozen.entries].map(([id, entry]) => ({ label: videoLabelSchema.parse(JSON.parse(entry.labelBytes.toString("utf8"))), file: id + ".json" })) : readdirSync(values.dir)
   .filter(name => name.endsWith(".json") && name !== "manifest.json" && !name.endsWith(".energy.json"))
   .sort()
   .map(file => ({ label: videoLabelSchema.parse(JSON.parse(readFileSync(path.join(values.dir, file), "utf8"))), file }));
@@ -39,7 +41,8 @@ mkdirSync(values.out, { recursive: true });
 function writePrediction(id: string, prediction: BenchmarkPrediction) {
   const target = path.join(values.out, `${id}.json`);
   const partial = `${target}.part`;
-  writeFileSync(partial, JSON.stringify(prediction, null, 2));
+  const input = frozen?.entries.get(id)?.input;
+  writeFileSync(partial, JSON.stringify(input ? { ...prediction, frozenInput: input } : prediction, null, 2));
   renameSync(partial, target);
 }
 
@@ -78,8 +81,11 @@ try {
     const video = path.join(values.dir, file.replace(".json", ".webm"));
     const started = Date.now();
     try {
+      const videoBytes = readFileSync(video);
+      const input = frozen?.entries.get(label.id)?.input;
+      if (input && sha256Bytes(videoBytes) !== input.videoSha256) throw new Error("Frozen video changed after verification");
       const common = {
-        base64: readFileSync(video).toString("base64"),
+        base64: videoBytes.toString("base64"),
         fps: label.video!.fps,
         durationMs: label.video!.durationMs,
       };

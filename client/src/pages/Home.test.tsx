@@ -386,6 +386,19 @@ describe("the Rubik solver workspace", () => {
     expect(screen.getByTestId("follow-moves")).toHaveTextContent("L'");
   });
 
+  it("rejects an otherwise replayable response for the wrong requested opening", async () => {
+    const compare = await solveForComparison();
+    // This is a genuine same-state solved sequence, but Cross is not the
+    // requested alternate XCROSS job.
+    mocks.solve.mockResolvedValueOnce(comparisonFixture(["U", "U'", "L'"], "cross"));
+    const next = within(screen.getByRole("region", { name: "Làm theo" })).getByRole("button", { name: "Tiếp" });
+    fireEvent.click(next);
+    fireEvent.click(compare.getByRole("button", { name: "Tìm thêm: XCROSS" }));
+    expect(await compare.findByRole("alert")).toHaveTextContent(/Không thể kiểm tra/);
+    expect(compare.queryByRole("button", { name: "Làm theo: Phương án khác" })).not.toBeInTheDocument();
+    expect(screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')).toHaveTextContent("L'");
+  });
+
   it("cancels in flight without replacing the original or accepting a stale response", async () => {
     const compare = await solveForComparison();
     let resolve!: (result: SolverResult) => void;

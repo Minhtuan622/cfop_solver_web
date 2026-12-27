@@ -5,6 +5,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { annotationSchema, matchesDecoderTimeline, recordingManifestSchema, validateGroundTruth, validateManifest, type FrozenCase, type ProbedVideo, type RecordingClip } from "./groundTruthValidation.mts";
 import { ROOT } from "./node-solver.mts";
+import { sha256Bytes } from "./frozenSplit.mts";
 
 const HELP = `Prepare and validate local, independently annotated footage. Requires ffprobe (FFmpeg).
 
@@ -133,9 +134,9 @@ if (values.prepare) {
       writeJsonNew(path.join(splitDir, `${clip.id}.json`), validated.label);
     }
     writeJsonNew(path.join(outputDir, "validation.json"), {
-      version: 1, mode: manifest.mode, status: manifest.mode === "recorded" ? "declared-independent-review-consistent" : "fixture-only-not-real-evidence",
+      version: 2, mode: manifest.mode, status: manifest.mode === "recorded" ? "declared-independent-review-consistent" : "fixture-only-not-real-evidence",
       kit: manifest.kit, kitSha256: kitInput.sha256, manifestSha256: manifestInput.sha256,
-      clips: records.map(({ clip, video, validated, reviewers }) => ({ id: clip.id, kitId: clip.kitId, participant: clip.participant, device: clip.device, split: clip.split, consent: clip.consent, videoSha256: video.sha256, frames: video.frameTimesMs.length, fps: video.fps, reviewers, ...validated.agreement })),
+      clips: records.map(({ clip, video, validated, reviewers }) => ({ id: clip.id, kitId: clip.kitId, participant: clip.participant, device: clip.device, split: clip.split, consent: clip.consent, videoSha256: video.sha256, labelSha256: sha256Bytes(JSON.stringify(validated.label, null, 2) + "\n"), frames: video.frameTimesMs.length, fps: video.fps, reviewers, ...validated.agreement })),
     });
   } catch (error) {
     rmSync(outputDir, { recursive: true, force: true }); // Only our newly created staging directory.

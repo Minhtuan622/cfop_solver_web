@@ -2,10 +2,10 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import * as wasm from "@solver-wasm/solver_wasm.js";
-import { applyFastMoves, SOLVED_FAST_STATE } from "@/lib/fastCube";
+import { applyFastMoves, SOLVED_FAST_STATE, stateFromScramble } from "@/lib/fastCube";
 import { heldNotationResult, orientForCross, scrambledState } from "@/lib/scrambleOrientation";
 import type { SolverResult } from "@/lib/solverRuntime";
-import { alternativeOpening, isReplayableSolution, sameSolutionSequence, solutionMeasures } from "./solutionComparison";
+import { alternativeOpening, isReplayableSolution, isVerifiedOpeningCandidate, sameSolutionSequence, solutionMeasures } from "./solutionComparison";
 
 const initialState = scrambledState("R U R' U' L2 D F2 U R2 B' L F'");
 const colors = ["U", "R", "F", "D", "L", "B"] as const;
@@ -22,6 +22,9 @@ describe("independent CFOP candidate verification", () => {
     const alternative = wasm.solve(initialState, { ...options, opening: alternativeOpening(original) });
     expect(isReplayableSolution(original, initialState)).toBe(true);
     expect(isReplayableSolution(alternative, initialState)).toBe(true);
+    expect(isVerifiedOpeningCandidate(original, initialState, color, "cross")).toBe(true);
+    expect(isVerifiedOpeningCandidate(alternative, initialState, color, "xcross")).toBe(true);
+    expect(isVerifiedOpeningCandidate(original, initialState, color, "xcross")).toBe(false);
     expect(original.initial_state).toBe(alternative.initial_state);
     expect(original.opening.achieved).toBe("cross");
     expect(alternative.opening.achieved).toBe("xcross");
@@ -72,6 +75,32 @@ describe("independent CFOP candidate verification", () => {
     const corruptCopy = structuredClone(original);
     corruptCopy.phases[0]!.algorithm += ",";
     expect(isReplayableSolution(corruptCopy, initialState)).toBe(false);
+  });
+
+  it("rejects a fully replayable result with an overstated opening tier", () => {
+    const initial = stateFromScramble("R U R'");
+    const original = wasm.solve(initial, { crossColor: "D", opening: "cross" });
+    expect(original.phases[0]!.state_after).toBe(initial); // Cross already solved, one F2L slot is not.
+    expect(isVerifiedOpeningCandidate(original, initial, "D", "cross")).toBe(true);
+    const falseClaim = structuredClone(original);
+    falseClaim.opening = { ...falseClaim.opening, requested: "xxxxcross", target: "xxxxcross", achieved: "xxxxcross" };
+    falseClaim.phases[0]!.name = "xxxxcross_FR_FL_BL_BR";
+    for (const step of falseClaim.trace.slice(0, falseClaim.phases[0]!.end)) step.phase = falseClaim.phases[0]!.name;
+    expect(isReplayableSolution(falseClaim, initial)).toBe(true);
+    expect(isVerifiedOpeningCandidate(falseClaim, initial, "D", "xxxxcross")).toBe(false);
+  });
+
+  it("accepts real explicit fallback and unavailable opening, and Auto's Cross fallback", () => {
+    const options = { crossColor: "F", excludedSlots: ["FR", "FL", "BR", "BL"] } as const;
+    const fallback = wasm.solve(initialState, { ...options, opening: "xcross" });
+    expect(fallback.opening.achieved).toBe("cross");
+    expect(isVerifiedOpeningCandidate(fallback, initialState, "F", "xcross")).toBe(true);
+    const unavailable = wasm.solve(initialState, { ...options, opening: "xcross", openingFindResult: true });
+    expect(unavailable.opening.achieved).toBe("none");
+    expect(isVerifiedOpeningCandidate(unavailable, initialState, "F", "xcross")).toBe(true);
+    const auto = wasm.solve(initialState, { ...options, opening: "auto" });
+    expect(auto.opening.achieved).toBe("cross");
+    expect(isVerifiedOpeningCandidate(auto, initialState, "F", "auto")).toBe(true);
   });
 
   it("counts written rotations separately; half turns count once", () => {

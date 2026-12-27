@@ -91,6 +91,44 @@ describe("social.suggestions", () => {
     expect(list[0]).not.toHaveProperty("province");
   });
 
+  it.each([
+    { province: "ha-noi", isPrivate: true },
+    { province: "abroad", isPrivate: false },
+    { province: "unknown", isPrivate: false },
+    { province: "", isPrivate: false },
+  ])("does not use an unpublished or invalid province in general suggestions: %j", async settings => {
+    mocked.findSocialAccount.mockResolvedValue({ ...person(1), ...settings } as never);
+    mocked.sameProvinceCandidates.mockResolvedValue([4]);
+    mocked.sharedGroupCandidates.mockResolvedValue(new Map([[3, [{ groupId: 7, name: "CLB" }]]]));
+    mocked.suggestionPeople.mockResolvedValue([person(3, settings.province)]);
+    const list = await caller(1).social.suggestions();
+    expect(mocked.sameProvinceCandidates).not.toHaveBeenCalled();
+    expect(list.map(row => row.id)).toEqual([3]);
+    expect(list[0].reasons).toEqual([{ kind: "group", groupId: 7, name: "CLB", count: 1 }]);
+  });
+
+  it("drops stale/private province candidates but preserves an independent group reason", async () => {
+    mocked.sameProvinceCandidates.mockResolvedValue([2, 3, 4]);
+    mocked.sharedGroupCandidates.mockResolvedValue(new Map([[4, [{ groupId: 7, name: "CLB" }]]]));
+    mocked.suggestionPeople.mockResolvedValue([person(2, "da-nang"), { ...person(3), isPrivate: true }, person(4, "da-nang")]);
+    mocked.mutualFriendCounts.mockResolvedValue(new Map([[2, 5], [3, 9]]));
+    const list = await caller(1).social.suggestions();
+    expect(list.map(row => row.id)).toEqual([4]);
+    expect(list[0].reasons.map(reason => reason.kind)).toEqual(["group"]);
+  });
+
+  it("drops province-only candidates when publication is revoked during a general request", async () => {
+    mocked.findSocialAccount.mockResolvedValueOnce(person(1) as never)
+      .mockResolvedValueOnce({ ...person(1), isPrivate: true } as never);
+    mocked.sameProvinceCandidates.mockResolvedValue([4]);
+    mocked.sharedGroupCandidates.mockResolvedValue(new Map([[3, [{ groupId: 7, name: "CLB" }]]]));
+    mocked.suggestionPeople.mockResolvedValue([person(3), person(4)]);
+    mocked.mutualFriendCounts.mockResolvedValue(new Map([[4, 5]]));
+    const list = await caller(1).social.suggestions();
+    expect(list.map(row => row.id)).toEqual([3]);
+    expect(list[0].reasons.map(reason => reason.kind)).toEqual(["group"]);
+  });
+
   it("leaves out friends, pending requests, blocks and dismissed people", async () => {
     mocked.suggestionExclusions.mockResolvedValue(new Set([1, 2]));
     mocked.sharedGroupCandidates.mockResolvedValue(new Map([[2, [{ groupId: 7, name: "CLB" }]], [3, [{ groupId: 7, name: "CLB" }]]]));
@@ -176,6 +214,18 @@ describe("social.provinceSuggestions", () => {
     for (let i = 0; i < 120; i++) await requesting.social.provinceSuggestions();
     await expect(requesting.social.provinceSuggestions()).rejects.toMatchObject({ code: "TOO_MANY_REQUESTS" });
     expect(mocked.sameProvinceCandidates).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { province: "ha-noi", isPrivate: true },
+    { province: "da-nang", isPrivate: false },
+    { province: "", isPrivate: false },
+  ])("does not return a stale location list after the viewer changes publication: %j", async settings => {
+    mocked.findSocialAccount.mockResolvedValueOnce(person(1) as never)
+      .mockResolvedValueOnce({ ...person(1), ...settings } as never);
+    mocked.sameProvinceCandidates.mockResolvedValue([4]);
+    mocked.suggestionPeople.mockResolvedValue([person(4)]);
+    expect(await caller(1).social.provinceSuggestions()).toEqual({ viewerId: 1, status: "unavailable", people: [] });
   });
 
   it("caps suggestions before returning and never fetches WCA data for province discovery", async () => {
