@@ -134,6 +134,10 @@ test.describe("narrow touch video controls", () => {
     const fixture = path.join(path.dirname(fileURLToPath(import.meta.url)), "fixtures", "video-analysis", "tiny-solve.webm");
     await page.getByTestId("known-video-file").setInputFiles(fixture);
     await page.getByRole("button", { name: "Trắng trên, xanh lá trước" }).tap();
+    const video = page.getByTestId("known-video-preview").locator("video");
+    await expect(video).toHaveCount(1);
+    await expect.poll(() => video.evaluate(element => (element as HTMLVideoElement).readyState)).toBeGreaterThanOrEqual(1);
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
     const controls = page.getByTestId("video-playback-controls");
     const editor = page.getByTestId("video-editor");
     const pad = editor.getByRole("group", { name: "Bàn phím nước xoay" });
@@ -150,9 +154,23 @@ test.describe("narrow touch video controls", () => {
       expect(rect?.width).toBeGreaterThanOrEqual(44);
       expect(rect?.height).toBeGreaterThanOrEqual(44);
     }
-    const keys = await pad.getByRole("button").all();
-    expect((await keys[0].boundingBox())?.y).toBe((await keys[2].boundingBox())?.y);
-    expect((await keys[3].boundingBox())!.y).toBeGreaterThan((await keys[0].boundingBox())!.y);
+    const keys = await pad.getByRole("button").evaluateAll(elements => elements.map(element => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return { x, y, width, height };
+    }));
+    expect(keys).toHaveLength(18);
+    for (const key of keys) {
+      expect(key.width).toBeGreaterThanOrEqual(44);
+      expect(key.height).toBeGreaterThanOrEqual(44);
+    }
+    // Atomic snapshot: sequential boundingBox calls can span a viewport/layout shift.
+    for (let start = 0; start < keys.length; start += 3) {
+      expect(keys[start].y).toBe(keys[start + 1].y);
+      expect(keys[start].y).toBe(keys[start + 2].y);
+      expect(keys[start].x).toBeLessThan(keys[start + 1].x);
+      expect(keys[start + 1].x).toBeLessThan(keys[start + 2].x);
+      if (start > 0) expect(keys[start].y).toBeGreaterThan(keys[start - 3].y);
+    }
     await pad.getByRole("button", { name: "R", exact: true }).tap();
     await expect(editor.getByRole("button", { name: "Xóa nước 2" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
