@@ -1494,3 +1494,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Đợt 15: Bằng chứng so sánh Solver và giai đoạn lịch sử (#619, 27/12)
 - Solver: So sánh phương án opening chỉ khi cùng yêu cầu last layer ban đầu; vẫn chấp nhận fallback thực tế hợp lệ và không thay lời giải đang xem nếu metadata không đủ để so sánh.
 - Analytics: Chỉ tính thời gian nhận diện/thực hiện theo phase khi replay hợp lệ từ scramble và có mốc nước đầy đủ, không tạo số liệu PLL từ trace chưa giải xong hoặc sai thứ tự mốc; giữ nguyên tổng thời gian và phân tích split thủ công.
+
+## Đợt 16: Tối ưu tính điểm tư thế Video Analyzer (#620, 27/12)
+- Video: Tái sử dụng điểm lưới và các phép tính góc xoay chung khi đánh giá tư thế, giữ nguyên phép tính điểm, ngưỡng, kết quả sticker và cơ chế nhận diện; bộ dữ liệu giả lập độc lập cho thấy thời gian tìm tư thế mới giảm, không khẳng định tăng độ chính xác hoặc toàn bộ video nhanh hơn.
+- Coach: Kết quả đo lại sau bài luyện chỉ tính lượt giải bắt đầu sau mốc đo lại cho cả Cross/F2L/OLL/PLL; không lấy lượt đã bắt đầu trước hoặc đúng mốc làm bằng chứng tiến bộ, không thay đổi kết quả giải và số lượt luyện.

@@ -15,16 +15,19 @@ const rad = (degrees: number) => (degrees * Math.PI) / 180;
 
 /** Chiếu một điểm của khối (x: phải, y: lên, z: ra trước) lên ảnh. */
 export function projectPoint(pose: CubePose, x: number, y: number, z: number): Point {
-  const cy = Math.cos(pose.yaw);
-  const sy = Math.sin(pose.yaw);
+  return projectWithRotation(pose, x, y, z,
+    Math.cos(pose.yaw), Math.sin(pose.yaw), Math.cos(pose.pitch), Math.sin(pose.pitch),
+    Math.cos(pose.roll), Math.sin(pose.roll));
+}
+
+function projectWithRotation(
+  pose: CubePose, x: number, y: number, z: number,
+  cy: number, sy: number, cp: number, sp: number, cr: number, sr: number
+): Point {
   const x1 = cy * x + sy * z;
   const z1 = -sy * x + cy * z;
-  const cp = Math.cos(pose.pitch);
-  const sp = Math.sin(pose.pitch);
   const y2 = cp * y - sp * z1;
   const z2 = sp * y + cp * z1;
-  const cr = Math.cos(pose.roll);
-  const sr = Math.sin(pose.roll);
   const x3 = cr * x1 - sr * y2;
   const y3 = sr * x1 + cr * y2;
   const scale = pose.focal / Math.max(0.5, pose.depth - z2);
@@ -117,36 +120,40 @@ const FACE_FRAMES: readonly { origin: [number, number, number]; a: [number, numb
   { origin: [-1.5, 1.5, 1.5], a: [3, 0, 0], b: [0, -3, 0] },
 ];
 
+/** The same world-space grid and center samples for every candidate pose.
+ * Build once, preserving the original traversal and floating-point operations. */
+const GRID_POINTS: [number, number, number][] = [];
+for (const frame of FACE_FRAMES)
+  for (let k = 0; k <= 3; k += 1)
+    for (let s = 0; s < LINE_SAMPLES; s += 1) {
+      const t = (s + 0.5) / LINE_SAMPLES;
+      for (const [u, v] of [[t, k / 3], [k / 3, t]]) {
+        GRID_POINTS.push([
+          frame.origin[0] + frame.a[0] * u + frame.b[0] * v,
+          frame.origin[1] + frame.a[1] * u + frame.b[1] * v,
+          frame.origin[2] + frame.a[2] * u + frame.b[2] * v,
+        ]);
+      }
+    }
+const CENTRE_POINTS = Array.from({ length: 27 }, (_, facelet) => faceletCenter(facelet));
+
 /** Độ khớp của tư thế: các đường kẻ lưới phải tối, tâm sticker phải sáng; điểm rơi vào vùng da bị bỏ qua vì tay che. */
 function poseScore(evidence: Evidence, pose: CubePose, requireContrast = false): number {
   let lines = 0;
   let lineWeight = 0;
   let centres = 0;
   let centreWeight = 0;
-  for (const frame of FACE_FRAMES) {
-    for (let k = 0; k <= 3; k += 1) {
-      for (let s = 0; s < LINE_SAMPLES; s += 1) {
-        const t = (s + 0.5) / LINE_SAMPLES;
-        for (const [u, v] of [
-          [t, k / 3],
-          [k / 3, t],
-        ]) {
-          const point = projectPoint(
-            pose,
-            frame.origin[0] + frame.a[0] * u + frame.b[0] * v,
-            frame.origin[1] + frame.a[1] * u + frame.b[1] * v,
-            frame.origin[2] + frame.a[2] * u + frame.b[2] * v
-          );
-          const visible = 1 - evidence.skin.at(point.x, point.y);
-          lines += visible * evidence.dark.at(point.x, point.y);
-          lineWeight += visible;
-        }
-      }
-    }
+  const cy = Math.cos(pose.yaw), sy = Math.sin(pose.yaw);
+  const cp = Math.cos(pose.pitch), sp = Math.sin(pose.pitch);
+  const cr = Math.cos(pose.roll), sr = Math.sin(pose.roll);
+  for (const [x, y, z] of GRID_POINTS) {
+    const point = projectWithRotation(pose, x, y, z, cy, sy, cp, sp, cr, sr);
+    const visible = 1 - evidence.skin.at(point.x, point.y);
+    lines += visible * evidence.dark.at(point.x, point.y);
+    lineWeight += visible;
   }
-  for (let facelet = 0; facelet < 27; facelet += 1) {
-    const [x, y, z] = faceletCenter(facelet);
-    const point = projectPoint(pose, x, y, z);
+  for (const [x, y, z] of CENTRE_POINTS) {
+    const point = projectWithRotation(pose, x, y, z, cy, sy, cp, sp, cr, sr);
     const visible = 1 - evidence.skin.at(point.x, point.y);
     centres += visible * evidence.dark.at(point.x, point.y);
     centreWeight += visible;
