@@ -1,0 +1,5 @@
+# Community case discussion and club results
+
+78 existing built-in 3×3 OLL/PLL cases link to exact namespaced hashtags from catalog preview or active review. Web opens a separate tab; native links use the public origin, not WebView localhost, and transfer no login token. Existing feed read/visibility/block rules still apply. Only signed-in viewers can explicitly submit typed text, with the visible topic tag and isolated account/topic draft; no private study/history data or automatic post.
+
+Club results use canonical competition/group IDs and selected configured event. View-only mode hides entry controls even for managers; manager can return to entry. Copy is explicit, uses public origin on native, and confers no access. Private groups retain existing authorized membership gates. A failed permission refresh hides cached standings. Progress counts actual recorded slots including DNS/DNF, not attendance/schedule. No schema or migration. No age, club location or user-identifying information collected.

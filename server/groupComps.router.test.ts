@@ -85,3 +85,11 @@ describe("giải CLB: quyền xem và ghi", () => {
     await expect(caller(1).groupComps.addCompetitors({ compId: 7, names: ["Chi"] })).rejects.toMatchObject({ code: "BAD_REQUEST" });
   });
 });
+
+it("readable competition results return existing audience; private guests read no participant data", async () => {
+  await expect(caller(null).groupComps.get({ compId: 7 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+  expect(mocked.listCompCompetitors).not.toHaveBeenCalled();
+  expect(mocked.listCompResults).not.toHaveBeenCalled();
+  await expect(caller(1).groupComps.get({ compId: 7 })).resolves.toMatchObject({ groupJoinPolicy: "invite", canManage: true });
+  await expect(caller(3).groupComps.get({ compId: 7 })).resolves.toMatchObject({ groupJoinPolicy: "invite", canManage: false });
+});

@@ -1,3 +1,4 @@
+import { caseDiscussionByTag } from "@/features/cfop/lib/caseDiscussion";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -35,18 +36,20 @@ export type FeedSource =
   | { kind: "search"; query: string };
 
 /** Ô viết bài (lời nhắn và tối đa 4 ảnh), đặt trên đầu bảng tin; có groupId thì đăng vào nhóm đó. */
-export function FeedComposer({ groupId }: { groupId?: number } = {}) {
+export function FeedComposer({ groupId, topicTag }: { groupId?: number; topicTag?: string } = {}) {
   const trpc = useTRPC();
   const me = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { staleTime: 30_000, retry: false }));
-  const draftKey = me.data ? `${me.data.id}:${groupId ?? "home"}` : null;
-  return draftKey && me.data ? <ComposerForm key={draftKey} groupId={groupId} draftKey={draftKey} me={me.data} /> : null;
+  const topic = !groupId && topicTag ? caseDiscussionByTag(topicTag) : undefined;
+  if (topicTag && !topic) return null;
+  const draftKey = me.data ? `${me.data.id}:${topic ? `topic:${topic.tag}` : groupId ?? "home"}` : null;
+  return draftKey && me.data ? <ComposerForm key={draftKey} groupId={groupId} draftKey={draftKey} me={me.data} topicTag={topic?.tag} /> : null;
 }
 
 /**
  * Ô viết bài thu gọn một dòng (ảnh mình và lời mời viết) như Threads; bấm vào mới mở rộng ra cùng các công cụ
  * thêm ảnh, gắn lần giải và bình chọn, để đầu bảng tin không bị chiếm chỗ.
  */
-function ComposerForm({ groupId, draftKey, me }: { groupId?: number; draftKey: string; me: { displayName: string; avatarUrl?: string | null } }) {
+function ComposerForm({ groupId, draftKey, me, topicTag }: { groupId?: number; topicTag?: string; draftKey: string; me: { displayName: string; avatarUrl?: string | null } }) {
   const { t } = useLanguage();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -59,7 +62,8 @@ function ComposerForm({ groupId, draftKey, me }: { groupId?: number; draftKey: s
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draftKey, text]);
-  const composerId = groupId ? `feed-composer-${groupId}` : "feed-composer";
+  const maxLength = FEED_TEXT_MAX - (topicTag ? topicTag.length + 2 : 0);
+  const composerId = topicTag ? `feed-composer-${topicTag}` : groupId ? `feed-composer-${groupId}` : "feed-composer";
   const [images, setImages] = useState<DraftImage[]>([]);
   const [poll, setPoll] = useState<string[] | null>(null);
   // undefined: đóng; null: đang mở danh sách để chọn; còn lại là lần giải đã chọn.
@@ -79,25 +83,27 @@ function ComposerForm({ groupId, draftKey, me }: { groupId?: number; draftKey: s
     onError: error => toast.error(errorMessage(error, t)),
   }));
   // Bình chọn cần câu hỏi ở ô lời nhắn và ít nhất 2 lựa chọn khác nhau.
-  const canPost = poll ? Boolean(text.trim()) && pollReady(poll) : Boolean(text.trim() || images.length || solve);
+  const canPost = topicTag ? Boolean(text.trim()) && text.trim().length <= maxLength && !create.isPending : poll ? Boolean(text.trim()) && pollReady(poll) : Boolean(text.trim() || images.length || solve);
   return (
     <form
       className={cn("flex flex-col gap-3 rounded-card bg-surface", expanded ? "p-4 sm:p-5" : "px-4 py-3 sm:px-5")}
       onSubmit={event => {
         event.preventDefault();
-        const value = text.trim();
+        const value = topicTag ? `#${topicTag} ${text.trim()}` : text.trim();
         if (canPost) create.mutate({ text: value, images: draftPayload(images).images, poll: pollPayload(poll), solve: solve ?? null, groupId: groupId ?? null, mentions: draft.mention.mentionIds() });
       }}
     >
+      {topicTag ? <p id={`${composerId}-hint`} className="m-0 break-words text-sm text-muted">{t("feed.case.postHint", { tag: topicTag })}</p> : null}
       <div className="flex items-start gap-3">
         <PersonAvatar name={me.displayName} url={me.avatarUrl ?? null} className="mt-1" />
         <div className="relative min-w-0 flex-1">
           <Textarea
             id={composerId}
             aria-label={t("feed.composer.label")}
-            placeholder={t(groupId ? "feed.composer.groupPlaceholder" : "feed.composer.placeholder")}
+            aria-describedby={topicTag ? `${composerId}-hint` : undefined}
+            placeholder={t(topicTag ? "feed.case.placeholder" : groupId ? "feed.composer.groupPlaceholder" : "feed.composer.placeholder")}
             rows={expanded ? 3 : 1}
-            maxLength={FEED_TEXT_MAX}
+            maxLength={maxLength}
             {...draft.fieldProps}
             onFocus={() => setOpened(true)}
             className={cn("!resize-none", !expanded && "min-h-0 coarse:min-h-11")}
@@ -107,7 +113,8 @@ function ComposerForm({ groupId, draftKey, me }: { groupId?: number; draftKey: s
           <MentionSuggestions draft={draft.mention} id={`${composerId}-mentions`} />
         </div>
       </div>
-      {expanded ? (
+      {expanded && topicTag ? <div className="flex flex-wrap items-center justify-end gap-2"><span className="text-xs text-muted">{text.length}/{maxLength}</span><PendingButton type="submit" variant="primary" size="md" pending={create.isPending} disabled={!canPost}>{t("feed.composer.submit")}</PendingButton></div> : null}
+      {expanded && !topicTag ? (
       <>
       {solve !== undefined ? <SolveDraftPicker value={solve} onChange={setSolve} disabled={create.isPending} /> : null}
       {poll ? (

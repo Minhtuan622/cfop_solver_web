@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { CompResultsShare } from "@/features/groupComp/components/CompResultsShare";
+import { compViewHref, compViewSelection, compEventProgress } from "@/features/groupComp/lib/compView";
+import { useEffect, useState } from "react";
 import { attemptCount } from "@shared/groupComp";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Link, useLocation, useRoute } from "wouter";
+import { Link, useLocation, useRoute, useSearch } from "wouter";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -26,16 +28,19 @@ export default function CommunityGroupComp() {
   const [, params] = useRoute("/community/g/:groupId/comps/:compId");
   const compId = Number(params?.compId);
   const valid = Number.isInteger(compId) && compId > 0;
-  const [eventId, setEventId] = useState("");
+  const search = useSearch();
   const [picked, setPicked] = useState<number | null>(null);
   const [dialog, setDialog] = useState<"add" | "edit" | "delete" | null>(null);
   // Tự tải lại để người xem ở chỗ thi thấy thứ hạng mới.
-  const comp = useQuery(trpc.groupComps.get.queryOptions({ compId }, { enabled: valid, retry: false, refetchInterval: 20_000 }));
+  const comp = useQuery(trpc.groupComps.get.queryOptions({ compId }, { enabled: valid, retry: false, staleTime: 0, refetchOnMount: "always", refetchOnWindowFocus: "always", refetchOnReconnect: "always", refetchInterval: 20_000 }));
   const remove = useMutation(trpc.groupComps.remove.mutationOptions({
     onError: error => toast.error(errorMessage(error, t)),
   }));
 
-  if (!valid || (comp.isError && !comp.data)) {
+  const canEdit = Boolean(comp.data?.canManage && !comp.isError && new URLSearchParams(search).get("view") !== "results");
+  useEffect(() => { setPicked(null); setDialog(null); }, [compId]);
+  useEffect(() => { if (!canEdit) { setPicked(null); setDialog(null); } }, [canEdit]);
+  if (!valid || comp.isError) {
     return (
       <div className={pageContainerClass("default")}>
         {valid ? (
@@ -55,11 +60,14 @@ export default function CommunityGroupComp() {
   }
 
   const data = comp.data;
-  const event = data.events.find(item => item.eventId === eventId) ?? data.events[0];
+  const { event, readOnly } = compViewSelection(data.events, search);
+  const shareHref = compViewHref(data.groupId, data.id, event, true);
+  const manageHref = compViewHref(data.groupId, data.id, event, false);
   const people = event ? data.competitors.map(person => ({
     ...person,
     attempts: data.results.find(row => row.competitorId === person.id && row.eventId === event.eventId)?.attempts ?? [],
   })) : [];
+  const progress = event ? compEventProgress(event, people) : null;
   const current = people.find(person => person.id === picked);
   // Người chưa nhập nội dung này, tính từ người đang mở trở đi rồi vòng lại đầu danh sách.
   const at = people.findIndex(person => person.id === picked);
@@ -90,18 +98,22 @@ export default function CommunityGroupComp() {
       </header>
 
       <div className="mx-auto mt-6 flex w-full max-w-3xl flex-col gap-3">
+        <CompResultsShare key={shareHref} shareHref={shareHref} manageHref={manageHref} canManage={data.canManage} readOnly={readOnly} joinPolicy={data.groupJoinPolicy} />
+        {readOnly ? <p role="status" className="m-0 text-sm font-semibold">{t("groupComp.share.readOnly")}</p> : null}
         <div className="flex flex-wrap items-center justify-between gap-2">
           {event ? (
-            <label className="block min-w-44">
-              <span className="sr-only">{t("groupComp.form.events")}</span>
-              <Select value={event.eventId} onChange={next => setEventId(next.target.value)}>
+            <div className="min-w-0 basis-full sm:min-w-44 sm:flex-1 sm:basis-auto">
+              <Select aria-label={t("groupComp.form.events")} value={event.eventId} onChange={next => {
+                const selected = data.events.find(item => item.eventId === next.target.value);
+                if (selected) setLocation(compViewHref(data.groupId, data.id, selected, readOnly), { replace: true });
+              }}>
                 {data.events.map(item => (
                   <option key={item.eventId} value={item.eventId}>{`${timerEventLabel(item.eventId, language)} · ${t(`groupComp.format.${item.format}`)}`}</option>
                 ))}
               </Select>
-            </label>
+            </div>
           ) : null}
-          {data.canManage ? (
+          {canEdit ? (
             <div className="flex items-center gap-2">
               <Button type="button" variant="primary" size="md" onClick={() => setDialog("add")}>
                 <UserPlus aria-hidden="true" />
@@ -128,17 +140,18 @@ export default function CommunityGroupComp() {
             </div>
           ) : null}
         </div>
+        {progress ? <p role="status" className="m-0 text-sm text-muted">{t("groupComp.progress.slots", progress)}</p> : null}
         {event && people.length ? (
           <>
-            <CompStandings event={event} people={people} onPick={data.canManage ? setPicked : undefined} />
-            {data.canManage ? <p className="m-0 text-center text-xs text-muted">{t("groupComp.pickHint")}</p> : null}
+            <CompStandings event={event} people={people} onPick={canEdit ? setPicked : undefined} />
+            {canEdit ? <p className="m-0 text-center text-xs text-muted">{t("groupComp.pickHint")}</p> : null}
           </>
         ) : (
-          <EmptyState flat title={t(data.canManage ? "groupComp.noCompetitorsManager" : "groupComp.noCompetitors")} />
+          <EmptyState flat title={t(canEdit ? "groupComp.noCompetitorsManager" : "groupComp.noCompetitors")} />
         )}
       </div>
 
-      {data.canManage && current && event ? (
+      {canEdit && current && event ? (
         <ResultDialog
           key={`${current.id}-${event.eventId}`}
           competitor={current}
@@ -148,12 +161,12 @@ export default function CommunityGroupComp() {
           onNext={waiting ? () => setPicked(waiting.id) : undefined}
         />
       ) : null}
-      {dialog === "add" ? (
+      {canEdit && dialog === "add" ? (
         <AddCompetitorsDialog compId={data.id} groupId={data.groupId} existing={data.competitors.map(person => person.name)} onClose={() => setDialog(null)} />
       ) : null}
-      {dialog === "edit" ? <CompFormDialog groupId={data.groupId} editing={data} onClose={() => setDialog(null)} /> : null}
+      {canEdit && dialog === "edit" ? <CompFormDialog groupId={data.groupId} editing={data} onClose={() => setDialog(null)} /> : null}
       <ConfirmDialog
-        open={dialog === "delete"}
+        open={canEdit && dialog === "delete"}
         title={t("groupComp.deleteTitle", { name: data.name })}
         description={t("groupComp.deleteDetail")}
         confirmLabel={t("groupComp.delete")}
