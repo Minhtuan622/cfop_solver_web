@@ -14,6 +14,26 @@ describe("tuần này so với tuần trước", () => {
     expect(new Date(weekStart(at(20))).getDate()).toBe(14); // Chủ nhật thuộc tuần trước
   });
 
+  it("does not carry skipped-midnight hours into Monday (regression in America/Santiago)", () => {
+    // In Santiago the Sunday 2024-09-08 midnight advances to 01:00 due
+    // to DST. The week's Monday still starts at its own local midnight.
+    const now = new Date(2024, 8, 8, 12).getTime();
+    const monday = new Date(2024, 8, 2).getTime();
+    const priorMonday = new Date(2024, 7, 26).getTime();
+    const priorCutoff = priorMonday + (now - monday);
+    expect(weekStart(now)).toBe(monday);
+    const result = weekCompare([
+      solve(monday + 30 * 60_000, 10000),
+      solve(now, 0, "DNF"),
+      solve(now + 1, 1000),
+      solve(priorMonday, 12000),
+      solve(priorCutoff, 14000, "+2"),
+      solve(priorCutoff + 1, 1000),
+    ], now);
+    expect(result.thisWeek).toEqual({ count: 2, mean: 10000, best: 10000 });
+    expect(result.lastWeek).toEqual({ count: 2, mean: 14000, best: 12000 });
+  });
+
   it("đếm, trung bình và tốt nhất, tuần trước chỉ tính tới cùng thời điểm, DNF không tính vào thời gian", () => {
     const now = at(23, 20); // thứ Tư 20:00
     const result = weekCompare([
