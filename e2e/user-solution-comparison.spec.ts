@@ -38,6 +38,7 @@ test("verifies a user solution from the held initial cube, rejects invalid input
   await expect(metrics).toHaveCount(0);
   await verify.tap();
   await expect(metrics).toBeVisible();
+  await expect(metrics.getByRole("table")).toHaveCSS("table-layout", "fixed");
   await expect(metrics.getByRole("status")).toContainText("giải xong cùng khối");
   await expect(metrics.getByRole("row", { name: /Nước xoay/ }).getByRole("cell").last()).toHaveText("5");
   await expect(metrics.getByRole("row", { name: /Xoay cả khối/ }).getByRole("cell").last()).toHaveText("2");
