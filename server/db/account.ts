@@ -1,6 +1,7 @@
 import { and, desc, eq, gt, isNull, lt, ne } from "drizzle-orm";
 import { CfopAccount, cfopAccountAvatars, cfopAccountBackgrounds, cfopAccountCloudStates, cfopAccountIdentities, cfopAccountSessions, cfopAccounts, cfopAlertSubscriptions, cfopPasswordResetTokens, cfopPushSubscriptions, cfopWcaOauthStates } from "../../drizzle/schema";
 import { requireDb, getDb } from "./core";
+import { AccountSessionUnavailableError } from "./accountSessionError";
 import { countersTouchedBy, recountTouched } from "./counters";
 import { cfopAccountPublicSelect, cfopAccountWcaSelect } from "./accountSelectors";
 import { clearWcaCompetitionLinks } from "./suggestions";
@@ -140,14 +141,24 @@ export type CfopAccountSessionMeta = Pick<typeof cfopAccountSessions.$inferInser
 
 export async function createCfopAccountSession(accountId: number, tokenHash: string, expiresAt: Date, meta?: CfopAccountSessionMeta) {
   const db = await requireDb();
-  const now = new Date();
-  await db.delete(cfopAccountSessions).where(and(eq(cfopAccountSessions.accountId, accountId), lt(cfopAccountSessions.expiresAt, now)));
-  const sessions = await db.select().from(cfopAccountSessions).where(eq(cfopAccountSessions.accountId, accountId)).orderBy(cfopAccountSessions.createdAt);
-  while (sessions.length >= MAX_SESSIONS_PER_ACCOUNT) {
-    await db.delete(cfopAccountSessions).where(eq(cfopAccountSessions.id, sessions[0]!.id));
-    sessions.shift();
-  }
-  await db.insert(cfopAccountSessions).values({ accountId, tokenHash, expiresAt, lastSeenAt: new Date(), ...meta });
+  await db.transaction(async tx => {
+    // Same account -> session lock order as administrative lock/revocation.
+    // A precheck before opening the session is not sufficient: lock/delete
+    // may have committed while the login request was in flight.
+    const [account] = await tx.select({ lockedAt: cfopAccounts.lockedAt }).from(cfopAccounts)
+      .where(eq(cfopAccounts.id, accountId)).for("update");
+    if (!account) throw new AccountSessionUnavailableError("ACCOUNT_MISSING");
+    if (account.lockedAt) throw new AccountSessionUnavailableError("ACCOUNT_LOCKED");
+    const now = new Date();
+    await tx.delete(cfopAccountSessions).where(and(eq(cfopAccountSessions.accountId, accountId), lt(cfopAccountSessions.expiresAt, now)));
+    const sessions = await tx.select().from(cfopAccountSessions).where(eq(cfopAccountSessions.accountId, accountId))
+      .orderBy(cfopAccountSessions.createdAt, cfopAccountSessions.id);
+    while (sessions.length >= MAX_SESSIONS_PER_ACCOUNT) {
+      await tx.delete(cfopAccountSessions).where(eq(cfopAccountSessions.id, sessions[0]!.id));
+      sessions.shift();
+    }
+    await tx.insert(cfopAccountSessions).values({ accountId, tokenHash, expiresAt, lastSeenAt: now, ...meta });
+  }, { isolationLevel: "read committed" });
   sessionAccountCache.invalidateAccount(accountId);
 }
 

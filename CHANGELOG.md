@@ -1488,3 +1488,5 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 ## Đợt 14: Kiểm tra bằng chứng lưới Rubik trong video (#618, 27/12)
 - Video: Bộ theo dõi không còn nhận nhầm vùng tối trơn thành khối Rubik chỉ vì đã tìm thấy khối ở frame trước; kiểm tra tương phản lưới/tâm ô tại bước chấp nhận cuối. Không thay ngưỡng tìm kiếm và chưa khẳng định nhận diện video thực tế.
+- Video: Lấy mẫu màu ở vùng trung tâm theo phép chiếu riêng từng mặt, tránh lẫn đường lưới ở mặt nghiêng; kiểm thử độc lập đạt nhưng video holdout vẫn chưa dựng được lời giải.
+- Tài khoản: Khóa tài khoản và thu hồi phiên đăng nhập trong cùng giao dịch; kiểm tra lại trạng thái tài khoản khi cấp phiên, không phát hành phiên mới cho tài khoản đã khóa/xóa và giữ đúng giới hạn 10 phiên khi truy cập đồng thời.

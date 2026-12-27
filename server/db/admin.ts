@@ -30,8 +30,12 @@ export async function findAccountLock(accountId: number) {
 /** Khoá tài khoản và đăng xuất mọi thiết bị của người đó. */
 export async function lockAccount(accountId: number, reason: string, now = new Date()) {
   const db = await requireDb();
-  await db.update(cfopAccounts).set({ lockedAt: now, lockReason: reason }).where(eq(cfopAccounts.id, accountId));
-  await db.delete(cfopAccountSessions).where(eq(cfopAccountSessions.accountId, accountId));
+  await db.transaction(async tx => {
+    // Lock the account first; session issuance takes the same row lock.
+    // If session revocation fails, the administrative lock rolls back too.
+    await tx.update(cfopAccounts).set({ lockedAt: now, lockReason: reason }).where(eq(cfopAccounts.id, accountId));
+    await tx.delete(cfopAccountSessions).where(eq(cfopAccountSessions.accountId, accountId));
+  }, { isolationLevel: "read committed" });
   sessionAccountCache.invalidateAccount(accountId);
   // Bình luận của tài khoản bị khoá không hiện nữa nên số bình luận trên các bài đó phải đếm lại.
   await recountPostComments((await countersTouchedBy(accountId)).commentPosts);

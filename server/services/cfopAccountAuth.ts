@@ -1,5 +1,7 @@
 import { createHash, randomBytes, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
 import { parseCookie } from "cookie";
+import { TRPCError } from "@trpc/server";
+import { AccountSessionUnavailableError } from "../db/accountSessionError";
 import type { Request, Response } from "express";
 import type { CfopAccount } from "../../drizzle/schema";
 import { createCfopAccountSession, findCfopAccountBySessionHash, revokeCfopAccountSession } from "../db";
@@ -7,7 +9,7 @@ import { isSecureRequest } from "../_core/cookies";
 import { proxyTrustEnabled } from "../_core/proxy";
 import { clientAddress } from "../infrastructure/rateLimit";
 import { maskIpAddress, parseDeviceInfo } from "../../shared/deviceInfo";
-import { assertAccountNotLocked, isCommunityAdminEmail } from "./communityAdmin";
+import { accountLockedError, assertAccountNotLocked, isCommunityAdminEmail } from "./communityAdmin";
 
 const HASH_PREFIX = "scrypt";
 const HASH_PARAMS = { N: 16_384, r: 8, p: 1, keyLength: 64 };
@@ -78,7 +80,17 @@ export async function createCfopAccountBrowserSession(req: Request, res: Respons
   const rawToken = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
   const device = parseDeviceInfo(req.headers["user-agent"], req.headers[NATIVE_CLIENT_HEADER] === "native");
-  await createCfopAccountSession(accountId, hashSessionToken(rawToken), expiresAt, { ...device, ipMasked: maskIpAddress(clientAddress(req, proxyTrustEnabled())) });
+  try {
+    await createCfopAccountSession(accountId, hashSessionToken(rawToken), expiresAt, { ...device, ipMasked: maskIpAddress(clientAddress(req, proxyTrustEnabled())) });
+  } catch (error) {
+    // Account state can change after the friendly precheck. Translate only
+    // the typed write-side rejection; do not expose an internal DB error.
+    if (error instanceof AccountSessionUnavailableError) {
+      if (error.code === "ACCOUNT_LOCKED") throw accountLockedError();
+      throw new TRPCError({ code: "UNAUTHORIZED", message: "CFOP_ACCOUNT_REQUIRED" });
+    }
+    throw error;
+  }
   res.cookie(CFOP_ACCOUNT_COOKIE, rawToken, cfopAccountCookieOptions(req));
   if (req.headers[NATIVE_CLIENT_HEADER] === "native") res.setHeader(NATIVE_SESSION_HEADER, rawToken);
   return rawToken;

@@ -1,16 +1,24 @@
 import path from "node:path";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { migrate } from "drizzle-orm/mysql2/migrator";
 import mysql from "mysql2/promise";
 import { beforeAll, describe, expect, it } from "vitest";
-import { cfopAccounts, cfopGroups, cfopCompetitionRounds, cfopWcaCompetitionLinks, cfopGroupMembers } from "../drizzle/schema";
+import { cfopAccounts, cfopAccountSessions, cfopGroups, cfopCompetitionRounds, cfopWcaCompetitionLinks, cfopGroupMembers } from "../drizzle/schema";
 import type { CompAttempt, CompAttempts } from "../shared/groupComp";
 import * as db from "./db";
 
 // Cần MySQL thật vì mock không tái hiện được hai giao dịch chạy chen nhau.
-// Chạy: TEST_DATABASE_URL=mysql://root:pw@127.0.0.1:3306/cfop pnpm vitest run server/concurrency.mysql.test.ts
+// Chạy: TEST_DATABASE_URL=mysql://root:pw@127.0.0.1:3306/cfop_test pnpm vitest run server/concurrency.mysql.test.ts
 const url = process.env.TEST_DATABASE_URL;
+// This suite injects statement failures into synthetic fixtures. Never run
+// against a production or shared database.
+if (url) {
+  const parsed = new URL(url);
+  if (parsed.protocol !== "mysql:" || !["127.0.0.1", "localhost", "[::1]"].includes(parsed.hostname) || parsed.pathname !== "/cfop_test" || parsed.search || parsed.hash) {
+    throw new Error("TEST_DATABASE_URL must target disposable loopback cfop_test");
+  }
+}
 const ROUNDS = 10;
 const time = (ms: number): CompAttempt => ({ ms, penalty: "none" });
 const empty: CompAttempts = [null, null, null];
@@ -271,6 +279,117 @@ describe.skipIf(!url)("ghi đồng thời trên MySQL", () => {
     await expect(db.updateGroupEvent(eventId, { groupId: groupId + 1, accountId: owner! }, edit)).resolves.toBe("gone");
     await expect(db.deleteGroupEvent(eventId, actor(owner!))).resolves.toBe("ok");
     await expect(db.deleteGroupEvent(eventId, actor(owner!))).resolves.toBe("gone");
+  });
+
+  async function sessionFixture(label: string) {
+    const handle = await db.requireDb();
+    const [r] = await handle.insert(cfopAccounts).values({ email: `integrity-${run}-${label}@example.test`, displayName: "Fixture", passwordHash: "x" });
+    const accountId = Number(r.insertId);
+    const hash = (suffix: string) => `fixture-${run}-${accountId}-${suffix}`;
+    const sessions = () => handle.select().from(cfopAccountSessions).where(eq(cfopAccountSessions.accountId, accountId));
+    const issue = (suffix: string, expiresAt = new Date(Date.now() + 60_000)) => db.createCfopAccountSession(accountId, hash(suffix), expiresAt);
+    return { handle, accountId, hash, sessions, issue };
+  }
+
+  it("account integrity: failed session revocation rolls back administrative lock and retains valid cache", async () => {
+    const f = await sessionFixture("lock-fail");
+    await f.issue("old");
+    expect((await db.findCfopAccountBySessionHash(f.hash("old")))?.id).toBe(f.accountId);
+    // Trigger is limited to this synthetic account, always removed.
+    await f.handle.execute(sql.raw(`CREATE TRIGGER fixture_lock_revoke_fault BEFORE DELETE ON cfop_account_sessions FOR EACH ROW BEGIN IF OLD.accountId = ${f.accountId} THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='fixture session revocation failure'; END IF; END`));
+    try {
+      await expect(db.lockAccount(f.accountId, "Fixture only")).rejects.toThrow();
+      expect(await db.findAccountLock(f.accountId)).toMatchObject({ lockedAt: null, lockReason: "" });
+      expect(await f.sessions()).toHaveLength(1);
+      expect((await db.findCfopAccountBySessionHash(f.hash("old")))?.id).toBe(f.accountId);
+    } finally { await f.handle.execute(sql`DROP TRIGGER fixture_lock_revoke_fault`); }
+    await db.lockAccount(f.accountId, "Fixture retry");
+    expect(await f.sessions()).toEqual([]);
+    expect(await db.findCfopAccountBySessionHash(f.hash("old"))).toBeNull();
+    await db.unlockAccount(f.accountId);
+    expect(await db.findCfopAccountBySessionHash(f.hash("old"))).toBeNull();
+  });
+
+  it("account integrity: issuing a session for a locked account cannot create a session that survives unlock", async () => {
+    const f = await sessionFixture("locked-issue");
+    await db.lockAccount(f.accountId, "Fixture only");
+    await expect(f.issue("late")).rejects.toMatchObject({ code: "ACCOUNT_LOCKED" });
+    expect(await f.sessions()).toEqual([]);
+    await db.unlockAccount(f.accountId);
+    expect(await db.findCfopAccountBySessionHash(f.hash("late"))).toBeNull();
+    await f.issue("fresh");
+    expect((await db.findCfopAccountBySessionHash(f.hash("fresh")))?.id).toBe(f.accountId);
+  });
+
+  function accountBarrier() {
+    let resolve!: () => void;
+    const promise = new Promise<void>(done => { resolve = done; });
+    return { promise, resolve };
+  }
+  async function waitForAccountRowHeld(f: Awaited<ReturnType<typeof sessionFixture>>) {
+    for (let attempt = 0; attempt < 50; attempt++) {
+      try {
+        await f.handle.transaction(async tx => {
+          await tx.select().from(cfopAccounts).where(eq(cfopAccounts.id, f.accountId)).for("update", { noWait: true });
+        });
+      } catch (error) {
+        const e = error as { code?: string; errno?: number; cause?: { code?: string; errno?: number } };
+        if (e.code === "ER_LOCK_NOWAIT" || e.errno === 3572 || e.cause?.code === "ER_LOCK_NOWAIT" || e.cause?.errno === 3572) return;
+        throw error;
+      }
+      await new Promise(resolve => setTimeout(resolve, 20));
+    }
+    throw new Error("Expected writer to hold account row before session mutation");
+  }
+
+  it.each(["lock-first", "issue-first"] as const)("account integrity: real account-row serialization of lock and session issuance (%s)", async order => {
+    const f = await sessionFixture(order);
+    // Hold existing session on a third connection, forcing the first actual
+    // helper to wait there while already owning the parent account row.
+    await f.issue("old", new Date(Date.now() + (order === "issue-first" ? -60_000 : 60_000)));
+    const entered = accountBarrier(), release = accountBarrier();
+    const held = f.handle.transaction(async tx => {
+      await tx.select().from(cfopAccountSessions).where(eq(cfopAccountSessions.accountId, f.accountId)).for("update");
+      entered.resolve();
+      await release.promise;
+    });
+    await entered.promise;
+    const first = order === "lock-first" ? db.lockAccount(f.accountId, "Fixture") : f.issue("new");
+    // Attach handler immediately even if the assertion fails.
+    const firstOutcome = Promise.allSettled([first]);
+    let secondOutcome: Promise<PromiseSettledResult<void>[]> | undefined;
+    try {
+      await waitForAccountRowHeld(f);
+      let done = false;
+      const second = (order === "lock-first" ? f.issue("new") : db.lockAccount(f.accountId, "Fixture"))
+        .finally(() => { done = true; });
+      secondOutcome = Promise.allSettled([second]);
+      await new Promise(resolve => setTimeout(resolve, 75));
+      expect(done).toBe(false);
+      release.resolve();
+      expect(await firstOutcome).toMatchObject([{ status: "fulfilled" }]);
+      if (order === "lock-first") {
+        expect(await secondOutcome).toMatchObject([{ status: "rejected", reason: { code: "ACCOUNT_LOCKED" } }]);
+      } else {
+        expect(await secondOutcome).toMatchObject([{ status: "fulfilled" }]);
+      }
+    } finally {
+      release.resolve();
+      await Promise.allSettled([held, firstOutcome, secondOutcome]);
+    }
+    expect((await db.findAccountLock(f.accountId))?.lockedAt).not.toBeNull();
+    expect(await f.sessions()).toEqual([]);
+    await db.unlockAccount(f.accountId);
+    expect(await db.findCfopAccountBySessionHash(f.hash("new"))).toBeNull();
+  });
+
+  it("account integrity: simultaneous issuance preserves session cap, missing account has typed rejection", async () => {
+    const f = await sessionFixture("cap");
+    await Promise.all(Array.from({ length: db.MAX_SESSIONS_PER_ACCOUNT + 5 }, (_, i) => f.issue(String(i))));
+    expect(await f.sessions()).toHaveLength(db.MAX_SESSIONS_PER_ACCOUNT);
+    await db.deleteCfopAccount(f.accountId);
+    await expect(f.issue("after-delete")).rejects.toMatchObject({ code: "ACCOUNT_MISSING" });
+    expect(await f.sessions()).toEqual([]);
   });
 
 });
