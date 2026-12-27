@@ -1463,3 +1463,10 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Ranked (nội bộ): Kiểm tra thời hạn hủy và thời điểm đóng lượt trùng kết quả cuối; không mở xếp hạng công khai.
 - Analytics: Hành trình PB dùng quy tắc phần trăm giây WCA, bỏ lượt không hợp lệ, bị xóa hoặc trùng.
 - Cộng đồng: Gợi ý cùng giải chỉ dùng WCA ID đang liên kết ở cả hai phía; phản hồi cũ không ghi lại dữ liệu đã hủy hoặc đổi liên kết.
+
+## Đợt 10: Tính toàn vẹn luồng luyện tập và kết quả (#614, 27/12)
+- Smart Cube: Hủy lượt đang dang dở khi mất kết nối, đổi mục tiêu hoặc move lỗi; đọc lại trạng thái thật trước khi bắt đầu lượt mới.
+- Solver: Dừng hẳn worker khi hết thời gian, hủy yêu cầu cùng hàng đợi và tạo worker mới cho lần thử sau.
+- Video: Benchmark tính lỗi các nước thừa tự triệt tiêu dù trạng thái cuối vẫn đúng; giữ tương đương ký hiệu hợp lệ, không suy ra độ chính xác nhận diện vật lý.
+- Analytics: Ao5/Ao12 của chi tiết lượt và CSV tính theo đúng loại khối, phiên đã lưu; không trộn lượt luyện case hoặc phiên khác.
+- Cộng đồng: Ao5/Mo3 chưa đủ lượt không có hạng; giữ xếp hạng Bo3 có lượt hợp lệ và kết quả DNF đã hoàn thành.
