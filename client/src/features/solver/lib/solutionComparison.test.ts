@@ -198,6 +198,29 @@ describe("independent CFOP candidate verification", () => {
     expect(isVerifiedOpeningCandidate(multi, initial, crossColor, "xxcross", hard)).toBe(true);
   });
 
+  it("requires the originally requested last-layer mode, not the achieved mode", () => {
+    // Edge orientation is unfinished, while Cross and F2L are solved.
+    // ZBLL requires EO, so this is a genuine OLL+PLL fallback.
+    const initial = stateFromScramble("F R U R' U' F'");
+    const modes = ["auto", "oll_pll", "zbll", "1lll"] as const;
+    for (const requested of modes) {
+      const result = wasm.solve(initial, { crossColor: "D", opening: "cross", lastLayer: requested });
+      expect(isReplayableSolution(result, initial)).toBe(true);
+      expect(result.last_layer.requested).toBe(requested);
+      if (requested === "zbll") {
+        expect(result.last_layer.achieved).toBe("oll_pll");
+        expect(result.last_layer.did_fallback).toBe(true);
+      }
+      for (const expected of modes) {
+        expect(isVerifiedOpeningCandidate(result, initial, "D", "cross", { lastLayer: expected })).toBe(expected === requested);
+      }
+      const legacy = structuredClone(result);
+      Reflect.deleteProperty(legacy, "last_layer");
+      expect(isReplayableSolution(legacy, initial)).toBe(true);
+      expect(isVerifiedOpeningCandidate(legacy, initial, "D", "cross", { lastLayer: requested })).toBe(false);
+    }
+  });
+
   it("counts written rotations separately; half turns count once", () => {
     const moves = ["R2", "U", "x'", "y2", "Rw'", "M"];
     const phase = { moves: moves.slice(0, 3) };

@@ -1,6 +1,6 @@
 import { applyFastMoves, isSolvedAnyOrientation, parseFastMoves, SOLVED_FAST_STATE } from "@/lib/fastCube";
 import { orientForCross } from "@/lib/scrambleOrientation";
-import type { CrossColor, F2LSlot, OpeningMode, SolverResult, XCrossOptions } from "@/lib/solverRuntime";
+import type { CrossColor, F2LSlot, LastLayerMode, OpeningMode, SolverResult, XCrossOptions } from "@/lib/solverRuntime";
 
 export type ComparisonOpening = Extract<OpeningMode, "cross" | "xcross">;
 
@@ -75,9 +75,13 @@ const centerOrder = (state: string) => FACES.map((_, index) => state[index * 9 +
  */
 export function isVerifiedOpeningCandidate(
   result: SolverResult, initialState: string, crossColor: CrossColor, requested: OpeningMode,
-  options: XCrossOptions & { openingFindResult?: boolean } = {}
+  options: XCrossOptions & { openingFindResult?: boolean; lastLayer?: LastLayerMode } = {}
 ): boolean {
   if (!isReplayableSolution(result, initialState)) return false;
+  // The comparison varies opening only. A result for another requested
+  // last-layer strategy is not comparable even if its replay solves exactly.
+  // The achieved strategy may legitimately differ through a solver fallback.
+  if (options.lastLayer !== undefined && result.last_layer?.requested !== options.lastLayer) return false;
   const opening = result.opening;
   const phase = result.phases[0];
   if (!phase || opening.requested !== requested) return false;

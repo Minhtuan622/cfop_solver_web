@@ -414,6 +414,22 @@ describe("the Rubik solver workspace", () => {
     expect(screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')).toHaveTextContent("L'");
   });
 
+  it("rejects an otherwise replayable alternate for a different requested last-layer strategy", async () => {
+    const compare = await solveForComparison();
+    const wrong = comparisonFixture(["U", "U'", "L'"], "xcross");
+    // The original run requested Auto. This candidate is a valid solution
+    // from the same cube but did not use that same last-layer request.
+    wrong.last_layer.requested = "oll_pll";
+    mocks.solve.mockResolvedValueOnce(wrong);
+    const next = within(screen.getByRole("region", { name: "Làm theo" })).getByRole("button", { name: "Tiếp" });
+    fireEvent.click(next);
+    fireEvent.click(compare.getByRole("button", { name: "Tìm thêm: XCROSS" }));
+    expect(await compare.findByRole("alert")).toHaveTextContent(/Không thể kiểm tra/);
+    expect(mocks.solve.mock.calls[1]?.[5]).toBe("auto");
+    expect(compare.queryByRole("button", { name: "Làm theo: Phương án khác" })).not.toBeInTheDocument();
+    expect(screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')).toHaveTextContent("L'");
+  });
+
   it("cancels in flight without replacing the original or accepting a stale response", async () => {
     const compare = await solveForComparison();
     let resolve!: (result: SolverResult) => void;

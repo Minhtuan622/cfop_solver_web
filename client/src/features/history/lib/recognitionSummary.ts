@@ -1,7 +1,5 @@
 import type { SolveHistoryEntry, SplitPhase } from "@/lib/solveHistory";
-import { analyzeSolve } from "@/features/timer/lib/solveAnalysis";
-import { deriveMarks } from "@/features/timer/lib/solveMarks";
-import { PHASE_TREND_SOLVES } from "./phaseTrend";
+import { analyzeHistoryTrace, PHASE_TREND_SOLVES } from "./phaseTrend";
 
 export type PhaseRecognition = Partial<Record<SplitPhase, number>>;
 
@@ -20,12 +18,7 @@ export const SLOW_MARGIN_MS = 150;
 
 /** Pause before the first move of each phase (Cross has none: the clock starts at the first move). */
 export function recognitionOf(entry: SolveHistoryEntry): PhaseRecognition | null {
-  if (!entry.moveTimes?.length || !entry.solution.trim()) return null;
-  if (entry.eventId !== undefined && entry.eventId !== "333") return null;
-  const moves = entry.solution.trim().split(/\s+/);
-  if (moves.length !== entry.moveTimes.length) return null;
-  const marks = entry.inputKind === "scramble" ? deriveMarks(entry.input, moves) : null;
-  const analysis = analyzeSolve({ moves, moveTimes: entry.moveTimes, phaseSplits: entry.phaseSplits, marks });
+  const analysis = analyzeHistoryTrace(entry);
   if (!analysis) return null;
   const result: PhaseRecognition = {};
   for (const phase of analysis.phases) {
