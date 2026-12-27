@@ -447,4 +447,77 @@ describe.skipIf(!url)("ghi đồng thời trên MySQL", () => {
     expect(await old.handle.select().from(cfopRankedTickets).where(eq(cfopRankedTickets.intentId,protectedIntent.intentId))).toHaveLength(1);
   });
 
+  const casualValues=(hostAccountId:number,code:string)=>({code,name:"Casual fixture",hostAccountId,maxPlayers:2,format:"ao5" as const,eventId:"333" as const,multiBlindCubes:2});
+  it("casual guard: promotion-first denies new player create/join, permits spectator",async()=>{
+    const f=await rankedFixture("casual-promotion-first");
+    const {intentId}=await consent(f);
+    const other=await db.createCompetitionRoom(casualValues(f.players[2],("Q"+run).slice(0,10).toUpperCase()));
+    const entered=deferred(),release=deferred();
+    const paused=createRankedStorage(f.handle,{...f.authority,ratings:async(tx,ids)=>{
+      entered.resolve();await release.promise;return f.authority.ratings(tx,ids);
+    }},f.clock);
+    const promotion=paused.promote(f.ctx(0),intentId);
+    await entered.promise;
+    // Start two competing actual casual player writes during the held guard.
+    const create=db.createCompetitionRoom(casualValues(f.players[0],("V"+run).slice(0,10).toUpperCase()));
+    const join=db.joinCompetitionRoom(other.id,f.players[1],"player",50);
+    // Attach handling before release to avoid unhandled concurrent rejection.
+    const outcomes=Promise.allSettled([create,join]);
+    try{
+      release.resolve();
+      const promoted=await promotion;
+      if(promoted.type!=="promoted")throw Error("Expected promotion");
+      const results=await outcomes;
+      expect(results.map(x=>x.status)).toEqual(["rejected","rejected"]);
+      for(const result of results)if(result.status==="rejected")expect(result.reason).toMatchObject({message:"Active ranked player room"});
+      expect(await db.findCompetitionRoomByCode(("V"+run).slice(0,10).toUpperCase())).toBeNull();
+      expect(await db.findCompetitionMember(other.id,f.players[1])).toBeNull();
+      await expect(db.joinCompetitionRoom(other.id,f.players[1],"spectator",50)).resolves.toBe("joined");
+      expect(await db.findCompetitionRoomByCode(promoted.roomCode)).toBeNull();
+    }finally{release.resolve();await Promise.allSettled([promotion,outcomes]);}
+  });
+  it("casual guard: casual-create-first holds guard before waiting host FK, promotion sees membership",async()=>{
+    const f=await rankedFixture("casual-create-first");
+    const {intentId}=await consent(f);
+    const entered=deferred(),release=deferred();
+    const lock=f.handle.transaction(async tx=>{
+      await tx.select({id:cfopAccounts.id}).from(cfopAccounts).where(eq(cfopAccounts.id,f.players[0])).for("update");
+      entered.resolve();await release.promise;
+    });
+    await entered.promise;
+    const create=db.createCompetitionRoom(casualValues(f.players[0],("X"+run).slice(0,10).toUpperCase()));
+    try{
+      await waitForGuardHeld(f.handle);
+      const promotion=f.first.promote(f.ctx(0),intentId);
+      release.resolve();await lock;
+      const room=await create;
+      expect(await db.findCompetitionMember(room.id,f.players[0])).toMatchObject({role:"player"});
+      await expect(promotion).resolves.toEqual({type:"unavailable"});
+      expect(await f.handle.select().from(cfopRankedTickets).where(eq(cfopRankedTickets.intentId,intentId))).toEqual([]);
+    }finally{release.resolve();await Promise.allSettled([lock,create]);}
+  });
+  it("casual guard: rematch cannot copy a promoted ranked player; original roster intact",async()=>{
+    const f=await rankedFixture("casual-rematch");
+    const source=await db.createCompetitionRoom(casualValues(f.players[2],("Y"+run).slice(0,10).toUpperCase()));
+    await db.joinCompetitionRoom(source.id,f.players[0],"player",50);
+    await db.finishCompetitionRoom(source.id);
+    const {intentId}=await consent(f);
+    const promotion=await f.first.promote(f.ctx(0),intentId);
+    if(promotion.type!=="promoted")throw Error("Expected promotion");
+    const code=("Z"+run).slice(0,10).toUpperCase();
+    await expect(db.createCompetitionRematch(source.id,code)).rejects.toThrow("Active ranked player room");
+    expect(await db.findCompetitionRoomByCode(code)).toBeNull();
+    expect(await db.findCompetitionMember(source.id,f.players[0])).toMatchObject({role:"player"});
+  });
+  it("casual guard: promoted player cannot switch casual spectator to player; spectator remains",async()=>{
+    const f=await rankedFixture("casual-role");
+    const room=await db.createCompetitionRoom(casualValues(f.players[2],("W"+run).slice(0,10).toUpperCase()));
+    await db.joinCompetitionRoom(room.id,f.players[0],"spectator",50);
+    const {intentId}=await consent(f);
+    const promotion=await f.first.promote(f.ctx(0),intentId);
+    if(promotion.type!=="promoted")throw Error("Expected promotion");
+    await expect(db.updateCompetitionMemberRole(room.id,f.players[0],"player")).rejects.toThrow("Active ranked player room");
+    expect(await db.findCompetitionMember(room.id,f.players[0])).toMatchObject({role:"spectator"});
+  });
+
 });

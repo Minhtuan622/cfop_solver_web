@@ -1,8 +1,9 @@
-import { and, asc, desc, eq, gte, inArray, isNull, lt, ne, notExists, sql, type SQLWrapper } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, lt, ne, notExists, or, sql, type SQLWrapper } from "drizzle-orm";
 import { alias } from "drizzle-orm/mysql-core";
 import { cfopAccounts, cfopCompetitionMembers, cfopCompetitionMessages, cfopCompetitionModerationLogs, cfopCompetitionResults, cfopCompetitionRooms, cfopCompetitionRounds, cfopRankedTickets } from "../../drizzle/schema";
 import type { TimerEventId } from "../../shared/timerEvents";
 import { requireDb } from "./core";
+import { lockRankedGuard } from "./rankedGuard";
 import { competitionMemberSelect, competitionMessageSelect, competitionResultSelect, competitionRoomMembershipSelect, finishedCompetitionResultSelect } from "./selectors";
 import { rematchRoomName } from "../../shared/roomRematch";
 
@@ -10,27 +11,60 @@ import { rematchRoomName } from "../../shared/roomRematch";
 function casualRoom(roomId: SQLWrapper | number) {
   return sql`not exists (select 1 from ${cfopRankedTickets} where ${cfopRankedTickets.roomId} = ${roomId})`;
 }
+type CompetitionTx = Parameters<Parameters<Awaited<ReturnType<typeof requireDb>>["transaction"]>[0]>[0];
+
+/** DB-only conflict for an already promoted active ranked player. Pending
+ * queue/consent does not prevent ordinary casual membership; later rank
+ * eligibility must re-check it. Call only after rank guard acquisition.
+ * Public ranked is disabled; future router must map this conflict explicitly.
+ */
+export class ActiveRankedPlayerRoomError extends Error {
+  constructor() { super("Active ranked player room"); this.name = "ActiveRankedPlayerRoomError"; }
+}
+async function assertNoActiveRankedPlayers(tx: CompetitionTx, accountIds: readonly number[]) {
+  if (!accountIds.length) return;
+  const ids = [...new Set(accountIds)];
+  const [ticket] = await tx.select({ id: cfopRankedTickets.id }).from(cfopRankedTickets)
+    .innerJoin(cfopCompetitionRooms, eq(cfopRankedTickets.roomId, cfopCompetitionRooms.id))
+    .where(and(ne(cfopCompetitionRooms.status, "finished"), or(inArray(cfopRankedTickets.accountA, ids), inArray(cfopRankedTickets.accountB, ids))))
+    .limit(1);
+  if (ticket) throw new ActiveRankedPlayerRoomError();
+}
+
 export async function createCompetitionRoom(values: { code: string; name: string; hostAccountId: number; maxPlayers: number; format: "best_of_3" | "ao5" | "ao12" | "free"; eventId: TimerEventId; multiBlindCubes: number }) {
   const db = await requireDb();
-  await db.insert(cfopCompetitionRooms).values(values);
-  const room = (await db.select().from(cfopCompetitionRooms).where(eq(cfopCompetitionRooms.code, values.code)).limit(1))[0];
-  if (!room) throw new Error("Room creation did not return a row");
-  await db.insert(cfopCompetitionMembers).values({ roomId: room.id, accountId: values.hostAccountId });
-  return room;
+  return db.transaction(async tx => {
+    // Guard FIRST, never from an existing room/account lock. Host membership
+    // and room creation commit together; rank cannot observe the gap.
+    await lockRankedGuard(tx);
+    await assertNoActiveRankedPlayers(tx, [values.hostAccountId]);
+    await tx.insert(cfopCompetitionRooms).values(values);
+    const room = (await tx.select().from(cfopCompetitionRooms).where(eq(cfopCompetitionRooms.code, values.code)).limit(1))[0];
+    if (!room) throw new Error("Room creation did not return a row");
+    await tx.insert(cfopCompetitionMembers).values({ roomId: room.id, accountId: values.hostAccountId });
+    return room;
+  }, { isolationLevel: "read committed" });
 }
 
 export async function createCompetitionRematch(sourceRoomId: number, code: string) {
   const db = await requireDb();
-  const source = (await db.select().from(cfopCompetitionRooms).where(and(eq(cfopCompetitionRooms.id, sourceRoomId), casualRoom(cfopCompetitionRooms.id))).limit(1))[0];
-  if (!source) throw new Error("Source room not found");
-  const members = await db.select({ accountId: cfopCompetitionMembers.accountId, role: cfopCompetitionMembers.role, removedAt: cfopCompetitionMembers.removedAt }).from(cfopCompetitionMembers).where(eq(cfopCompetitionMembers.roomId, sourceRoomId));
-  await db.insert(cfopCompetitionRooms).values({ code, name: rematchRoomName(source.name), hostAccountId: source.hostAccountId, maxPlayers: source.maxPlayers, format: source.format, eventId: source.eventId, multiBlindCubes: source.multiBlindCubes });
-  const room = (await db.select().from(cfopCompetitionRooms).where(eq(cfopCompetitionRooms.code, code)).limit(1))[0];
-  if (!room) throw new Error("Rematch creation did not return a row");
-  // Người đã bị loại khỏi phòng cũ không được đưa sang phòng đấu lại.
-  const kept = members.filter((member) => !member.removedAt);
-  if (kept.length) await db.insert(cfopCompetitionMembers).values(kept.map((member) => ({ roomId: room.id, accountId: member.accountId, role: member.role })));
-  return room;
+  return db.transaction(async tx => {
+    await lockRankedGuard(tx);
+    const [source] = await tx.select().from(cfopCompetitionRooms)
+      .where(and(eq(cfopCompetitionRooms.id, sourceRoomId), casualRoom(cfopCompetitionRooms.id))).for("update");
+    if (!source) throw new Error("Source room not found");
+    const members = await tx.select({ accountId: cfopCompetitionMembers.accountId, role: cfopCompetitionMembers.role, removedAt: cfopCompetitionMembers.removedAt })
+      .from(cfopCompetitionMembers).where(eq(cfopCompetitionMembers.roomId, sourceRoomId)).for("update");
+    // Keep existing rematch roster behavior; reject whole copy rather than
+    // silently omit any ranked player. Spectators/moderators are not players.
+    const kept = members.filter(member => !member.removedAt);
+    await assertNoActiveRankedPlayers(tx, kept.filter(member => member.role === "player").map(member => member.accountId));
+    await tx.insert(cfopCompetitionRooms).values({ code, name: rematchRoomName(source.name), hostAccountId: source.hostAccountId, maxPlayers: source.maxPlayers, format: source.format, eventId: source.eventId, multiBlindCubes: source.multiBlindCubes });
+    const room = (await tx.select().from(cfopCompetitionRooms).where(eq(cfopCompetitionRooms.code, code)).limit(1))[0];
+    if (!room) throw new Error("Rematch creation did not return a row");
+    if (kept.length) await tx.insert(cfopCompetitionMembers).values(kept.map(member => ({ roomId: room.id, accountId: member.accountId, role: member.role })));
+    return room;
+  }, { isolationLevel: "read committed" });
 }
 
 export async function findCompetitionRoomByCode(code: string) { const db = await requireDb(); return (await db.select().from(cfopCompetitionRooms).where(and(eq(cfopCompetitionRooms.code, code), casualRoom(cfopCompetitionRooms.id))).limit(1))[0] ?? null; }
@@ -44,6 +78,7 @@ export type CompetitionJoinOutcome = "joined" | "member" | "full" | "started" | 
 export async function joinCompetitionRoom(roomId: number, accountId: number, role: "player" | "spectator", maxSpectators: number): Promise<CompetitionJoinOutcome> {
   const db = await requireDb();
   return db.transaction(async tx => {
+    if (role === "player") await lockRankedGuard(tx);
     const [room] = await tx.select({ status: cfopCompetitionRooms.status, format: cfopCompetitionRooms.format, maxPlayers: cfopCompetitionRooms.maxPlayers })
       .from(cfopCompetitionRooms).where(and(eq(cfopCompetitionRooms.id, roomId), casualRoom(cfopCompetitionRooms.id))).for("update");
     if (!room) return "finished";
@@ -57,9 +92,10 @@ export async function joinCompetitionRoom(roomId: number, accountId: number, rol
     }
     const taken = members.filter(member => !member.removedAt && member.role === role).length;
     if (taken >= (role === "player" ? room.maxPlayers : maxSpectators)) return "full";
+    if (role === "player") await assertNoActiveRankedPlayers(tx, [accountId]);
     await tx.insert(cfopCompetitionMembers).values({ roomId, accountId, role });
     return "joined";
-  });
+  }, { isolationLevel: "read committed" });
 }
 export async function leaveCompetitionRoom(roomId: number, accountId: number) { const db = await requireDb(); await db.delete(cfopCompetitionMembers).where(and(eq(cfopCompetitionMembers.roomId, roomId), eq(cfopCompetitionMembers.accountId, accountId), casualRoom(cfopCompetitionMembers.roomId))); }
 export async function markCompetitionSpectatorRemoved(roomId: number, accountId: number) { const db = await requireDb(); await db.update(cfopCompetitionMembers).set({ removedAt: new Date(), lastSeen: new Date() }).where(and(eq(cfopCompetitionMembers.roomId, roomId), eq(cfopCompetitionMembers.accountId, accountId), casualRoom(cfopCompetitionMembers.roomId))); }
@@ -74,7 +110,25 @@ export async function listCompetitionModerationLogs(roomId: number, limit = 50) 
 }
 
 export async function touchCompetitionMember(roomId: number, accountId: number) { const db = await requireDb(); await db.update(cfopCompetitionMembers).set({ lastSeen: new Date() }).where(and(eq(cfopCompetitionMembers.roomId, roomId), eq(cfopCompetitionMembers.accountId, accountId), casualRoom(cfopCompetitionMembers.roomId))); }
-export async function updateCompetitionMemberRole(roomId: number, accountId: number, role: "player" | "spectator" | "moderator") { const db = await requireDb(); await db.update(cfopCompetitionMembers).set({ role, lastSeen: new Date() }).where(and(eq(cfopCompetitionMembers.roomId, roomId), eq(cfopCompetitionMembers.accountId, accountId), casualRoom(cfopCompetitionMembers.roomId))); return findCompetitionMember(roomId, accountId); }
+export async function updateCompetitionMemberRole(roomId: number, accountId: number, role: "player" | "spectator" | "moderator") {
+  const db = await requireDb();
+  const condition = and(eq(cfopCompetitionMembers.roomId, roomId), eq(cfopCompetitionMembers.accountId, accountId), casualRoom(cfopCompetitionMembers.roomId));
+  if (role !== "player") {
+    await db.update(cfopCompetitionMembers).set({ role, lastSeen: new Date() }).where(condition);
+    return findCompetitionMember(roomId, accountId);
+  }
+  return db.transaction(async tx => {
+    await lockRankedGuard(tx);
+    const [room] = await tx.select({ status: cfopCompetitionRooms.status }).from(cfopCompetitionRooms)
+      .where(and(eq(cfopCompetitionRooms.id, roomId), casualRoom(cfopCompetitionRooms.id))).for("update");
+    if (!room) return null;
+    const [member] = await tx.select().from(cfopCompetitionMembers).where(condition).for("update");
+    if (!member) return null;
+    if (room.status !== "finished" && !member.removedAt && member.role !== "player") await assertNoActiveRankedPlayers(tx, [accountId]);
+    await tx.update(cfopCompetitionMembers).set({ role, lastSeen: new Date() }).where(condition);
+    return (await tx.select().from(cfopCompetitionMembers).where(condition).limit(1))[0] ?? null;
+  }, { isolationLevel: "read committed" });
+}
 export async function listCompetitionRoomsForAccount(accountId: number) { const db = await requireDb(); return db.select(competitionRoomMembershipSelect).from(cfopCompetitionMembers).innerJoin(cfopCompetitionRooms, eq(cfopCompetitionMembers.roomId, cfopCompetitionRooms.id)).where(and(eq(cfopCompetitionMembers.accountId, accountId), isNull(cfopCompetitionMembers.removedAt), casualRoom(cfopCompetitionRooms.id))).orderBy(desc(cfopCompetitionRooms.updatedAt)); }
 export async function listFinishedCompetitionRoomsForAccount(accountId: number) { const db = await requireDb(); return db.select(competitionRoomMembershipSelect).from(cfopCompetitionMembers).innerJoin(cfopCompetitionRooms, eq(cfopCompetitionMembers.roomId, cfopCompetitionRooms.id)).where(and(eq(cfopCompetitionMembers.accountId, accountId), isNull(cfopCompetitionMembers.removedAt), casualRoom(cfopCompetitionRooms.id), eq(cfopCompetitionRooms.status, "finished"))).orderBy(desc(cfopCompetitionRooms.updatedAt)); }
 export async function listCompetitionMembers(roomId: number) { const db = await requireDb(); return db.select(competitionMemberSelect).from(cfopCompetitionMembers).innerJoin(cfopAccounts, eq(cfopCompetitionMembers.accountId, cfopAccounts.id)).where(and(eq(cfopCompetitionMembers.roomId, roomId), isNull(cfopCompetitionMembers.removedAt))).orderBy(asc(cfopCompetitionMembers.joinedAt)); }

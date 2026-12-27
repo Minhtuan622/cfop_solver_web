@@ -65,3 +65,34 @@ exact deadline and promotion races, protected ticket, bounded oldest-first
 progress. There is no background scheduler/public route. Promoted room
 abort/void and surviving room/account cleanup remain separate durable
 lifecycle work before launch. No migration in this slice.
+
+
+### Shared casual-player membership exclusion (private prototype)
+
+Actual race reproduced: ranked promotion held singleton guard; existing
+casual create/player join waited for account FK locks, then both succeeded
+after promotion, causing overlapping active player rooms. Now casual
+create/rematch acquire shared guard FIRST and atomically commit room +
+membership; player join takes guard before existing room lock, player-role
+increase does likewise. Check for an already promoted active ranked ticket
+under guard before adding a player. Queued/unpromoted consent holds do not
+block ordinary casual entry; if casual wins, existing ranked revalidation
+denies promotion. If rank wins, explicit DB-only ActiveRankedPlayerRoomError
+prevents a new player membership; spectator entry stays allowed. Rematch
+checks whole copied player roster and fails atomically, never drops a
+member silently. Finished historical room role edits do not create active
+overlap. Existing player idempotent join, capacity, ordinary leave/finish,
+spectator/moderator remain unchanged. No new DDL.
+
+No public-ranked runtime or UX policy activation: future router must map
+the explicit conflict and product must approve user-facing leave/abort
+behavior; do not surface a generic internal error as a final public flow.
+Rank guard is first in all participating writers, no room→guard inversion;
+ranked/guarded writers serialized, existing room/member locks retained.
+Non-guard account deletion/lock/other room mutations may still race or
+deadlock; fail transaction and use bounded retry, coordinate incident
+void/cleanup before launch. Guarded casual create/rematch are new atomic
+transactions; measure lock latency and verify real concurrency before
+any deployment. Actual isolated tests cover both winner orders with
+barriers, rematch whole-transaction denial, spectator-to-player denial
+and original casual capacity/rematch/room behavior.
