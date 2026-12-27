@@ -41,8 +41,14 @@ for (const device of viewports) test.describe(device.name, () => {
     await catalogue.getByRole("link", { name: "Ước tính Ao5 kế tiếp" }).click();
     await expect(page).toHaveURL(/\/history\?view=ao5$/);
     const panel = page.getByRole("region", { name: "Ước tính Ao5 kế tiếp" });
-    await expect(panel.getByText("20/20 trường hợp dưới mốc")).toBeVisible();
-    await expect(panel.getByText("0/20 trường hợp dưới mốc")).toHaveCount(2);
+    // All 24 ordinary attempts are 15.00s: all 20 scenarios yield 15.00s,
+    // which is strictly sub-20 but not strictly sub-15 or sub-10.
+    for (const [label, hits] of [["Sub-20", 20], ["Sub-15", 0], ["Sub-10", 0]] as const) {
+      const card = panel.getByText(label, { exact: true }).locator("..");
+      await expect(card.getByText(`${hits}/20 trường hợp dưới mốc`, { exact: true })).toBeVisible();
+    }
+    await expect(panel.getByText("20/20 trường hợp dưới mốc", { exact: true })).toHaveCount(1);
+    await expect(panel.getByText("0/20 trường hợp dưới mốc", { exact: true })).toHaveCount(2);
     await expect(panel.getByText(/không phải xác suất chắc chắn/)).toBeVisible();
     const select = panel.getByRole("combobox", { name: "Phiên 3×3 thường" });
     expect((await select.boundingBox())!.height).toBeGreaterThanOrEqual(44);
@@ -58,7 +64,7 @@ for (const device of viewports) test.describe(device.name, () => {
       expect(await value.evaluate(element => ({ overflow: getComputedStyle(element).overflow, textOverflow: getComputedStyle(element).textOverflow, clipped: element.scrollWidth > element.clientWidth }))).toEqual({ overflow: "hidden", textOverflow: "ellipsis", clipped: true });
     }
     await expect(panel.getByText(/Cần thêm 3 lượt đủ điều kiện/)).toBeVisible();
-    await expect(panel.getByText("Sub-20")).toHaveCount(0);
+    await expect(panel.getByText("Sub-20", { exact: true })).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
     expect(await page.evaluate(() => ({
       history: localStorage.getItem("cfop-solve-history-v1"),
@@ -68,6 +74,6 @@ for (const device of viewports) test.describe(device.name, () => {
     await expect(page).toHaveURL(/\/history$/);
     await page.getByRole("link", { name: "Ước tính Ao5 kế tiếp" }).click();
     await expect(page).toHaveURL(/\/history\?view=ao5$/);
-    await expect(panel.getByText("20/20 trường hợp dưới mốc")).toBeVisible();
+    await expect(panel.getByText("20/20 trường hợp dưới mốc", { exact: true })).toBeVisible();
   });
 });
