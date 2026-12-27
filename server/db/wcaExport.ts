@@ -1,19 +1,25 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { cfopWcaExport } from "../../drizzle/schema";
 import { requireDb } from "./core";
+import { unpackText } from "./packed";
 
-/** Replaces every snapshot of a finished import in one transaction, so readers never see half of an old and half of a new export. */
-export async function replaceWcaExportSnapshots(snapshots: ReadonlyMap<string, unknown>, exportDate: string, now: number) {
+/** Payload nén có tiền tố này; dòng nhập trước đó là JSON thường. */
+export const PACKED_PREFIX = "gz:";
+
+/** Ghi một lô snapshot đã nén sẵn (job nhập chạy ngoài web gửi lên). */
+export async function upsertWcaExportRows(rows: ReadonlyArray<{ key: string; payload: string }>, exportDate: string, now: number) {
+  if (rows.length === 0) return;
   const db = await requireDb();
-  await db.transaction(async tx => {
-    for (const [key, value] of snapshots) {
-      const payload = JSON.stringify(value);
-      await tx
-        .insert(cfopWcaExport)
-        .values({ key, exportDate, payload, updatedAt: now })
-        .onDuplicateKeyUpdate({ set: { exportDate, payload, updatedAt: now } });
-    }
-  });
+  await db
+    .insert(cfopWcaExport)
+    .values(rows.map(row => ({ key: row.key, exportDate, payload: row.payload, updatedAt: now })))
+    .onDuplicateKeyUpdate({ set: { exportDate: sql`values(${cfopWcaExport.exportDate})`, payload: sql`values(${cfopWcaExport.payload})`, updatedAt: now } });
+}
+
+/** Trả chỗ trống của bảng về cho ổ đĩa; chỉ cần sau lần đầu đổi sang dạng nén. */
+export async function compactWcaExportTable() {
+  const db = await requireDb();
+  await db.execute(sql`OPTIMIZE TABLE ${cfopWcaExport}`);
 }
 
 export async function readWcaExportSnapshot<T>(key: string): Promise<T | null> {
@@ -21,7 +27,8 @@ export async function readWcaExportSnapshot<T>(key: string): Promise<T | null> {
   const [row] = await db.select({ payload: cfopWcaExport.payload }).from(cfopWcaExport).where(eq(cfopWcaExport.key, key)).limit(1);
   if (!row) return null;
   try {
-    return JSON.parse(row.payload) as T;
+    const text = row.payload.startsWith(PACKED_PREFIX) ? await unpackText(row.payload.slice(PACKED_PREFIX.length)) : row.payload;
+    return JSON.parse(text) as T;
   } catch {
     return null;
   }

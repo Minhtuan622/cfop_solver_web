@@ -433,14 +433,23 @@ Chuông trên thanh điều hướng (`client/src/features/alerts/`), không c�
 
 ### 5.4d. Dữ liệu từ bản export kết quả WCA (tab Xếp hạng)
 
-`server/services/wcaExport/` đọc bản export TSV của WCA (`/api/v0/export/public` → `tsv_url`, ~390 MB) **theo luồng** bằng `fflate`, không giải nén ra đĩa, chỉ giữ số liệu gọn: top 100 thế giới và top 300 Việt Nam mỗi môn/loại, lịch sử kỷ lục thế giới, vài thống kê Việt Nam. Kết quả lưu JSON vào bảng `cfop_wca_export` (migration `0023`, chỉ thêm bảng) trong một transaction; lỗi giữa chừng thì dữ liệu cũ vẫn còn.
+`server/services/wcaExport/` đọc bản export TSV của WCA (`/api/v0/export/public` → `tsv_url`, ~390 MB) **theo luồng** bằng `fflate`, không giải nén ra đĩa, chỉ giữ số liệu gọn: top 100 thế giới và top 300 Việt Nam mỗi môn/loại, lịch sử kỷ lục thế giới, vài thống kê Việt Nam. Kết quả lưu JSON nén (`gz:` + base64, `server/db/packed.ts`) vào bảng `cfop_wca_export` (migration `0023`, chỉ thêm bảng); dòng meta ghi sau cùng, nên lần nhập lỗi giữa chừng sẽ được làm lại.
 
-- Lịch: kiểm tra mỗi 12 giờ, chỉ nhập khi `export_date` đổi và cách lần nhập trước ≥ 2 ngày. Tắt bằng `WCA_EXPORT_DISABLED=1`. Cần `DATABASE_URL`. Việc nhập chạy trong một worker thread có giới hạn heap riêng (`WCA_EXPORT_HEAP_MB`, mặc định 512), nên nếu hết bộ nhớ thì chỉ worker dừng, web vẫn chạy. Job tự tắt khi máy hoặc container có ít hơn `WCA_EXPORT_MIN_MEMORY_MB` (mặc định 900). Một lần nhập bị dừng giữa chừng phải đợi 11 giờ mới được thử lại.
+- Việc nhập **không chạy trong web** (cần khoảng 350 MB heap, quá sức máy gói Free). Workflow `.github/workflows/wca-export.yml` chạy `pnpm wca:import` hai lần mỗi ngày (và chạy tay được ở tab Actions), đọc bản export trên máy của GitHub rồi gửi từng lô đã nén gzip vào `/api/internal/wca-import`. Chỉ nhập khi `export_date` đổi và cách lần nhập trước ≥ 2 ngày, hoặc khi cách lưu/cách tính giải đổi.
+- Web xác thực bằng token OIDC của GitHub (không có khóa bí mật): chỉ workflow trên nhánh `main` của repo được gửi (đổi repo bằng `WCA_IMPORT_REPOSITORY`).
 - Tên cột đọc theo header (snake_case của định dạng v2); thiếu cột hoặc thiếu file thì job báo lỗi rõ ràng thay vì ghi dữ liệu rỗng.
-- Chưa kiểm với file thật (sandbox không tải được host WCA): sau deploy hãy xem log `[WcaExport]` lần chạy đầu.
+- Xem kết quả mỗi lần nhập ở tab Actions của repo.
 - Dữ liệu phải ghi nguồn "dựa trên kết quả do WCA sở hữu" (đã hiện ở chân tab).
 - **Scramble chính thức theo vòng** (`wca.competitionScrambles`, `features/wca/components/ScramblesView.tsx`): lấy từ file `scrambles.tsv` của cùng bản export, lưu theo từng giải với khoá `scr:<competitionId>` (`exportKeys.scrambles`). Bảng này quá lớn để giữ cho mọi giải, nên chỉ giữ giải của các quốc gia trong `WCA_SCRAMBLES_COUNTRIES` (danh sách mã ISO2 cách nhau bằng dấu phẩy, mặc định `VN`). Đổi biến này rồi chờ lần nhập kế tiếp mới có dữ liệu cho nước mới. Mỗi scramble có nút mở thẳng trong Bấm giờ hoặc bộ giải (`features/wca/lib/scrambleLinks.ts`).
 - **Dùng chung bản export:** tab Xếp hạng, lịch sử kỷ lục thế giới, thống kê Việt Nam và scramble đều đọc từ bảng `cfop_wca_export`; chưa nhập xong lần đầu thì các tab này báo chưa có dữ liệu.
+
+### 5.4e. Chạy vừa gói Free của Railway
+
+Gói Free cho 0,5 GB RAM mỗi dịch vụ, volume 0,5 GB và 5 USD dùng mỗi tháng (RAM khoảng 10 USD cho mỗi GB-tháng).
+
+- MySQL chạy bằng start command đã hạ bộ nhớ (đặt trong Railway, không nằm trong repo): `docker-entrypoint.sh mysqld --innodb-use-native-aio=0 --disable-log-bin --performance_schema=0 --mysqlx=0 --innodb-buffer-pool-chunk-size=32M --innodb-buffer-pool-size=96M --innodb-redo-log-capacity=32M --innodb-log-buffer-size=8M --max-connections=40 --table-open-cache=200 --table-definition-cache=400 --thread-cache-size=4 --temptable-max-ram=32M --tmp-table-size=16M --max-heap-table-size=16M --key-buffer-size=1M --innodb-ft-cache-size=1600000 --innodb-ft-total-cache-size=32000000`, biến `MALLOC_ARENA_MAX=2`. Đổi lệnh này xong phải **deploy mới** (đổi biến hoặc Deploy); nút Redeploy dùng lại cấu hình cũ. Kiểm bằng `SELECT @@innodb_buffer_pool_size`.
+- Web giới hạn heap bằng `NODE_OPTIONS` trong `Dockerfile`; kết nối MySQL rảnh đóng sau 1 phút.
+- Lịch sử bấm giờ đồng bộ lên được lưu nén (`{"__gz": ...}`); dòng cũ dạng JSON thường vẫn đọc được. Đừng quay code về trước thay đổi này khi đã có dòng nén.
 
 ### 5.5. TRUST_PROXY
 
@@ -475,17 +484,15 @@ Danh sách đủ các biến mà mã nguồn đọc. Mẫu có sẵn ở `.env.e
 
 | Biến | Bắt buộc | Dùng cho |
 |---|---|---|
-| `DATABASE_URL` | Cho tài khoản, sync, Rooms, WCA | Chuỗi kết nối MySQL/MariaDB/TiDB. Thiếu thì job nhập bản export WCA tự tắt. |
+| `DATABASE_URL` | Cho tài khoản, sync, Rooms, WCA | Chuỗi kết nối MySQL/MariaDB/TiDB. |
 | `NODE_ENV`, `PORT` | Có | Chế độ chạy và cổng (mặc định 3000). |
 | `VITE_SITE_URL` | Khuyến nghị | Địa chỉ công khai cho canonical URL và dữ liệu có cấu trúc. |
 | `VITE_GOOGLE_CLIENT_ID`, `VITE_FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET` | Tuỳ chọn | Đăng nhập Google và Facebook. |
 | `WCA_CLIENT_ID`, `WCA_CLIENT_SECRET`, `WCA_OAUTH_REDIRECT_URI` | Tuỳ chọn | Liên kết tài khoản WCA (mục 5.2). |
 | `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `CFOP_APP_URL` | Tuỳ chọn | Email đặt lại mật khẩu (mục 5.3). |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Tuỳ chọn | Web Push cho nhắc ôn tập, thử thách hằng ngày và thông báo WCA (mục 5.4b, 5.4c). |
-| `WCA_EXPORT_DISABLED` | Tuỳ chọn | `1` tắt job nhập bản export kết quả WCA (mục 5.4d). |
-| `WCA_EXPORT_HEAP_MB` | Tuỳ chọn | Giới hạn heap (MB) của worker nhập bản export WCA, mặc định 512. |
-| `WCA_EXPORT_MIN_MEMORY_MB` | Tuỳ chọn | Bộ nhớ tối thiểu (MB) của máy để job nhập chạy, mặc định 900. |
-| `WCA_SCRAMBLES_COUNTRIES` | Tuỳ chọn | Mã ISO2 các nước giữ scramble chính thức, mặc định `VN` (mục 5.4d). |
+| `WCA_IMPORT_REPOSITORY` | Tuỳ chọn | Repo GitHub được gửi bản export WCA vào web (mục 5.4d). |
+| `WCA_SCRAMBLES_COUNTRIES` | Tuỳ chọn | Mã ISO2 các nước giữ scramble chính thức, mặc định `VN` (đặt trong workflow, mục 5.4d). |
 | `TRUST_PROXY` | Khi chạy sau proxy | Số hop proxy tin cậy (mục 5.5). |
 | `VITE_API_BASE_URL` | Chỉ app di động | URL tuyệt đối của backend khi build Capacitor (`docs/development/mobile-app.md`). |
 | `VITE_ANALYTICS_ENDPOINT`, `VITE_ANALYTICS_WEBSITE_ID` | Tuỳ chọn | Script analytics, chỉ chèn vào build khi đặt cả hai. |

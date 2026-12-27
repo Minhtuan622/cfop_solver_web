@@ -1,4 +1,5 @@
 import { and, desc, eq, gt, isNull, lt, ne } from "drizzle-orm";
+import { packJson, unpackJson } from "./packed";
 import { CfopAccount, cfopAccountAvatars, cfopAccountBackgrounds, cfopAccountCloudStates, cfopAccountIdentities, cfopAccountSessions, cfopAccounts, cfopAlertSubscriptions, cfopPasswordResetTokens, cfopPushSubscriptions, cfopWcaOauthStates } from "../../drizzle/schema";
 import { requireDb, getDb } from "./core";
 import { AccountSessionUnavailableError } from "./accountSessionError";
@@ -232,7 +233,8 @@ export async function revokeCfopAccountSession(tokenHash: string) {
 
 export async function getCfopAccountCloudState(accountId: number) {
   const db = await requireDb();
-  return (await db.select().from(cfopAccountCloudStates).where(eq(cfopAccountCloudStates.accountId, accountId)).limit(1))[0] ?? null;
+  const row = (await db.select().from(cfopAccountCloudStates).where(eq(cfopAccountCloudStates.accountId, accountId)).limit(1))[0];
+  return row ? { ...row, payload: await unpackJson(row.payload) } : null;
 }
 
 function cloudStateConflict() {
@@ -252,15 +254,16 @@ export async function saveCfopAccountCloudState(accountId: number, payload: unkn
   const expected = expectedRevision ?? 0;
   if (expected !== storedRevision) throw cloudStateConflict();
   const updatedAt = new Date();
+  const stored = await packJson(payload);
   if (current) {
     const [header] = await db
       .update(cfopAccountCloudStates)
-      .set({ payload, version: storedRevision + 1, updatedAt })
+      .set({ payload: stored, version: storedRevision + 1, updatedAt })
       .where(and(eq(cfopAccountCloudStates.accountId, accountId), eq(cfopAccountCloudStates.version, storedRevision)));
     if (!header.affectedRows) throw cloudStateConflict();
   } else {
     try {
-      await db.insert(cfopAccountCloudStates).values({ accountId, payload, version: 1, updatedAt });
+      await db.insert(cfopAccountCloudStates).values({ accountId, payload: stored, version: 1, updatedAt });
     } catch (error) {
       if ((error as { code?: string }).code === "ER_DUP_ENTRY") throw cloudStateConflict();
       throw error;

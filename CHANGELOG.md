@@ -1498,3 +1498,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Đợt 16: Tối ưu tính điểm tư thế Video Analyzer (#620, 27/12)
 - Video: Tái sử dụng điểm lưới và các phép tính góc xoay chung khi đánh giá tư thế, giữ nguyên phép tính điểm, ngưỡng, kết quả sticker và cơ chế nhận diện; bộ dữ liệu giả lập độc lập cho thấy thời gian tìm tư thế mới giảm, không khẳng định tăng độ chính xác hoặc toàn bộ video nhanh hơn.
 - Coach: Kết quả đo lại sau bài luyện chỉ tính lượt giải bắt đầu sau mốc đo lại cho cả Cross/F2L/OLL/PLL; không lấy lượt đã bắt đầu trước hoặc đúng mốc làm bằng chứng tiến bộ, không thay đổi kết quả giải và số lượt luyện.
+
+## Đợt chạy vừa gói Free (27/12)
+- Web và cơ sở dữ liệu tốn ít RAM và ổ đĩa hơn: việc nhập bản export WCA chuyển sang GitHub Actions, dữ liệu xếp hạng và lịch sử đồng bộ được lưu nén.
+- Xếp hạng và giải năm từ WCA vẫn tự cập nhật trên gói Free (trước đó sẽ đứng yên).
+
