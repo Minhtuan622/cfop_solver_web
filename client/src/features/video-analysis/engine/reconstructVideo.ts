@@ -1,7 +1,7 @@
 import { ColorPalette, fitCubePose, rgbToLab, sampleVisibleStickers, type CubePose, type FrameImage, type Rgb } from "../reader";
 import { solveStartState, type ReconstructedMove } from "../lib/reconstruction";
 import { segmentMotion, withRuns } from "./motionSegments";
-import { searchMoves, type Observation } from "./moveSearch";
+import { searchMoves, type Observation, type SearchStep } from "./moveSearch";
 import type { MotionSegments } from "./motionSegments";
 
 export type ReconstructInput = {
@@ -46,11 +46,16 @@ export function averageReads(reads: readonly Read[]): Read {
   });
 }
 
-/** Số sticker đọc được ở cả hai quan sát mà khác chữ cái. */
-export function visibleDifference(a: Observation, b: Observation): number {
+/** Số sticker đọc được ở cả hai quan sát mà khác chữ cái. Null khi
+ * không có sticker chung để so: không thể suy ra giống hay khác. */
+export function visibleDifference(a: Observation, b: Observation): number | null {
   let count = 0;
-  for (let i = 0; i < 27; i += 1) if (a.letters[i] && b.letters[i] && a.letters[i] !== b.letters[i]) count += 1;
-  return count;
+  let compared = 0;
+  for (let i = 0; i < 27; i += 1) if (a.letters[i] && b.letters[i]) {
+    compared += 1;
+    if (a.letters[i] !== b.letters[i]) count += 1;
+  }
+  return compared ? count : null;
 }
 
 export const MS_PER_MOVE_BOUND = 110;
@@ -61,6 +66,20 @@ export function confidenceOf(mismatch: number, margin: number, moves: number): n
   const clear = Math.min(1, margin / 3);
   const crowded = moves > 1 ? 0.85 : 1;
   return Math.max(0, Math.min(1, (0.5 * fit + 0.5 * clear) * crowded));
+}
+
+/** A disjoint comparison cannot directly establish motion. Mark any proposed
+ * move in that interval for review, or its neighbouring move(s) if the search
+ * chose stationarity. Never invent a move merely to carry a warning. */
+export function confidenceForRun(steps: readonly SearchStep[], unknown: readonly boolean[], index: number): number {
+  const step = steps[index];
+  let review = unknown[index] ?? false;
+  for (const direction of [-1, 1]) {
+    for (let i = index + direction; i >= 0 && i < steps.length && !steps[i].moves.length; i += direction)
+      if (unknown[i]) review = true;
+  }
+  const confidence = confidenceOf(step.mismatch, step.margin, step.moves.length);
+  return review ? Math.min(0.5, confidence) : confidence;
 }
 
 /** Đọc mọi khung hình, đo mức đổi màu sticker và tách các lần dừng/chuyển động. Dùng chung cho cả bản biết scramble lẫn bản mù. */
@@ -133,7 +152,8 @@ export async function reconstructVideo(input: ReconstructInput): Promise<Reconst
   const kept: Observation[] = [observe(rawSegments.stills[0])];
   for (const still of rawSegments.stills.slice(1)) {
     const observation = observe(still);
-    if (visibleDifference(kept[kept.length - 1], observation) <= SAME_LOOK) {
+    const difference = visibleDifference(kept[kept.length - 1], observation);
+    if (difference !== null && difference <= SAME_LOOK) {
       const previous = stills[stills.length - 1];
       const quieter = energies[still.representative] < energies[previous.representative] ? still.representative : previous.representative;
       const merged = { from: previous.from, to: still.to, representative: quieter };
@@ -149,15 +169,17 @@ export async function reconstructVideo(input: ReconstructInput): Promise<Reconst
   const observations = kept.slice(1);
 
   const maxMoves = segments.runs.map(run => Math.max(1, Math.min(3, Math.floor((((run.to - run.from + 1) * 1000) / input.fps) / MS_PER_MOVE_BOUND) + 1)));
-  const steps = searchMoves(startState, observations, { maxMoves });
+  const allowStationary = segments.runs.map((_, i) => visibleDifference(kept[i], kept[i + 1]) === null);
+  const steps = searchMoves(startState, observations, { maxMoves, allowStationary });
 
   const moves: ReconstructedMove[] = [];
   steps.forEach((step, index) => {
+    if (!step.moves.length) return;
     const run = segments.runs[index];
     const startMs = (run.from * 1000) / input.fps;
     const endMs = ((run.to + 1) * 1000) / input.fps;
     const slice = (endMs - startMs) / step.moves.length;
-    const confidence = confidenceOf(step.mismatch, step.margin, step.moves.length);
+    const confidence = confidenceForRun(steps, allowStationary, index);
     step.moves.forEach((move, inRun) =>
       moves.push({ move, startMs: Math.round(startMs + slice * inRun), endMs: Math.round(startMs + slice * (inRun + 1)), confidence })
     );

@@ -1503,3 +1503,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Cộng đồng: Kiểm tra lại quyền thành viên hoặc RSVP ngay trước từng lượt đẩy thông báo sự kiện đủ điều kiện; nếu sự kiện đã bị xóa, người nhận mất quyền hoặc không thể xác minh, bỏ qua lượt gửi còn chờ. Không thay đổi thông báo thường hoặc giờ yên lặng; không thu hồi thông báo đã được gửi.
 - Solver: Khi so sánh phương án, kiểm tra từng giai đoạn F2L có tên đã giải đúng cặp mới và giữ Cross cùng các cặp đã giải trước đó; vẫn chấp nhận cặp giải thêm hợp lệ, không thay đổi replay thông thường.
 - Analytics: Tính trung bình Cross, F2L, OLL và PLL trên cùng nhóm lượt giải 3×3 có bốn mốc đo đầy đủ, nhất quán; không trộn các số trung bình từ lượt đo thiếu, giữ nguyên dữ liệu gốc.
+
+## Đợt 18: Giữ bằng chứng video khi các mặt bị che khác nhau (#622, 27/12)
+- Video: Không gộp hai quan sát không có sticker đọc được chung thành cùng trạng thái; bộ tìm lời giải cân nhắc cả chuyển động và đứng yên, đánh dấu nước liên quan để người dùng xem lại thay vì tự bỏ hoặc thêm nước. Đã kiểm chứng trên chuỗi dữ liệu giả lập; chưa xác nhận nhận diện video thực tế.
+- Coach: Tính cả lượt DNF hợp lệ được ghi 0 ms trong tỷ lệ đạt mục tiêu và tỷ lệ phạt; không coi đó là thời gian giải hợp lệ, không đổi PB hoặc kết quả đã lưu.
+- Solver: Khi so sánh phương án, xác minh điều kiện đầu và mục tiêu thật của các phase OLL, PLL, ZBLL và 1LLL; giữ skip/fallback/hướng xoay hợp lệ và replay gốc.
