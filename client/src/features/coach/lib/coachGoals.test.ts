@@ -51,6 +51,30 @@ describe("weekly Coach goal progress", () => {
     expect(buildCoachGoalProgress(clean(10, { elapsedMs: 9_999 }), [], 10_000, NOW).recent.met).toBe(true);
   });
 
+  it("includes zero-time recorded DNF attempts in the weekly denominator, not its valid mean", () => {
+    const zeroDnf = solve({ elapsedMs: 0, inspectionMs: 0, penalty: "DNF" }); // typed DNF
+    const deleted = solve({ elapsedMs: 0, penalty: "DNF" });
+    const recent = buildCoachGoalProgress([
+      ...clean(9),
+      solve({ elapsedMs: 13000, penalty: "+2" }),
+      zeroDnf, { ...zeroDnf }, // duplicate sync copy
+      solve({ elapsedMs: 0, inspectionMs: 18000, penalty: "DNF" }),
+      solve({ elapsedMs: 0, penalty: "DNF" }),
+      solve({ elapsedMs: 5000, penalty: "DNF" }),
+      deleted, { ...deleted, deletedAt: 0 },
+      solve({ elapsedMs: 0, penalty: "none" }),
+      solve({ elapsedMs: 0, penalty: "+2" }),
+      solve({ elapsedMs: -1, penalty: "DNF" }),
+      solve({ elapsedMs: NaN, penalty: "DNF" }),
+      solve({ elapsedMs: 0, penalty: "DNF", sessionId: "practice:oll" }),
+      solve({ elapsedMs: 0, penalty: "DNF", eventId: "222" }),
+    ], [], 20000, NOW).recent;
+    expect(recent).toMatchObject({
+      attemptCount: 14, validCount: 10, underCount: 10, meanMs: 15000,
+      hitRate: 10 / 14, enoughAttempts: true, met: false,
+    });
+  });
+
   it("requires both the hit rate and mean below target, including DNF-heavy weeks", () => {
     expect(buildCoachGoalProgress([...clean(7), ...clean(3, { penalty: "DNF" })], [], 20_000, NOW).recent).toMatchObject({
       underCount: 7, hitRate: 0.7, validCount: 7, meanMs: 15_000, met: false,

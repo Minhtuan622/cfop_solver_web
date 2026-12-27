@@ -73,7 +73,10 @@ function isEligibleFullSolve(entry: SolveHistoryEntry, practiceIds: ReadonlySet<
   if (entry.sessionId !== undefined && typeof entry.sessionId !== "string") return false;
   if (entry.sessionId?.startsWith("practice:") || (entry.sessionId && practiceIds.has(entry.sessionId))) return false;
   if ((!entry.sessionId || !knownIds.has(entry.sessionId)) && Array.isArray(entry.tags) && entry.tags.some(isCoachCaseTag)) return false;
-  return isCoachPositiveTime(entry.elapsedMs) &&
+  // A recorded DNF may have no elapsed time (including Timer's explicit
+  // typed DNF). It remains a failed attempt in the denominator, never a
+  // valid zero-time solve. Other zero, negative and non-finite times are invalid.
+  return (isCoachPositiveTime(entry.elapsedMs) || (entry.elapsedMs === 0 && entry.penalty === "DNF")) &&
     (entry.penalty === "none" || entry.penalty === "+2" || entry.penalty === "DNF");
 }
 

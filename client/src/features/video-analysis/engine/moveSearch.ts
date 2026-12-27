@@ -73,6 +73,9 @@ export type SearchOptions = {
   moveCost?: number;
   /** Số move tối đa cho mỗi đoạn chuyển động, theo từng đoạn. */
   maxMoves: readonly number[];
+  /** Unknown comparison between disjoint observations: retain a zero-move
+   * hypothesis alongside actual turns, instead of assuming either. */
+  allowStationary?: readonly boolean[];
   /** Phạt nếu trạng thái cuối chưa giải xong. */
   unsolvedPenalty?: number;
   /** Đã có cách giải thích lệch không quá ngưỡng này thì không thử dãy dài hơn. */
@@ -102,6 +105,15 @@ export function searchMoves(startState: string, observations: readonly Observati
     const maxLength = options.maxMoves[step] ?? 2;
     const codes = observationCodes(observation);
     const candidates: Candidate[] = [];
+    if (options.allowStationary?.[step]) {
+      for (const node of beam) {
+        let mismatch = 0;
+        for (let i = 0; i < 27; i += 1) {
+          if (codes[i] >= 0 && node.state[i] !== codes[i]) mismatch += observation.weights?.[i] ?? 1;
+        }
+        candidates.push({ node, moves: [], cost: node.cost + mismatch, mismatch });
+      }
+    }
     let frontier: Frontier[] = beam.map(node => ({ node, state: node.state, moves: [], moveSum: 0 }));
     for (let depth = 1; depth <= maxLength && frontier.length; depth += 1) {
       // Từ move thứ ba trở đi chỉ xét xoay mặt và xoay cả khối để không bùng nổ tổ hợp.
@@ -119,7 +131,9 @@ export function searchMoves(startState: string, observations: readonly Observati
           if (depth < maxLength) next.push({ node: entry.node, state: apply(entry.state, move), moves: [...entry.moves, move], moveSum });
         }
       }
-      const overall = candidates.reduce((best, candidate) => Math.min(best, candidate.mismatch), Infinity);
+      // A stationary fit to disjoint evidence must not suppress the search for
+      // actual moves; preserve the existing early-stop condition for turns.
+      const overall = candidates.reduce((best, candidate) => candidate.moves.length ? Math.min(best, candidate.mismatch) : best, Infinity);
       // Bước cuối phải kết thúc ở khối đã giải nên luôn xét hết độ sâu; các bước giữa dừng sớm khi đã đủ khớp.
       if (overall <= goodEnough && (requireSolved === false || step < observations.length - 1)) break;
       frontier = next;

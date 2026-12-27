@@ -152,6 +152,25 @@ describe("buildCoachAnalysis", () => {
     expect(result).toMatchObject({ solveCount: 2, validCount: 2, meanMs: 11_000, dnfCount: 0, plusTwoCount: 0 });
   });
 
+  it("counts genuine zero-time DNF in the penalty cohort, but not valid time or phase evidence", () => {
+    const dnf = solve({ elapsedMs: 0, inspectionMs: 0, penalty: "DNF" });
+    const deleted = solve({ elapsedMs: 0, penalty: "DNF" });
+    const result = buildCoachAnalysis([
+      ...Array.from({ length: 8 }, () => solve()),
+      dnf, { ...dnf },
+      solve({ elapsedMs: 0, inspectionMs: 18000, penalty: "DNF" }),
+      deleted, { ...deleted, deletedAt: 0 },
+      solve({ elapsedMs: 0 }), solve({ elapsedMs: 0, penalty: "+2" }),
+      solve({ elapsedMs: -1, penalty: "DNF" }),
+      solve({ elapsedMs: Infinity, penalty: "DNF" }),
+      solve({ elapsedMs: 0, penalty: "DNF", sessionId: "practice:oll" }),
+    ], [], NOW);
+    expect(result).toMatchObject({
+      solveCount: 10, validCount: 8, dnfCount: 2, plusTwoCount: 0,
+      meanMs: 10000, phaseSampleCount: 0, recommendation: "penalty",
+    });
+  });
+
   it("retains ordinary manual and Bluetooth time records without claiming phase analysis", () => {
     const entries = Array.from({ length: COACH_MIN_VALID_SOLVES }, (_, index) =>
       solve({ source: index % 2 ? "bluetooth" : "manual" }));

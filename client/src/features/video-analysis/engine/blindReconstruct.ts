@@ -3,7 +3,7 @@ import type { ReconstructedMove } from "../lib/reconstruction";
 import { adjacencyCounts, clusterColors, oppositePairs, uniformFaceClusters } from "./colorClusters";
 import { withRuns, type MotionSegments } from "./motionSegments";
 import { searchMoves, type Observation } from "./moveSearch";
-import { MS_PER_MOVE_BOUND, SAME_LOOK, analyzeFrames, confidenceOf, visibleDifference, type ReconstructInput } from "./reconstructVideo";
+import { MS_PER_MOVE_BOUND, SAME_LOOK, analyzeFrames, confidenceForRun, visibleDifference, type ReconstructInput } from "./reconstructVideo";
 
 export type BlindInput = Omit<ReconstructInput, "scramble" | "inspection">;
 
@@ -72,7 +72,8 @@ export async function reconstructBlind(input: BlindInput): Promise<BlindResult> 
   for (let i = 1; i <= end; i += 1) {
     const still = rawSegments.stills[i];
     const observation = observe(i);
-    if (i < end && visibleDifference(kept[kept.length - 1], observation) <= SAME_LOOK) {
+    const difference = visibleDifference(kept[kept.length - 1], observation);
+    if (i < end && difference !== null && difference <= SAME_LOOK) {
       const previous = stills[stills.length - 1];
       stills[stills.length - 1] = { from: previous.from, to: still.to, representative: energies[still.representative] < energies[previous.representative] ? still.representative : previous.representative };
     } else {
@@ -87,16 +88,18 @@ export async function reconstructBlind(input: BlindInput): Promise<BlindResult> 
   const reversedObservations = kept.slice(0, -1).reverse();
   const runs = [...segments.runs].reverse();
   const maxMoves = runs.map(run => Math.max(1, Math.min(3, Math.floor((((run.to - run.from + 1) * 1000) / input.fps) / MS_PER_MOVE_BOUND) + 1)));
-  const steps = searchMoves(SOLVED_FAST_STATE, reversedObservations, { maxMoves, requireSolved: false });
+  const allowStationary = segments.runs.map((_, i) => visibleDifference(kept[i], kept[i + 1]) === null).reverse();
+  const steps = searchMoves(SOLVED_FAST_STATE, reversedObservations, { maxMoves, allowStationary, requireSolved: false });
 
   const moves: ReconstructedMove[] = [];
   steps.forEach((step, index) => {
+    if (!step.moves.length) return;
     const run = runs[index];
     const startMs = (run.from * 1000) / input.fps;
     const endMs = ((run.to + 1) * 1000) / input.fps;
     const forward = invertAlgorithm(step.moves.join(" ")).split(" ");
     const slice = (endMs - startMs) / forward.length;
-    const confidence = confidenceOf(step.mismatch, step.margin, forward.length);
+    const confidence = confidenceForRun(steps, allowStationary, index);
     forward.forEach((move, inRun) => moves.unshift({ move, startMs: Math.round(startMs + slice * inRun), endMs: Math.round(startMs + slice * (inRun + 1)), confidence }));
   });
   // moves được chèn đầu mảng theo thứ tự đảo ngược của từng bước, nên trong một bước thứ tự đã bị đảo: sắp lại theo thời gian.
