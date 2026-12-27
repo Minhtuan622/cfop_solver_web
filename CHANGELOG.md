@@ -1448,3 +1448,10 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Cải thiện Bảng kết quả và Ranked (#609, 27/12)
 - Bảng kết quả giải CLB hiển thị trọn tên dài và tự xuống hàng các lượt giải trên điện thoại/tablet; desktop giữ bố cục một hàng.
 - Củng cố bộ quy tắc Ranked: lệnh không hợp lệ không được tính là chấp nhận ghép cặp (kiểm thử nội bộ, chưa mở xếp hạng trực tuyến).
+
+## Kiểm chứng chức năng chuyên sâu – đợt 8 (#612, 27/12)
+- Coach: chỉ tính lượt luyện đúng case nếu scramble đã lưu khớp công thức catalog và AUF hợp lệ, tránh tính nhầm khi sửa tag; không khẳng định kỹ năng vật lý.
+- Bộ giải: kiểm tra trạng thái Cross/các cặp thực tế và loại mở đầu được yêu cầu trước khi chấp nhận phương án so sánh; giữ phương án fallback hợp lệ.
+- Kiểm định video: chốt SHA-256 nhãn/video và toàn bộ thành viên từng split; không loại mẫu lỗi khỏi mẫu số, không chấm dự đoán thuộc bản tập dữ liệu cũ. Dữ liệu synthetic không chứng minh độ chính xác trên video thật.
+- Thống kê Timer: so sánh cùng phần thời gian đã qua giữa tuần/tháng này và kỳ trước; xử lý kỳ ngắn hơn, giờ địa phương và lượt phạt.
+- Cộng đồng: gợi ý cùng tỉnh/thành chỉ dùng thông tin hợp lệ đã công khai tự nguyện, kiểm lại quyền hiển thị trước khi trả kết quả; giữ lý do nhóm/WCA độc lập.
