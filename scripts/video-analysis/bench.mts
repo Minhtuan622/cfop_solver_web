@@ -5,7 +5,7 @@ import { createRandom } from "../../client/src/features/video-analysis/lib/synth
 import { createRecordedLabel, type KitItem } from "../../client/src/features/video-analysis/lib/recordingKit";
 import { videoLabelSchema, type VideoLabel, type VideoReconstruction } from "../../client/src/features/video-analysis/lib/reconstruction";
 import { DEFAULT_FLAG_THRESHOLD, RECOGNITION_GATE, scoreMissingPrediction, scoreReconstruction, summarizeScores, type ReconstructionScore } from "../../client/src/features/video-analysis/lib/reconstructionMetrics";
-import { benchmarkPredictionSchema, benchmarkTimelineValid, scoreBlindPrediction, type BlindDiagnostics } from "../../client/src/features/video-analysis/lib/benchmarkPrediction";
+import { benchmarkPredictionSchema, benchmarkTimelineValid, knownBenchmarkMetadataValid, scoreBlindPrediction, type BlindDiagnostics } from "../../client/src/features/video-analysis/lib/benchmarkPrediction";
 import { ROOT } from "./node-solver.mts";
 import { verifyFrozenSplit } from "./frozenSplit.mts";
 
@@ -18,7 +18,7 @@ const HELP = `Chấm kết quả dựng lại so với đáp án.
 Kết quả: <thư mục>/<id>.json (VideoReconstruction). Lượt thiếu kết quả bị tính 0 điểm.
 --blind chỉ nhận kết quả được đánh dấu đọc mù; không chấp nhận dự đoán legacy không rõ nguồn.
 --enforce-gate trả mã thoát 1 nếu không đạt gate, thiếu/lỗi/huỷ kết quả hoặc kiểm trạng thái mù thất bại (vẫn ghi báo cáo).
---require-frozen xác minh toàn bộ split và đúng hash đầu vào của dự đoán.
+--require-frozen xác minh toàn bộ split, hash đầu vào và đúng chế độ dự đoán engine (known nếu không bật --blind).
 --self-test tạo kết quả giả có lỗi biết trước để kiểm chính bộ chấm (không cần video).
 Điểm quyết định: độ chính xác >= ${RECOGNITION_GATE.accuracy * 100}% và lỗi được đánh dấu >= ${RECOGNITION_GATE.flagRecall * 100}%.`;
 
@@ -113,7 +113,7 @@ if (!frozen && values["enforce-gate"] && !values["self-test"] && labels.some(lab
 const threshold = Number(values.threshold);
 if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1) throw new Error(`--threshold must be between 0 and 1.\n\n${HELP}`);
 const report: Record<string, unknown> = { labels: values.labels, threshold, gate: RECOGNITION_GATE };
-if (frozen) report.frozen = { mode: frozen.mode, split: frozen.split, total: frozen.entries.size, manifestSha256: frozen.manifestSha256 };
+if (frozen) report.frozen = { mode: frozen.mode, split: frozen.split, total: frozen.entries.size, manifestSha256: frozen.manifestSha256, evaluationMode: values.blind ? "blind" : "known" };
 
 if (values["self-test"]) {
   const run = (title: string, seed: number, errorRate: number, catchRate: number) =>
@@ -155,6 +155,14 @@ if (values["self-test"]) {
       unavailable.push({ id: label.id, reason: "wrong-frozen-input" });
       return scoreMissingPrediction(label);
     }
+    if (frozen && prediction.producer !== "engine") {
+      unavailable.push({ id: label.id, reason: "not-engine-prediction" });
+      return scoreMissingPrediction(label);
+    }
+    if (frozen && !values.blind && prediction.benchmark?.mode !== "known") {
+      unavailable.push({ id: label.id, reason: "not-known" });
+      return scoreMissingPrediction(label);
+    }
     if (values.blind && prediction.benchmark?.mode !== "blind") {
       unavailable.push({ id: label.id, reason: "not-blind" });
       return scoreMissingPrediction(label);
@@ -166,6 +174,10 @@ if (values["self-test"]) {
     }
     if (!benchmarkTimelineValid(prediction.moves, label.video)) {
       unavailable.push({ id: label.id, reason: "invalid-prediction-timeline" });
+      return scoreMissingPrediction(label);
+    }
+    if (metadata?.mode === "known" && !knownBenchmarkMetadataValid(prediction, label)) {
+      unavailable.push({ id: label.id, reason: "invalid-known-metadata" });
       return scoreMissingPrediction(label);
     }
     if (metadata?.mode === "blind") {

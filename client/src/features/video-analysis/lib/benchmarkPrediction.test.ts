@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { benchmarkTimelineValid, enginePrediction, scoreBlindPrediction, unavailablePrediction } from "./benchmarkPrediction";
+import { benchmarkTimelineValid, enginePrediction, knownBenchmarkMetadataValid, scoreBlindPrediction, unavailablePrediction } from "./benchmarkPrediction";
 import type { ReconstructedMove, VideoLabel } from "./reconstruction";
 import { invertAlgorithm } from "@/lib/fastCube";
 
@@ -82,4 +82,15 @@ it("rejects impossible benchmark chronology without inventing timing tolerance",
   expect(benchmarkTimelineValid([{ ...moves[0], startMs: 2000, endMs: 2033 }], { ...clip, durationMs: 2017 })).toBe(true);
   expect(benchmarkTimelineValid([{ ...moves[0], startMs: 2000, endMs: 2035 }], { ...clip, durationMs: 2017 })).toBe(false);
   expect(benchmarkTimelineValid([{ ...moves[0], startMs: 2000, endMs: 2035 }])).toBe(true);
+});
+
+it("requires exact supplied input and consistent complete metadata in known mode", () => {
+  const moves = timed(["D'", "L'", "x"]);
+  const good = enginePrediction("known", { moves, lostFrames: 0 }, { scramble: label.scramble, inspection: label.inspection });
+  expect(knownBenchmarkMetadataValid(good, label)).toBe(true);
+  expect(knownBenchmarkMetadataValid({ ...good, scramble: "F" }, label)).toBe(false);
+  expect(knownBenchmarkMetadataValid({ ...good, inspection: "" }, label)).toBe(false);
+  expect(knownBenchmarkMetadataValid({ ...good, moves: [] }, label)).toBe(false);
+  expect(knownBenchmarkMetadataValid({ ...good, benchmark: { ...good.benchmark!, frame: "solved-end-relative" } }, label)).toBe(false);
+  expect(knownBenchmarkMetadataValid({ ...good, benchmark: { ...good.benchmark!, startMs: 0 } }, label)).toBe(false);
 });

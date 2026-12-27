@@ -2,13 +2,39 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import * as wasm from "@solver-wasm/solver_wasm.js";
-import { applyFastMoves, SOLVED_FAST_STATE, stateFromScramble } from "@/lib/fastCube";
-import { heldNotationResult, orientForCross, scrambledState } from "@/lib/scrambleOrientation";
-import type { SolverResult } from "@/lib/solverRuntime";
+import { applyFastMoves, invertAlgorithm, SOLVED_FAST_STATE, stateFromScramble } from "@/lib/fastCube";
+import { CROSS_TO_D_ROTATION, heldNotationResult, orientForCross, scrambledState } from "@/lib/scrambleOrientation";
+import type { CrossColor, OpeningMode, SolverResult, XCrossOptions } from "@/lib/solverRuntime";
 import { alternativeOpening, isReplayableSolution, isVerifiedOpeningCandidate, sameSolutionSequence, solutionMeasures } from "./solutionComparison";
 
 const initialState = scrambledState("R U R' U' L2 D F2 U R2 B' L F'");
 const colors = ["U", "R", "F", "D", "L", "B"] as const;
+
+// In the engine's canonical Cross grip R U R' leaves FR unsolved and
+// the other three slots solved. Conjugate it back to studio coordinates.
+// Deliberately supplied metadata can be changed without changing this replay.
+function slotClaimFixture(color: CrossColor, label: string, tier: OpeningMode, rotation = ""): SolverResult {
+  const grip = CROSS_TO_D_ROTATION[color];
+  const setup = [grip, "R U R'", invertAlgorithm(grip)].filter(Boolean).join(" ");
+  const initial = applyFastMoves(SOLVED_FAST_STATE, setup);
+  const firstMoves = rotation ? rotation.split(" ") : [];
+  const remainder = [invertAlgorithm(rotation), invertAlgorithm(setup)].filter(Boolean).join(" ").split(" ");
+  let state = initial;
+  const trace: SolverResult["trace"] = [];
+  const phases = [ { name: label, moves: firstMoves }, { name: "f2l", moves: remainder } ].map(({ name, moves }) => {
+    const start = trace.length;
+    for (const move of moves) {
+      state = applyFastMoves(state, move);
+      trace.push({ index: trace.length + 1, phase: name, move, state });
+    }
+    return { name, moves, algorithm: moves.join(" "), state_after: state, start, end: trace.length, valid_after: true, predicate_after: true, case_id: null };
+  });
+  return {
+    initial_state: initial, final_state: state, trace, phases, algorithm: trace.map(step => step.move).join(" "),
+    opening: { requested: tier, target: tier, achieved: tier, attempts: [tier], did_fallback: false, fallback_count: 0 },
+    last_layer: { requested: "auto", achieved: "oll_pll", attempts: ["oll_pll"], did_fallback: false, fallback_count: 0 },
+  };
+}
 
 beforeAll(() => {
   const file = path.resolve(import.meta.dirname, "../../../../../packages/solver/solver-wasm/pkg/solver_wasm_bg.wasm");
@@ -101,6 +127,50 @@ describe("independent CFOP candidate verification", () => {
     const auto = wasm.solve(initialState, { ...options, opening: "auto" });
     expect(auto.opening.achieved).toBe("cross");
     expect(isVerifiedOpeningCandidate(auto, initialState, "F", "auto")).toBe(true);
+  });
+
+  it.each(colors)("verifies named slots, not just their number, in the original grip (%s)", color => {
+    const wrong = slotClaimFixture(color, "xcross_FR", "xcross");
+    expect(isReplayableSolution(wrong, wrong.initial_state)).toBe(true);
+    expect(isVerifiedOpeningCandidate(wrong, wrong.initial_state, color, "xcross")).toBe(false);
+    for (const rotation of ["", "y", "x", "z'", "x y"]) {
+      const real = slotClaimFixture(color, "xcross_FL", "xcross", rotation);
+      expect(isVerifiedOpeningCandidate(real, real.initial_state, color, "xcross", { preferredSlot: "FR", excludedSlots: ["FR"] })).toBe(true);
+      expect(isVerifiedOpeningCandidate(real, real.initial_state, color, "xcross", { excludedSlots: ["FL"] })).toBe(false);
+      const wrongRotated = slotClaimFixture(color, "xcross_FR", "xcross", rotation);
+      expect(isReplayableSolution(wrongRotated, wrongRotated.initial_state)).toBe(true);
+      expect(isVerifiedOpeningCandidate(wrongRotated, wrongRotated.initial_state, color, "xcross")).toBe(false);
+    }
+    for (const malformed of ["xcross", "xcross_FL_FL", "xcross_NO", "xcross_FL_BR"]) {
+      const result = slotClaimFixture(color, malformed, "xcross");
+      expect(isReplayableSolution(result, result.initial_state)).toBe(true);
+      expect(isVerifiedOpeningCandidate(result, result.initial_state, color, "xcross")).toBe(false);
+    }
+    const multi = slotClaimFixture(color, "xxcross_FL_BR", "xxcross");
+    expect(isVerifiedOpeningCandidate(multi, multi.initial_state, color, "xxcross", { preferredSlot: "BR", excludedSlots: ["BL"] })).toBe(true);
+    expect(isVerifiedOpeningCandidate(multi, multi.initial_state, color, "xxcross", { preferredSlot: "BL" })).toBe(false);
+    expect(isVerifiedOpeningCandidate(multi, multi.initial_state, color, "xxcross", { excludedSlots: ["FL"] })).toBe(false);
+    const repeated = slotClaimFixture(color, "xxcross_FL_FL", "xxcross");
+    expect(isVerifiedOpeningCandidate(repeated, repeated.initial_state, color, "xxcross")).toBe(false);
+  });
+
+  it("accepts real Rust soft XCross preference and hard multi-slot preference", () => {
+    const crossColor = "R";
+    const grip = CROSS_TO_D_ROTATION[crossColor];
+    // All four F2L pairs solved, only the opposite layer is turned.
+    const initial = stateFromScramble([grip, "U", invertAlgorithm(grip)].filter(Boolean).join(" "));
+    const soft: XCrossOptions = { preferredSlot: "FR", excludedSlots: ["FR"] };
+    const alternate = wasm.solve(initial, { crossColor, opening: "xcross", ...soft });
+    expect(alternate.opening.achieved).toBe("xcross");
+    expect(alternate.phases[0]!.name).not.toBe("xcross_FR");
+    expect(isVerifiedOpeningCandidate(alternate, initial, crossColor, "xcross", soft)).toBe(true);
+
+    const hard: XCrossOptions = { preferredSlot: "BR", excludedSlots: ["FL"] };
+    const multi = wasm.solve(initial, { crossColor, opening: "xxcross", ...hard });
+    expect(multi.opening.achieved).toBe("xxcross");
+    expect(multi.phases[0]!.name.split("_")).toContain("BR");
+    expect(multi.phases[0]!.name.split("_")).not.toContain("FL");
+    expect(isVerifiedOpeningCandidate(multi, initial, crossColor, "xxcross", hard)).toBe(true);
   });
 
   it("counts written rotations separately; half turns count once", () => {

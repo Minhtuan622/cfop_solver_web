@@ -167,6 +167,12 @@ function present(group: GroupSummary) {
   };
 }
 
+/** Creating a group event does not grant permanent control after leaving
+ * or being removed from that group. */
+function canManageGroupEvent(role: GroupRole | null, isCreator: boolean) {
+  return role !== null && (isCreator || canManageGroup(role));
+}
+
 export const groupsRouter = router({
   /** Nhóm mình đang ở. */
   mine: cfopAccountProcedure.query(async ({ ctx }) =>
@@ -250,9 +256,9 @@ export const groupsRouter = router({
       goingCount: row.goingCount,
       going: row.going,
       creator: row.creator,
-      canDelete: viewerId !== null && (row.creator.id === viewerId || canManageGroup(role)),
+      canDelete: viewerId !== null && canManageGroupEvent(role, row.creator.id === viewerId),
       // Người hẹn, chủ nhóm và quản trị viên cũng sửa được buổi tập.
-      canEdit: viewerId !== null && (row.creator.id === viewerId || canManageGroup(role)),
+      canEdit: viewerId !== null && canManageGroupEvent(role, row.creator.id === viewerId),
     }));
   }),
 
@@ -278,7 +284,7 @@ export const groupsRouter = router({
       const me = ctx.cfopAccount.id;
       const event = await findGroupEvent(input.eventId);
       if (!event) throw new TRPCError({ code: "NOT_FOUND", message: EVENT_GONE });
-      if (event.creatorId !== me && !canManageGroup(await groupRole(event.groupId, me)))
+      if (!canManageGroupEvent(await groupRole(event.groupId, me), event.creatorId === me))
         throw new TRPCError({ code: "FORBIDDEN", message: EVENT_EDIT_NOT_YOURS });
       const now = Date.now();
       const timeChanged = input.startsAt !== event.startsAt.getTime();
@@ -323,13 +329,28 @@ export const groupsRouter = router({
     .mutation(async ({ ctx, input }) => {
       const me = ctx.cfopAccount.id;
       const event = await findGroupEvent(input.eventId);
-      if (!event) throw new TRPCError({ code: "NOT_FOUND", message: EVENT_GONE });
+      if (!event) {
+        // Cancellation is idempotent even when an event no longer exists.
+        if (!input.going) return { going: false, goingCount: null };
+        throw new TRPCError({ code: "NOT_FOUND", message: EVENT_GONE });
+      }
       // Thôi tham gia thì luôn được, kể cả khi đã rời nhóm.
       if (input.going) {
         const { role } = await viewGroup(event.groupId, me);
         if (!role) throw new TRPCError({ code: "FORBIDDEN", message: JOIN_FOR_EVENT });
       }
-      return { going: input.going, goingCount: await setGroupEventRsvp(event.id, me, input.going) };
+      const goingCount = await setGroupEventRsvp(event.id, me, input.going);
+      // Cancelling one's own RSVP does not grant read access to a private
+      // event. Recheck current visibility after the mutation; null means
+      // withheld, not an invented zero attendees.
+      try {
+        const { canRead } = await viewGroup(event.groupId, me);
+        return { going: input.going, goingCount: canRead ? goingCount : null };
+      } catch (error) {
+        if (error instanceof TRPCError && (error.code === "NOT_FOUND" || error.code === "FORBIDDEN"))
+          return { going: input.going, goingCount: null };
+        throw error;
+      }
     }),
 
   deleteEvent: cfopAccountProcedure
@@ -339,7 +360,7 @@ export const groupsRouter = router({
       const me = ctx.cfopAccount.id;
       const event = await findGroupEvent(input.eventId);
       if (!event) throw new TRPCError({ code: "NOT_FOUND", message: EVENT_GONE });
-      if (event.creatorId !== me && !canManageGroup(await groupRole(event.groupId, me)))
+      if (!canManageGroupEvent(await groupRole(event.groupId, me), event.creatorId === me))
         throw new TRPCError({ code: "FORBIDDEN", message: EVENT_NOT_YOURS });
       await deleteGroupEvent(event.id);
       return { success: true } as const;

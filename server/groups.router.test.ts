@@ -289,6 +289,34 @@ describe("group training sessions", () => {
     await expect(caller(9).groups.editEvent({ eventId: 40, title: "Đổi", startsAt: later })).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 
+  it("revokes a former organizer's management rights after leaving or removal", async () => {
+    mocked.findGroup.mockResolvedValue(group({ joinPolicy: "invite" }));
+    mocked.findGroupEvent.mockResolvedValue(event({ remindedAt: null }));
+    const later = Date.now() + 2 * 86_400_000;
+    const patch = { eventId: 40, title: "Moved", place: "New location", startsAt: later };
+    delete roles[3];
+    await expect(caller(3).groups.events({ groupId: 10 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(caller(3).groups.eventGoing({ eventId: 40 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(caller(3).groups.editEvent(patch)).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(caller(3).groups.deleteEvent({ eventId: 40 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(mocked.listUpcomingGroupEvents).not.toHaveBeenCalled();
+    expect(mocked.listGroupEventGoing).not.toHaveBeenCalled();
+    expect(mocked.updateGroupEvent).not.toHaveBeenCalled();
+    expect(mocked.deleteGroupEvent).not.toHaveBeenCalled();
+    expect(queueGroupEventChanged).not.toHaveBeenCalled();
+
+    // Public visibility does not restore management; current admins and owner
+    // still can manage even when the original organizer has left.
+    mocked.findGroup.mockResolvedValue(group({ joinPolicy: "open" }));
+    mocked.listUpcomingGroupEvents.mockResolvedValue([
+      { id: 40, groupId: 10, title: "Tập OH", place: "", startsAt: new Date(), goingCount: 1, creator: { id: 3, displayName: "C" }, going: true },
+    ]);
+    expect((await caller(3).groups.events({ groupId: 10 }))[0]).toMatchObject({ canEdit: false, canDelete: false });
+    await expect(caller(3).groups.editEvent(patch)).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(caller(2).groups.editEvent(patch)).resolves.toEqual({ success: true });
+    await expect(caller(1).groups.deleteEvent({ eventId: 40 })).resolves.toEqual({ success: true });
+  });
+
   it("does not notify when only the name changes", async () => {
     const startsAt = new Date(Date.now() + 86_400_000);
     mocked.findGroupEvent.mockResolvedValue(event({ startsAt, remindedAt: null }));
@@ -309,6 +337,27 @@ describe("group training sessions", () => {
     await expect(caller(9).groups.rsvp({ eventId: 40, going: true })).rejects.toMatchObject({ code: "FORBIDDEN" });
     mocked.setGroupEventRsvp.mockResolvedValue(1);
     await expect(caller(9).groups.rsvp({ eventId: 40, going: false })).resolves.toEqual({ going: false, goingCount: 1 });
+  });
+
+  it("cancels a former member's RSVP without granting private attendee counts", async () => {
+    mocked.findGroup.mockResolvedValue(group({ joinPolicy: "invite" }));
+    mocked.findGroupEvent.mockResolvedValue(event({ goingCount: 41 }));
+    mocked.setGroupEventRsvp.mockResolvedValue(40);
+    delete roles[3];
+    await expect(caller(3).groups.rsvp({ eventId: 40, going: false })).resolves.toEqual({ going: false, goingCount: null });
+    expect(mocked.setGroupEventRsvp).toHaveBeenCalledWith(40, 3, false);
+    // An unrelated signed-in user cannot probe the aggregate, either.
+    await expect(caller(9).groups.rsvp({ eventId: 40, going: false })).resolves.toEqual({ going: false, goingCount: null });
+    // A member retains the genuine count.
+    await expect(caller(2).groups.rsvp({ eventId: 40, going: false })).resolves.toEqual({ going: false, goingCount: 40 });
+    // Even a former participant blocked by the owner may cancel; no group
+    // data is returned. A missing event has the same private cancellation response.
+    mocked.isBlockedEitherWay.mockResolvedValue(true);
+    await expect(caller(3).groups.rsvp({ eventId: 40, going: false })).resolves.toEqual({ going: false, goingCount: null });
+    mocked.findGroupEvent.mockResolvedValue(null);
+    await expect(caller(3).groups.rsvp({ eventId: 40, going: false })).resolves.toEqual({ going: false, goingCount: null });
+    await expect(caller(3).groups.rsvp({ eventId: 40, going: true })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    expect(mocked.setGroupEventRsvp).toHaveBeenCalledTimes(4);
   });
 
   it("lists upcoming sessions and who may delete them", async () => {

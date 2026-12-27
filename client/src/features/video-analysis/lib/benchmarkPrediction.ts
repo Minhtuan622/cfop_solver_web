@@ -74,6 +74,16 @@ export function enginePrediction(mode: BenchmarkMode, result: EngineOutput, inpu
   };
 }
 
+/** Known reconstruction receives the exact labelled input in the WCA frame.
+ * Its artifact must describe that same input and completed timeline. */
+export function knownBenchmarkMetadataValid(prediction: BenchmarkPrediction, label: VideoLabel): boolean {
+  const meta = prediction.benchmark;
+  return meta?.mode === "known" && meta.frame === "wca" && meta.status === "complete"
+    && prediction.moves.length > 0 && meta.startMs === prediction.moves[0]?.startMs
+    && meta.endMs === prediction.moves.at(-1)?.endMs
+    && prediction.scramble === label.scramble && prediction.inspection === label.inspection;
+}
+
 /** Không dùng dự đoán từ lần chạy cũ nếu video chưa được xử lý, bị huỷ hoặc bị lỗi đọc. */
 export function unavailablePrediction(mode: BenchmarkMode, status: "failed" | "cancelled", reason: string): BenchmarkPrediction {
   return {

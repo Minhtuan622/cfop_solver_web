@@ -15,6 +15,7 @@ import {
   disabledTogglesFor,
   existingNotifications,
   findSocialAccount,
+  groupEventNotificationRecipients,
   listAccountAlertSubscriptions,
   upsertNotifications,
 } from "../db";
@@ -55,10 +56,12 @@ export async function deliverNotification(event: NotifyEvent, send: DevicePushSe
   const groupKey = notificationGroupKey(event.kind, event.actorId, refId);
   const existing = await existingNotifications(groupKey, recipients);
   // Cùng một người thích lại bài (bỏ thích rồi thích lại) khi thông báo cũ còn chưa đọc thì không tính thêm.
-  const stored = recipients.filter(id => {
+  let stored = recipients.filter(id => {
     const row = existing.get(id);
     return !(event.kind === "like" && row && row.readAt === null && row.actorId === event.actorId);
   });
+  stored = await liveEventRecipients(event, stored);
+  if (!stored.length) return { stored: [], pushed: 0 };
   const snippet = notificationSnippet(event.snippet ?? "");
   await upsertNotifications({ kind: event.kind, groupKey, actorId: event.actorId, refId, snippet }, stored, now);
   publishChatEvent(stored, "notify", 0);
@@ -73,15 +76,26 @@ export async function deliverNotification(event: NotifyEvent, send: DevicePushSe
   return { stored, pushed: await pushTo(fresh, event, snippet, send, now) };
 }
 
+/** Membership can change after a notification page is enumerated. Event
+ * notices must use their actual event's live audience immediately before
+ * storage and again before push dispatch. Other notification kinds unchanged. */
+async function liveEventRecipients(event: NotifyEvent, accountIds: readonly number[]) {
+  if (event.kind !== "group_event" && event.kind !== "event_update" && event.kind !== "event_reminder") return [...accountIds];
+  if (!event.refId || !accountIds.length) return [];
+  const allowed = await groupEventNotificationRecipients(event.refId, accountIds, event.kind !== "group_event");
+  return accountIds.filter(id => allowed.has(id));
+}
+
 async function pushTo(accountIds: readonly number[], event: NotifyEvent, snippet: string, send: DevicePushSender, now: number) {
   if (accountIds.length === 0) return 0;
   const devices = await listAccountAlertSubscriptions(accountIds);
   if (devices.length === 0) return 0;
   const actor = await findSocialAccount(event.actorId);
   if (!actor) return 0;
+  const allowed = new Set(await liveEventRecipients(event, accountIds));
   let pushed = 0;
   for (const device of devices) {
-    if (device.accountId === null) continue;
+    if (device.accountId === null || !allowed.has(device.accountId)) continue;
     const prefs = sanitizeAlertPrefs(safeJson(device.prefs));
     if (isAlertQuietHour(now, device.tzOffsetMinutes, prefs.quiet)) continue;
     const locale = device.locale === "en" ? "en" : "vi";

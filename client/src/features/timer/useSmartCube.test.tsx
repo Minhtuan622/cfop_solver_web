@@ -124,6 +124,33 @@ describe("useSmartCube", () => {
     expect(result.current.phase).toBe("completed");
   });
 
+  it("captures only the moves through the solved state within a notification batch", async () => {
+    const { cube, onSolveComplete } = await setup(SOLVED_4, atScramble(SOLVED_4));
+    const solution = ["U", "R", "U'", "R'"];
+    // A transport can deliver several move events without yielding.
+    act(() => {
+      for (const move of [...solution, "F"]) cube.emit(move);
+    });
+    await waitFor(() => expect(onSolveComplete).toHaveBeenCalledTimes(1));
+    const result = onSolveComplete.mock.calls[0][0];
+    expect(result.moves).toEqual(solution);
+    expect(result.moveTimes).toHaveLength(solution.length);
+    const kpuzzle = await kpuzzlePromise;
+    expect(kpuzzle.defaultPattern().applyAlg(new Alg(SOLVED_4 + " " + result.moves.join(" ")))
+      .isIdentical(kpuzzle.defaultPattern())).toBe(true);
+  });
+
+  it("captures a scramble and solve in the same notification batch without scramble turns", async () => {
+    const { cube, onSolveComplete } = await setup(SOLVED_4, kpuzzle => kpuzzle.defaultPattern());
+    const solution = ["U", "R", "U'", "R'"];
+    act(() => {
+      for (const move of ["R", "U", "R'", "U'", ...solution]) cube.emit(move);
+    });
+    await waitFor(() => expect(onSolveComplete).toHaveBeenCalledTimes(1));
+    expect(onSolveComplete.mock.calls[0][0].moves).toEqual(solution);
+    expect(onSolveComplete.mock.calls[0][0].moveTimes).toHaveLength(solution.length);
+  });
+
   it("ghi thời điểm từng nước, nước đầu là mốc 0", async () => {
     const { result, cube, onSolveComplete } = await setup(SOLVED_4, atScramble(SOLVED_4));
     expect(result.current.phase).toBe("ready");

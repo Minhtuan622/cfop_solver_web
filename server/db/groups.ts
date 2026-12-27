@@ -329,14 +329,34 @@ export async function groupMemberIdsAfter(groupId: number, afterId: number, limi
   return rows.map(row => row.accountId);
 }
 
-/** Một trang id người tham gia buổi tập, tăng dần sau afterId. */
+/** Một trang id người tham gia buổi tập còn là thành viên nhóm, tăng dần sau afterId. */
 export async function groupEventRsvpIdsAfter(eventId: number, afterId: number, limit: number) {
   const db = await requireDb();
   const rows = await db.select({ accountId: cfopGroupEventRsvps.accountId }).from(cfopGroupEventRsvps)
+    .innerJoin(cfopGroupEvents, eq(cfopGroupEvents.id, cfopGroupEventRsvps.eventId))
+    .innerJoin(cfopGroupMembers, and(eq(cfopGroupMembers.groupId, cfopGroupEvents.groupId), eq(cfopGroupMembers.accountId, cfopGroupEventRsvps.accountId)))
     .where(and(eq(cfopGroupEventRsvps.eventId, eventId), gt(cfopGroupEventRsvps.accountId, afterId)))
     .orderBy(asc(cfopGroupEventRsvps.accountId))
     .limit(limit);
   return rows.map(row => row.accountId);
+}
+
+/** Recheck the live audience before writing or pushing an event notice.
+ * The event (not caller-provided group metadata) determines membership.
+ * Updates/reminders additionally require a current RSVP. */
+export async function groupEventNotificationRecipients(eventId: number, accountIds: readonly number[], requireRsvp: boolean) {
+  if (!accountIds.length) return new Set<number>();
+  const db = await requireDb();
+  const rows = await db.select({ accountId: cfopGroupMembers.accountId }).from(cfopGroupEvents)
+    .innerJoin(cfopGroupMembers, eq(cfopGroupMembers.groupId, cfopGroupEvents.groupId))
+    .innerJoin(cfopAccounts, eq(cfopAccounts.id, cfopGroupMembers.accountId))
+    .where(and(
+      eq(cfopGroupEvents.id, eventId),
+      inArray(cfopGroupMembers.accountId, [...accountIds]),
+      isNull(cfopAccounts.lockedAt),
+      requireRsvp ? sql`exists (select 1 from ${cfopGroupEventRsvps} where ${cfopGroupEventRsvps.eventId} = ${cfopGroupEvents.id} and ${cfopGroupEventRsvps.accountId} = ${cfopGroupMembers.accountId})` : undefined,
+    ));
+  return new Set(rows.map(row => row.accountId));
 }
 
 /**
