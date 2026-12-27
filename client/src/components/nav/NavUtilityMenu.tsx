@@ -1,3 +1,4 @@
+import { PROFILE_COMPETITIONS_HREF } from "@/features/profile/lib/profileViews";
 import { useEffect, useMemo } from "react";
 import { SIGN_IN_EVENT } from "@/lib/signInRequest";
 import { Link } from "wouter";
@@ -163,7 +164,7 @@ export function NavUtilityMenu({ side, align }: { side?: "top" | "right" | "bott
               </Link>
             </DropdownItem>
             <DropdownItem asChild>
-              <Link href="/profile#wca-competitions" className={MENU_ITEM_CLASS}>
+              <Link href={PROFILE_COMPETITIONS_HREF} className={MENU_ITEM_CLASS}>
                 <Trophy className="text-base text-muted" />
                 {t("account.myCompetitions")}
               </Link>

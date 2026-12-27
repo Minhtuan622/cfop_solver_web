@@ -1375,3 +1375,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 - Chỉ tải khung chat nổi sau khi có tài khoản đăng nhập xác nhận; khách chưa đăng nhập không yêu cầu 4 chunk JavaScript của khung chat khi khởi động. Mô hình đồ thị build giảm khoảng 138 KB thô; giữ nguyên 325 mục precache PWA, không khẳng định giảm tổng lưu lượng cài đặt hay độ trễ thực tế.
 - README tiếng Việt và tiếng Anh bổ sung cách thử lời giải, bấm giờ, xem Coach và gửi phản hồi an toàn; làm rõ nhận diện video đang thử nghiệm, kiểm tra liên kết nội bộ.
+
+## Lối vào Giải của tôi (#598, 27/12)
+
+- Menu tài khoản và Tìm tính năng mở thẳng màn hình Giải của tôi (2–3 thao tác) dù khối này bị ẩn trong bố cục Hồ sơ. Link hash cũ vẫn hoạt động; bố cục đã lưu không thay đổi.
+- Chưa liên kết WCA ID có hướng dẫn về Hồ sơ để liên kết, khách vẫn phải đăng nhập. Chỉ hiển thị dữ liệu được phép, không tự sửa tài khoản hoặc giải đấu. Thêm kiểm thử bàn phím/cảm ứng trên bốn kích thước màn hình.

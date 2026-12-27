@@ -6,7 +6,7 @@ import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { useDeskLayout, type DeskColumn, type DeskPanelDef } from "@/lib/deskLayout";
 import { DeskLayout, type DeskPanel } from "@/components/common/DeskLayout";
 import { requestSignIn } from "@/lib/signInRequest";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useLocation, useSearch } from "wouter";
 import { FeedList } from "@/features/community";
 import { ProfileEditDialog, type ProfileDetailsValues } from "@/features/profile/components/ProfileEditDialog";
@@ -22,6 +22,7 @@ import { ProfileSyncCard } from "@/features/profile/components/ProfileSyncCard";
 import { ProfileTimerStats } from "@/features/profile/components/ProfileTimerStats";
 import { ProfileWcaSection, WcaUnlinkDialog } from "@/features/profile/components/ProfileWcaSection";
 import { ProfileWcaCompetitions } from "@/features/profile/components/ProfileWcaCompetitions";
+import { isProfileCompetitionsView } from "@/features/profile/lib/profileViews";
 import { takeWcaReturnPath } from "@/features/profile/lib/wcaReturnPath";
 import { ResetPasswordCard } from "@/features/profile/components/ResetPasswordCard";
 import {
@@ -85,7 +86,28 @@ const PROFILE_DESK_DEFAULT: readonly DeskColumn[] = [
   { span: 8, ids: ["stats", "progress", "study", "sync", "competitions", "posts"] },
 ];
 
+const hashEvents = ["hashchange", "popstate", "pushState", "replaceState"];
+const subscribeHash = (notify: () => void) => {
+  hashEvents.forEach(event => window.addEventListener(event, notify));
+  return () => hashEvents.forEach(event => window.removeEventListener(event, notify));
+};
+
 export default function Profile() {
+  const search = useSearch();
+  const hash = useSyncExternalStore(subscribeHash, () => window.location.hash, () => "");
+  // Open the read-only WCA list independently of the configurable dashboard.
+  // This also avoids mounting dashboard/account mutations or extra profile queries.
+  if (isProfileCompetitionsView(search, hash)) {
+    return (
+      <div className={pageContainerClass("wide", "min-w-0 pb-4")}>
+        <ProfileWcaCompetitions standalone />
+      </div>
+    );
+  }
+  return <ProfileDashboard />;
+}
+
+function ProfileDashboard() {
   const { language, t } = useLanguage();
   const locale = localeOf(language);
   const queryClient = useQueryClient();
