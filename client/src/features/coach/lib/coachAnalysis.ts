@@ -1,4 +1,5 @@
-import type { SolveHistoryEntry, SplitPhase } from "@/lib/solveHistory";
+import { MAX_RECORDED_MOVES, type SolveHistoryEntry, type SplitPhase } from "@/lib/solveHistory";
+import { recordedPhaseBoundariesAgree } from "@/features/timer/lib/solveMarks";
 import type { SolveSession } from "@/lib/solveSessions";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -99,6 +100,14 @@ export function completePhaseDurations(entry: SolveHistoryEntry): number[] | nul
   // A >500ms or >5% unexplained tail, or mark beyond the solve time
   // (except for rounding), signals an incomplete or inconsistent sample.
   if (previous - entry.elapsedMs > 2 || entry.elapsedMs - previous > Math.min(500, entry.elapsedMs * 0.05)) return null;
+  // Old storage compaction can drop move timestamps; retain the existing
+  // coherent historical measurement policy in that case. When the trace
+  // remains, however, contradictory phase boundaries cannot be evidence.
+  if (entry.source === "smartcube" && entry.moveTimes !== undefined) {
+    const moves = entry.solution.trim().split(/\s+/);
+    if (moves.length > MAX_RECORDED_MOVES ||
+        !recordedPhaseBoundariesAgree(entry.input, moves, entry.moveTimes, entry.phaseSplits)) return null;
+  }
   return durations;
 }
 

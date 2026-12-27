@@ -11,6 +11,7 @@ import {
   SOLVED_FAST_STATE,
   applyFastMoves,
   stateFromScramble,
+  isSolvedAnyOrientation,
 } from "@/lib/fastCube";
 import type { SolvePhaseSplit } from "@/lib/solveHistory";
 
@@ -108,7 +109,9 @@ function marksForFace(states: readonly string[], face: CrossFace): SolveMarks | 
     if (cross < 0) cross = index;
     const count = solvedPairCount(state);
     while (pairs.length < Math.min(count, 4)) pairs.push(index);
-    if (pairs.length === 4 && oll < 0 && isLastLayerOriented(state)) {
+    // Earlier F2L completion is not enough: all four slots must also
+    // be solved at the state whose top face is oriented.
+    if (count === 4 && oll < 0 && isLastLayerOriented(state)) {
       oll = index;
       break;
     }
@@ -169,4 +172,43 @@ export function marksToSplits(marks: SolveMarks, moveTimes: readonly number[]): 
     { phase: "OLL", markedAtMs: oll, elapsedMs: oll - f2l },
     { phase: "PLL", markedAtMs: end, elapsedMs: end - oll },
   ];
+}
+
+/**
+ * Check retained Smart Cube marks against their actual replay. Only normalize
+ * candidate states at the three marked timestamps (rather than all six faces
+ * at every move). Equal timestamps within a notification batch can identify
+ * more than one state, but a common completed-phase face must exist.
+ */
+export function recordedPhaseBoundariesAgree(
+  scramble: string,
+  moves: readonly string[],
+  moveTimes: readonly number[],
+  splits: readonly SolvePhaseSplit[],
+): boolean {
+  if (!moves.length || moveTimes.length !== moves.length || splits.length !== 4 ||
+      moveTimes[0] > 2 || moveTimes.some((at, i) => !Number.isFinite(at) || at < 0 || (i > 0 && at < moveTimes[i - 1])) ||
+      Math.abs(moveTimes[moveTimes.length - 1] - splits[3].markedAtMs) > 2) return false;
+  const matchingFaces = [new Set<CrossFace>(), new Set<CrossFace>(), new Set<CrossFace>()];
+  try {
+    let state = stateFromScramble(scramble);
+    for (let index = 0; index < moves.length; index += 1) {
+      state = applyFastMoves(state, moves[index]);
+      const at = moveTimes[index];
+      const candidates = matchingFaces.map((_, phase) => Math.abs(at - splits[phase].markedAtMs) <= 2);
+      if (!candidates.some(Boolean)) continue;
+      for (const face of CROSS_FACES) {
+        const normalized = normalizeState(state, face);
+        if (!isCrossSolved(normalized)) continue;
+        if (candidates[0]) matchingFaces[0].add(face);
+        if (solvedPairCount(normalized) !== 4) continue;
+        if (candidates[1]) matchingFaces[1].add(face);
+        if (candidates[2] && isLastLayerOriented(normalized)) matchingFaces[2].add(face);
+      }
+    }
+    return isSolvedAnyOrientation(state) &&
+      CROSS_FACES.some(face => matchingFaces.every(matches => matches.has(face)));
+  } catch {
+    return false;
+  }
 }

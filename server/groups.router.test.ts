@@ -54,6 +54,8 @@ beforeEach(() => {
   mocked.countOwnedGroups.mockResolvedValue(0);
   mocked.countJoinedGroups.mockResolvedValue(0);
   mocked.groupMembersAmong.mockResolvedValue(new Set());
+  mocked.updateGroupEvent.mockResolvedValue("ok");
+  mocked.deleteGroupEvent.mockResolvedValue("ok");
   mocked.accountsWithStaleBests.mockResolvedValue([]);
 });
 
@@ -284,7 +286,7 @@ describe("group training sessions", () => {
     mocked.findGroupEvent.mockResolvedValue(event({ remindedAt: null }));
     const later = Date.now() + 2 * 86_400_000;
     await caller(3).groups.editEvent({ eventId: 40, title: "Tập OH tối Chủ nhật", place: "Quận 1", startsAt: later });
-    expect(mocked.updateGroupEvent).toHaveBeenCalledWith(40, { title: "Tập OH tối Chủ nhật", place: "Quận 1", startsAt: new Date(later), remindedAt: null });
+    expect(mocked.updateGroupEvent).toHaveBeenCalledWith(40, { groupId: 10, accountId: 3 }, { title: "Tập OH tối Chủ nhật", place: "Quận 1", startsAt: new Date(later), remindedAt: null });
     expect(queueGroupEventChanged).toHaveBeenCalledWith({ id: 40, groupId: 10, creatorId: 3, title: "Tập OH tối Chủ nhật", place: "Quận 1" });
     await expect(caller(9).groups.editEvent({ eventId: 40, title: "Đổi", startsAt: later })).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
@@ -315,6 +317,22 @@ describe("group training sessions", () => {
     await expect(caller(3).groups.editEvent(patch)).rejects.toMatchObject({ code: "FORBIDDEN" });
     await expect(caller(2).groups.editEvent(patch)).resolves.toEqual({ success: true });
     await expect(caller(1).groups.deleteEvent({ eventId: 40 })).resolves.toEqual({ success: true });
+  });
+
+  it("fails closed when the atomic write sees membership revoked after the router check", async () => {
+    mocked.findGroupEvent.mockResolvedValue(event({ remindedAt: null }));
+    const patch = { eventId: 40, title: "Moved", place: "New location", startsAt: Date.now() + 2 * 86_400_000 };
+    mocked.updateGroupEvent.mockResolvedValueOnce("forbidden");
+    await expect(caller(3).groups.editEvent(patch)).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(mocked.updateGroupEvent).toHaveBeenCalledWith(40, { groupId: 10, accountId: 3 }, expect.anything());
+    expect(queueGroupEventChanged).not.toHaveBeenCalled();
+    mocked.deleteGroupEvent.mockResolvedValueOnce("forbidden");
+    await expect(caller(3).groups.deleteEvent({ eventId: 40 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    mocked.updateGroupEvent.mockResolvedValueOnce("gone");
+    await expect(caller(3).groups.editEvent(patch)).rejects.toMatchObject({ code: "NOT_FOUND" });
+    mocked.deleteGroupEvent.mockResolvedValueOnce("gone");
+    await expect(caller(3).groups.deleteEvent({ eventId: 40 })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    expect(queueGroupEventChanged).not.toHaveBeenCalled();
   });
 
   it("does not notify when only the name changes", async () => {
@@ -370,6 +388,6 @@ describe("group training sessions", () => {
     mocked.findGroupEvent.mockResolvedValue(event());
     await expect(caller(9).groups.deleteEvent({ eventId: 40 })).rejects.toMatchObject({ code: "FORBIDDEN" });
     await expect(caller(2).groups.deleteEvent({ eventId: 40 })).resolves.toEqual({ success: true });
-    expect(mocked.deleteGroupEvent).toHaveBeenCalledWith(40);
+    expect(mocked.deleteGroupEvent).toHaveBeenCalledWith(40, { groupId: 10, accountId: 2 });
   });
 });
