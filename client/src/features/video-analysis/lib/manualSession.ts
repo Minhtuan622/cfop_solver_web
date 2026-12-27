@@ -168,7 +168,8 @@ export function sessionIssues(session: ManualSession): SessionIssue[] {
   if (problem === "empty") issues.push("scrambleMissing");
   if (problem === "unsupported") issues.push("scrambleUnsupported");
   if (session.startMs === null || session.endMs === null) issues.push("marksMissing");
-  else if (session.endMs <= session.startMs) issues.push("marksOrder");
+  else if (!Number.isFinite(session.startMs) || !Number.isFinite(session.endMs) ||
+    session.startMs < 0 || session.endMs - session.startMs < 1) issues.push("marksOrder");
   if (!session.moves.length) issues.push("noMoves");
   if (session.moves.length > MAX_SESSION_MOVES) issues.push("tooManyMoves");
   else if (!problem && session.moves.length && (toCenterFixedMoves(session.inspection, session.moves.map(item => item.move))?.length ?? 0) > MAX_SESSION_MOVES)
@@ -177,7 +178,7 @@ export function sessionIssues(session: ManualSession): SessionIssue[] {
   if (
     session.startMs !== null &&
     session.endMs !== null &&
-    session.moves.some(item => item.endMs < session.startMs! || item.endMs > session.endMs!)
+    session.moves.some(item => item.startMs < session.startMs! || item.endMs > session.endMs!)
   )
     issues.push("movesOutsideMarks");
   return issues;

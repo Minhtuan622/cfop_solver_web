@@ -63,7 +63,12 @@ export const isCoachCaseTag = (tag: unknown): boolean => typeof tag === "string"
 const mean = (values: readonly number[]) =>
   values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
 
-function isEligibleFullSolve(entry: SolveHistoryEntry, practiceIds: ReadonlySet<string>, knownIds: ReadonlySet<string>) {
+function isEligibleFullSolve(
+  entry: SolveHistoryEntry,
+  practiceIds: ReadonlySet<string>,
+  knownIds: ReadonlySet<string>,
+  otherEventSessionIds: ReadonlySet<string>,
+) {
   // Missing eventId is a legacy 3×3 record (the same convention as personalBests).
   // Explicit invalid IDs are not normalized into 3×3.
   if (entry.eventId !== undefined && entry.eventId !== "333") return false;
@@ -71,6 +76,10 @@ function isEligibleFullSolve(entry: SolveHistoryEntry, practiceIds: ReadonlySet<
   // confidence/provenance yet, so it is not evidence for this coaching MVP.
   if (entry.inputKind !== "scramble" || entry.source === "video" || entry.fmc || entry.multiBlind) return false;
   if (entry.sessionId !== undefined && typeof entry.sessionId !== "string") return false;
+  // Backup restore/sync can retain an entry and session metadata from
+  // different events. A known conflicting session cannot prove ordinary
+  // 3×3 activity; the missing-metadata legacy fallback remains unchanged.
+  if (entry.sessionId && otherEventSessionIds.has(entry.sessionId)) return false;
   if (entry.sessionId?.startsWith("practice:") || (entry.sessionId && practiceIds.has(entry.sessionId))) return false;
   if ((!entry.sessionId || !knownIds.has(entry.sessionId)) && Array.isArray(entry.tags) && entry.tags.some(isCoachCaseTag)) return false;
   // A recorded DNF may have no elapsed time (including Timer's explicit
@@ -127,12 +136,13 @@ export function* coachFullSolveAttempts(
   // A deleted practice session still identifies past practice solves.
   const practiceIds = new Set(sessions.filter(session => session.kind === "practice").map(session => session.id));
   const knownIds = new Set(sessions.map(session => session.id));
+  const otherEventSessionIds = new Set(sessions.filter(session => session.eventId !== "333").map(session => session.id));
   const deletedIds = new Set(entries.filter(entry => entry.deletedAt !== undefined).map(entry => entry.id));
   const seen = new Set<string>();
   for (const entry of entries) {
     if (typeof entry.id !== "string" || !entry.id || deletedIds.has(entry.id) || seen.has(entry.id)) continue;
     if (!Number.isFinite(now) || !Number.isFinite(entry.createdAt) || entry.createdAt < since || entry.createdAt > now) continue;
-    if (!isEligibleFullSolve(entry, practiceIds, knownIds)) continue;
+    if (!isEligibleFullSolve(entry, practiceIds, knownIds, otherEventSessionIds)) continue;
     seen.add(entry.id);
     yield entry;
   }
