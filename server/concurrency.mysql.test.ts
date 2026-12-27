@@ -172,10 +172,10 @@ describe.skipIf(!url)("ghi đồng thời trên MySQL", () => {
     await handle.update(cfopCompetitionRooms).set({ status: "active" }).where(eq(cfopCompetitionRooms.id, id));
     await expect(db.joinCompetitionRoom(id, accounts[3]!, "player", 1)).resolves.toBe("started");
   });
-  async function rankedFixture(label: string) {
+  async function rankedFixture(label: string, startAt = Date.now()) {
     const handle=await db.requireDb(), players:number[]=[];
     for(let i=0;i<3;i++){const [r]=await handle.insert(cfopAccounts).values({email:`rank-${run}-${label}-${i}@example.test`,displayName:"Fixture",passwordHash:"x"});players.push(Number(r.insertId));}
-    let now=Date.now(),revision=0;
+    let now=startAt,revision=0;
     const season={id:`rank-${run}-${label}`,startsAt:now-1000,endsAt:now+3600000};
     const authority={season,ratings:async(_tx:unknown,ids:readonly number[])=>ids.map(accountId=>({accountId,seasonId:season.id,rating:1500,revision}))};
     const clock=()=>now, first=createRankedStorage(handle,authority,clock),second=createRankedStorage(handle,authority,clock);
@@ -378,6 +378,73 @@ describe.skipIf(!url)("ghi đồng thời trên MySQL", () => {
       const [ticket]=await f.handle.select().from(cfopRankedTickets).where(eq(cfopRankedTickets.intentId,intentId));
       expect(ticket.roomId).toBe(result.ticket.roomId);
     } finally {release.resolve();await Promise.allSettled([promotion,blocking]);}
+  });
+
+  it("ranked intent expiry: exact deadline, concurrent retry, no ticket or blind requeue",async()=>{
+    const f=await rankedFixture("intent-expire");
+    const {id,intentId}=await consent(f);
+    await expect(f.first.expireAcceptedIntent(id,"00000000-0000-4000-8000-000000000000")).resolves.toEqual({type:"unavailable"});
+    f.advance(14999);
+    await expect(f.first.expireAcceptedIntent(id,intentId)).resolves.toEqual({type:"wait"});
+    expect(await f.stored(id)).toMatchObject({state:"ticketed",ticketIntentId:intentId});
+    f.advance(1);
+    const outcomes=await Promise.all([f.first.expireAcceptedIntent(id,intentId),f.second.expireAcceptedIntent(id,intentId),f.first.promote(f.ctx(0),intentId)]);
+    expect(outcomes).toEqual([{type:"expired"},{type:"expired"},{type:"unavailable"}]);
+    expect(await f.stored(id)).toMatchObject({state:"expired",ticketIntentId:intentId});
+    expect(await f.handle.select().from(cfopRankedTickets).where(eq(cfopRankedTickets.intentId,intentId))).toEqual([]);
+    expect(await f.handle.select().from(cfopCompetitionRooms).where(eq(cfopCompetitionRooms.hostAccountId,f.players[0]))).toEqual([]);
+    const rows=await f.rows();
+    expect(rows.filter(r=>r.state==="cancelled"&&r.reservationId===null&&r.generation===1)).toHaveLength(2);
+    await expect(f.first.respond(f.ctx(0),id,"accept")).resolves.toEqual({type:"closed"});
+    await expect(f.first.enqueue(f.ctx(0),1)).resolves.toMatchObject({type:"queued",row:{generation:2}});
+  });
+  it("ranked intent expiry: stale replacement generation survives exact release",async()=>{
+    const f=await rankedFixture("intent-stale");
+    const {id,intentId}=await consent(f);
+    await f.handle.update(cfopRankedQueue).set({generation:2,requestId:"replacement-"+run,state:"queued",reservationId:null}).where(eq(cfopRankedQueue.accountId,f.players[1]));
+    f.advance(15000);
+    await expect(f.first.expireAcceptedIntent(id,intentId)).resolves.toEqual({type:"expired"});
+    const rows=await f.rows();
+    expect(rows.find(x=>x.accountId===f.players[0])).toMatchObject({generation:1,state:"cancelled",reservationId:null});
+    expect(rows.find(x=>x.accountId===f.players[1])).toMatchObject({generation:2,requestId:"replacement-"+run,state:"queued",reservationId:null});
+  });
+  it("ranked intent expiry: promotion before deadline permanently protects ticket and room",async()=>{
+    const f=await rankedFixture("intent-promoted");
+    const {id,intentId}=await consent(f);
+    f.advance(14999);
+    const [promotion,expiry]=await Promise.all([f.first.promote(f.ctx(0),intentId),f.second.expireAcceptedIntent(id,intentId)]);
+    if(promotion.type!=="promoted")throw Error("Expected pre-deadline promotion");
+    expect(["wait","promoted"]).toContain(expiry.type);
+    f.advance(1);
+    await expect(f.first.expireAcceptedIntent(id,intentId)).resolves.toEqual({type:"promoted"});
+    expect(await f.stored(id)).toMatchObject({state:"ticketed",ticketIntentId:intentId});
+    const [ticket]=await f.handle.select().from(cfopRankedTickets).where(eq(cfopRankedTickets.intentId,intentId));
+    expect(ticket).toMatchObject({id:promotion.ticket.id,roomId:promotion.ticket.roomId});
+    const [room]=await f.handle.select().from(cfopCompetitionRooms).where(eq(cfopCompetitionRooms.id,promotion.ticket.roomId));
+    expect(room.status).toBe("waiting");
+    expect(await db.findCompetitionRoomByCode(promotion.roomCode)).toBeNull();
+    expect((await f.rows()).filter(x=>x.state==="reserved")).toHaveLength(2);
+  });
+  it("ranked intent sweep: older promoted tickets excluded before bounded batch limit",async()=>{
+    // Historical fixture clock isolates this batch from prior test seasons.
+    const historical=Date.now()-3600000;
+    const old=await rankedFixture("sweep-old",historical);
+    const protectedIntent=await consent(old);
+    const p=await old.first.promote(old.ctx(0),protectedIntent.intentId);
+    if(p.type!=="promoted")throw Error("Expected protected old ticket");
+    const a=await rankedFixture("sweep-a",historical+1000),b=await rankedFixture("sweep-b",historical+2000);
+    const ai=await consent(a),bi=await consent(b);
+    await expect(b.first.sweepExpiredAcceptedIntents(0)).rejects.toThrow("Invalid ranked intent expiry batch");
+    await expect(b.first.sweepExpiredAcceptedIntents(51)).rejects.toThrow("Invalid ranked intent expiry batch");
+    b.advance(15000);
+    await expect(b.first.sweepExpiredAcceptedIntents(1)).resolves.toEqual({examined:1,expired:1,unavailable:0});
+    expect(await a.stored(ai.id)).toMatchObject({state:"expired"});
+    expect(await b.stored(bi.id)).toMatchObject({state:"ticketed"});
+    await expect(b.second.sweepExpiredAcceptedIntents(1)).resolves.toEqual({examined:1,expired:1,unavailable:0});
+    await expect(b.first.sweepExpiredAcceptedIntents(1)).resolves.toEqual({examined:0,expired:0,unavailable:0});
+    expect(await b.stored(bi.id)).toMatchObject({state:"expired"});
+    expect(await old.stored(protectedIntent.id)).toMatchObject({state:"ticketed"});
+    expect(await old.handle.select().from(cfopRankedTickets).where(eq(cfopRankedTickets.intentId,protectedIntent.intentId))).toHaveLength(1);
   });
 
 });

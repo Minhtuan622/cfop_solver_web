@@ -6,7 +6,7 @@ Consolidated storage, provider recovery and privacy guard on exact #609 head 3c0
 
 Existing 0068 award migration, snapshot and journal prefix are unchanged. 0069 adds InnoDB singleton guard (seed 1), queue (one row/account, unique request), offers (unique proposal, unique consent intent); 0070 adds ticket (unique offer/intent/room), nullable account/offer references and permanent room fence. SQL only creates ranked tables/indexes/FKs and constant guard seed, no destructive or old-table DML. Static old-table equality, lineage and SQL whitelist verified. Actual Drizzle Kit 0.31.11 independently generated 0069/0070 with exact table metadata and SQL statement equivalence (except explicit InnoDB and constant guard seed); no further delta on this base. No production migration attempted. Regenerate on latest schema if another migration lands.
 
-GitHub CI provisions mysql:8.4 with loopback cfop_test, TEST_DATABASE_URL. Existing suite now refuses any other URL; fails in GitHub Actions if missing; fresh disposable DB required, no production tunnels. First migrate 0000–0068 in temporary manifest, seed fixture accounts/group competition/result and casual room/member, then migrate full chain and assert legacy rows unchanged. Run existing nine concurrency regressions plus eleven ranked scenarios: concurrent joins/reservations, two consent/promote workers and outsider denial/fence, cancel and expiry races/stale generation, slow rating read and changed block, late issuance rollback, deletion/privacy; failed authority cancel/accept, early/due expiry and stale generation, ticketed replay, block-first and promotion-first lock barriers/unblock. Verify all execute on actual MySQL (not skipped), exact migration chains, schema generation, typecheck/build/e2e and real lock/FK behavior. Combined review on this exact base passed isolated verified MySQL 8.4 populated upgrade and 20/20 cases, zero skipped; repeated migration left journal/queue/ticket counts unchanged. Targeted strict TypeScript 7.0.2 source and integration tests passed. Require actual full CI, zero SQL cases skipped. This is evidence of the covered invariants, not public ranked or production readiness.
+GitHub CI provisions mysql:8.4 with loopback cfop_test, TEST_DATABASE_URL. Existing suite now refuses any other URL; fails in GitHub Actions if missing; fresh disposable DB required, no production tunnels. First migrate 0000–0068 in temporary manifest, seed fixture accounts/group competition/result and casual room/member, then migrate full chain and assert legacy rows unchanged. Run existing nine concurrency regressions plus fifteen ranked scenarios: concurrent joins/reservations, two consent/promote workers and outsider denial/fence, cancel and expiry races/stale generation, slow rating read and changed block, late issuance rollback, deletion/privacy; failed authority cancel/accept, early/due expiry and stale generation, ticketed replay, block-first and promotion-first lock barriers/unblock; unpromoted exact expiry/replay, stale generation, promoted fence protection, bounded batch starvation. Verify all execute on actual MySQL (not skipped), exact migration chains, schema generation, typecheck/build/e2e and real lock/FK behavior. Combined review on this exact base passed isolated verified MySQL 8.4 populated upgrade and 20/20 cases, zero skipped; repeated migration left journal/queue/ticket counts unchanged. Targeted strict TypeScript 7.0.2 source and integration tests passed. Require actual full CI, zero SQL cases skipped. This is evidence of the covered invariants, not public ranked or production readiness.
 
 **A dedicated CI-only non-mergeable Draft may be considered only after owner review and Railway preview isolation confirmed. Do not merge or deploy this candidate.** railway.json calls scripts/start.mjs, which always migrates; no branch guard. Draft status does not prevent preview deployment to shared DB. Review backup/restore, actual allocated volume (especially Free), partial DDL recovery, non-destructive rollback and isolated capacity. Ordinary casual queries now reference ticket fence, so do not run these binaries against old schema; never rollback to pre-fence code once an actual promoted room exists. No promoted production data from this work.
 
@@ -43,3 +43,25 @@ Unblock serializes and preserves behavior. Existing casual writers remain
 unchanged: do not invert room-first join into room→guard; design atomic
 create/rematch/membership and explicit held-ranked rejection/cancellation
 UX before adding guard-first there. No public ranked endpoint or migration.
+
+
+### Bounded unpromoted consent expiry (review-only; no scheduler)
+
+D3 consent intent is not a D4 ranked ticket. Once both players consent, a
+worker may attempt promotion before the half-open offer deadline. If no
+durable ticket exists when deadline passes, the internal targeted expiry or
+bounded sweep (1–50) acquires the singleton guard first, then exact offer
+rows and seat generations. Query excludes any matching ticket by intent or
+offer ID before limit; helper checks again under guard, so old promoted
+holds cannot starve due unpromoted intents. Preserve unique consent intent
+ID for idempotent terminal expiry; set only offer state expired and cancel
+only still-reserved matching request/generation/offer rows. Do not requeue
+without fully validated fresh request; explicit rejoin creates new generation.
+No score, DNF, room, ticket, Elo or reviewer mutation. Multiple expiry workers
+and promotion share guard. Durable promoted ticket is protected regardless
+of deadline; no deletion/finish/unfence. Corruption fails closed and sweep
+reports unavailable; no speculative recovery. Tests cover stale seats,
+exact deadline and promotion races, protected ticket, bounded oldest-first
+progress. There is no background scheduler/public route. Promoted room
+abort/void and surviving room/account cleanup remain separate durable
+lifecycle work before launch. No migration in this slice.

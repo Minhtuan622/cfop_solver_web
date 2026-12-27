@@ -1,5 +1,5 @@
 import {randomUUID} from "node:crypto";
-import {and,asc,eq,gt,gte,inArray,isNull,ne,or} from "drizzle-orm";
+import {and,asc,eq,gt,gte,inArray,isNull,isNotNull,lte,ne,notExists,or} from "drizzle-orm";
 import {cfopAccounts,cfopCompetitionMembers,cfopCompetitionRooms,cfopRankedOffers,cfopRankedQueue,cfopRankedTickets,cfopSocialBlocks} from "../../drizzle/schema";
 import {requireDb} from "./core";
 import {lockRankedGuard} from "./rankedGuard";
@@ -11,6 +11,8 @@ type Tx=Parameters<Parameters<Db["transaction"]>[0]>[0];
 type Context={cfopAccount:{id:number}|null};
 type QueueOutcome={type:"queued"|"reserved"|"cancelled";row:RankedQueueRow}|{type:"stale"|"unavailable"|"full"};
 type OfferOutcome={type:"accepted"|"released"|"closed"|"wait"|"unavailable"}|{type:"ticket-intent";intentId:string};
+type IntentExpiryOutcome={type:"expired"|"closed"|"wait"|"promoted"|"unavailable"};
+const MAX_INTENT_SWEEP=50;
 /** Review only. No production constructor, router, worker, or ledger. Authority
  * reads must be server-owned, transaction-bound, and never browser data. */
 export function createRankedStorage(db:Db,authority:{season:MatchmakingSeason;ratings:(tx:Tx,ids:readonly number[],season:MatchmakingSeason)=>Promise<readonly ServerRating[]>},clock=Date.now,ids:{roomCode:()=>string;ticketId:()=>string}={roomCode:()=>createCompetitionCode(10),ticketId:randomUUID}){
@@ -135,5 +137,72 @@ export function createRankedStorage(db:Db,authority:{season:MatchmakingSeason;ra
    await tx.insert(cfopRankedTickets).values(ticket);const promoted=await present(ticket);if(promoted.type!=="promoted")throw Error("Ranked readback failed");return promoted;
   });
  }
- return {enqueue,cancelQueue,reserve,respond,expire:(id:string)=>transition(id,{type:"expire"}),promote};
+ /** Only the never-promoted consent handoff can expire here. The ticket
+  * fence is immutable; promoted games need a separate durable void protocol.
+  * This helper is called only while holding the rank guard and offer lock.
+  */
+ async function expireAcceptedLocked(tx:Tx,o:typeof cfopRankedOffers.$inferSelect,at:number):Promise<IntentExpiryOutcome>{
+  const intent=o.ticketIntentId;
+  if(!intent||!/^[-0-9a-f]{36}$/.test(intent))return {type:"unavailable"};
+  // Check BOTH unique references: even inconsistent legacy data must never
+  // turn a durable room into an unpromoted intent eligible for cleanup.
+  const [ticket]=await tx.select({id:cfopRankedTickets.id}).from(cfopRankedTickets)
+    .where(or(eq(cfopRankedTickets.intentId,intent),eq(cfopRankedTickets.offerId,o.id))).limit(1).for("update");
+  if(ticket)return {type:"promoted"};
+  if(o.state==="expired")return {type:"expired"};
+  if(o.state!=="ticketed")return {type:"closed"};
+  const decisionAt=now(at);
+  if(decisionAt<o.acceptBy)return {type:"wait"};
+  let r:ReservationRecord;
+  try{r=record(o);}catch{return {type:"unavailable"};}
+  if(r.acceptances.length!==2)return {type:"unavailable"};
+  const rows=await seats(tx,o);
+  // Reuse D2's structural/chronology checks; expiry does not require a
+  // live rating provider. No blind requeue on the incomplete snapshot.
+  const decision=decideRankedReservation({...r,state:"pending",ticketId:null},empty(now(decisionAt)),{type:"expire"});
+  if(decision.type!=="release"||decision.reason!=="expired")return {type:"unavailable"};
+  // Keep the unique intent ID for stable terminal replay. No room, ticket,
+  // rounds, result, DNF, rating or adjudication row is created or removed.
+  const [changed]=await tx.update(cfopRankedOffers).set({state:"expired"}).where(and(eq(cfopRankedOffers.id,o.id),eq(cfopRankedOffers.state,"ticketed"),eq(cfopRankedOffers.ticketIntentId,intent)));
+  if(changed.affectedRows!==1)throw Error("Ranked intent expiry conflict");
+  for(const seat of decision.seats){
+   const current=rows.find(row=>row.accountId===seat.accountId);
+   if(!current||current.generation!==seat.generation||current.requestId!==seat.requestId||current.state!=="reserved"||current.reservationId!==o.id)continue;
+   const [released]=await tx.update(cfopRankedQueue).set({state:"cancelled",reservationId:null}).where(and(
+    eq(cfopRankedQueue.accountId,seat.accountId),eq(cfopRankedQueue.generation,seat.generation),eq(cfopRankedQueue.requestId,seat.requestId),
+    eq(cfopRankedQueue.state,"reserved"),eq(cfopRankedQueue.reservationId,o.id)));
+   if(released.affectedRows!==1)throw Error("Ranked intent seat expiry conflict");
+  }
+  return {type:"expired"};
+ }
+ /** Internal, targeted idempotent expiry. No participant/public route. */
+ async function expireAcceptedIntent(offerId:string,intentId:string):Promise<IntentExpiryOutcome>{
+  if(!/^[0-9a-f]{64}$/.test(offerId)||!/^[-0-9a-f]{36}$/.test(intentId))return {type:"unavailable"};
+  return locked(async(tx,at)=>{
+   const o=await offer(tx,offerId);
+   if(!o||o.ticketIntentId!==intentId)return {type:"unavailable"};
+   return expireAcceptedLocked(tx,o,at);
+  });
+ }
+ /** Bounded internal tick. SQL excludes promoted tickets BEFORE LIMIT so
+  * old durable tickets cannot starve the unpromoted deadline queue.
+  * No scheduler here; rank guard serializes sweep and promotion. */
+ async function sweepExpiredAcceptedIntents(limit=MAX_INTENT_SWEEP){
+  if(!Number.isSafeInteger(limit)||limit<1||limit>MAX_INTENT_SWEEP)throw RangeError("Invalid ranked intent expiry batch");
+  return locked(async(tx,at)=>{
+   const promoted=tx.select({id:cfopRankedTickets.id}).from(cfopRankedTickets).where(or(
+    eq(cfopRankedTickets.intentId,cfopRankedOffers.ticketIntentId),eq(cfopRankedTickets.offerId,cfopRankedOffers.id)));
+   const due=await tx.select().from(cfopRankedOffers).where(and(
+    eq(cfopRankedOffers.state,"ticketed"),isNotNull(cfopRankedOffers.ticketIntentId),lte(cfopRankedOffers.acceptBy,at),notExists(promoted),
+   )).orderBy(asc(cfopRankedOffers.acceptBy),asc(cfopRankedOffers.id)).limit(limit).for("update");
+   let expired=0,unavailable=0;
+   for(const o of due){
+    const result=await expireAcceptedLocked(tx,o,now(at));
+    if(result.type==="expired")expired++;
+    else unavailable++;
+   }
+   return {examined:due.length,expired,unavailable};
+  });
+ }
+ return {enqueue,cancelQueue,reserve,respond,expire:(id:string)=>transition(id,{type:"expire"}),promote,expireAcceptedIntent,sweepExpiredAcceptedIntents};
 }
