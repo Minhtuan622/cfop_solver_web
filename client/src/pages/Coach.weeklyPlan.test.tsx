@@ -39,7 +39,7 @@ describe("weekly plan through Coach",()=>{
     expect(section().getByText(/Tiếp tục vòng F2L: còn 10 lượt/)).toBeTruthy();
     now+=30000;
     const draw=drawPractice("f2l",F2L_4WAY_CASES,{exactId:"F2L-01",random:()=>0});
-    const practice=Array.from({length:10},(_,i)=>({...solve("practice"+i,NOW+1000+i*1000),input:draw.scramble,sessionId:"practice:f2l",tags:[draw.caseId]}));
+    const practice=Array.from({length:10},(_,i)=>({...solve("practice"+i,NOW+11000+i*1000),input:draw.scramble,sessionId:"practice:f2l",tags:[draw.caseId]}));
     act(()=>history([...before,...practice.slice(0,3)]));
     expect(section().getByText(/Tiếp tục vòng F2L: còn 7 lượt/)).toBeTruthy();
     expect(section().getByText(/Mục tiêu Sub-15: còn 5 lượt/)).toBeTruthy();

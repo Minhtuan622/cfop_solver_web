@@ -1,5 +1,6 @@
 import { effectiveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { toCentis } from "@shared/wcaAverage";
+import { observedPeriodComparison, type ObservedPeriodAttempt } from "@/lib/observedPeriodStats";
 import { dayKey } from "./dailyDigest";
 
 type TimedEntry = Pick<SolveHistoryEntry, "createdAt" | "elapsedMs" | "penalty">;
@@ -142,26 +143,8 @@ export type PeriodComparison = {
   meanDeltaMs: number | null;
 };
 
-function periodStats(
-  entries: ReadonlyArray<TimedEntry>,
-  from: number,
-  to: number
-): PeriodStats {
-  const inRange = entries.filter(
-    entry => entry.createdAt >= from && entry.createdAt < to
-  );
-  const times = validTimes(inRange);
-  return {
-    count: inRange.length,
-    meanMs: times.length
-      ? times.reduce((sum, ms) => sum + ms, 0) / times.length
-      : null,
-    bestMs: times.length ? Math.min(...times) : null,
-  };
-}
-
 function compare(
-  entries: ReadonlyArray<TimedEntry>,
+  entries: ReadonlyArray<ObservedPeriodAttempt>,
   currentFrom: Date,
   previousFrom: Date,
   now: number
@@ -171,11 +154,11 @@ function compare(
   // Match the History comparison: two periods of the same elapsed duration,
   // including the current timestamp, capped at the previous period's end.
   // This also handles shortened calendar months and DST offset changes.
-  const current = periodStats(entries, currentStart, now + 1);
-  const previous = periodStats(
+  const { current, previous } = observedPeriodComparison(
     entries,
-    previousStart,
-    Math.min(currentStart, previousStart + (now - currentStart) + 1)
+    { from: currentStart, to: now + 1 },
+    { from: previousStart, to: Math.min(currentStart, previousStart + (now - currentStart) + 1) },
+    now
   );
   return {
     current,
@@ -188,7 +171,7 @@ function compare(
 }
 
 export function weekComparison(
-  entries: ReadonlyArray<TimedEntry>,
+  entries: ReadonlyArray<ObservedPeriodAttempt>,
   now = Date.now()
 ) {
   const date = new Date(now);
@@ -201,7 +184,7 @@ export function weekComparison(
 }
 
 export function monthComparison(
-  entries: ReadonlyArray<TimedEntry>,
+  entries: ReadonlyArray<ObservedPeriodAttempt>,
   now = Date.now()
 ) {
   const date = new Date(now);
