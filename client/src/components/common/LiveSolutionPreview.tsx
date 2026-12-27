@@ -13,11 +13,14 @@ export function LiveSolutionPreview({
   scramble,
   solution,
   language,
+  wcaFrame = false,
 }: {
   eventId: TimerEventId;
   scramble: string;
   solution: string;
   language: "vi" | "en";
+  /** Lời giải viết theo thế cầm WCA (smart cube): không xoay màu cross xuống đáy. */
+  wcaFrame?: boolean;
 }) {
   const moves = useMemo(() => tokenizeSolution(eventId, solution), [eventId, solution]);
   const previous = useRef<string[]>(moves);
@@ -40,6 +43,7 @@ export function LiveSolutionPreview({
         eventId={eventId}
         scramble={scramble}
         language={language}
+        wcaFrame={wcaFrame}
         setupAlg={frame.setup}
         animationAlg={frame.animate}
         animationRunId={frame.run}

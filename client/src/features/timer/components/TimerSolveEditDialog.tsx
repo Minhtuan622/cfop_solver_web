@@ -19,6 +19,7 @@ import { cubePuzzleOf } from "@/lib/cubes";
 import { hasSolutionPreview, supportsSolutionInput } from "@/lib/solutionNotation";
 import { normalizeTimerEventId } from "@/lib/timerEvents";
 import { isFmcEntry, type SolvePenalty } from "@/lib/solveHistory";
+import { recordedInWcaFrame, solutionStartState } from "@/lib/entrySolution";
 import type { TimerSolveEditor } from "../lib/useTimerSolveEditor";
 
 export function TimerSolveEditDialog({
@@ -100,11 +101,12 @@ export function TimerSolveEditDialog({
                       scramble={editing.input}
                       solution={editor.editSolution}
                       language={language}
+                      wcaFrame={recordedInWcaFrame(editing)}
                     />
                   </div>
                   {showHints ? (
                     <LiveCaseHints
-                      scramble={editing.input}
+                      startState={solutionStartState(editing)}
                       solution={editor.editSolution}
                       onAppend={moves => editor.changeSolution(`${editor.editSolution} ${moves}`.trim())}
                     />

@@ -232,9 +232,18 @@ export function MoveComposer({
               />
             </div>
             <div className="flex w-full items-stretch mt-4">
-              <Input value={pasteValue} onChange={event => setPasteValue(event.target.value)} placeholder={pasteLabel} />
+              <Input
+                value={pasteValue}
+                onChange={event => setPasteValue(event.target.value)}
+                onKeyDown={event => {
+                  if (event.key !== "Enter") return;
+                  event.preventDefault();
+                  appendPaste();
+                }}
+                placeholder={pasteLabel}
+              />
               <Button variant="primary" size="md" type="button" onClick={appendPaste} disabled={!tokenizeSolution(eventId, pasteValue).length}>
-                Add
+                {t("notation.add")}
               </Button>
             </div>
           </>
