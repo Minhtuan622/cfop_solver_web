@@ -118,7 +118,7 @@ const FACE_FRAMES: readonly { origin: [number, number, number]; a: [number, numb
 ];
 
 /** Độ khớp của tư thế: các đường kẻ lưới phải tối, tâm sticker phải sáng; điểm rơi vào vùng da bị bỏ qua vì tay che. */
-function poseScore(evidence: Evidence, pose: CubePose): number {
+function poseScore(evidence: Evidence, pose: CubePose, requireContrast = false): number {
   let lines = 0;
   let lineWeight = 0;
   let centres = 0;
@@ -151,7 +151,10 @@ function poseScore(evidence: Evidence, pose: CubePose): number {
     centres += visible * evidence.dark.at(point.x, point.y);
     centreWeight += visible;
   }
-  if (lineWeight < 20) return -Infinity;
+  // A featureless dark surface gets 0.2 from the existing centre penalty,
+  // even though it has no sticker grid. Require visible contrast only
+  // for the final candidate; keep the optimizer's score unchanged.
+  if (lineWeight < 20 || (requireContrast && (!centreWeight || lines / lineWeight <= centres / centreWeight))) return -Infinity;
   return lines / lineWeight - 0.8 * (centreWeight ? centres / centreWeight : 0);
 }
 
@@ -243,5 +246,7 @@ function runFit(
     if (!best || score > best.score) best = { params, score };
   }
   if (!best || !Number.isFinite(best.score) || best.score < 0.15) return null;
-  return { pose: toPose(best.params, focal), score: best.score };
+  const pose = toPose(best.params, focal);
+  if (!Number.isFinite(poseScore(evidence[evidence.length - 1], pose, true))) return null;
+  return { pose, score: best.score };
 }

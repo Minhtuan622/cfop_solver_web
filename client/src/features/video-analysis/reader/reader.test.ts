@@ -139,8 +139,37 @@ describe("cube reader on a rendered cube", () => {
     expect(samples.every(sample => !sample.occluded)).toBe(true);
   });
 
+  it("rejects a uniformly dark region after tracking a cube", () => {
+    const dark = { width: 340, height: 180, data: new Uint8ClampedArray(340 * 180 * 4) };
+    for (let i = 0; i < dark.data.length; i += 4) dark.data.set([200, 200, 200, 255], i);
+    for (let y = 40; y < 140; y += 1)
+      for (let x = 110; x < 230; x += 1)
+        dark.data.set([20, 20, 20, 255], (y * dark.width + x) * 4);
+    expect(fitCubePose(dark)).toBeNull();
+    expect(fitCubePose(dark, { previous: POSE, quick: true })).toBeNull();
+  });
+
+  it.each([[-0.8, 0.52, 1], [-0.65, 0.45, 0.85], [-0.95, 0.65, 0.95]])(
+    "preserves valid sticker reads at yaw %s pitch %s shade %s",
+    (yaw, pitch, shade) => {
+      const pose = { ...POSE, yaw, pitch };
+      const rendered = renderCube(pose, SOLVED_FAST_STATE, 340, 180);
+      for (let i = 0; i < rendered.data.length; i += 4)
+        for (let c = 0; c < 3; c += 1) rendered.data[i + c] *= shade;
+      const palette = new ColorPalette(Object.entries(COLORS).map(([letter, rgb]) => ({ letter, rgb })));
+      for (const previous of [null, pose]) {
+        const fit = fitCubePose(rendered, { previous, quick: true });
+        expect(fit).not.toBeNull();
+        const samples = sampleVisibleStickers(rendered, fit!.pose);
+        expect(samples).toHaveLength(27);
+        expect(samples.every(sample => !sample.occluded && palette.classify(sample.rgb).letter === SOLVED_FAST_STATE[sample.facelet])).toBe(true);
+      }
+    }
+  );
+
   it("finds no cube in an empty frame", () => {
     const empty: FrameImage = { width: 120, height: 80, data: new Uint8ClampedArray(120 * 80 * 4).fill(200) };
     expect(fitCubePose(empty)).toBeNull();
+    expect(fitCubePose(empty, { previous: POSE, quick: true })).toBeNull();
   });
 });

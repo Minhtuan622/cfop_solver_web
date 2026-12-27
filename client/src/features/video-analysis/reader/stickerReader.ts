@@ -6,31 +6,39 @@ export type Rgb = [number, number, number];
 /** `occluded`: điểm lấy mẫu rơi vào vùng màu da (tay che), màu đọc được không đáng tin. */
 export type StickerSample = { facelet: number; rgb: Rgb; point: Point; occluded: boolean };
 
-function medianRgb(frame: FrameImage, cx: number, cy: number, radius: number): Rgb | null {
+/** Sample a central patch in the sticker's own plane. The same world-space
+ * fraction projects to a thin trapezoid on a foreshortened face, rather than
+ * a square that can cross the seam into neighbouring stickers. */
+function medianStickerRgb(frame: FrameImage, pose: CubePose, facelet: number): Rgb | null {
+  const [x, y, z] = faceletCenter(facelet);
+  const face = Math.floor(facelet / 9);
   const channels: number[][] = [[], [], []];
-  const x0 = Math.max(0, Math.round(cx - radius));
-  const x1 = Math.min(frame.width - 1, Math.round(cx + radius));
-  const y0 = Math.max(0, Math.round(cy - radius));
-  const y1 = Math.min(frame.height - 1, Math.round(cy + radius));
-  for (let y = y0; y <= y1; y += 1)
-    for (let x = x0; x <= x1; x += 1) {
-      const offset = (y * frame.width + x) * 4;
-      for (let c = 0; c < 3; c += 1) channels[c].push(frame.data[offset + c]);
+  const pixels = new Set<number>();
+  for (const u of [-0.22, -0.11, 0, 0.11, 0.22])
+    for (const v of [-0.22, -0.11, 0, 0.11, 0.22]) {
+      const sample = face === 0
+        ? projectPoint(pose, x + u, y, z + v)
+        : face === 1
+          ? projectPoint(pose, x, y + v, z + u)
+          : projectPoint(pose, x + u, y + v, z);
+      const px = Math.round(sample.x);
+      const py = Math.round(sample.y);
+      if (px < 0 || px >= frame.width || py < 0 || py >= frame.height) continue;
+      const pixel = py * frame.width + px;
+      if (pixels.has(pixel)) continue;
+      pixels.add(pixel);
+      for (let c = 0; c < 3; c++) channels[c].push(frame.data[pixel * 4 + c]);
     }
   if (!channels[0].length) return null;
   return channels.map(values => values.sort((a, b) => a - b)[values.length >> 1]) as Rgb;
 }
 
-/** Màu 27 sticker của ba mặt nhìn thấy: chiếu tâm từng facelet theo tư thế rồi lấy trung vị một ô nhỏ quanh đó. */
+/** Màu 27 sticker của ba mặt nhìn thấy: lấy trung vị vùng giữa từng facelet theo phép chiếu của mặt đó. */
 export function sampleVisibleStickers(frame: FrameImage, pose: CubePose): StickerSample[] {
-  const unit = projectPoint(pose, 0, 0, 1.5);
-  const next = projectPoint(pose, 1, 0, 1.5);
-  const cell = Math.max(2, Math.hypot(next.x - unit.x, next.y - unit.y));
-  const radius = Math.max(1, Math.round(cell * 0.22));
   return Array.from({ length: 27 }, (_, facelet) => {
     const [x, y, z] = faceletCenter(facelet);
     const point = projectPoint(pose, x, y, z);
-    const rgb = medianRgb(frame, point.x, point.y, radius);
+    const rgb = medianStickerRgb(frame, pose, facelet);
     // Ngoài khung hình thì không có gì để đọc: coi như bị che chứ không báo màu đen đáng tin.
     return { facelet, rgb: rgb ?? [0, 0, 0], point, occluded: rgb === null || isSkin(rgb) };
   });
