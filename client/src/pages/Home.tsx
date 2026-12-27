@@ -3,6 +3,8 @@ import { copyText } from "@/lib/copyText";
 import { readStateDraft, writeStateDraft } from "@/features/solver/lib/stateDraft";
 import { stateMessage } from "@/features/solver/lib/stateMessage";
 import { SolutionComparison } from "@/features/solver/components/SolutionComparison";
+import { UserSolutionComparison } from "@/features/solver/components/UserSolutionComparison";
+import { RotationFreeNotation } from "@/features/solver/components/RotationFreeNotation";
 import { alternativeOpening, isReplayableSolution } from "@/features/solver/lib/solutionComparison";
 import { ViewPicker, viewGroup } from "@/components/common/ViewPicker";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -1006,6 +1008,22 @@ export default function Home() {
               if (stop()) setComparison({ ...comparable, error: t("home.solverCancelled") });
             }}
             onFollow={followCandidate}
+          />
+        ) : null}
+        {method.engine === "cfop" && comparable && result ? (
+          <UserSolutionComparison
+            key={`${comparable.initialState}:${comparable.crossColor}`}
+            reference={result}
+            initialState={comparable.initialState}
+            crossColor={comparable.crossColor}
+          />
+        ) : null}
+        {method.engine === "cfop" && comparable && result ? (
+          <RotationFreeNotation
+            key={`${comparable.initialState}:${comparable.crossColor}`}
+            reference={result}
+            initialState={comparable.initialState}
+            crossColor={comparable.crossColor}
           />
         ) : null}
       </div>

@@ -97,6 +97,7 @@ export const VideoPlayer = forwardRef<
         onLoadedMetadata={event => {
           const video = event.currentTarget;
           video.playbackRate = speed;
+          report();
           // WebM do MediaRecorder tạo ra không có thời lượng (Infinity): tua tới cuối một lần để trình duyệt tính ra.
           if (!Number.isFinite(video.duration)) {
             video.addEventListener(

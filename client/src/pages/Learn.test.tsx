@@ -6,6 +6,7 @@ import { memoryLocation } from "wouter/memory-location";
 
 vi.mock("@/features/learn/components/LearnPath", () => ({ LearnPath: () => <div>path-page</div> }));
 vi.mock("./Home", () => ({ default: () => <div>solver-page</div> }));
+vi.mock("@/features/learn/components/KeyholeExercisePage", () => ({ KeyholeExercisePage: () => <div>keyhole-page</div> }));
 vi.mock("@/features/last-layer/components/LastLayerStudyLab", () => ({
   LastLayerStudyLab: () => <div>review-page</div>,
 }));
@@ -37,6 +38,13 @@ describe("trang Giải Rubik", () => {
     renderAt(path);
     expect(await screen.findByText("solver-page")).toBeTruthy();
     expect(screen.queryByRole("tablist")).toBeNull();
+  });
+
+  it("/learn/keyhole opens the dedicated exercise, not the solver or path", async () => {
+    renderAt("/learn/keyhole");
+    expect(await screen.findByText("keyhole-page")).toBeTruthy();
+    expect(screen.queryByText("path-page")).toBeNull();
+    expect(screen.queryByText("solver-page")).toBeNull();
   });
 
   it("/learn/review mở phần ôn tập", async () => {

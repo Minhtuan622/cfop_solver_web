@@ -13,9 +13,17 @@ export type VideoGap = {
   durationMs: number;
 };
 
+export type WrittenNotationCounts = { etm: number; stm: number; rotations: number };
+
+/** Raw notation counts, not center-fixed solver/history move counts. */
+export function countWrittenNotation(moves: readonly string[]): WrittenNotationCounts | null {
+  if (!moves.length || !moves.every(move => MOVE_TOKEN_PATTERN.test(move))) return null;
+  const rotations = moves.filter(isRotationMove).length;
+  return { etm: moves.length, stm: moves.length - rotations, rotations };
+}
+
 export type VideoMetrics = {
-  /** Raw notation counts, not center-fixed solver/history move counts. */
-  counts: { etm: number; stm: number; rotations: number } | null;
+  counts: WrittenNotationCounts | null;
   markedDurationMs: number | null;
   /** Only if every timestamp is ordered, finite, and within the marked range. */
   timingValid: boolean;
@@ -32,9 +40,7 @@ export type VideoMetrics = {
  * the moves or timestamps agree with the source footage.
  */
 export function videoMetrics({ moves, startMs, endMs }: Pick<ManualSession, "moves" | "startMs" | "endMs">): VideoMetrics {
-  const tokensValid = moves.length > 0 && moves.every(item => MOVE_TOKEN_PATTERN.test(item.move));
-  const rotations = moves.filter(item => isRotationMove(item.move)).length;
-  const counts = tokensValid ? { etm: moves.length, stm: moves.length - rotations, rotations } : null;
+  const counts = countWrittenNotation(moves.map(item => item.move));
   const markedDurationMs = startMs !== null && endMs !== null && Number.isFinite(startMs) && Number.isFinite(endMs) && startMs >= 0 && endMs - startMs >= 1
     ? endMs - startMs : null;
   let previousEnd = startMs ?? 0;

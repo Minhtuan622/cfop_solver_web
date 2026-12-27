@@ -125,3 +125,22 @@ describe("WasmSolverEngine", () => {
     }
   });
 });
+
+it("disposing a dedicated engine terminates even cooperative-cancel workers without affecting another engine", async () => {
+  vi.stubGlobal("crossOriginIsolated", true);
+  try {
+    const owned = engine();
+    const other = engine();
+    const pending = owned.engine.solve(REQUEST);
+    const unaffected = other.engine.solve(REQUEST);
+    owned.engine.dispose();
+    await expect(pending).rejects.toBeInstanceOf(SolverCancelledError);
+    expect(owned.workers[0].terminated).toBe(true);
+    expect(other.workers[0].terminated).toBe(false);
+    const message = other.workers[0].messages.at(-1);
+    other.workers[0].reply({ id: message.id, ok: true, output: JSON.stringify(RESULT) });
+    await expect(unaffected).resolves.toEqual(RESULT);
+    other.engine.dispose();
+    expect(other.workers[0].terminated).toBe(true);
+  } finally { vi.unstubAllGlobals(); }
+});

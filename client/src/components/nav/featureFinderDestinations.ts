@@ -1,3 +1,4 @@
+import { KEYHOLE_EXERCISE_HREF } from "@/features/learn/lib/keyholeRoute";
 import { BarChart3, BookOpenCheck, PersonCircle, Settings, ShieldCheck, Swords, Trophy } from "@/components/ui/Icon";
 import {
   ABOUT, AWARDS, CATALOG, COACH, COMMUNITY_FEED, COMMUNITY_EXPLORE, COMMUNITY_FRIENDS,
@@ -28,6 +29,7 @@ export const FEATURE_FINDER_GROUPS: readonly FinderGroup[] = [
       alias(SOLVE, "giai rubik khoi solver scramble CFOP solution"),
       alias(REVIEW, "on tap practice review flashcard OLL PLL SRS"),
       alias(CATALOG, "thu vien cong thuc algorithm library F2L OLL PLL"),
+      target(KEYHOLE_EXERCISE_HREF, "learn.keyhole.title", BookOpenCheck, "keyhole f2l bai tap slot trong muon slot advanced"),
       ...([
         ["lastlayer", "study.laneLastLayer", "ZBLL 1LLL tang cuoi last layer"],
         ["bld", "study.laneBld", "blindfold bit mat 3-style"],

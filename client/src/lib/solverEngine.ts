@@ -109,6 +109,11 @@ export class WasmSolverEngine implements SolverEngine {
     this.rejectAll(reason);
   }
 
+  /** Release an owned one-shot engine, including the worker retained by cooperative cancel. */
+  dispose(): void {
+    this.reset(new SolverCancelledError());
+  }
+
   private rejectAll(reason: Error) {
     this.pending.forEach(task => {
       clearTimeout(task.timer);

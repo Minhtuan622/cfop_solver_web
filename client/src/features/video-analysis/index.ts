@@ -57,3 +57,5 @@ export { groupMovesByPhase } from "./lib/phaseGroups";
 export { detectFps, probeDurationMs } from "./lib/detectFps";
 
 export { KnownSolveVideoPreview } from "./components/KnownSolveVideoPreview";
+
+export { VideoReplayPanel } from "./components/VideoReplayPanel";

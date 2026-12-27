@@ -3,6 +3,7 @@
  * Chữ của bài nằm trong `lib/i18n/learn.ts` (khoá `learn.<id bài>.title|summary|step1..N`).
  */
 
+import { KEYHOLE_EXERCISE_HREF } from "./keyholeRoute";
 import {
   BLD_LESSONS,
   CLOCK_LESSONS,
@@ -288,7 +289,7 @@ export const LESSONS: readonly LearnLesson[] = [
   // Chặng 6: xuống dưới 15 giây
   { id: "s6-inspect", stage: 6, steps: 3, action: TIMER },
   { id: "s6-xcross", stage: 6, steps: 3, action: SOLVE_TAB },
-  { id: "s6-slots", stage: 6, steps: 3, action: PLAY },
+  { id: "s6-slots", stage: 6, steps: 3, action: { href: KEYHOLE_EXERCISE_HREF, labelKey: "learn.keyhole.open" } },
   {
     id: "s6-wv",
     stage: 6,

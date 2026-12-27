@@ -104,14 +104,34 @@ thì chấm bằng đúng bộ đó, kể cả khi bộ giải đổi sau này. 
 ghi đè bộ đã có phải thêm `--force`. Test `recordingKit.test.ts` kiểm mọi lượt trong bộ đã đóng băng đều giải được khối.
 
 Video quay thật **không commit** vào repo (repo public, video có tay và có thể có mặt người quay, file nặng).
-Để ở thư mục riêng ngoài git, ví dụ `tmp/video-recorded/`.
+Để ở thư mục riêng ngoài git, ví dụ `tmp/recordings/`, với sự đồng ý của người tham gia.
+
+**Kit chỉ là phiếu quay, không phải đầu vào của recon**: file MP4/MOV từ điện thoại và JSON kit không có metadata
+video thực. Không đổi đuôi file thành WebM, không chép move trong kit làm nhãn thực tế. Theo
+[quy trình ground truth local](video-ground-truth.md) để chuyển mã tại máy sang VP8/VP9 WebM có cadence đều, tạo manifest,
+chạy `ground-truth.mts --prepare` để lấy PTS thực và hai mẫu soát trống, rồi điền hai bản soát độc lập theo từng khung.
+Sau khi đồng thuận, `ground-truth.mts --out` kiểm hash/metadata và tạo cặp `<id>.webm` / `<id>.json` cùng tên trong
+`development/` hoặc `holdout/`; JSON ghi scramble/hướng/move đã soát và `video.file,width,height,fps,durationMs`.
+
+Ví dụ chạy **sau khi** hai người soát xong, từ thư mục repo (manifest và cách điền mô tả trong link trên):
+
+```bash
+node --import tsx scripts/video-analysis/ground-truth.mts --manifest tmp/recordings/manifest.json --prepare
+# Sau khi điền và đối chiếu độc lập hai bản review của từng clip:
+node --import tsx scripts/video-analysis/ground-truth.mts --manifest tmp/recordings/manifest.json --out tmp/recordings/frozen-v1
+pnpm video:recon --dir tmp/recordings/frozen-v1/holdout --out tmp/recordings/pred-blind-v1 --blind
+pnpm video:bench --labels tmp/recordings/frozen-v1/holdout --predictions tmp/recordings/pred-blind-v1 --blind --enforce-gate --report tmp/recordings/blind-report-v1.json
+```
+
+Mỗi đợt thử dùng thư mục dự đoán mới, không dùng `--limit` để báo đầy đủ độ phủ. Chưa có clip thật được phép dùng và
+hai bản soát độc lập: quy trình trên sẵn sàng, nhưng chưa có kết quả kiểm định thật.
 
 ## Benchmark
 
 ```bash
 pnpm video:bench --self-test                                   # kiểm chính bộ chấm, không cần video
 pnpm video:bench --labels tmp/video-synthetic --predictions <thư mục kết quả> --report tmp/bench.json
-pnpm video:bench --labels scripts/video-analysis/kits/kit-v1.json --predictions <thư mục kết quả> --enforce-gate
+pnpm video:bench --labels tmp/recordings/frozen-v1/holdout --predictions <thư mục kết quả> --blind --enforce-gate
 ```
 
 Kết quả đặt ở `<thư mục>/<id>.json`; lượt thiếu kết quả tính đúng 0 điểm (kể cả đáp án có move tự triệt tiêu); `--enforce-gate` trả mã thoát 1 nếu gate không đạt hoặc thiếu bất kỳ kết quả nào, vẫn ghi báo cáo nếu có `--report`. Mặc định CLI chỉ báo cáo để thử nghiệm. `--self-test` tạo kết quả giả từ đáp án với
@@ -147,6 +167,16 @@ pnpm video:bench --labels tmp/video-synthetic --predictions tmp/video-prediction
   trước khi chạy; kể cả `--limit` bỏ qua lượt hoặc Chromium bị gián đoạn cũng không dùng lại kết quả cũ. Dùng thư mục
   đầu ra riêng cho mỗi đợt thử. `--enforce-gate` trả mã 1 khi bất kỳ kiểm tra nào không đạt, nhưng vẫn ghi báo cáo.
   Không bật cờ này thì chỉ báo cáo để nghiên cứu và giữ hành vi CLI cũ.
+- `missing-video-or-metadata` là lỗi đầu vào (thiếu file WebM cùng tên hoặc metadata `video`), không phải lỗi tracking.
+  `reconstruction-error` nghĩa là bước mở/giải mã/tua/chạy engine lỗi; `no-cube` / `no-solved-end` / `no-moves`
+  là engine đã chạy nhưng không tạo được bản dựng. `cancelled/not-processed` là lượt chưa xử lý. Xem
+  `report.unavailable`, `report.missing` và `report.validation.coverage` để giữ tất cả lượt thất bại trong mẫu.
+- Smoke E2E `video-ingestion.spec.ts` dùng đúng WebM VP9 tổng hợp 320×180, 30fps, 466 frame đã có trong repo,
+  metadata từ ffprobe có hash byte cố định. Test thường kiểm hash/metadata/nhãn. Smoke decoder chạy **opt-in**
+  vì chưa đo thời gian trên Chromium CI; không chạy trong gate phát hành thông thường. Trên máy có Chromium Playwright
+  hỗ trợ, chạy `RUN_VIDEO_INGEST_SMOKE=1 pnpm exec playwright test e2e/video-ingestion.spec.ts`.
+  Test này chạy CLI blind thật và chấm độ phủ (không đặt ngưỡng accuracy); không gán mốc move chưa biết và
+  không đóng giả clip thật hoặc bản soát độc lập.
 
 Các test dùng fixture JSON tổng hợp kiểm cả trường hợp hướng cầm xoay, chuỗi move đúng nhưng scramble dự đoán sai,
 chuỗi nghịch đảo sai dù tự giải được, và kết quả thiếu/huỷ. Đây là kiểm **bộ chấm**, chưa phải số liệu chất lượng nhận diện
@@ -198,12 +228,16 @@ không chứng minh vị trí tay hay nguyên nhân ngập ngừng. Xoay cả kh
 - **Giai đoạn CFOP**: có phân nhóm suy ra từ chuỗi hợp lệ; chưa đo độ chính xác mốc phase trên footage thật.
 - **TPS/ETM/STM, xoay, khoảng trống**: đã có số đếm theo quy ước rõ ràng và phần thời gian có xác nhận người dùng, với
   giới hạn mốc điểm/overlap ở trên. Chưa có phân tích khoảng dừng độc lập từ motion.
-- **3D đồng bộ**: chọn một nước có thể tua video; luồng xem thử lượt Timer có lưới màu theo nước. Đồng bộ hai chiều 3D/
-  video liên tục, xử lý seek nhanh/cancel và đồng bộ thời điểm từng frame là bước tiếp theo.
-- **So sánh thực tế với Solver**: phân tích sau lưu hiện dùng trace tâm cố định để giải thích/so sánh; chưa có đối chiếu
-  video chỉ đọc với cùng scramble độc lập theo cùng metric ETM/STM và mốc đã kiểm chứng. Không gửi kết quả chưa kiểm chứng sang Coach.
+- **3D đồng bộ**: [bộ xem bản dựng](video-replay.md) đồng bộ trạng thái sau nước ghi lại cuối cùng với đồng hồ video,
+  có lưới màu mặc định và 3D tải lười. Mốc chồng lấn/trùng hoặc không có đồng hồ chuyển sang xem từng nước; không mô
+  phỏng chuyển động thật giữa hai mốc.
+- **So sánh thực tế với Solver**: [đối chiếu chỉ đọc](video-reference-comparison.md) dùng scramble độc lập đã lưu và hướng
+  cầm được người dùng xác nhận, kiểm cả hai chuỗi cùng trạng thái xuất phát và so ETM/STM/mốc trạng thái, không so tốc độ
+  người với Solver. Không gửi kết quả chưa kiểm chứng sang Coach.
 
-### Kế hoạch ground truth video thật (chưa thực hiện)
+### Kế hoạch ground truth video thật (tool đã sẵn sàng, chưa thu clip thật)
+
+Xem [manifest, chuẩn hóa clip và hai bản soát độc lập](video-ground-truth.md) để thực hiện quy trình.
 
 Quay với đồng ý của người tham gia, giữ clip ngoài git và xử lý cục bộ. Bắt đầu từ kịch bản đóng băng `kit-v1`, bổ sung các
 lượt có xoay cả khối, slice, wide, half turn, pause, che khuất tay, nhiều thiết bị (30/60 fps), tốc độ và góc quay khác nhau.
