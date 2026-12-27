@@ -1,4 +1,5 @@
 import { effectiveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
+import { toCentis } from "@shared/wcaAverage";
 import { dayKey } from "./dailyDigest";
 
 type TimedEntry = Pick<SolveHistoryEntry, "createdAt" | "elapsedMs" | "penalty">;
@@ -201,4 +202,79 @@ export function monthComparison(
   const currentFrom = new Date(date.getFullYear(), date.getMonth(), 1);
   const previousFrom = new Date(date.getFullYear(), date.getMonth() - 1, 1);
   return compare(entries, currentFrom, previousFrom, now);
+}
+
+export const CONSISTENCY_WINDOW = 50;
+export const CONSISTENCY_MIN_SAMPLE = 10;
+export type ConsistencyWindow = {
+  attemptCount: number;
+  validCount: number;
+  dnfCount: number;
+  dnfRate: number | null;
+  medianMs: number | null;
+  q1Ms: number | null;
+  q3Ms: number | null;
+  iqrMs: number | null;
+};
+export type ConsistencyComparison = {
+  current: ConsistencyWindow;
+  previous: ConsistencyWindow | null;
+};
+
+// Type-7 quantile: linearly interpolate between points at index (n - 1) * p.
+// The input is sorted, valid WCA times recorded to centiseconds.
+function quantile(sorted: readonly number[], p: number) {
+  const pos = (sorted.length - 1) * p;
+  const lo = Math.floor(pos);
+  const hi = Math.ceil(pos);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+}
+
+function consistencyWindow(entries: readonly TimedEntry[]): ConsistencyWindow {
+  const valid = entries
+    .map(timeOf)
+    .filter((ms): ms is number => ms !== null)
+    .map(ms => toCentis(ms) * 10)
+    .sort((a, b) => a - b);
+  const dnfCount = entries.length - valid.length;
+  const enough = valid.length >= CONSISTENCY_MIN_SAMPLE;
+  const q1Ms = enough ? quantile(valid, 0.25) : null;
+  const q3Ms = enough ? quantile(valid, 0.75) : null;
+  return {
+    attemptCount: entries.length,
+    validCount: valid.length,
+    dnfCount,
+    dnfRate: entries.length >= CONSISTENCY_MIN_SAMPLE ? dnfCount / entries.length : null,
+    medianMs: enough ? quantile(valid, 0.5) : null,
+    q1Ms,
+    q3Ms,
+    iqrMs: q1Ms !== null && q3Ms !== null ? q3Ms - q1Ms : null,
+  };
+}
+
+/** The caller passes only the currently selected timed event/session.
+ * Two disjoint windows of attempts (not just successful solves); an inspection DNF
+ * may have elapsed=0. No cross-event averages or future performance claims.
+ * Only compare full 50-attempt windows; each spread also needs 10 valid times.
+ */
+export function consistencyComparison(
+  entries: ReadonlyArray<TimedEntry>,
+  now = Date.now(),
+): ConsistencyComparison {
+  const ordered = entries
+    .filter(entry =>
+      Number.isFinite(entry.createdAt) && entry.createdAt <= now &&
+      Number.isFinite(entry.elapsedMs) && entry.elapsedMs <= Number.MAX_SAFE_INTEGER / 8 &&
+      (entry.elapsedMs > 0 || (entry.elapsedMs === 0 && entry.penalty === "DNF")) &&
+      (entry.penalty === "none" || entry.penalty === "+2" || entry.penalty === "DNF")
+    )
+    // Stable sort preserves history order for identical imported timestamps.
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .slice(0, 2 * CONSISTENCY_WINDOW);
+  return {
+    current: consistencyWindow(ordered.slice(0, CONSISTENCY_WINDOW)),
+    previous: ordered.length === 2 * CONSISTENCY_WINDOW
+      ? consistencyWindow(ordered.slice(CONSISTENCY_WINDOW))
+      : null,
+  };
 }

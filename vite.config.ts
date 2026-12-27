@@ -156,6 +156,10 @@ const includeManusRuntime =
   process.env.NODE_ENV !== "production" ||
   process.env.MANUS_RUNTIME === "1" ||
   environment.MANUS_RUNTIME === "1";
+// injectRegister:false bypasses Vite PWA's implicit autoUpdate activation
+// defaults. Activate once the new precache is complete, even if an old tab
+// remains open; do not claim uncontrolled pages or reload an in-memory solve.
+export const PWA_WORKER_ACTIVATION = { skipWaiting: true, clientsClaim: false } as const;
 export const PWA_PRECACHE_GLOBS = ["**/*.{js,css,html}", "assets/solver_wasm_bg-*.wasm"];
 // Vite PWA defaults to treating every assets/ URL as content-hashed. The
 // stable Cubing worker alias emitted above is the exception: it must get a
@@ -234,6 +238,7 @@ const plugins = [
       ],
     },
     workbox: {
+      ...PWA_WORKER_ACTIVATION,
       // Precache the solver binary at PWA install time, without instantiating the worker.
       globPatterns: PWA_PRECACHE_GLOBS,
       dontCacheBustURLsMatching: PWA_HASHED_ASSET_URLS,

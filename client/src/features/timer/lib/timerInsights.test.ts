@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  consistencyComparison,
   dailyHeatmap,
   monthComparison,
   subXStreak,
@@ -140,5 +141,69 @@ describe("period comparison", () => {
     expect(result.previous.bestMs).toBe(11_000);
     expect(result.meanDeltaMs).toBe(-2000);
     expect(monthComparison([], now).meanDeltaMs).toBeNull();
+  });
+});
+
+
+describe("time consistency (same event/session only)", () => {
+  it("computes Type-7 median and IQR from adjusted centisecond times, and counts zero-elapsed DNF", () => {
+    const entries = [
+      ...Array.from({ length: 9 }, (_, index) => solve(index + 1, (index + 1) * 1000 + 9)),
+      solve(10, 8009, "+2"), // becomes 10.00s at centisecond precision
+      solve(11, 0, "DNF"),
+      solve(12, 1000, "DNF"),
+    ];
+    const result = consistencyComparison(entries, 100);
+    expect(result.current).toEqual({
+      attemptCount: 12, validCount: 10, dnfCount: 2, dnfRate: 2 / 12,
+      medianMs: 5500, q1Ms: 3250, q3Ms: 7750, iqrMs: 4500,
+    });
+    expect(result.previous).toBeNull();
+  });
+
+  it("withholds dispersion and rate until their respective minimum sample", () => {
+    const none = consistencyComparison([], 100).current;
+    expect(none).toMatchObject({ attemptCount: 0, dnfRate: null, medianMs: null, iqrMs: null });
+    const small = consistencyComparison(Array.from({ length: 9 }, (_, i) => solve(i, 15_000)), 100).current;
+    expect(small).toMatchObject({ attemptCount: 9, validCount: 9, dnfRate: null, medianMs: null, iqrMs: null });
+    const enoughAttempts = consistencyComparison([...Array.from({ length: 9 }, (_, i) => solve(i, 15_000)), solve(9, 0, "DNF")], 100).current;
+    expect(enoughAttempts).toMatchObject({ attemptCount: 10, validCount: 9, dnfCount: 1, dnfRate: 0.1, medianMs: null, iqrMs: null });
+  });
+
+  it("counts all DNF samples in the denominator but does not invent times", () => {
+    const attempts = Array.from({ length: 50 }, (_, i) => solve(i, 0, "DNF"));
+    expect(consistencyComparison(attempts, 100).current).toMatchObject({
+      attemptCount: 50, validCount: 0, dnfCount: 50, dnfRate: 1, medianMs: null, q1Ms: null, q3Ms: null, iqrMs: null,
+    });
+  });
+
+  it("compares exactly 50 recent and 50 preceding attempts; no partial baseline or in-place mutation", () => {
+    const attempts = Array.from({ length: 120 }, (_, i) => solve(i, i < 70 ? 25_000 : 12_000));
+    const original = [...attempts];
+    const result = consistencyComparison(attempts, 200);
+    expect(result.current).toMatchObject({ attemptCount: 50, validCount: 50, medianMs: 12_000, iqrMs: 0, dnfRate: 0 });
+    expect(result.previous).toMatchObject({ attemptCount: 50, validCount: 50, medianMs: 25_000, iqrMs: 0, dnfRate: 0 });
+    expect(attempts).toEqual(original);
+    expect(consistencyComparison([...attempts].reverse(), 200)).toEqual(result);
+    expect(consistencyComparison(attempts.slice(0, 99), 200).previous).toBeNull();
+  });
+
+  it("excludes malformed, future and zero non-DNF times; does not silently remove 0ms DNF", () => {
+    const invalid = [
+      solve(101, 10_000), solve(NaN, 10_000), solve(1, NaN),
+      solve(1, Infinity), solve(2, 0), solve(2, 0, "+2"), solve(3, -1000),
+      solve(4, -1, "DNF"),
+    ];
+    expect(consistencyComparison([...invalid, solve(5, 0, "DNF"), solve(6, 9_000)], 100).current).toMatchObject({
+      attemptCount: 2, validCount: 1, dnfCount: 1, dnfRate: null, medianMs: null,
+    });
+  });
+
+  it("keeps DNF as an attempt when deciding which 50 records are newest", () => {
+    const older = Array.from({ length: 50 }, (_, i) => solve(i, 20_000));
+    const recent = Array.from({ length: 50 }, (_, i) => solve(i + 50, 0, "DNF"));
+    const result = consistencyComparison([...recent, ...older], 200);
+    expect(result.current).toMatchObject({ attemptCount: 50, validCount: 0, dnfRate: 1, iqrMs: null });
+    expect(result.previous).toMatchObject({ attemptCount: 50, validCount: 50, medianMs: 20_000, iqrMs: 0 });
   });
 });

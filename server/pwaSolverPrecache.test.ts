@@ -1,9 +1,9 @@
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, it } from "vitest";
-import { PWA_HASHED_ASSET_URLS, PWA_PRECACHE_GLOBS } from "../vite.config";
+import { PWA_HASHED_ASSET_URLS, PWA_PRECACHE_GLOBS, PWA_WORKER_ACTIVATION } from "../vite.config";
 
 it("Workbox precaches the hashed local solver binary and worker, not arbitrary WASM", async () => {
   const require = createRequire(import.meta.url);
@@ -58,6 +58,27 @@ it("revisions the stable Cubing worker alias across deploys without re-revisioni
     expect(newRevision).not.toBe(oldRevision);
     expect(second.find(entry => entry.url === worker)?.revision).toBeNull();
     expect(second.find(entry => entry.url === solver)?.revision).toBeNull();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+
+it("generates a service worker that activates without a SKIP_WAITING message or claiming uncontrolled pages", async () => {
+  const require = createRequire(import.meta.url);
+  const { generateSW } = createRequire(require.resolve("vite-plugin-pwa"))("workbox-build");
+  const dir = mkdtempSync(path.join(tmpdir(), "cfop-pwa-activation-"));
+  try {
+    writeFileSync(path.join(dir, "index.html"), "<html>new shell</html>");
+    const swDest = path.join(dir, "sw.js");
+    await generateSW({ globDirectory: dir, globPatterns: ["index.html"], swDest, mode: "development",
+      navigateFallback: "/index.html", ...PWA_WORKER_ACTIVATION });
+    const generated = readFileSync(swDest, "utf8");
+    expect(generated).toMatch(/self\.skipWaiting\(\)/);
+    expect(generated).not.toContain("SKIP_WAITING");
+    expect(generated).not.toMatch(/clientsClaim\s*\(/);
+    expect(generated).toContain("index.html");
+    expect(generated).toContain("createHandlerBoundToURL");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

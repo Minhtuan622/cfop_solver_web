@@ -8,6 +8,7 @@ import { CFOP_CLOUD_APPLIED_EVENT, CFOP_CLOUD_SYNC_EVENT } from "@/lib/cloudSync
 import { formatSolveTime, readStoredSolveHistory, SOLVE_HISTORY_TRIMMED_EVENT } from "@/lib/solveHistory";
 import { SOLVE_HISTORY_RESTORED_EVENT } from "@/lib/solveHistoryEvents";
 import { DEFAULT_SESSION_ID, readStoredSessions } from "@/lib/solveSessions";
+import { WeeklyGoalForecastCard } from "./WeeklyGoalForecastCard";
 import { ao5EstimateSessions, nextAo5Estimate, NEXT_AO5_MIN_SAMPLE, NEXT_AO5_MAX_SAMPLE, NEXT_AO5_WINDOW_DAYS } from "../lib/nextAo5Estimate";
 
 const readData = () => ({
@@ -81,6 +82,7 @@ export function NextAo5EstimateView() {
         <p className="m-0 mt-2 text-xs leading-relaxed text-muted">{t("history.ao5Estimate.limit")}</p>
         <p className="m-0 mt-2 text-xs leading-relaxed text-muted">{t("history.ao5Estimate.privacy")}</p>
       </section>
+      <WeeklyGoalForecastCard entries={data.entries} sessions={data.sessions} sessionId={sessionId} now={data.now} />
     </div>
   );
 }

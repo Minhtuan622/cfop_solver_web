@@ -1,0 +1,107 @@
+// @vitest-environment jsdom
+import { act,cleanup,fireEvent,render,screen,within } from "@testing-library/react";
+import { afterEach,beforeEach,describe,expect,it,vi } from "vitest";
+import { LanguageProvider } from "@/contexts/LanguageContext";
+import { ACCOUNT_OWNER_KEY } from "@/lib/accountData";
+import { CFOP_CLOUD_APPLIED_EVENT } from "@/lib/cloudSyncSignal";
+import { coachDrillStorageKey, writeCoachDrill } from "@/features/coach/lib/coachDrillPreference";
+import { crossPracticeKey, saveCrossPractice, clearCrossPractice } from "@/features/coach/lib/coachCrossPractice";
+import { writeCrossCycle } from "@/features/coach/lib/coachCrossCycle";
+import { f2lEntries } from "@/features/coach/lib/coachF2LInsights.fixtures";
+import type { SolveHistoryEntry } from "@/lib/solveHistory";
+import Coach from "./Coach";
+const NOW=1_800_000_000_000;
+let now=NOW;
+function solve(id:string,createdAt:number,source:SolveHistoryEntry["source"]="manual"):SolveHistoryEntry {
+  const durations=[1000,7000,1000,1000];
+  return {id,createdAt,elapsedMs:10000,inspectionMs:0,input:"R U",inputKind:"scramble",solution:"",moves:0,note:"",tags:[],eventId:"333",source,penalty:"none",
+    phaseSplits:(["Cross","F2L","OLL","PLL"] as const).map((phase,i)=>({phase,elapsedMs:durations[i],markedAtMs:durations.slice(0,i+1).reduce((a,b)=>a+b,0)}))};
+}
+const mount=()=>render(<LanguageProvider><Coach/></LanguageProvider>);
+const section=()=>within(screen.getByRole("region",{name:"Việc ưu tiên tuần này"}));
+const history=(entries:SolveHistoryEntry[])=>{
+  localStorage.setItem("cfop-solve-history-v1",JSON.stringify(entries));
+  window.dispatchEvent(new Event(CFOP_CLOUD_APPLIED_EVENT));
+};
+beforeEach(()=>{now=NOW;localStorage.clear();localStorage.setItem("cfop-language","vi");vi.spyOn(Date,"now").mockImplementation(()=>now);});
+afterEach(()=>{cleanup();vi.restoreAllMocks();});
+describe("weekly plan through Coach",()=>{
+  it("tracks selected goal, actual cycle evidence and same-method recovery, then clears old owner state",()=>{
+    const before=Array.from({length:5},(_,i)=>solve("before"+i,NOW-86400000-i*1000));
+    history(before);
+    mount();
+    expect(section().getByText(/Ưu tiên F2L: luyện 10 lượt/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button",{name:"Sub-15"}));
+    expect(section().getByText(/Mục tiêu Sub-15: còn 5 lượt/)).toBeTruthy();
+    act(()=>{ expect(writeCoachDrill(coachDrillStorageKey(),{phase:"f2l",startedAt:NOW,remeasureAt:null})).toBe(true); });
+    expect(section().getByText(/Tiếp tục vòng F2L: còn 10 lượt/)).toBeTruthy();
+    now+=30000;
+    const practice=Array.from({length:10},(_,i)=>({...solve("practice"+i,NOW+1000+i*1000),sessionId:"practice:f2l",tags:["F2L-01"]}));
+    act(()=>history([...before,...practice.slice(0,3)]));
+    expect(section().getByText(/Tiếp tục vòng F2L: còn 7 lượt/)).toBeTruthy();
+    expect(section().getByText(/Mục tiêu Sub-15: còn 5 lượt/)).toBeTruthy();
+    act(()=>history([...before,...practice]));
+    expect(section().getByText(/Vòng F2L đã đủ lượt luyện/)).toBeTruthy();
+    act(()=>{writeCoachDrill(coachDrillStorageKey(),{phase:"f2l",startedAt:NOW,remeasureAt:now});});
+    now+=60000;
+    const after=Array.from({length:5},(_,i)=>solve("after"+i,now-i*1000,i<2?"manual":"smartcube"));
+    act(()=>history([...before,...practice,...after]));
+    expect(section().getByText(/Đang đo lại F2L: còn 3 mẫu/)).toBeTruthy();
+    expect(section().getByText(/Mục tiêu Sub-15: đã đạt/)).toBeTruthy();
+    act(()=>history([...before.slice(0,4),...practice,...after]));
+    expect(section().getByText(/Vòng F2L thiếu mốc nền cùng phương pháp/)).toBeTruthy();
+    act(()=>{
+      localStorage.setItem(ACCOUNT_OWNER_KEY,"42");
+      history([]);
+    });
+    expect(section().getByText(/Ghi thêm 5 lượt 3×3 đầy đủ hợp lệ/)).toBeTruthy();
+    expect(section().queryByText(/Vòng F2L thiếu/)).toBeNull();
+  });
+
+  it("refreshes Cross progress after local saves, DNF, clear, and ending tracking without changing Timer history",()=>{
+    const before=Array.from({length:5},(_,i)=>solve("before"+i,NOW-86400000-i*1000));
+    history(before);
+    mount();
+    const key=crossPracticeKey();
+    const cycle={id:"cross-cycle",startedAt:NOW,remeasureAt:null};
+    act(()=>{expect(writeCrossCycle(key,null,cycle)).toBe(true);});
+    expect(section().getByText(/Tiếp tục vòng Cross: còn 10 lượt/)).toBeTruthy();
+    now+=5000;
+    act(()=>{expect(saveCrossPractice(key,{id:"correct",startedAt:now-1000,createdAt:now,elapsedMs:1000,outcome:"correct"})).not.toBeNull();});
+    expect(section().getByText(/Tiếp tục vòng Cross: còn 9 lượt/)).toBeTruthy();
+    now+=5000;
+    act(()=>{saveCrossPractice(key,{id:"dnf",startedAt:now-1000,createdAt:now,elapsedMs:1000,outcome:"DNF"});});
+    expect(section().getByText(/Tiếp tục vòng Cross: còn 9 lượt/)).toBeTruthy();
+    act(()=>{clearCrossPractice(key);});
+    expect(section().getByText(/Tiếp tục vòng Cross: còn 10 lượt/)).toBeTruthy();
+    act(()=>{writeCrossCycle(key,cycle,null);});
+    expect(section().getByText(/Ưu tiên F2L: luyện 10 lượt/)).toBeTruthy();
+    expect(localStorage.getItem("cfop-solve-history-v1")).toBe(JSON.stringify(before));
+  });
+
+  it("uses the same temporary goal selection when quota rejects persistence",()=>{
+    const original=Storage.prototype.setItem;
+    vi.spyOn(Storage.prototype,"setItem").mockImplementation(function(this:Storage,key:string,value:string){
+      if(key==="cfop-coach-goal-v1")throw new Error("full");
+      return original.call(this,key,value);
+    });
+    mount();
+    fireEvent.click(screen.getByRole("button",{name:"Sub-10"}));
+    expect(section().getByText(/Mục tiêu Sub-10: còn 10 lượt/)).toBeTruthy();
+    expect(section().getByText(/Lựa chọn mục tiêu chỉ áp dụng lần mở trang này/)).toBeTruthy();
+    expect(localStorage.getItem("cfop-coach-goal-v1")).toBeNull();
+  });
+
+  it("uses the single measured case result only while the matching history snapshot is current",async()=>{
+    const entries=f2lEntries(now);
+    const phase=Array.from({length:12},(_,i)=>solve("phase"+i,now-10000-i*1000));
+    // A measured F2L bottleneck with enough real trace evidence for a precise case.
+    localStorage.setItem("cfop-solve-history-v1",JSON.stringify([...entries,...phase]));
+    mount();
+    const review=await section().findByRole("link",{name:"Mở bài ôn F2L-04-BL"});
+    expect(review.getAttribute("href")).toBe("/learn/review?lane=cfop&case=F2L-04-BL");
+    act(()=>history(phase));
+    expect(section().queryByRole("link",{name:"Mở bài ôn F2L-04-BL"})).toBeNull();
+    expect(section().getByText(/Ưu tiên F2L: luyện 10 lượt/)).toBeTruthy();
+  });
+});

@@ -46,8 +46,21 @@ tài khoản, AI trả phí, backend mới hay một thao tác nhập dữ liệ
   xác nhận (không tự đổi mode, scramble hay bắt đầu đồng hồ). Link dùng một yêu cầu cục bộ
   một lần trong tab, đúng chủ dữ liệu hiện tại; hủy bỏ hoặc link cũ không đổi thiết lập.
   Lượt đang giải hoặc kết quả chưa lưu phải hoàn tất trước khi chuyển. Phiên luyện hiện có
-  tiếp tục tách khỏi lượt 3×3 đầy đủ và PB. Cross vẫn là bài hướng dẫn, chưa có bằng chứng
-  luyện riêng đủ tin cậy để đếm.
+  tiếp tục tách khỏi lượt 3×3 đầy đủ và PB. Cross có bài đo riêng trong Coach, không phải vòng luyện Timer.
+- **Luyện Cross riêng:** mở ngay trong Kế hoạch luyện tiếp theo, dùng đề trộn 3×3 từ bộ sinh scramble
+  hiện có. Tự chọn màu Cross, quan sát tùy ý và bấm bắt đầu/dừng khi xong; tự kiểm bốn cạnh đúng tâm,
+  lưu đúng hoặc DNF. Mở/đóng/hủy không ghi lượt; đổi chủ dữ liệu, chuyển tab khi đang bấm hoặc reload
+  không ghi lượt chưa xác nhận. Lưu tối đa 30 kết quả đã xác nhận cục bộ theo chủ dữ liệu, hiện số đúng/DNF,
+  chỉ có trung vị từ ít nhất 5 lượt đúng; không so trực tiếp với split Cross đầy đủ (khác phương pháp).
+  Xóa nhật ký có xác nhận riêng; không đổi lịch sử Timer, PB, cloud hoặc vòng luyện phase. Đây là
+  bằng chứng thời gian do người chơi tự kiểm, không phải xác minh màu tự động, không kết luận luyện gây cải thiện.
+  **Theo dõi vòng Cross:** chủ động bắt đầu vòng, tích 10 lượt Cross đúng tự xác nhận thực sự bắt đầu và
+  dừng trong vòng (lưu mốc bắt đầu tương thích ngược, không đếm bản ghi cũ thiếu mốc). Sau đó mở yêu cầu
+  thiết lập 3×3 thường hiện có để đo lại; không tự đổi Timer hoặc khởi động. Đối chiếu riêng thời gian
+  phase Cross trong lượt 3×3 đầy đủ của 7 ngày trước vòng và sau lúc bắt đầu đo lại, mỗi bên ≥5 mẫu
+  đủ 4 mốc không phạt cùng phương pháp (Smart Cube hoặc bấm mốc thủ công). Dữ liệu thiếu thì không so;
+  kết quả thời gian luyện riêng không được đem trộn vào. Chỉ giữ ID/mốc vòng cục bộ đúng chủ dữ liệu;
+  kết thúc vòng không xóa nhật ký luyện, Timer hay PB.
 - Chỉ đếm bản ghi Timer từ khi bắt đầu vòng, đúng tag case và phiên luyện, có thời gian
   hợp lệ (+2 vẫn hợp lệ; DNF là lượt đã ghi nhưng không tiến độ). Không suy luận người chơi
   đã tập chỉ từ việc mở link, cũng không xác nhận kỹ thuật vật lý. Đạt 10 lượt hợp lệ thì
@@ -79,8 +92,44 @@ tài khoản, AI trả phí, backend mới hay một thao tác nhập dữ liệ
   theo lô nhỏ, có thể hủy khi snapshot lịch sử thay đổi; toàn bộ ở thiết bị.
 - Các phần đã có: tổng quan/trend 30 ngày và 7 ngày, phase đo tay/Smart Cube, mục tiêu tuần,
   vòng luyện phase/đo lại có bằng chứng; nay thêm gợi ý case OLL/PLL đã đo. Chưa có nhận diện
-  F2L case từ trace đủ tin cậy, bằng chứng luyện Cross riêng, video người dùng đã xác minh,
+  cho cả bốn F2L case từ trace đủ tin cậy, video người dùng đã xác minh,
   kế hoạch thích ứng dài hạn và kiểm chứng người dùng thật.
+
+## Nhịp ghép cặp và case F2L cuối
+
+- Cùng giới hạn trace Smart Cube đã kiểm tra ở trên (không chạy replay thứ hai cho mỗi lần mở Coach),
+  dựng lại mốc slot theo **danh tính bốn slot**, không chỉ số lượng slot. Cross xong phải chưa có slot
+  sẵn; bốn mốc tăng chặt, mỗi mốc thêm đúng một slot và giữ các slot trước. Nếu vị trí thay đổi mơ hồ,
+  cặp được đặt khi slot trước bị mất, XCross, mốc đồng thời hay thiếu dữ liệu thì không dùng.
+- Trung vị riêng bốn khoảng giữa mốc từ ít nhất 5 trace đủ điều kiện. Khoảng thứ nhất tính từ Cross xong;
+  các khoảng có thể gồm nhận diện, di chuyển, sửa cặp: không suy ra người chơi đã dùng công thức nào,
+  không gọi cặp lâu hơn là kỹ thuật yếu.
+- Chỉ nhận diện **case của slot cuối** (ba slot còn lại đã xong): thử các thuật toán catalog đúng góc
+  slot với AUF hợp lệ trên toàn bộ trạng thái thực tế ngay trước cặp cuối. Chỉ gắn tên nếu duy nhất một
+  case đưa tâm/Cross/tất cả slot về trạng thái đúng; không so mặt nạ riêng của cặp, không chọn case nếu
+  nhiều thuật toán của những case khác nhau phù hợp. Không gán nhãn ba cặp đầu do các slot chưa giải
+  còn lại làm quy kết không chắc chắn.
+- Gợi ý case cuối cùng slot theo trung vị ≥3 mẫu, ≥5 mẫu từ ≥2 case khác trong cùng slot, chậm ≥1,3 lần
+  và ≥400ms. Hiện số trace qua kiểm tra, số có bốn mốc rõ, số case cuối nhận diện duy nhất; thiếu dữ liệu
+  thì không kết luận. Link mở đúng case và góc trong Ôn tập, không tự đổi deck/history/PB. Không suy ra
+  nguyên nhân chậm hoặc xác nhận thành thạo. Mỗi trace kiểm tra theo lô có thể hủy; dữ liệu ở thiết bị.
+
+## Việc ưu tiên tuần này
+
+- Một dòng ưu tiên và thông tin mục tiêu trong Kế hoạch luyện tiếp theo (không có lịch lưu mới).
+  Ưu tiên vòng đang đo lại có mốc nền cùng phương pháp, vòng đã đủ luyện chờ đo lại, vòng đang luyện,
+  kết quả để xem lại; nếu vòng thiếu mẫu nền cùng phương pháp, thêm lượt sau không thể sửa phần trước.
+  Có thể kết thúc vòng không xóa kết quả, ghi 5 lượt 3×3 đủ mốc bằng một cách đo rồi bắt đầu vòng mới.
+  Số lượt còn lại lấy từ bằng chứng thực tế, không đếm việc mở liên kết. Nếu hai vòng cùng tồn tại,
+  chỉ gợi ý một việc tiếp theo theo thứ tự trên, ưu tiên vòng cũ hơn khi cùng loại.
+- Không có vòng thì dùng khuyến nghị hiện có: thiếu dữ liệu nền/mốc, phạt, phase hoặc ổn định.
+  Nếu phase được chọn có case đã vượt ngưỡng trong phân tích trace, gắn đúng link case từ **cùng kết quả**
+  replay trước đó (không chạy lại, không dùng kết quả từ snapshot/chủ dữ liệu cũ).
+  Mục tiêu Sub-20/15/10 hiện theo tiêu chí 7 ngày đang chọn; lượt đầy đủ đo lại có thể cùng tính,
+  không coi là thêm khối lượng luyện bắt buộc. Lựa chọn mục tiêu tạm thời do không lưu được vẫn
+  được hiển thị là tạm thời trong cả hai phần.
+- Kế hoạch là hướng dẫn từ dữ liệu, không dự đoán thời gian đạt Sub, không suy ra nguyên nhân
+  chậm, không tự bắt đầu/đổi vòng Timer, không tạo thêm key đồng bộ, account, PB.
 
 ## Tiếp theo (chưa cam kết phát hành)
 
@@ -116,3 +165,24 @@ tài khoản, AI trả phí, backend mới hay một thao tác nhập dữ liệ
 ## Đo thành công
 
 Thử với nhóm nhỏ người chơi thật: tỷ lệ người mới hoàn thành lượt đầu tiên, tỷ lệ quay lại trong 7 ngày, tỷ lệ mở Coach rồi thực hiện bài luyện, và số người quay lại hằng tuần. Thu thập phản hồi tự nguyện; không gửi lịch sử chi tiết/video cá nhân lên dịch vụ phân tích. Mục tiêu thử nghiệm ban đầu: 10 người dùng thật sự quay lại mỗi tuần.
+
+
+### Checklist kiểm thử với người chơi thật (chưa thực hiện)
+
+- Đổi chủ dữ liệu: khi nhận tài khoản lần đầu trong cùng tab, Coach cập nhật snapshot ngay cả
+  khi chưa có phản hồi cloud; bài luyện/case cũ không còn thao tác được. Nhật ký Cross và vòng luyện
+  khách vẫn giữ dưới khoá cục bộ của khách, không chuyển/đính kèm vào tài khoản. Nếu không ghi được
+  chủ mới khi còn dữ liệu khách, hiện chặn đổi chủ, không xóa dữ liệu và không gửi cloud.
+- Khối thường trên desktop, tablet, điện thoại: từ Coach chọn mục tiêu, ghi 5 lượt đủ mốc với
+  phím/chạm; xác nhận DNF/+2 đúng; kiểm liên kết case và quy tắc tiến độ, thử hủy, reload, đổi chủ.
+- Luyện Cross riêng: đúng/sai tự xác nhận, kiểm mỗi lượt xuất hiện một lần qua reload; không có
+  bản ghi/PB Timer từ bài luyện riêng. Ghi 10 lượt đúng, mở yêu cầu đo lại, thử hủy không đổi
+  Timer; đo 5 lượt đầy đủ cùng phương pháp. Thiếu 5 mốc nền cùng phương pháp thì phải báo chưa thể so.
+- Smart Cube thực: điện thoại hỗ trợ Bluetooth và desktop, giải đủ 30–50 lượt 3×3 (có skip, xoay,
+  lỡ ghép/cặp lại, mất kết nối); người kiểm tra tự đánh dấu mốc và case cuối OLL/PLL/F2L trên
+  một tập nhỏ độc lập. So số trace đủ điều kiện, số bị từ chối, case đúng/sai và lý do từ chối;
+  không coi tập synthetic là độ chính xác người dùng thật. Kiểm mở Coach với tối đa 120 trace,
+  thanh cuộn/chạm và điều hướng vẫn phản hồi, không hiện kết quả cũ khi xóa lượt hoặc đổi tài khoản.
+- Một tuần dùng thử tự nguyện: người chơi hiểu vì sao chọn việc ưu tiên, có hoàn thành bài luyện
+  thực tế và quay lại đo hay không. Hỏi liệu gợi ý có giúp quyết định tập gì; không thu video,
+  lịch sử chi tiết hoặc tự tuyên bố mức cải thiện nhân quả.

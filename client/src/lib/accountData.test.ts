@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { adoptAccountData, isAccountSwitchBlocked, ownsLocalData } from "./accountData";
+import { ACCOUNT_DATA_OWNER_CHANGED_EVENT, ACCOUNT_DATA_KEYS, ACCOUNT_OWNER_KEY, adoptAccountData, isAccountSwitchBlocked, ownsLocalData } from "./accountData";
 
 const HISTORY = "cfop-solve-history-v1";
 const FOCUS = "cfop-focus-set:oll";
@@ -76,5 +76,48 @@ describe("A01: chuyển tài khoản khi bộ nhớ đầy", () => {
     expect(adoptAccountData(2)).toBe("switched");
     expect(localStorage.getItem(HISTORY)).toBeNull();
     expect(JSON.parse(localStorage.getItem("cfop-stash:1:cfop-solve-history-v1")!)).toHaveLength(20);
+  });
+});
+
+
+describe("owner change signal and local-only coaching isolation", () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => vi.restoreAllMocks());
+
+  it("blocks a failed initial claim when only guest coaching data exists, then signals successful claim without moving it", () => {
+    const guest = "cfop-coach-cross-v1:guest";
+    const value = '[{"id":"local-only","createdAt":1800000000000,"elapsedMs":1000,"outcome":"correct"}]';
+    localStorage.setItem(guest, value);
+    const changed = vi.fn();
+    window.addEventListener(ACCOUNT_DATA_OWNER_CHANGED_EVENT, changed);
+    try {
+      const original = Storage.prototype.setItem;
+      vi.spyOn(Storage.prototype, "setItem").mockImplementation(function(this: Storage, key: string, item: string) {
+        if (key === ACCOUNT_OWNER_KEY) throw new DOMException("full", "QuotaExceededError");
+        original.call(this, key, item);
+      });
+      expect(adoptAccountData(7)).toBe("blocked");
+      expect(isAccountSwitchBlocked()).toBe(true);
+      expect(changed).not.toHaveBeenCalled();
+      expect(localStorage.getItem(guest)).toBe(value);
+      expect(localStorage.getItem(ACCOUNT_OWNER_KEY)).toBeNull();
+      vi.restoreAllMocks();
+      expect(adoptAccountData(7)).toBe("kept");
+      expect(isAccountSwitchBlocked()).toBe(false);
+      expect(changed).toHaveBeenCalledTimes(1);
+      expect(localStorage.getItem(guest)).toBe(value);
+      expect(localStorage.getItem("cfop-coach-cross-v1:7")).toBeNull();
+      expect(ACCOUNT_DATA_KEYS).not.toContain(guest);
+      expect(adoptAccountData(7)).toBe("kept");
+      expect(changed).toHaveBeenCalledTimes(1);
+      const accountLog = "cfop-coach-cross-v1:7";
+      localStorage.setItem(accountLog, value);
+      expect(adoptAccountData(8)).toBe("switched");
+      expect(changed).toHaveBeenCalledTimes(2);
+      expect(localStorage.getItem(guest)).toBe(value);
+      expect(localStorage.getItem(accountLog)).toBe(value);
+      expect(localStorage.getItem("cfop-stash:7:"+accountLog)).toBeNull();
+      expect(localStorage.getItem("cfop-coach-cross-v1:8")).toBeNull();
+    } finally { window.removeEventListener(ACCOUNT_DATA_OWNER_CHANGED_EVENT, changed); }
   });
 });

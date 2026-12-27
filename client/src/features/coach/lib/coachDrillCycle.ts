@@ -9,7 +9,7 @@ export const COACH_DRILL_COUNT = 10;
 export const COACH_REMEASURE_COUNT = 5;
 const BASELINE_MS = 7 * 24 * 60 * 60 * 1_000;
 const PHASE_NAME: Record<CoachDrillPhase, SplitPhase> = { f2l: "F2L", oll: "OLL", pll: "PLL" };
-const PHASE_INDEX: Record<CoachDrillPhase, number> = { f2l: 1, oll: 2, pll: 3 };
+const PHASE_INDEX: Record<SplitPhase, number> = { Cross: 0, F2L: 1, OLL: 2, PLL: 3 };
 const PHASE_CASE: Record<CoachDrillPhase, RegExp> = {
   f2l: /^F2L-(?:0[1-9]|[1-3]\d|4[01])(?:-(?:FL|BR|BL))?$/,
   oll: /^OLL-(?:0[1-9]|[1-4]\d|5[0-7])$/,
@@ -76,7 +76,7 @@ type Measurement = {
   meanMs: number | null;
   phaseSamples: Record<PhaseMethod, number[]>;
 };
-function measure(entries: Iterable<SolveHistoryEntry>, phase: CoachDrillPhase, normalSessions: ReadonlySet<string>): Measurement {
+function measure(entries: Iterable<SolveHistoryEntry>, phase: SplitPhase, normalSessions: ReadonlySet<string>): Measurement {
   const times: number[] = [];
   const phaseSamples: Measurement["phaseSamples"] = { manual: [], smartcube: [] };
   for (const entry of entries) {
@@ -107,6 +107,7 @@ export type CoachDrillProgress = {
   afterMeanMs: number | null;
   beforePhaseCount: number;
   afterPhaseCount: number;
+  phaseCounts: Record<PhaseMethod, { before: number; after: number }>;
   phaseComparison: { method: PhaseMethod; beforeMs: number; afterMs: number; beforeCount: number; afterCount: number } | null;
 };
 
@@ -122,16 +123,42 @@ export function buildCoachDrillProgress(
   now = Date.now(),
 ): CoachDrillProgress {
   const validated = parseCoachDrillCycle(cycle, now);
-  if (!validated) return { practiceAttempts: 0, practiceValid: 0, beforeValid: 0, afterValid: 0, beforeMeanMs: null, afterMeanMs: null, beforePhaseCount: 0, afterPhaseCount: 0, phaseComparison: null };
+  if (!validated) return { practiceAttempts: 0, practiceValid: 0, beforeValid: 0, afterValid: 0, beforeMeanMs: null, afterMeanMs: null, beforePhaseCount: 0, afterPhaseCount: 0, phaseCounts: { manual: {before:0,after:0}, smartcube:{before:0,after:0} }, phaseComparison: null };
   const practice = timedPractice(entries, sessions, validated, now);
+  return { ...practiceAsProgress(practice), ...measureCoachPhaseRemeasurement(entries, sessions, PHASE_NAME[validated.phase], validated.startedAt, validated.remeasureAt, practice.valid >= COACH_DRILL_COUNT, now) };
+}
+
+const practiceAsProgress = (practice: { attempts: number; valid: number }) => ({
+  practiceAttempts: practice.attempts, practiceValid: practice.valid,
+});
+
+/** Re-use the exact normal-full-solve and same-measurement-method policy for
+ * independently tracked Cross practice. Never compare Cross-only drill times
+ * to normal full-solve phase times. */
+export function measureCoachPhaseRemeasurement(
+  entries: readonly SolveHistoryEntry[],
+  sessions: readonly SolveSession[],
+  phase: SplitPhase,
+  startedAt: number,
+  remeasureAt: number | null,
+  practiceReady: boolean,
+  now: number,
+  excludeStraddling = false,
+): Omit<CoachDrillProgress, "practiceAttempts" | "practiceValid"> {
   // A missing non-default session may be an older practice session whose
   // metadata is not synced. Require explicit normal 333 identity for this
   // conservative comparison, including known normal tombstones.
   const normalSessions = new Set(sessions.filter(session => session.kind === "normal" && session.eventId === "333").map(session => session.id));
-  const before = measure(coachFullSolveAttempts(entries, sessions, validated.startedAt - 1, validated.startedAt - BASELINE_MS), validated.phase, normalSessions);
-  const after = measure(validated.remeasureAt !== null && practice.valid >= COACH_DRILL_COUNT
-    ? coachFullSolveAttempts(entries, sessions, now, validated.remeasureAt + 1)
-    : [], validated.phase, normalSessions);
+  const before = measure(coachFullSolveAttempts(entries, sessions, startedAt - 1, startedAt - BASELINE_MS), phase, normalSessions);
+  function* afterEntries() {
+    if (remeasureAt === null || !practiceReady) return;
+    for (const entry of coachFullSolveAttempts(entries, sessions, now, remeasureAt + 1)) {
+      // Timer creation time is the saved result time; subtracting raw duration
+      // conservatively excludes attempts that may have been running already.
+      if (!excludeStraddling || entry.createdAt - entry.elapsedMs > remeasureAt) yield entry;
+    }
+  }
+  const after = measure(afterEntries(), phase, normalSessions);
   let phaseComparison: CoachDrillProgress["phaseComparison"] = null;
   for (const method of ["manual", "smartcube"] as const) {
     const earlier = before.phaseSamples[method];
@@ -146,11 +173,14 @@ export function buildCoachDrillProgress(
     };
   }
   return {
-    practiceAttempts: practice.attempts, practiceValid: practice.valid,
     beforeValid: before.valid, afterValid: after.valid,
     beforeMeanMs: before.meanMs, afterMeanMs: after.meanMs,
     beforePhaseCount: before.phaseSamples.manual.length + before.phaseSamples.smartcube.length,
     afterPhaseCount: after.phaseSamples.manual.length + after.phaseSamples.smartcube.length,
+    phaseCounts: {
+      manual: { before: before.phaseSamples.manual.length, after: after.phaseSamples.manual.length },
+      smartcube: { before: before.phaseSamples.smartcube.length, after: after.phaseSamples.smartcube.length },
+    },
     phaseComparison,
   };
 }

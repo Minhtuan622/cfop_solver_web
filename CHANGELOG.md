@@ -1410,3 +1410,13 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Thống kê: ước tính điều kiện Ao5 kế tiếp từ bốn lượt cố định và mẫu lịch sử cùng phiên, áp dụng WCA +2/DNF. Không bảo đảm kết quả tương lai; điểm vào trực tiếp từ Kết quả/Tìm tính năng.
 - Cộng đồng: lọc cuber cùng tỉnh/thành từ thông tin công khai tự nguyện, giới hạn truy vấn và kiểm tra quyền riêng tư/chặn; không tự chia sẻ vị trí hoặc kết bạn.
 - Khi sửa thật sự scramble hoặc thuật toán của lượt Smart Cube, bỏ mốc thời gian đo từ chuỗi cũ; giữ tổng thời gian và dữ liệu không liên quan, tránh gợi ý OLL/PLL dựa trên bằng chứng sai.
+
+## Coach và Thống kê chuyên sâu – đợt 2 (#605, 27/12)
+
+- Coach: luyện Cross bằng đồng hồ riêng với scramble thật, xác nhận hoặc DNF; tách khỏi PB/lịch sử. Hoàn thành 10 lượt đúng rồi đo lại bằng 5 lượt giải đầy đủ cùng phương pháp.
+- Coach: phân tích mốc cặp F2L đã xác minh, đếm việc làm lại, chỉ nêu công thức cặp cuối khi đối chiếu duy nhất; kế hoạch tuần dựa trên mục tiêu và dữ liệu thật, không tự chuyển dữ liệu khách sang tài khoản.
+- Thống kê: độ ổn định theo sự kiện/thời gian với trung vị, khoảng tứ phân vị và DNF; so sánh 50 lượt gần nhất với mẫu trước đó không trùng nhau.
+- Tổng kết năm: so sánh cùng phần thời gian đã qua, xuất CSV số liệu tổng hợp; không xuất danh sách lượt cá nhân.
+- Luyện case: xu hướng thời gian theo case đã ghi nhận, cùng phiên và nguồn, có đủ số mẫu; không suy diễn người dùng đã thực hiện đúng công thức vật lý.
+- Ước tính mục tiêu tuần chỉ xuất hiện khi dữ liệu đủ và hai giai đoạn kiểm tra quá khứ tốt hơn đường cơ sở; nếu thiếu bằng chứng, chỉ trình bày số liệu lịch sử. Giữ đường dẫn từ Tìm tính năng và bố cục thích ứng.
+- PWA: kích hoạt bản mới sau khi precache hoàn tất dù còn tab cũ đang mở; không tự tải lại trang hay xóa lịch sử. Sau khi lưu lượt, người dùng tải lại để mở tính năng mới thay vì bị giữ ở ứng dụng cũ.

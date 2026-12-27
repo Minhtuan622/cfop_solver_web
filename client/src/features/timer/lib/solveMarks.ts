@@ -76,6 +76,13 @@ export function isCrossSolved(state: string) {
 export function solvedPairCount(state: string) {
   return SLOT_STICKERS.filter(stickers => matches(state, stickers)).length;
 }
+
+export const F2L_SLOTS = ["FR", "FL", "BR", "BL"] as const;
+export type F2LSlot = (typeof F2L_SLOTS)[number];
+/** Identity of each fully solved slot, not just the number of slots. */
+export function solvedPairSlots(state: string): F2LSlot[] {
+  return F2L_SLOTS.filter((_, index) => matches(state, SLOT_STICKERS[index]));
+}
 export function isLastLayerOriented(state: string) {
   return U_FACE.every(index => state[index] === "U");
 }

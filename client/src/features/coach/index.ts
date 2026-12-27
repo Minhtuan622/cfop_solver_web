@@ -7,3 +7,7 @@ export {
   COACH_MIN_TREND_SAMPLES,
   COACH_MIN_PHASE_SAMPLES,
 } from "./lib/coachAnalysis";
+
+export type { CoachCaseInsights } from "./lib/coachCaseInsights";
+export { readCoachGoal } from "./lib/coachGoalPreference";
+export type { CoachGoalTarget } from "./lib/coachGoals";

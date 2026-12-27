@@ -7,6 +7,7 @@ import { sendMascotCard } from "@/components/common/mascot/mascotCard";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { readReviewDayKeys } from "@/features/case-study/reviewStreak";
 import { buildRecap, recapYear } from "@/features/recap/lib/recap";
+import { YearlyReport } from "@/features/recap/components/YearlyReport";
 import { renderRecapCard } from "@/features/recap/lib/recapCard";
 import { dayKey } from "@/features/timer/lib/dailyDigest";
 import { CFOP_CLOUD_APPLIED_EVENT } from "@/lib/cloudSyncSignal";
@@ -93,6 +94,7 @@ export default function Recap() {
   return (
     <div className={pageContainerClass("compact", "flex flex-col items-center gap-4 text-center")}>
       <PageHeader quiet title={title} />
+      <YearlyReport />
       {!recap.solves ? (
         <>
           <p className="m-0 font-display text-3xl font-bold text-ink">{title}</p>
