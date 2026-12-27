@@ -1012,7 +1012,7 @@ export default function Home() {
         ) : null}
         {method.engine === "cfop" && comparable && result ? (
           <UserSolutionComparison
-            key={`${comparable.initialState}:${comparable.crossColor}`}
+            key={`user-solution:${comparable.initialState}:${comparable.crossColor}`}
             reference={result}
             initialState={comparable.initialState}
             crossColor={comparable.crossColor}
@@ -1020,7 +1020,7 @@ export default function Home() {
         ) : null}
         {method.engine === "cfop" && comparable && result ? (
           <RotationFreeNotation
-            key={`${comparable.initialState}:${comparable.crossColor}`}
+            key={`rotation-free:${comparable.initialState}:${comparable.crossColor}`}
             reference={result}
             initialState={comparable.initialState}
             crossColor={comparable.crossColor}

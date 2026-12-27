@@ -17,7 +17,10 @@ test("verifies a user solution from the held initial cube, rejects invalid input
   await expect(moves.locator('[aria-current="step"]')).toHaveCount(1);
   const playingStep = await moves.locator('[aria-current="step"]').innerText();
 
-  const compare = page.getByRole("region", { name: "So sánh lời giải của bạn" });
+  const compare = page.getByRole("region", { name: "So sánh lời giải của bạn", exact: true });
+  const rotation = page.getByRole("region", { name: "Viết lại ký hiệu bỏ xoay cả khối", exact: true });
+  await expect(compare).toHaveCount(1);
+  await expect(rotation).toHaveCount(1);
   const open = compare.getByRole("button", { name: "Nhập lời giải của bạn" });
   expect((await open.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await open.tap();
@@ -45,6 +48,8 @@ test("verifies a user solution from the held initial cube, rejects invalid input
   await expect(moves.locator('[aria-current="step"]')).toHaveText(playingStep);
   for (const viewport of [{ width: 320, height: 700 }, { width: 844, height: 390 }, { width: 820, height: 1180 }, { width: 1440, height: 900 }]) {
     await page.setViewportSize(viewport);
+    await expect(compare).toHaveCount(1);
+    await expect(rotation).toHaveCount(1);
     await expect(async () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
       expect((await metrics.boundingBox())!.width).toBeGreaterThan(0);
