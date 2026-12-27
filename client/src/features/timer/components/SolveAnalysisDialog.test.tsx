@@ -71,11 +71,11 @@ describe("SolveAnalysisDialog", () => {
     const { rerender } = render(<SolveAnalysisDialog entry={entry()} onClose={onClose} />);
     const stage = await screen.findByTestId("stage");
     expect(stage.getAttribute("data-cursor")).toBe("0");
-    fireEvent.click(screen.getByRole("button", { name: "Sau", exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: /^Sau$/ }));
     expect(stage.getAttribute("data-cursor")).toBe("1");
     rerender(<SolveAnalysisDialog entry={entry({ id: "b" })} onClose={onClose} />);
     await waitFor(() => expect(screen.getByTestId("stage").getAttribute("data-cursor")).toBe("0"));
-    fireEvent.click(screen.getByRole("button", { name: "Sau", exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: /^Sau$/ }));
     expect(screen.getByTestId("stage").getAttribute("data-cursor")).toBe("1");
   });
 
