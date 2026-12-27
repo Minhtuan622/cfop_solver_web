@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("@capacitor/core", () => ({ Capacitor: { isNativePlatform: vi.fn(() => false) } }));
 
 import { Capacitor } from "@capacitor/core";
-import { apiFetch, clearNativeSession, readNativeToken, writeNativeToken } from "./nativeApp";
+import { apiFetch, clearNativeSession, publicOrigin, readNativeToken, writeNativeToken } from "./nativeApp";
 
 afterEach(() => {
   vi.mocked(Capacitor.isNativePlatform).mockReturnValue(false);
@@ -33,5 +33,23 @@ describe("apiFetch", () => {
     expect(headers.get("x-cfop-client")).toBe("native");
     expect(init.credentials).toBe("omit");
     expect(readNativeToken()).toBe("fresh");
+  });
+});
+
+describe("publicOrigin", () => {
+  it("web: link chia sẻ dùng đúng gốc của trang đang mở", () => {
+    vi.stubGlobal("window", { location: { origin: "https://cfop.example" } });
+    expect(publicOrigin()).toBe("https://cfop.example");
+  });
+
+  it("native: dùng địa chỉ backend, không dùng https://localhost của app", async () => {
+    vi.stubEnv("VITE_API_BASE_URL", "https://cfop.example/");
+    vi.resetModules();
+    const { Capacitor: fresh } = await import("@capacitor/core");
+    vi.mocked(fresh.isNativePlatform).mockReturnValue(true);
+    vi.stubGlobal("window", { location: { origin: "https://localhost" } });
+    const native = await import("./nativeApp");
+    expect(native.publicOrigin()).toBe("https://cfop.example");
+    vi.unstubAllEnvs();
   });
 });

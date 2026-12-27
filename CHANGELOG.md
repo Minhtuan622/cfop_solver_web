@@ -1392,3 +1392,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 - Cubing Awards 2026 có ba đề cử cho Pyraminx của năm: MoYu WeiLong, QiYi M Pro, DaYan V3.
 - Luật của hạng này đổi thành "Pyraminx đáng dùng nhất trong năm" vì 2026 gần như không có mẫu đua mới ra.
+
+## Link chia sẻ trong app Android, iOS (27/12)
+
+- Link chia sẻ từ app (phòng thi, bài viết, sự kiện nhóm, replay, lời giải, mẫu Rubik ảo, thử thách ngày, phân tích video) giờ trỏ về web thật thay vì https://localhost.

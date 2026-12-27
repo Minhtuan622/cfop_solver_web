@@ -1,3 +1,4 @@
+import { publicOrigin } from "@/lib/nativeApp";
 import { useState } from "react";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
@@ -727,7 +728,7 @@ export function FeedPost({
       toast.error(errorMessage(error, t));
     },
   }));
-  const postUrl = () => `${window.location.origin}${communityPostHref(post.id)}`;
+  const postUrl = () => `${publicOrigin()}${communityPostHref(post.id)}`;
   const copyLink = () => {
     void navigator.clipboard?.writeText(postUrl()).then(
       () => toast.success(t("feed.toast.linkCopied")),

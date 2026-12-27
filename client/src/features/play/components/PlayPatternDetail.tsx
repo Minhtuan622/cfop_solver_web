@@ -1,3 +1,4 @@
+import { publicOrigin } from "@/lib/nativeApp";
 import { copyText } from "@/lib/copyText";
 import { MoveChip, moveStateAt } from "@/components/common/MoveChip";
 import { PlaybackButtons } from "@/components/common/PlaybackButtons";
@@ -92,7 +93,7 @@ export function PlayPatternDetail({
     else toast.error(t("play.patternCopyFailed"));
   };
   const share = async () => {
-    const url = `${window.location.origin}${patternSharePath(pattern.id)}`;
+    const url = `${publicOrigin()}${patternSharePath(pattern.id)}`;
     const outcome = await shareOrCopy({ title: name, text: t("play.patternShareText", { name }), url });
     if (outcome === "copied") toast.success(t("play.patternLinkCopied"));
     else if (outcome === "failed") toast.error(t("play.patternCopyFailed"));

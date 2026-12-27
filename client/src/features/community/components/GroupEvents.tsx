@@ -1,3 +1,4 @@
+import { publicOrigin } from "@/lib/nativeApp";
 import { downloadFile } from "@/lib/browserDownload";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -81,7 +82,7 @@ export function eventIcs(event: { id: number; title: string; place: string; star
 }
 
 function downloadIcs(event: { id: number; title: string; place: string; startsAt: number }, groupName: string, groupId: number) {
-  const url = `${window.location.origin}/community/g/${groupId}`;
+  const url = `${publicOrigin()}/community/g/${groupId}`;
   downloadFile(`buoi-tap-${event.id}.ics`, "text/calendar;charset=utf-8", eventIcs(event, groupName, url));
 }
 
