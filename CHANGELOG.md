@@ -1455,3 +1455,11 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Kiểm định video: chốt SHA-256 nhãn/video và toàn bộ thành viên từng split; không loại mẫu lỗi khỏi mẫu số, không chấm dự đoán thuộc bản tập dữ liệu cũ. Dữ liệu synthetic không chứng minh độ chính xác trên video thật.
 - Thống kê Timer: so sánh cùng phần thời gian đã qua giữa tuần/tháng này và kỳ trước; xử lý kỳ ngắn hơn, giờ địa phương và lượt phạt.
 - Cộng đồng: gợi ý cùng tỉnh/thành chỉ dùng thông tin hợp lệ đã công khai tự nguyện, kiểm lại quyền hiển thị trước khi trả kết quả; giữ lý do nhóm/WCA độc lập.
+
+## Đợt 9: Kiểm tra tính toàn vẹn chức năng (#613, 27/12)
+- Coach: Chu kỳ luyện F2L/OLL/PLL chỉ tính các scramble thực sự phù hợp case đã gắn, không chỉ dựa vào nhãn sửa tay.
+- Solver: Nhận đúng ký hiệu quay một, hai và ba phần tư vòng có dấu nghịch; kiểm lại trạng thái khi mở scramble chia sẻ.
+- Video: Benchmark known/blind không tính kết quả có mốc nước đảo, chồng lấn hoặc vượt clip; chưa phải bằng chứng độ chính xác nhận diện thực.
+- Ranked (nội bộ): Kiểm tra thời hạn hủy và thời điểm đóng lượt trùng kết quả cuối; không mở xếp hạng công khai.
+- Analytics: Hành trình PB dùng quy tắc phần trăm giây WCA, bỏ lượt không hợp lệ, bị xóa hoặc trùng.
+- Cộng đồng: Gợi ý cùng giải chỉ dùng WCA ID đang liên kết ở cả hai phía; phản hồi cũ không ghi lại dữ liệu đã hủy hoặc đổi liên kết.
