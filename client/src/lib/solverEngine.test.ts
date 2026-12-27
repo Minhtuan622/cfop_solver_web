@@ -113,6 +113,63 @@ describe("WasmSolverEngine", () => {
     expect(workers).toHaveLength(0);
   });
 
+  it.each([false, true])("hard timeout terminates a stalled worker and allows a fresh solve (cooperative=%s)", async cooperative => {
+    vi.stubGlobal("crossOriginIsolated", cooperative);
+    vi.useFakeTimers();
+    const { engine: e, workers } = engine(1000);
+    try {
+      const timed = e.solve(REQUEST);
+      const timedOut = expect(timed).rejects.toBeInstanceOf(SolverTimeoutError);
+      const oldId = workers[0].messages.at(-1).id;
+      vi.advanceTimersByTime(500);
+      // A second task shares the worker but has not reached its deadline.
+      const queued = e.solve(REQUEST);
+      const cancelled = expect(queued).rejects.toBeInstanceOf(SolverCancelledError);
+      vi.advanceTimersByTime(501);
+      await timedOut;
+      await cancelled;
+      expect(workers[0].terminated).toBe(true);
+
+      const retry = e.solve(REQUEST);
+      expect(workers).toHaveLength(2);
+      const retryId = workers[1].messages.at(-1).id;
+      expect(retryId).toBeGreaterThan(oldId);
+
+      // A queued event from the terminated worker cannot affect the new one.
+      workers[0].reply({ id: oldId, ok: true, output: JSON.stringify(RESULT) });
+      workers[0].onerror?.();
+      expect(workers[1].terminated).toBe(false);
+      workers[1].reply({ id: retryId, ok: true, output: JSON.stringify(RESULT) });
+      await expect(retry).resolves.toEqual(RESULT);
+    } finally {
+      e.dispose();
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("normal cooperative cancel retains its worker and ignores cancelled replies", async () => {
+    vi.stubGlobal("crossOriginIsolated", true);
+    const { engine: e, workers } = engine();
+    try {
+      const first = e.solve(REQUEST);
+      const cancelled = expect(first).rejects.toBeInstanceOf(SolverCancelledError);
+      const firstId = workers[0].messages.at(-1).id;
+      e.cancel();
+      await cancelled;
+      expect(workers[0].terminated).toBe(false);
+      const retry = e.solve(REQUEST);
+      expect(workers).toHaveLength(1);
+      const retryId = workers[0].messages.at(-1).id;
+      workers[0].reply({ id: firstId, ok: false, code: "cancelled" });
+      workers[0].reply({ id: retryId, ok: true, output: JSON.stringify(RESULT) });
+      await expect(retry).resolves.toEqual(RESULT);
+    } finally {
+      e.dispose();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("hết hạn ở phía client thì reject bằng SolverTimeoutError", async () => {
     vi.useFakeTimers();
     try {

@@ -57,6 +57,16 @@ describe("alignMoveSequences", () => {
     expect(errorsBetween("R F", "R B' B F")).toBe(0);
   });
 
+  it("does not hide unsupported cancelling turns inside a nonzero equivalent block", () => {
+    for (const predicted of ["R R R'", "L R L'", "R2 R2 R"])
+      expect(errorsBetween(predicted, "R")).toBe(2);
+    expect(errorsBetween("L R L'", "R L L'")).toBe(0);
+    expect(errorsBetween("R R'", "R R'")).toBe(0);
+    expect(errorsBetween("R R", "R2")).toBe(0);
+    expect(errorsBetween("R M'", "r")).toBe(0);
+    expect(errorsBetween("R L", "L R")).toBe(0);
+  });
+
   it("never scores worse than plain move-by-move edit distance", () => {
     const random = createRandom(20261205);
     const draw = () => FAST_MOVE_NAMES[Math.floor(random() * FAST_MOVE_NAMES.length)];

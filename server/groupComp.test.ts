@@ -79,6 +79,41 @@ describe("giải CLB offline", () => {
     expect(rows.map(row => [row.name, row.rank])).toEqual([["C", 1], ["B", 2], ["A", 3]]);
   });
 
+  it.each(["ao5", "mo3"] as const)("%s never awards a rank or trophy before all expected slots are recorded", format => {
+    const count = format === "ao5" ? 5 : 3;
+    const completed = Array.from({ length: count }, () => t(12_000));
+    const completedDnf = Array.from({ length: count }, (_, index) => index === 0 ? t(11_000) : DNF);
+    const rows = rankStandings(format, [
+      { name: "Partial fast best", attempts: [t(5_000), ...Array.from({ length: count - 1 }, () => null)] },
+      { name: "Partial DNF", attempts: [DNF] },
+      { name: "Partial DNS", attempts: [DNS] },
+      { name: "Completed DNF", attempts: completedDnf },
+      { name: "Completed A", attempts: completed },
+      { name: "Completed B", attempts: completed },
+      { name: "Not started", attempts: [] },
+    ]);
+    expect(rows.slice(0, 3).map(row => [row.name, row.rank])).toEqual([
+      ["Completed A", 1], ["Completed B", 1], ["Completed DNF", 3],
+    ]);
+    expect(rows.slice(3).every(row => row.rank === null)).toBe(true);
+    expect(rows.find(row => row.name === "Partial fast best")?.summary).toEqual({ entered: 1, best: 500, average: undefined });
+    expect(rankStandings(format, [{ name: "Only a partial", attempts: [t(5_000)] }])[0].rank).toBeNull();
+  });
+
+  it("Bo3 ranks an actual provisional best but not an unfinished all-DNF/DNS result", () => {
+    const rows = rankStandings("bo3", [
+      { name: "Partial invalid", attempts: [DNF, DNS, null] },
+      { name: "Completed DNF", attempts: [DNF, DNS, DNF] },
+      { name: "Partial valid", attempts: [t(9_000)] },
+      { name: "Completed valid", attempts: [t(9_000), t(10_000), t(11_000)] },
+      { name: "Not started", attempts: [] },
+    ]);
+    expect(rows.map(row => [row.name, row.rank])).toEqual([
+      ["Completed valid", 1], ["Partial valid", 1], ["Completed DNF", 3],
+      ["Partial invalid", null], ["Not started", null],
+    ]);
+  });
+
   it("đổi xuống Mo3, giữ lượt 4–5 kể cả khi xoá cả ba lượt hiện tại", () => {
     const current = [t(10_000), t(11_000), t(12_000), t(13_000), t(14_000)];
     const edited = mergeAttempts(3, current, current.slice(0, 3), [t(9000), null, null]);

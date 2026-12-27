@@ -115,25 +115,34 @@ export function compSummary(format: CompFormat, attempts: CompAttempts): CompSum
 
 /**
  * Xếp hạng theo luật WCA 9f: Ao5, Mo3 so trung bình, bằng nhau thì so lượt tốt nhất; Bo3 so lượt tốt nhất.
- * DNF đứng sau mọi kết quả hợp lệ. Bằng nhau thì cùng hạng. Người chưa nhập lượt nào không có hạng, đứng cuối.
+ * DNF đứng sau mọi kết quả hợp lệ. Bằng nhau thì cùng hạng.
+ * Ao5/Mo3 phải đủ lượt để có trung bình (kể cả DNF). Bo3 có thể xếp theo
+ * lượt hợp lệ tốt nhất hiện tại; chưa đủ lượt và chưa có lượt hợp lệ thì
+ * chưa có hạng. Các dòng chưa có kết quả vẫn hiện sau những dòng có hạng.
  */
 export function rankStandings<T extends { name: string; attempts: CompAttempts }>(format: CompFormat, rows: readonly T[]) {
   const worst = Number.MAX_SAFE_INTEGER;
   const scored = rows.map(row => {
     const summary = compSummary(format, row.attempts);
+    // Undefined average means incomplete, not a completed DNF. A best-of
+    // round can already have a provisional result after one valid attempt.
+    const rankable = format === "bo3"
+      ? summary.best !== null || summary.entered === attemptCount(format)
+      : summary.average !== undefined;
     const primary = format === "bo3" ? summary.best ?? worst : summary.average ?? worst;
-    return { ...row, summary, primary, secondary: summary.best ?? worst };
+    return { ...row, summary, rankable, primary, secondary: summary.best ?? worst };
   });
   scored.sort((a, b) =>
-    Number(a.summary.entered === 0) - Number(b.summary.entered === 0)
+    Number(!a.rankable) - Number(!b.rankable)
+    || Number(a.summary.entered === 0) - Number(b.summary.entered === 0)
     || a.primary - b.primary
     || a.secondary - b.secondary
     || a.name.localeCompare(b.name, "vi"));
   let rank = 0;
-  return scored.map(({ primary, secondary, ...row }, index) => {
+  return scored.map(({ primary, secondary, rankable, ...row }, index) => {
     const previous = scored[index - 1];
     if (!previous || previous.primary !== primary || previous.secondary !== secondary) rank = index + 1;
-    return { ...row, rank: row.summary.entered === 0 ? null : rank };
+    return { ...row, rank: rankable ? rank : null };
   });
 }
 

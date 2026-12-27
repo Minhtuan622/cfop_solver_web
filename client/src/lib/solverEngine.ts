@@ -104,9 +104,7 @@ export class WasmSolverEngine implements SolverEngine {
       this.rejectAll(reason);
       return;
     }
-    this.worker?.terminate();
-    this.worker = null;
-    this.rejectAll(reason);
+    this.reset(reason);
   }
 
   /** Release an owned one-shot engine, including the worker retained by cooperative cancel. */
@@ -123,18 +121,21 @@ export class WasmSolverEngine implements SolverEngine {
   }
 
   private reset(reason: Error) {
-    this.worker?.terminate();
+    const worker = this.worker;
     this.worker = null;
     this.cancelFlag = null;
+    worker?.terminate();
     this.rejectAll(reason);
   }
 
   private getWorker(): Worker {
     if (this.worker) return this.worker;
     const worker = this.createWorker();
-    worker.onmessage = (event: MessageEvent<WorkerReply>) => this.onMessage(event.data);
+    worker.onmessage = (event: MessageEvent<WorkerReply>) => {
+      if (this.worker === worker) this.onMessage(event.data);
+    };
     worker.onerror = () => {
-      this.reset(new Error("Solver heavy worker failed to start or crashed."));
+      if (this.worker === worker) this.reset(new Error("Solver heavy worker failed to start or crashed."));
     };
     this.worker = worker;
     this.cancelFlag = null;
@@ -188,6 +189,10 @@ export class WasmSolverEngine implements SolverEngine {
         if (task) {
           this.pending.delete(id);
           task.reject(new SolverTimeoutError());
+          // A hard deadline must stop the worker, not merely drop its reply.
+          // Other requests were queued on that worker; they cannot safely
+          // complete after termination and must be explicitly cancelled.
+          this.reset(new SolverCancelledError());
         }
       }, this.timeoutMs);
       this.pending.set(id, {

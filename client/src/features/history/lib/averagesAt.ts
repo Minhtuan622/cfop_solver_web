@@ -1,18 +1,44 @@
 import { effectiveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
+import { DEFAULT_SESSION_ID } from "@/lib/solveSessions";
 import { normalizeTimerEventId } from "@/lib/timerEvents";
 import { rollingAverage, slidingAverages } from "@/lib/timerRecords";
 
 export type AveragesAt = { ao5: number | null | undefined; ao12: number | null | undefined };
 
+/** Historical windows use the stored session identity, not UI fallback for
+ * unknown/deleted sessions. Otherwise a delayed sync or a practice drill can
+ * silently change a different session's previously recorded average.
+ */
+function cohortKey(entry: SolveHistoryEntry): string | null {
+  const event = normalizeTimerEventId(entry.eventId);
+  if (entry.fmc || entry.multiBlind || event === "333fm" || event === "333mbf") return null;
+  return JSON.stringify([event, entry.sessionId ?? DEFAULT_SESSION_ID]);
+}
+
+function eligibleRows(entries: readonly SolveHistoryEntry[]) {
+  const deleted = new Set(entries.filter(entry => entry.deletedAt !== undefined).map(entry => entry.id));
+  const seen = new Set<string>();
+  return entries.filter(entry => {
+    if (!entry.id || deleted.has(entry.id) || seen.has(entry.id) ||
+      !Number.isFinite(entry.createdAt) || !Number.isFinite(entry.elapsedMs) ||
+      entry.elapsedMs > Number.MAX_SAFE_INTEGER / 8 ||
+      !(entry.elapsedMs > 0 || (entry.elapsedMs === 0 && entry.penalty === "DNF")) ||
+      (entry.penalty !== "none" && entry.penalty !== "+2" && entry.penalty !== "DNF") ||
+      cohortKey(entry) === null) return false;
+    seen.add(entry.id);
+    return true;
+  });
+}
+
 /**
- * Ao5 và Ao12 kết thúc ở đúng lượt này, tính trên các lượt cùng loại Rubik theo thứ tự thời gian.
+ * Ao5 và Ao12 kết thúc ở đúng lượt này, tính riêng từng nội dung và phiên đã lưu.
  * undefined là chưa đủ lượt, null là DNF. FMC và nhiều khối bịt mắt không có trung bình kiểu này.
  */
 export function averagesAt(entries: readonly SolveHistoryEntry[], item: SolveHistoryEntry): AveragesAt | null {
-  if (item.fmc || item.multiBlind) return null;
-  const event = normalizeTimerEventId(item.eventId);
-  const ordered = entries
-    .filter(entry => !entry.fmc && !entry.multiBlind && normalizeTimerEventId(entry.eventId) === event)
+  const key = cohortKey(item);
+  if (key === null) return null;
+  const ordered = eligibleRows(entries)
+    .filter(entry => cohortKey(entry) === key)
     .sort((left, right) => left.createdAt - right.createdAt);
   const index = ordered.findIndex(entry => entry.id === item.id);
   if (index < 0) return null;
@@ -20,18 +46,17 @@ export function averagesAt(entries: readonly SolveHistoryEntry[], item: SolveHis
   return { ao5: windowAt(5), ao12: windowAt(12) };
 }
 
-/** Như averagesAt nhưng cho mọi lượt một lần (xuất file cả chục nghìn lượt). Lượt không có trung bình thì không có trong map. */
+/** Same exact historical session windows as averagesAt, evaluated in bulk for CSV. */
 export function averagesByEntry(entries: readonly SolveHistoryEntry[]): Map<string, AveragesAt> {
-  const byEvent = new Map<string, SolveHistoryEntry[]>();
-  for (const entry of entries) {
-    if (entry.fmc || entry.multiBlind) continue;
-    const event = normalizeTimerEventId(entry.eventId);
-    const list = byEvent.get(event);
+  const byCohort = new Map<string, SolveHistoryEntry[]>();
+  for (const entry of eligibleRows(entries)) {
+    const key = cohortKey(entry)!;
+    const list = byCohort.get(key);
     if (list) list.push(entry);
-    else byEvent.set(event, [entry]);
+    else byCohort.set(key, [entry]);
   }
   const result = new Map<string, AveragesAt>();
-  for (const list of byEvent.values()) {
+  for (const list of byCohort.values()) {
     const ordered = list.sort((left, right) => left.createdAt - right.createdAt);
     const values = ordered.map(effectiveTime);
     const ao5 = slidingAverages(values, 5);
