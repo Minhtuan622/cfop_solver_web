@@ -1509,6 +1509,10 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Coach: Tính cả lượt DNF hợp lệ được ghi 0 ms trong tỷ lệ đạt mục tiêu và tỷ lệ phạt; không coi đó là thời gian giải hợp lệ, không đổi PB hoặc kết quả đã lưu.
 - Solver: Khi so sánh phương án, xác minh điều kiện đầu và mục tiêu thật của các phase OLL, PLL, ZBLL và 1LLL; giữ skip/fallback/hướng xoay hợp lệ và replay gốc.
 
+## Đợt 19: Kiểm tra liên kết thiết bị nhận thông báo (#624, 27/12)
+- Cộng đồng: Xác minh thiết bị vẫn gắn với đúng tài khoản trước lượt gửi đang chờ; thông báo sự kiện kiểm tra cùng truy vấn quyền, thông báo thường dùng khóa chính của đăng ký. Chỉ dọn đăng ký báo lỗi 404/410 nếu thông tin cũ vẫn khớp, không xóa liên kết đã thay đổi; không thu hồi lượt gửi đã bắt đầu.
+- Solver: Ngăn kết quả tác vụ đến muộn cập nhật dữ liệu sau khi rời trang, vẫn giữ việc hủy worker và hoàn thành đúng lượt đang hoạt động, kể cả React StrictMode.
+
 ## Đợt chạy vừa gói Free (27/12)
 - Web và cơ sở dữ liệu tốn ít RAM và ổ đĩa hơn: việc nhập bản export WCA chuyển sang GitHub Actions, dữ liệu xếp hạng và lịch sử đồng bộ được lưu nén.
 - Xếp hạng và giải năm từ WCA vẫn tự cập nhật trên gói Free (trước đó sẽ đứng yên).

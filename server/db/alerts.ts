@@ -87,6 +87,28 @@ export async function deleteAlertSubscriptionById(id: number) {
   await db.delete(cfopAlertSubscriptions).where(eq(cfopAlertSubscriptions.id, id));
 }
 
+/** The device can log out or be rebound while an earlier push is awaiting. */
+export async function isCurrentAlertSubscriptionBinding(id: number, accountId: number) {
+  const db = await requireDb();
+  const [row] = await db.select({ id: cfopAlertSubscriptions.id }).from(cfopAlertSubscriptions)
+    .where(and(eq(cfopAlertSubscriptions.id, id), eq(cfopAlertSubscriptions.accountId, accountId))).limit(1);
+  return !!row;
+}
+
+/** A delayed provider response may describe an older binding. Delete only
+ * the exact old account and credentials, not a row rebound in the meantime.
+ * Byte equality avoids collation folding case-sensitive push credentials. */
+export async function deleteCommunityAlertSubscriptionIfCurrent(snapshot: { id: number; accountId: number; endpoint: string; p256dh: string; auth: string }) {
+  const db = await requireDb();
+  await db.delete(cfopAlertSubscriptions).where(and(
+    eq(cfopAlertSubscriptions.id, snapshot.id),
+    eq(cfopAlertSubscriptions.accountId, snapshot.accountId),
+    sql`CAST(${cfopAlertSubscriptions.endpoint} AS BINARY) = CAST(${snapshot.endpoint} AS BINARY)`,
+    sql`CAST(${cfopAlertSubscriptions.p256dh} AS BINARY) = CAST(${snapshot.p256dh} AS BINARY)`,
+    sql`CAST(${cfopAlertSubscriptions.auth} AS BINARY) = CAST(${snapshot.auth} AS BINARY)`,
+  ));
+}
+
 export async function listAlertSubscriptions() {
   const db = await requireDb();
   return db.select().from(cfopAlertSubscriptions);

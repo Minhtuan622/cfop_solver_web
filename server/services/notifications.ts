@@ -11,11 +11,12 @@ import {
 import { isAlertQuietHour, sanitizeAlertPrefs } from "../../shared/wcaAlerts";
 import {
   blockedAmong,
-  deleteAlertSubscriptionById,
+  deleteCommunityAlertSubscriptionIfCurrent,
   disabledTogglesFor,
   existingNotifications,
   findSocialAccount,
   groupEventNotificationRecipients,
+  isCurrentAlertSubscriptionBinding,
   listAccountAlertSubscriptions,
   upsertNotifications,
 } from "../db";
@@ -112,13 +113,17 @@ async function pushTo(accountIds: readonly number[], event: NotifyEvent, snippet
     // An earlier awaited send can outlive the recipient’s event access.
     // Recheck only a device we are about to dispatch; never reuse an allowed
     // result after another awaited send. A DB error aborts this push page.
-    if (isEvent && !(await liveEventRecipients(event, [device.accountId])).length) continue;
+    // Check device/account binding as well as event membership. The event
+    // lookup incorporates the binding in the same indexed query.
+    if (isEvent) {
+      if (!event.refId || !(await groupEventNotificationRecipients(event.refId, [device.accountId], event.kind !== "group_event", device.id)).has(device.accountId)) continue;
+    } else if (!(await isCurrentAlertSubscriptionBinding(device.id, device.accountId))) continue;
     try {
       await send({ ...device, locale }, message);
       pushed += 1;
     } catch (error) {
       const status = (error as { statusCode?: number }).statusCode;
-      if (status === 404 || status === 410) await deleteAlertSubscriptionById(device.id).catch(() => undefined);
+      if (status === 404 || status === 410) await deleteCommunityAlertSubscriptionIfCurrent({ ...device, accountId: device.accountId }).catch(() => undefined);
     }
   }
   return pushed;
