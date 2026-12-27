@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type SetStateAction } from "react";
 import type { SolverResult } from "@/lib/solverRuntime";
 import { phaseAt } from "./solutionView";
 
@@ -34,6 +34,15 @@ export function useSolverPlayback(result: PlaybackSource | null, options: Playba
   });
   const cursorRef = useRef(0);
   const motionIdRef = useRef(0);
+
+  // Callers reset the displayed cursor when opening a new solve/record.
+  // Keep the synchronous playback cursor in step with that raw state update,
+  // including batched updater functions. Raw updates still do not animate.
+  const setCursorDirect = useCallback((next: SetStateAction<number>) => {
+    const target = typeof next === "function" ? next(cursorRef.current) : next;
+    cursorRef.current = target;
+    setCursor(target);
+  }, []);
 
   const updateCursor = useCallback(
     (next: number, intent: CursorIntent = "seek") => {
@@ -114,7 +123,7 @@ export function useSolverPlayback(result: PlaybackSource | null, options: Playba
 
   return {
     cursor,
-    setCursor,
+    setCursor: setCursorDirect,
     playing,
     setPlaying,
     playbackSpeed,

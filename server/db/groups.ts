@@ -403,8 +403,17 @@ export async function claimDueGroupEvents(now: Date, aheadMs: number, limit: num
     .limit(limit);
   const claimed: typeof due = [];
   for (const event of due) {
+    // Claim only the exact schedule/payload selected above. Rescheduling
+    // resets remindedAt; a concurrent title/place edit can also invalidate
+    // the snapshot. Compare case-sensitive text bytes despite DB collation.
     const [result] = await db.update(cfopGroupEvents).set({ remindedAt: now })
-      .where(and(eq(cfopGroupEvents.id, event.id), isNull(cfopGroupEvents.remindedAt)));
+      .where(and(
+        eq(cfopGroupEvents.id, event.id),
+        isNull(cfopGroupEvents.remindedAt),
+        eq(cfopGroupEvents.startsAt, event.startsAt),
+        sql`CAST(${cfopGroupEvents.title} AS BINARY) = CAST(${event.title} AS BINARY)`,
+        sql`CAST(${cfopGroupEvents.place} AS BINARY) = CAST(${event.place} AS BINARY)`,
+      ));
     if (Number((result as { affectedRows?: number }).affectedRows ?? 0) === 1) claimed.push(event);
   }
   return claimed;
