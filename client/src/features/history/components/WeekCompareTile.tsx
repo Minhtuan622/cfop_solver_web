@@ -4,6 +4,8 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { type SolveHistoryEntry } from "@/lib/solveHistory";
 import { formatShortSolveTime, formatSeconds } from "@/lib/formatShortSolveTime";
 import { cn } from "@/lib/utils";
+import { periodEvidenceLabels } from "@/lib/periodEvidenceLabels";
+import { PERIOD_MIN_VALID_TIMES } from "@/lib/observedPeriodStats";
 import { periodCompare, type ComparePeriod } from "../lib/weekCompare";
 
 
@@ -13,9 +15,11 @@ export function WeekCompareTile({ entries, className }: { entries: SolveHistoryE
   const [period, setPeriod] = useState<ComparePeriod>("week");
   const { thisWeek, lastWeek } = useMemo(() => periodCompare(entries, period), [entries, period]);
   const key = period === "week" ? "history.week" : "history.month";
+  const evidence = periodEvidenceLabels(thisWeek.evidence, lastWeek.evidence, t);
   const rows = [
     {
       id: "count",
+      evidenceLine: evidence?.count,
       label: t("history.week.count"),
       now: String(thisWeek.count),
       before: String(lastWeek.count),
@@ -25,6 +29,7 @@ export function WeekCompareTile({ entries, className }: { entries: SolveHistoryE
     },
     {
       id: "mean",
+      evidenceLine: evidence?.median,
       label: t("history.week.mean"),
       now: thisWeek.mean === null ? "—" : formatShortSolveTime(thisWeek.mean),
       before: lastWeek.mean === null ? "—" : formatShortSolveTime(lastWeek.mean),
@@ -34,6 +39,7 @@ export function WeekCompareTile({ entries, className }: { entries: SolveHistoryE
     },
     {
       id: "best",
+      evidenceLine: evidence?.iqr,
       label: t("history.week.best"),
       now: thisWeek.best === null ? "—" : formatShortSolveTime(thisWeek.best),
       before: lastWeek.best === null ? "—" : formatShortSolveTime(lastWeek.best),
@@ -62,9 +68,11 @@ export function WeekCompareTile({ entries, className }: { entries: SolveHistoryE
                 <span className={cn("ml-1 font-semibold", row.better(row.delta) ? "text-success" : "text-danger")}>{row.deltaText(row.delta)}</span>
               ) : null}
             </dd>
+            {row.evidenceLine ? <dd className="m-0 mt-1 break-words text-xs text-muted">{row.evidenceLine}</dd> : null}
           </div>
         ))}
       </dl>
+      {evidence ? <p className="m-0 mt-3 text-xs text-muted">{t("history.period.evidenceNote", { min: PERIOD_MIN_VALID_TIMES })}</p> : null}
     </section>
   );
 }

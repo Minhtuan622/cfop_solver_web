@@ -1,6 +1,7 @@
 import { applyFastMoves, isSolvedAnyOrientation } from "@/lib/fastCube";
 import { heldMove, orientForCross } from "@/lib/scrambleOrientation";
 import type { CrossColor, SolverResult } from "@/lib/solverRuntime";
+import { moveFamilyProfile, type MoveFamilyProfile } from "./moveFamilyProfile";
 import { isReplayableSolution } from "./solutionComparison";
 
 export const MAX_USER_SOLUTION_CHARS = 4096;
@@ -21,6 +22,7 @@ export type UserSolutionMeasures = {
   turns: number;
   rotations: number;
   milestones: Record<SolutionMilestone, ObservedMilestone>;
+  profile: MoveFamilyProfile;
 };
 
 export type UserSolutionComparison =
@@ -92,7 +94,8 @@ function replayMeasures(initialHeld: string, moves: readonly string[], crossColo
     return null;
   }
   if (!isSolvedAnyOrientation(state) || SOLUTION_MILESTONES.some(name => milestones[name].first < 0)) return null;
-  return { turns: moves.length - rotations, rotations, milestones };
+  const profile = moveFamilyProfile(moves);
+  return profile ? { turns: moves.length - rotations, rotations, milestones, profile } : null;
 }
 
 export function compareUserSolution(

@@ -1,6 +1,6 @@
 import { effectiveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { toCentis } from "@shared/wcaAverage";
-import { observedPeriodComparison, type ObservedPeriodAttempt } from "@/lib/observedPeriodStats";
+import { observedPeriodComparison, type ObservedPeriodAttempt, type ObservedPeriodStats } from "@/lib/observedPeriodStats";
 import { dayKey } from "./dailyDigest";
 
 type TimedEntry = Pick<SolveHistoryEntry, "createdAt" | "elapsedMs" | "penalty">;
@@ -132,11 +132,7 @@ export function suggestSubXThresholds(
   return thresholds;
 }
 
-export type PeriodStats = {
-  count: number;
-  meanMs: number | null;
-  bestMs: number | null;
-};
+export type PeriodStats = ObservedPeriodStats;
 export type PeriodComparison = {
   current: PeriodStats;
   previous: PeriodStats;

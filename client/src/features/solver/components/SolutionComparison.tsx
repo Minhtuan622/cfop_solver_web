@@ -1,11 +1,15 @@
 import { useEffect, useId, useRef } from "react";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
-import type { SolverResult } from "@/lib/solverRuntime";
+import type { CrossColor, SolverResult } from "@/lib/solverRuntime";
 import { alternativeOpening, sameSolutionSequence, solutionMeasures } from "../lib/solutionComparison";
+
+import { heldMoveFamilyProfile } from "../lib/moveFamilyProfile";
+import { MoveFamilyDetails } from "./MoveFamilyDetails";
 
 export function SolutionComparison({
   original,
+  crossColor,
   alternative,
   current,
   loading,
@@ -16,6 +20,7 @@ export function SolutionComparison({
   onFollow,
 }: {
   original: SolverResult;
+  crossColor: CrossColor;
   alternative: SolverResult | null;
   current: SolverResult;
   loading: boolean;
@@ -68,6 +73,10 @@ export function SolutionComparison({
           />
         ) : null}
       </div>
+      <MoveFamilyDetails entries={[
+        { label: t("solverCompare.original"), profile: heldMoveFamilyProfile(original, crossColor) },
+        ...(alternative ? [{ label: t("solverCompare.alternative"), profile: heldMoveFamilyProfile(alternative, crossColor) }] : []),
+      ]} />
       <p role="status" aria-live="polite" className={alternative || loading ? "mb-0 text-sm text-muted" : "sr-only"}>
         {alternative
           ? t(duplicate ? "solverCompare.identical" : "solverCompare.ready")

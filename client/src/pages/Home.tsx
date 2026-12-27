@@ -1002,6 +1002,7 @@ export default function Home() {
         {method.engine === "cfop" && comparable && result ? (
           <SolutionComparison
             original={comparable.original}
+            crossColor={comparable.crossColor}
             alternative={comparable.alternative}
             current={result}
             loading={loading}

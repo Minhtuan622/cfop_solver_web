@@ -7,8 +7,9 @@ const viewports = [
 ] as const;
 
 for (const device of viewports) test.describe(device.name, () => {
-  test.use({ viewport: device.viewport, hasTouch: device.hasTouch });
+  test.use({ viewport: device.viewport, hasTouch: device.hasTouch, timezoneId: "UTC" });
   test("phân tích độ ổn định không trộn nội dung và phiên khác", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-07-01T12:00:00Z"));
     await page.addInitScript(() => {
       const now = Date.now();
       const common = { eventId: "333", input: "R U", inputKind: "scramble", inspectionMs: 0, moves: 0, solution: "", note: "", tags: [], phaseSplits: [], source: "manual" };
@@ -46,6 +47,10 @@ for (const device of viewports) test.describe(device.name, () => {
     await expect(card.getByText("4s", { exact: true })).toBeVisible();
     await expect(card.getByText("10s", { exact: true })).toBeVisible();
     await expect(card.getByText("18s", { exact: true })).toBeVisible();
+    const weekRow = dialog.getByRole("rowheader", { name: "Tuần", exact: true }).locator("..");
+    await expect(weekRow.getByText("Hợp lệ 87 / 0 · DNF 13 / 0", { exact: true })).toBeVisible();
+    await expect(weekRow.getByText("Trung vị 18.00s / —", { exact: true })).toBeVisible();
+    await expect(weekRow.getByText("IQR 8.00s / —", { exact: true })).toBeVisible();
     expect(await dialog.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
     expect(await page.evaluate(() => localStorage.getItem("cfop-solve-history-v1"))).toBe(historyBefore);

@@ -1,7 +1,7 @@
 import type { SolveHistoryEntry } from "@/lib/solveHistory";
-import { observedPeriodComparison } from "@/lib/observedPeriodStats";
+import { observedPeriodComparison, type PeriodSampleEvidence } from "@/lib/observedPeriodStats";
 
-export type WeekStats = { count: number; mean: number | null; best: number | null };
+export type WeekStats = { count: number; mean: number | null; best: number | null; evidence: PeriodSampleEvidence | null };
 export type WeekCompare = { thisWeek: WeekStats; lastWeek: WeekStats };
 
 /** Thứ Hai 00:00 của tuần chứa `now`, theo giờ máy. */
@@ -41,7 +41,7 @@ export function periodCompare(entries: readonly SolveHistoryEntry[], period: Com
   const lastEnd = Math.min(thisStart, lastStart + (now - thisStart) + 1);
   const { current, previous } = observedPeriodComparison(entries, { from: thisStart, to: now + 1 }, { from: lastStart, to: lastEnd }, now);
   return {
-    thisWeek: { count: current.count, mean: current.meanMs, best: current.bestMs },
-    lastWeek: { count: previous.count, mean: previous.meanMs, best: previous.bestMs },
+    thisWeek: { count: current.count, mean: current.meanMs, best: current.bestMs, evidence: current.evidence },
+    lastWeek: { count: previous.count, mean: previous.meanMs, best: previous.bestMs, evidence: previous.evidence },
   };
 }

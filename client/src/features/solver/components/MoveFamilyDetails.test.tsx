@@ -1,0 +1,43 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { heldMove } from "@/lib/scrambleOrientation";
+import { profileFixture } from "../lib/moveFamilyProfile.fixture";
+import { SolutionComparison } from "./SolutionComparison";
+import { UserSolutionComparison } from "./UserSolutionComparison";
+
+vi.mock("@/contexts/LanguageContext", async () => {
+  const { translate } = await import("@/lib/i18n");
+  return { useLanguage: () => ({ language: "en", t: (key: string, params?: Record<string, string | number>) => translate("en", key, params) }) };
+});
+afterEach(cleanup);
+
+describe("Move family details inside existing comparisons", () => {
+  it("shows held candidate counts on disclosure without switching candidate", () => {
+    const reference = profileFixture(); const follow = vi.fn();
+    const alternative = structuredClone(reference);
+    render(<SolutionComparison original={reference} alternative={alternative} current={reference} crossColor="L" loading={false} slow={false} error="" onCompare={vi.fn()} onCancel={vi.fn()} onFollow={follow} />);
+    const summary = screen.getByText("Move-family details");
+    fireEvent.click(summary);
+    expect(summary.parentElement?.hasAttribute("open")).toBe(true);
+    expect(within(summary.parentElement!).getAllByText(/Wide: 1 · Slice: 2 · 180°: 4 · Rotations: 2/)).toHaveLength(2);
+    expect(follow).not.toHaveBeenCalled();
+  });
+  it("shows profiles only after valid same-state user replay and clears on changed input", () => {
+    const reference = profileFixture();
+    const held = reference.trace.map(step => heldMove(step.move, "L")).join(" ");
+    render(<UserSolutionComparison reference={reference} initialState={reference.initial_state} crossColor="L" />);
+    expect(screen.queryByText("Move-family details")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /enter your solution/i }));
+    const textbox = screen.getByRole("textbox");
+    fireEvent.change(textbox, { target: { value: held } });
+    fireEvent.submit(textbox.closest("form")!);
+    const summary = screen.getByText("Move-family details");
+    fireEvent.click(summary);
+    expect(within(summary.parentElement!).getAllByText(/Wide: 1 · Slice: 2 · 180°: 4 · Rotations: 2/)).toHaveLength(2);
+    fireEvent.change(textbox, { target: { value: held + " R" } });
+    fireEvent.submit(textbox.closest("form")!);
+    expect(screen.queryByText("Move-family details")).toBeNull();
+    expect(screen.getByRole("alert")).toBeTruthy();
+  });
+});
