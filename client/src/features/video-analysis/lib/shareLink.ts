@@ -1,6 +1,15 @@
 import { manualSessionSchema, type ManualSession } from "./manualSession";
+import { FLAG_BELOW } from "./flaggedMoves";
 
 const PREFIX = "#s=";
+
+// Keep the compact v1 integer-percent encoding without allowing rounding to
+// turn an unreviewed move into an apparently confident one (or vice versa).
+function confidencePercent(confidence: number): number {
+  const rounded = Math.round(confidence * 100);
+  const boundary = Math.ceil(FLAG_BELOW * 100);
+  return confidence < FLAG_BELOW ? Math.min(rounded, boundary - 1) : Math.max(rounded, boundary);
+}
 
 const toBase64Url = (text: string) => {
   const bytes = new TextEncoder().encode(text);
@@ -22,7 +31,7 @@ export function encodeShareHash(session: ManualSession): string {
     i: session.inspection,
     a: session.startMs,
     b: session.endMs,
-    m: session.moves.map(item => [item.move, item.startMs, item.endMs, Math.round(item.confidence * 100)]),
+    m: session.moves.map(item => [item.move, item.startMs, item.endMs, confidencePercent(item.confidence)]),
   };
   return PREFIX + toBase64Url(JSON.stringify(compact));
 }

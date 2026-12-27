@@ -52,6 +52,7 @@ describe("trang chi tiết giải: bố cục tùy chỉnh", () => {
     renderPage();
     expect(screen.getByTestId("explorer")).toHaveTextContent("info,results,psych,forecast,schedule,rounds,scrambles");
     expect(screen.getByText("team-card")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Thảo luận cộng đồng|Community discussion/ })).toHaveAttribute("href", "/community/tag/wca_c__test2027");
   });
 
   it("applies the saved tab order, hidden tabs and hidden column", () => {

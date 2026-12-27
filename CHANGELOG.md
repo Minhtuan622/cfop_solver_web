@@ -1536,3 +1536,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Đợt 23: Độ ổn định theo tuần/tháng (#628, 28/12)
 - Analytics: Bổ sung số lượt hợp lệ/DNF, trung vị và IQR trong so sánh tuần/tháng hiện có ở History và Timer; chỉ hiện trung vị/IQR cho kỳ có ít nhất 10 lượt hợp lệ cùng nội dung bấm giờ, không coi số liệu mô tả là bằng chứng chắc chắn tiến bộ. Không đổi trung bình/tốt nhất hoặc dữ liệu đã lưu.
 - Solver: Trong phần so sánh hiện có, xem số ký hiệu nước từng mặt R/L/U/D/F/B, wide/slice, nước 180° và xoay khối theo hướng cầm đang xem; không diễn giải thành mức khó fingertrick hoặc thời gian thực tế.
+
+## Đợt 24: Giữ cờ xem lại khi chia sẻ video (#629, 28/12)
+- Video Analyzer: Liên kết chia sẻ không làm tròn độ tin cậy qua ngưỡng cần xem lại; giữ nguyên cấu trúc gọn, đọc được liên kết cũ, không đổi ngưỡng hoặc thuật toán nhận diện.
+- Cộng đồng: Từ trang giải WCA công khai, mở thảo luận cộng đồng trong bảng tin hashtag hiện có; khách đọc bài đủ quyền, đăng nhập mới viết bài tự nguyện. Xác minh đúng ID giải khi mở, không gộp ID khác hay tự đăng, không phải kênh chính thức của WCA.
