@@ -33,11 +33,40 @@ describe("TimerInsightsPanel", () => {
   it("renders the heatmap, the sub-X picker and the comparison table", () => {
     renderPanel([entry(1, 9000), entry(2, 9500), entry(3, 11_200)]);
     expect(screen.getByRole("img")).toBeTruthy();
+    const heatmap = screen.getByRole("region", { name: "Bản đồ nhiệt luyện tập" });
+    const disclosure = heatmap.querySelector("details")!;
+    expect(disclosure.open).toBe(false);
+    expect(disclosure.querySelector("summary")?.textContent).toMatch(/Số lượt theo ngày/);
+    expect(disclosure.textContent).toContain("Ngày không liệt kê có 0 lượt.");
     expect(screen.getByRole("table")).toBeTruthy();
     expect(screen.getByRole("combobox", { name: /Sub-X|Mốc/i }).textContent).toMatch(/Sub-/);
   });
 });
 
+
+describe("Heatmap accessible daily counts", () => {
+  it("exposes actual active day counts newest first, including DNF, without zero-day clutter", () => {
+    const noon = new Date();
+    noon.setHours(12, 0, 0, 0);
+    const yesterday = new Date(noon);
+    yesterday.setDate(yesterday.getDate() - 1);
+    const old = new Date(noon);
+    old.setDate(old.getDate() - 90);
+    renderPanel([
+      { ...entry(1, 10000), createdAt: noon.getTime() },
+      { ...entry(2, 0), penalty: "DNF", createdAt: noon.getTime() },
+      { ...entry(3, 12000), createdAt: yesterday.getTime() },
+      { ...entry(4, 9000), createdAt: old.getTime() },
+    ]);
+    const region = screen.getByRole("region", { name: "Bản đồ nhiệt luyện tập" });
+    const details = region.querySelector("details")!;
+    expect(details.querySelector("summary")?.textContent).toContain("2 ngày hoạt động");
+    const rows = [...details.querySelectorAll("li")].map(row => row.textContent);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toMatch(/: 2 lượt$/);
+    expect(rows[1]).toMatch(/: 1 lượt$/);
+  });
+});
 
 describe("Timer time consistency card", () => {
   const card = () => screen.getByRole("region", { name: "Độ ổn định thời gian" });

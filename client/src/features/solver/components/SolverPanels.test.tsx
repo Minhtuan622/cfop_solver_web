@@ -134,6 +134,16 @@ describe("the solver solution panel", () => {
     expect(screen.getByText(/Bấm “Tìm cách giải”/)).toBeInTheDocument();
   });
 
+  it("keeps the Follow summary in normal flow when there is no view switch", () => {
+    const { container, rerender } = render(<SolverSolutionPanel {...base} hasResult hideViewSwitch eyebrow="Bước 02 / 12" />);
+    const summary = container.querySelector("[data-solver-stage-summary]");
+    expect(summary).toHaveTextContent("Bước 02 / 12");
+    expect(summary).not.toHaveClass("absolute");
+    expect(summary).not.toHaveClass("max-w-[calc(100%-13rem)]");
+    rerender(<SolverSolutionPanel {...base} hasResult />);
+    expect(container.querySelector("[data-solver-stage-summary]")).toHaveClass("absolute");
+  });
+
   it("walks the solution once there is one", () => {
     const onStep = vi.fn();
     render(<SolverSolutionPanel {...base} hasResult onStep={onStep} />);

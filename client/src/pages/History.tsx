@@ -39,6 +39,8 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { downloadFile as saveFile } from "@/lib/browserDownload";
 import { useCallback, useEffect, useMemo, useRef, useState, type UIEvent } from "react";
 import { Button, buttonClass } from "@/components/ui/Button";
+import { HistoryActivityView } from "@/features/history/components/HistoryActivityView";
+import { historyDayFromSearch, isHistoryActivityRoute } from "@/features/history/lib/activityRoute";
 import { NextAo5EstimateView } from "@/features/history/components/NextAo5EstimateView";
 import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 import {
@@ -97,7 +99,9 @@ const HISTORY_DESK_DEFAULT: readonly DeskColumn[] = [
 ];
 
 export default function History() {
-  const params = new URLSearchParams(useSearch());
+  const search = useSearch();
+  const params = new URLSearchParams(search);
+  if (isHistoryActivityRoute(search)) return <HistoryActivityView />;
   if (params.get("view") === "ao5" && !params.has("backup") && !params.has("shared")) return <NextAo5EstimateView />;
   return <HistoryDashboard />;
 }
@@ -119,7 +123,12 @@ function HistoryDashboard() {
     window.addEventListener(SOLVE_HISTORY_RESTORED_EVENT, onRestored);
     return () => window.removeEventListener(SOLVE_HISTORY_RESTORED_EVENT, onRestored);
   }, []);
-  const [restored] = useState(readViewState);
+  const search = useSearch();
+  const [initialDay] = useState(() => historyDayFromSearch(search));
+  // New day handoff is authoritative: the activity calendar counts all solves.
+  // Do not inherit old filters, collapsed list state or a saved pane offset
+  // from a previous visit. Once consumed, normal history restoration resumes.
+  const [restored] = useState<ReturnType<typeof readViewState>>(() => initialDay ? {} : readViewState());
   const [filter, setFilter] = useState<HistoryFilter>(() => restored.filter ?? NO_FILTER);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
   // Phím "/" nhảy vào ô tìm, như nhiều trang khác; không bắt khi đang gõ ở ô nhập khác.
@@ -158,7 +167,7 @@ function HistoryDashboard() {
   );
 
   /** Ngày đang lọc từ lịch luyện tập (YYYY-MM-DD theo giờ máy); chỉ danh sách bên dưới lọc theo, các thẻ thống kê vẫn tính theo bộ lọc chung. */
-  const [dayFilter, setDayFilter] = useState<string | null>(restored.dayFilter ?? null);
+  const [dayFilter, setDayFilter] = useState<string | null>(initialDay ?? restored.dayFilter ?? null);
   const listed = useMemo(
     () => (dayFilter ? filtered.filter(entry => localDayKey(entry.createdAt) === dayFilter) : filtered),
     [filtered, dayFilter]
@@ -176,7 +185,19 @@ function HistoryDashboard() {
   const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const layoutPrefs = useLayoutPrefs("history", desktop ? HISTORY_LAYOUT_BLOCKS : HISTORY_PHONE_BLOCKS);
   /** Điện thoại: chỉ hiện vài lượt gần nhất, ai cần xem đủ thì bấm mở. Bộ lọc cũng gập lại. */
-  const [listOpen, setListOpen] = useState(restored.listOpen ?? false);
+  const [listOpen, setListOpen] = useState(Boolean(initialDay) || (restored.listOpen ?? false));
+  useEffect(() => {
+    // Consume the date once, like Backup: clearing the list filter or returning
+    // with browser Back restores ordinary history state, not a stale URL intent.
+    if (!initialDay) return;
+    const url = new URL(window.location.href);
+    if (historyDayFromSearch(url.search) === initialDay) {
+      url.searchParams.delete("day");
+      writeViewState({ paneScroll: 0 });
+      window.history.replaceState(window.history.state, "", url);
+      window.requestAnimationFrame(() => document.getElementById("history-list-heading")?.scrollIntoView({ block: "start" }));
+    }
+  }, [initialDay]);
   useEffect(() => {
     writeViewState({ filter, dayFilter, visibleCount, listOpen });
   }, [filter, dayFilter, visibleCount, listOpen]);

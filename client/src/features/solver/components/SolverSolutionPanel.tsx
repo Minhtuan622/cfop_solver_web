@@ -78,10 +78,21 @@ export function SolverSolutionPanel({
 
   return (
     <Surface className={cn("p-3 sm:p-4 lg:p-6", compactLandscape && "short:sm:p-2")}>
-      <div className={cn("relative rounded-panel px-3 pb-3 pt-14 max-sm:px-0 max-sm:pb-0 max-sm:pt-2", compactLandscape && "short:sm:px-0 short:sm:pb-0 short:sm:pt-0")}>
+      <div className={cn(
+        "relative rounded-panel px-3 pb-3 max-sm:px-0 max-sm:pb-0 max-sm:pt-2",
+        hideViewSwitch ? "pt-0" : "pt-14",
+        compactLandscape && "short:sm:px-0 short:sm:pb-0 short:sm:pt-0"
+      )}>
         {hasResult ? (
           <div
-            className={cn("absolute left-4 top-3 z-10 flex max-w-[calc(100%-13rem)] flex-wrap max-sm:hidden items-center gap-x-2 rounded-full bg-surface px-3.5 py-1.5 text-sm", compactLandscape && "short:sm:hidden")}
+            data-solver-stage-summary
+            className={cn(
+              "flex flex-wrap max-sm:hidden items-center gap-x-2 rounded-full bg-surface px-3.5 py-1.5 text-sm",
+              // Follow has no view picker, so the summary owns a normal-flow
+              // row. A multi-line title never overlays the cube preview.
+              hideViewSwitch ? "min-w-0 break-words" : "absolute left-4 top-3 z-10 max-w-[calc(100%-13rem)]",
+              compactLandscape && "short:sm:hidden"
+            )}
             title={typeof subtitle === "string" ? subtitle : undefined}
           >
             {eyebrow ? (

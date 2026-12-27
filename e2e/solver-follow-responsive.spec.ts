@@ -121,3 +121,44 @@ test("Follow keeps the cube beside the wider guide in short landscape and offers
   await page.getByText("Xem cả lời giải", { exact: true }).tap();
   await expect(guide.getByRole("button", { name: /^7 PLL$/ })).toBeVisible();
 });
+
+// A mouse-driven narrow desktop has a real 5:7 Follow layout. The summary
+// must use the available normal-flow row instead of reserving space for the
+// absent view picker or overlaying the cube when it wraps.
+test.describe("desktop Follow summary", () => {
+  test.use({ viewport: { width: 1024, height: 768 }, hasTouch: false, isMobile: false });
+  test("uses the full stage row without covering the cube", async ({ page }) => {
+    test.setTimeout(180_000);
+    await page.addInitScript(() => {
+      localStorage.setItem("cfop-language", "vi");
+      localStorage.setItem("cfop-app-solver-settings-v1", JSON.stringify({ crossColor: "D", opening: "cross" }));
+    });
+    await page.goto("/learn/solve?k=cfop&s=R");
+    await expect(page.getByTestId("follow-moves")).toBeVisible({ timeout: 120_000 });
+    const stage = page.locator("[data-follow-stage]");
+    const summary = stage.locator("[data-solver-stage-summary]");
+    await expect(summary).toBeVisible();
+    await expect(summary).toHaveCSS("position", "static");
+    for (const viewport of [{ width: 1024, height: 768 }, { width: 1440, height: 900 }]) {
+      await page.setViewportSize(viewport);
+      await expect(async () => {
+        const rects = await page.locator("[data-follow]").evaluate(root => {
+          const get = (sel: string) => {
+            const { x, y, width, height } = root.querySelector(sel)!.getBoundingClientRect();
+            return { x, y, width, height };
+          };
+          return {
+            stage: get("[data-follow-stage]"), guide: get("[data-follow-guide]"),
+            summary: get("[data-solver-stage-summary]"), cube: get("[data-solution-stage]"),
+            overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          };
+        });
+        expect(rects.overflow).toBeLessThanOrEqual(2);
+        expect(rects.guide.width).toBeGreaterThan(rects.stage.width);
+        expect(rects.stage.x + rects.stage.width).toBeLessThanOrEqual(rects.guide.x + 2);
+        expect(rects.summary.width).toBeGreaterThan(rects.stage.width * 0.65);
+        expect(rects.summary.y + rects.summary.height).toBeLessThanOrEqual(rects.cube.y + 1);
+      }).toPass({ timeout: 10_000 });
+    }
+  });
+});

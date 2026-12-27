@@ -3,6 +3,10 @@ import type { Dictionary } from "./index";
 export const historyWords: Dictionary = {
   "history.eyebrow": ["Quản lý & phân tích", "Management & analytics"],
   "history.title": ["Kết quả", "Results"],
+  "history.activity.title": ["Lịch và khung giờ luyện", "Practice calendar and hours"],
+  "history.activity.detail": ["Lịch gồm mọi loại Rubik trong lịch sử; khung giờ dùng cùng phạm vi thống kê như trang Kết quả. Tính trên dữ liệu của máy này.", "The calendar covers all puzzles in your history; hours use the same statistics scope as Results. Calculated from this device’s data."],
+  "history.calendar.chooseDay": ["Chọn ngày luyện", "Choose practice day"],
+  "history.calendar.choosePlaceholder": ["Chọn một ngày", "Select a day"],
   "history.ao5Estimate.title": ["Ước tính Ao5 kế tiếp", "Next Ao5 estimate"],
   "history.ao5Estimate.back": ["Về Kết quả", "Back to Results"],
   "history.ao5Estimate.intro": ["3×3 giải đầy đủ, một phiên thường. Giữ 4 lượt đủ điều kiện mới nhất, lần lượt thử tối đa {max} lượt trước đó trong {days} ngày gần nhất làm lượt thứ 5.", "Full 3×3 solves, one normal session. Keep the latest 4 eligible attempts fixed and try up to {max} earlier attempts from the last {days} days as the fifth."],
