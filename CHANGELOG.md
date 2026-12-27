@@ -1470,3 +1470,10 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Video: Benchmark tính lỗi các nước thừa tự triệt tiêu dù trạng thái cuối vẫn đúng; giữ tương đương ký hiệu hợp lệ, không suy ra độ chính xác nhận diện vật lý.
 - Analytics: Ao5/Ao12 của chi tiết lượt và CSV tính theo đúng loại khối, phiên đã lưu; không trộn lượt luyện case hoặc phiên khác.
 - Cộng đồng: Ao5/Mo3 chưa đủ lượt không có hạng; giữ xếp hạng Bo3 có lượt hợp lệ và kết quả DNF đã hoàn thành.
+
+## Đợt 11: Chính xác bằng chứng và quyền riêng tư sự kiện (#615, 27/12)
+- Smart Cube: Nhận đúng mốc kết thúc khi nhiều move đến liền nhau; không gộp nước sau khi đã giải vào lượt cũ.
+- Solver: So sánh chỉ chấp nhận đúng tên slot F2L đã giải, kiểm tra theo hướng Cross gốc và ràng buộc chọn/bỏ slot.
+- Video: Bộ kiểm thử frozen phân biệt đúng known/blind và metadata đầu vào; không tính dự đoán sai nguồn hoặc chế độ.
+- Analytics: Tiến độ mục tiêu và chuỗi ngày không đếm lượt có thời gian trong tương lai, trùng hoặc đã xóa.
+- Cộng đồng: Người đã rời nhóm mất quyền chỉnh/xóa sự kiện và không nhận thông báo riêng tư mới; vẫn hủy RSVP của chính mình mà không lộ số người tham gia khi không có quyền xem.
