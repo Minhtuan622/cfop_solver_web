@@ -292,7 +292,9 @@ export const groupsRouter = router({
         throw new TRPCError({ code: "BAD_REQUEST", message: EVENT_TIME });
       // Dời giờ thì nhắc lại theo giờ mới; dời sát giờ thì thông báo đổi giờ đã đủ.
       const remindedAt = timeChanged ? (input.startsAt - now <= GROUP_EVENT_REMIND_AHEAD_MS ? new Date(now) : null) : event.remindedAt;
-      await updateGroupEvent(event.id, { title: input.title, place: input.place, startsAt: new Date(input.startsAt), remindedAt });
+      const written = await updateGroupEvent(event.id, { groupId: event.groupId, accountId: me }, { title: input.title, place: input.place, startsAt: new Date(input.startsAt), remindedAt });
+      if (written === "gone") throw new TRPCError({ code: "NOT_FOUND", message: EVENT_GONE });
+      if (written !== "ok") throw new TRPCError({ code: "FORBIDDEN", message: EVENT_EDIT_NOT_YOURS });
       if (timeChanged || input.place !== event.place)
         queueGroupEventChanged({ id: event.id, groupId: event.groupId, creatorId: me, title: input.title, place: input.place });
       return { success: true } as const;
@@ -362,7 +364,9 @@ export const groupsRouter = router({
       if (!event) throw new TRPCError({ code: "NOT_FOUND", message: EVENT_GONE });
       if (!canManageGroupEvent(await groupRole(event.groupId, me), event.creatorId === me))
         throw new TRPCError({ code: "FORBIDDEN", message: EVENT_NOT_YOURS });
-      await deleteGroupEvent(event.id);
+      const written = await deleteGroupEvent(event.id, { groupId: event.groupId, accountId: me });
+      if (written === "gone") throw new TRPCError({ code: "NOT_FOUND", message: EVENT_GONE });
+      if (written !== "ok") throw new TRPCError({ code: "FORBIDDEN", message: EVENT_NOT_YOURS });
       return { success: true } as const;
     }),
 

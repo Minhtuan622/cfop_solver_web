@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gt, gte, inArray, isNull, like, lte, sql } from "drizzle-orm";
 import { cfopAccounts, cfopGroupEventRsvps, cfopGroupEvents, cfopGroupInvites, cfopGroupMembers, cfopGroups } from "../../drizzle/schema";
-import { asGroupRole, asJoinPolicy, type GroupJoinPolicy, type GroupRole } from "../../shared/groups";
+import { asGroupRole, asJoinPolicy, canManageGroup, type GroupJoinPolicy, type GroupRole } from "../../shared/groups";
 import { requireDb } from "./core";
 import { recountGroupMembers } from "./counters";
 import { blockedEitherWay } from "./feed";
@@ -296,9 +296,33 @@ export async function findGroupEvent(eventId: number) {
   return (await db.select().from(cfopGroupEvents).where(eq(cfopGroupEvents.id, eventId)).limit(1))[0] ?? null;
 }
 
-export async function deleteGroupEvent(eventId: number) {
+type GroupEventActor = { groupId: number; accountId: number };
+type GroupEventWriteStatus = "ok" | "forbidden" | "gone";
+type GroupEventTx = Parameters<Parameters<Awaited<ReturnType<typeof requireDb>>["transaction"]>[0]>[0];
+
+/** Lock the exact event first (the existing update/delete resource), then
+ * its actor's membership. Removal/demotion must acquire that same membership
+ * row before committing. No group-parent lock: ownership transfer updates
+ * member rows before the parent group. A failed/deadlocked transaction must
+ * roll back without sending any notification. */
+async function lockGroupEventAuthority(tx: GroupEventTx, eventId: number, actor: GroupEventActor): Promise<GroupEventWriteStatus> {
+  const [event] = await tx.select({ creatorId: cfopGroupEvents.creatorId }).from(cfopGroupEvents)
+    .where(and(eq(cfopGroupEvents.id, eventId), eq(cfopGroupEvents.groupId, actor.groupId))).for("update");
+  if (!event) return "gone";
+  const [member] = await tx.select({ role: cfopGroupMembers.role }).from(cfopGroupMembers)
+    .where(and(eq(cfopGroupMembers.groupId, actor.groupId), eq(cfopGroupMembers.accountId, actor.accountId))).for("update");
+  if (!member || (event.creatorId !== actor.accountId && !canManageGroup(asGroupRole(member.role)))) return "forbidden";
+  return "ok";
+}
+
+export async function deleteGroupEvent(eventId: number, actor: GroupEventActor): Promise<GroupEventWriteStatus> {
   const db = await requireDb();
-  await db.delete(cfopGroupEvents).where(eq(cfopGroupEvents.id, eventId));
+  return db.transaction(async tx => {
+    const authority = await lockGroupEventAuthority(tx, eventId, actor);
+    if (authority !== "ok") return authority;
+    await tx.delete(cfopGroupEvents).where(and(eq(cfopGroupEvents.id, eventId), eq(cfopGroupEvents.groupId, actor.groupId)));
+    return "ok";
+  });
 }
 
 /** Tham gia hay thôi tham gia; bộ đếm chỉ đổi khi trạng thái đổi thật. Trả về số người tham gia mới. */
@@ -401,9 +425,14 @@ export async function listGroupEventGoing(eventId: number, viewerId: number | nu
     .limit(limit);
 }
 
-export async function updateGroupEvent(eventId: number, values: { title: string; place: string; startsAt: Date; remindedAt: Date | null }) {
+export async function updateGroupEvent(eventId: number, actor: GroupEventActor, values: { title: string; place: string; startsAt: Date; remindedAt: Date | null }): Promise<GroupEventWriteStatus> {
   const db = await requireDb();
-  await db.update(cfopGroupEvents).set(values).where(eq(cfopGroupEvents.id, eventId));
+  return db.transaction(async tx => {
+    const authority = await lockGroupEventAuthority(tx, eventId, actor);
+    if (authority !== "ok") return authority;
+    await tx.update(cfopGroupEvents).set(values).where(and(eq(cfopGroupEvents.id, eventId), eq(cfopGroupEvents.groupId, actor.groupId)));
+    return "ok";
+  });
 }
 
 /** Những nhóm mà cả hai người cùng ở, nhóm đông trước, kèm tổng số nhóm chung. */

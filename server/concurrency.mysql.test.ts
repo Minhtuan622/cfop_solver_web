@@ -1,10 +1,10 @@
 import path from "node:path";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { migrate } from "drizzle-orm/mysql2/migrator";
 import mysql from "mysql2/promise";
 import { beforeAll, describe, expect, it } from "vitest";
-import { cfopAccounts, cfopGroups, cfopCompetitionRounds, cfopWcaCompetitionLinks } from "../drizzle/schema";
+import { cfopAccounts, cfopGroups, cfopCompetitionRounds, cfopWcaCompetitionLinks, cfopGroupMembers } from "../drizzle/schema";
 import type { CompAttempt, CompAttempts } from "../shared/groupComp";
 import * as db from "./db";
 
@@ -227,8 +227,50 @@ describe.skipIf(!url)("ghi đồng thời trên MySQL", () => {
     expect(await db.groupEventNotificationRecipients(eventId, [departed!, active!, noRsvp!], false)).toEqual(new Set([active!, noRsvp!]));
     await db.setGroupEventRsvp(eventId, departed!, false);
     expect(await db.groupEventRsvpIdsAfter(eventId, 0, 20)).toEqual([owner!, active!]);
-    await db.deleteGroupEvent(eventId);
+    await db.deleteGroupEvent(eventId, { groupId, accountId: owner! });
     expect(await db.groupEventNotificationRecipients(eventId, [owner!, active!], true)).toEqual(new Set());
+  });
+
+
+  it("serializes event writes with revocation of creator or admin membership", async () => {
+    const handle = await db.requireDb();
+    const [owner, creator, admin, regular] = accounts;
+    const groupId = await db.createGroup({ ownerId: owner!, name: `atomic-event-${run}`, description: "", joinPolicy: "invite" });
+    for (const id of [creator!, admin!, regular!]) await db.addGroupMember(groupId, id);
+    await db.setGroupMemberRole(groupId, admin!, "admin");
+    const startsAt = new Date(Date.now() + 86_400_000);
+    const eventId = await db.insertGroupEvent({ groupId, creatorId: creator!, title: "Private training", place: "Original location", startsAt });
+    const actor = (accountId: number) => ({ groupId, accountId });
+    const edit = { title: "Managed edit", place: "Updated", startsAt, remindedAt: null };
+    await expect(db.updateGroupEvent(eventId, actor(regular!), edit)).resolves.toBe("forbidden");
+    await expect(db.updateGroupEvent(eventId, actor(creator!), edit)).resolves.toBe("ok");
+    await expect(db.updateGroupEvent(eventId, actor(admin!), edit)).resolves.toBe("ok");
+    // Revoke admin after a cached router role check; no permission remains.
+    expect(await db.groupRole(groupId, admin!)).toBe("admin");
+    await db.setGroupMemberRole(groupId, admin!, "member");
+    await expect(db.deleteGroupEvent(eventId, actor(admin!))).resolves.toBe("forbidden");
+
+    // Hold removal open in its transaction before issuing the stale creator's
+    // edit. A locking membership read must wait and observe the committed delete.
+    expect(await db.groupRole(groupId, creator!)).toBe("member");
+    let release!: () => void;
+    let locked!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const ready = new Promise<void>(resolve => { locked = resolve; });
+    const removal = handle.transaction(async tx => {
+      await tx.delete(cfopGroupMembers).where(and(eq(cfopGroupMembers.groupId, groupId), eq(cfopGroupMembers.accountId, creator!)));
+      locked();
+      await gate;
+    });
+    await Promise.race([ready, removal]);
+    const staleEdit = db.updateGroupEvent(eventId, actor(creator!), { ...edit, title: "Denied edit" });
+    release();
+    await Promise.all([removal, expect(staleEdit).resolves.toBe("forbidden")]);
+    await expect(db.deleteGroupEvent(eventId, actor(creator!))).resolves.toBe("forbidden");
+    expect(await db.findGroupEvent(eventId)).toMatchObject({ title: edit.title, place: edit.place });
+    await expect(db.updateGroupEvent(eventId, { groupId: groupId + 1, accountId: owner! }, edit)).resolves.toBe("gone");
+    await expect(db.deleteGroupEvent(eventId, actor(owner!))).resolves.toBe("ok");
+    await expect(db.deleteGroupEvent(eventId, actor(owner!))).resolves.toBe("gone");
   });
 
 });
