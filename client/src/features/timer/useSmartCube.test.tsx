@@ -29,6 +29,7 @@ vi.mock("@/contexts/LanguageContext", async () => {
 
 function makeFakeCube(initial: KPattern) {
   const listeners: Array<(event: unknown) => void> = [];
+  let disconnectListener: (() => void) | undefined;
   const cube = {
     pattern: initial,
     stopped: false,
@@ -40,6 +41,9 @@ function makeFakeCube(initial: KPattern) {
     addAlgLeafListener: (listener: (event: never) => void) => {
       listeners.push(listener as (event: unknown) => void);
     },
+    onDisconnect: (listener: () => void) => { disconnectListener = listener; },
+    lose() { disconnectListener?.(); },
+    invalidMove() { for (const listener of listeners) listener({ latestAlgLeaf: { quantum: {} } }); },
     stopTrackingMoves: () => {
       cube.stopped = true;
     },
@@ -227,6 +231,46 @@ describe("useSmartCube", () => {
       act(() => cube.emit(move));
     }
     await waitFor(() => expect(result.current.phase).not.toBe("completed"));
+    expect(onSolveComplete).not.toHaveBeenCalled();
+  });
+
+  it("drops an interrupted attempt and ignores delayed packets from the old cube after reconnect", async () => {
+    const { result, cube, onSolveComplete } = await setup(SOLVED_4, atScramble(SOLVED_4));
+    act(() => cube.emit("U"));
+    await waitFor(() => expect(result.current.phase).toBe("solving"));
+    act(() => cube.lose());
+    expect(result.current.status).toBe("lost");
+    expect(result.current.phase).toBe("idle");
+    expect(result.current.moves).toEqual([]);
+    const kpuzzle = await kpuzzlePromise;
+    const replacement = makeFakeCube(kpuzzle.defaultPattern());
+    h.fake = replacement;
+    await act(async () => { await result.current.connect(); });
+    expect(result.current.phase).toBe("idle");
+    expect(onSolveComplete).not.toHaveBeenCalled();
+    // Late notifications from the disconnected handle cannot modify the new stream.
+    act(() => cube.emit("R"));
+    expect(result.current.moves).toEqual([]);
+    expect(onSolveComplete).not.toHaveBeenCalled();
+
+    for (const move of ["R", "U", "R'", "U'"]) act(() => replacement.emit(move));
+    await waitFor(() => expect(result.current.phase).toBe("ready"));
+    for (const move of ["U", "R", "U'", "R'"]) act(() => replacement.emit(move));
+    await waitFor(() => expect(onSolveComplete).toHaveBeenCalledTimes(1));
+    expect(onSolveComplete.mock.calls[0][0].moves).toEqual(["U", "R", "U'", "R'"]);
+  });
+
+  it("quarantines a failed move application until a fresh physical pattern is read", async () => {
+    const { result, cube, onSolveComplete } = await setup(SOLVED_4, atScramble(SOLVED_4));
+    act(() => cube.emit("U"));
+    await waitFor(() => expect(result.current.phase).toBe("solving"));
+    act(() => cube.invalidMove());
+    expect(result.current.phase).toBe("idle");
+    expect(result.current.state).toBeNull();
+    for (const move of ["R", "U'", "R'"]) act(() => cube.emit(move));
+    expect(onSolveComplete).not.toHaveBeenCalled();
+    await act(async () => { expect(await result.current.resync()).toBe("synced"); });
+    expect(result.current.phase).toBe("idle");
     expect(onSolveComplete).not.toHaveBeenCalled();
   });
 

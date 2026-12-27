@@ -36,6 +36,16 @@ function blockKey(keys: readonly (LayerKey | null)[], start: number, end: number
   return axis ? { axis, key } : null;
 }
 
+/** MAX_BLOCK is three: a removable zero-net group is either the whole
+ * block or a pair (possibly commuting/non-adjacent). */
+function cancelledTurnCount(keys: readonly (LayerKey | null)[], start: number, end: number, block: LayerKey): number {
+  if (block.key === 0) return end - start;
+  for (let i = start; i < end; i += 1)
+    for (let j = i + 1; j < end; j += 1)
+      if (addLayerKeys(keys[i]!.key, keys[j]!.key) === 0) return 2;
+  return 0;
+}
+
 export type AlignmentOp =
   | { kind: "match"; predicted: number; truth: number }
   /** Hai đoạn ngắn cùng trục có cùng tác dụng (R R ↔ R2, R M' ↔ r, L R ↔ R L), hoặc một đoạn tự triệt tiêu (R R') trong đáp án. Đoạn tự triệt tiêu trong chuỗi đoán vẫn tính là move thừa. */
@@ -83,7 +93,10 @@ export function alignMoveSequences(predicted: readonly string[], truth: readonly
           const left = a ? blockKey(predictedKeys, i - a, i) : null;
           const right = b ? blockKey(truthKeys, j - b, j) : null;
           const equivalent =
-            a && b ? left && right && left.axis === right.axis && left.key === right.key : !a && right?.key === 0;
+            a && b
+              ? left && right && left.axis === right.axis && left.key === right.key
+                && cancelledTurnCount(predictedKeys, i - a, i, left) <= cancelledTurnCount(truthKeys, j - b, j, right)
+              : !a && right?.key === 0;
           if (equivalent) consider(a, b, cost[(i - a) * cols + (j - b)], true);
         }
       if (i > 0 && j > 0 && !same) consider(1, 1, cost[cell - cols - 1] + 1, false);

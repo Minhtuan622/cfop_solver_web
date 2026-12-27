@@ -49,7 +49,7 @@ move cuối nằm trong video.
 
 `scoreReconstruction(kết quả, đáp án)` căn hai chuỗi move theo khoảng cách chỉnh sửa (Levenshtein) trên từng move,
 nhưng ghép miễn phí các đoạn ngắn (tối đa 3 move mỗi bên) cùng trục có cùng tác dụng lên khối: `R R` với `R2`,
-`R M'` với `r`, `r L'` với `x`, `L R` với `R L`, `U D'` với `y E`; đoạn tự triệt tiêu như `U U'` được bỏ qua.
+`R M'` với `r`, `r L'` với `x`, `L R` với `R L`, `U D'` với `y E`; đoạn tự triệt tiêu như `U U'` trong đáp án có thể được bỏ qua. Hai move thừa tự triệt tiêu ở dự đoán không được ghép miễn phí vào một move đúng (kể cả không liền nhau, như `L R L'` so với `R`), trừ khi đáp án cũng có nhóm triệt tiêu tương ứng.
 Lỗi đếm trên move gốc nên một move bị sót không kéo theo hai move bên cạnh bị tính sai.
 
 | Chỉ số | Định nghĩa |

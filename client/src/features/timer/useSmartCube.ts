@@ -93,6 +93,10 @@ export function useSmartCube({
   const [tps, setTps] = useState<number | null>(null);
 
   const cubeRef = useRef<SmartCubeHandle | null>(null);
+  const connectionEpoch = useRef(0);
+  const attemptEpoch = useRef(0);
+  const enabledRef = useRef(enabled);
+  enabledRef.current = enabled;
   const mountedRef = useRef(true);
   const currentRef = useRef<KPattern | null>(null);
   const targetRef = useRef<KPattern | null>(null);
@@ -113,6 +117,18 @@ export function useSmartCube({
     setPhase(next);
   }, []);
 
+  // A disconnected/resynced stream is not the continuation of a timed solve.
+  const resetAttempt = useCallback(() => {
+    attemptEpoch.current += 1;
+    movesRef.current = [];
+    moveAtRef.current = [];
+    startedAtRef.current = null;
+    marksRef.current = {};
+    publishPhase("idle");
+    setMoves([]);
+    setTps(null);
+  }, [publishPhase]);
+
   const publishProgress = useCallback(() => {
     setState(currentRef.current ? kpatternToFacelets(currentRef.current) : null);
     setMoves([...movesRef.current]);
@@ -126,9 +142,14 @@ export function useSmartCube({
 
   const evaluateProgress = useCallback(async () => {
     const current = currentRef.current;
-    if (!current || !enabled) return;
+    const cube = cubeRef.current;
+    if (!current || !cube || !enabledRef.current) return;
+    const epoch = attemptEpoch.current;
+    const scramble = targetScrambleRef.current;
     const movesAtCall = movesRef.current.length;
     const solved = await getSolvedPattern();
+    if (!mountedRef.current || cubeRef.current !== cube || attemptEpoch.current !== epoch ||
+      targetScrambleRef.current !== scramble || !enabledRef.current) return;
     const isSolved = current.isIdentical(solved);
     const isTarget = targetRef.current
       ? current.isIdentical(targetRef.current)
@@ -219,30 +240,30 @@ export function useSmartCube({
       marksRef.current = {};
       setMoves([...movesRef.current]);
     }
-  }, [enabled, publishPhase]);
+  }, [publishPhase]);
 
   useEffect(
-    () => () => {
-      mountedRef.current = false;
-      const cube = cubeRef.current;
-      cubeRef.current = null;
-      try {
-        cube?.stopTrackingMoves?.();
-        cube?.disconnect();
-      } catch {
-      }
+    () => {
+      mountedRef.current = true;
+      return () => {
+        mountedRef.current = false;
+        connectionEpoch.current += 1;
+        attemptEpoch.current += 1;
+        const cube = cubeRef.current;
+        cubeRef.current = null;
+        try {
+          cube?.stopTrackingMoves?.();
+          cube?.disconnect();
+        } catch {
+        }
+      };
     },
     [],
   );
 
   useEffect(() => {
     targetRef.current = null;
-    movesRef.current = [];
-    moveAtRef.current = [];
-    startedAtRef.current = null;
-    publishPhase("idle");
-    setMoves([]);
-    setTps(null);
+    resetAttempt();
 
     let stale = false;
     void (async () => {
@@ -255,7 +276,7 @@ export function useSmartCube({
     return () => {
       stale = true;
     };
-  }, [targetScramble, enabled, evaluateProgress, publishPhase]);
+  }, [targetScramble, enabled, evaluateProgress, resetAttempt]);
 
   const markLostRef = useRef<() => void>(() => undefined);
 
@@ -264,11 +285,22 @@ export function useSmartCube({
       setStatus("unsupported");
       return;
     }
+    const request = ++connectionEpoch.current;
+    const previous = cubeRef.current;
+    cubeRef.current = null;
+    currentRef.current = null;
+    resetAttempt();
+    setState(null);
+    try {
+      previous?.stopTrackingMoves?.();
+      previous?.disconnect();
+    } catch {
+    }
     setStatus("connecting");
     setErrorKey(null);
     try {
       const cube = await connectSmartCube(kind);
-      if (!mountedRef.current) {
+      if (!mountedRef.current || connectionEpoch.current !== request) {
         try {
           cube.stopTrackingMoves?.();
           cube.disconnect();
@@ -293,6 +325,7 @@ export function useSmartCube({
           }
         }
       }
+      if (!mountedRef.current || cubeRef.current !== cube || connectionEpoch.current !== request) return;
       if (!current) {
         const deadCube = cubeRef.current;
         cubeRef.current = null;
@@ -311,12 +344,14 @@ export function useSmartCube({
 
       try {
         const raw = await cube.getBattery?.();
+        if (!mountedRef.current || cubeRef.current !== cube || connectionEpoch.current !== request) return;
         setBatteryPercent(
           typeof raw === "number"
             ? Math.max(0, Math.min(100, Math.round(raw)))
             : null,
         );
       } catch {
+        if (!mountedRef.current || cubeRef.current !== cube || connectionEpoch.current !== request) return;
         setBatteryPercent(null);
       }
 
@@ -324,7 +359,7 @@ export function useSmartCube({
       setStatus("connected");
 
       cube.addAlgLeafListener(event => {
-        if (!mountedRef.current) return;
+        if (!mountedRef.current || cubeRef.current !== cube || connectionEpoch.current !== request || !currentRef.current) return;
         const move = event.latestAlgLeaf as { quantum?: unknown };
         if (!move || typeof move !== "object" || move.quantum === undefined)
           return;
@@ -333,6 +368,11 @@ export function useSmartCube({
             ? currentRef.current.applyMove(move as never)
             : null;
         } catch {
+          // A failed move application breaks the continuity of the stream.
+          // Require a fresh pattern read before another timed attempt.
+          currentRef.current = null;
+          resetAttempt();
+          setState(null);
           return;
         }
         const now = performance.now();
@@ -354,18 +394,26 @@ export function useSmartCube({
 
       void evaluateProgress();
     } catch (error) {
+      if (!mountedRef.current || connectionEpoch.current !== request) return;
       cubeRef.current = null;
+      currentRef.current = null;
+      resetAttempt();
+      setState(null);
       setCubeName(null);
       setStatus("error");
       setErrorKey(
         error instanceof BluetoothTimerError ? error.key : "failed",
       );
     }
-  }, [evaluateProgress, publishProgress]);
+  }, [evaluateProgress, publishProgress, resetAttempt]);
 
   const markLost = useCallback(() => {
     const cube = cubeRef.current;
     cubeRef.current = null;
+    connectionEpoch.current += 1;
+    currentRef.current = null;
+    resetAttempt();
+    setState(null);
     try {
       cube?.stopTrackingMoves?.();
       cube?.disconnect();
@@ -373,7 +421,7 @@ export function useSmartCube({
     }
     setBatteryPercent(null);
     setStatus("lost");
-  }, []);
+  }, [resetAttempt]);
 
   markLostRef.current = markLost;
 
@@ -388,11 +436,13 @@ export function useSmartCube({
       const probe = cube.getBattery ? cube.getBattery() : cube.getPattern().then(() => undefined);
       probe.then(
         raw => {
+          if (cubeRef.current !== cube) return;
           missed = 0;
           if (typeof raw === "number" && mountedRef.current)
             setBatteryPercent(Math.max(0, Math.min(100, Math.round(raw))));
         },
         () => {
+          if (cubeRef.current !== cube) return;
           missed += 1;
           if (missed >= MAX_MISSED_POLLS && mountedRef.current) markLost();
         },
@@ -403,12 +453,16 @@ export function useSmartCube({
 
   const resync = useCallback(async (): Promise<SmartCubeResync> => {
     const cube = cubeRef.current;
-    if (!cube || !currentRef.current) return "failed";
-    if (phaseRef.current === "solving") return "busy";
+    if (!cube) return "failed";
+    const isSolving = () => phaseRef.current === "solving";
+    if (isSolving()) return "busy";
+    const epoch = attemptEpoch.current;
     try {
       const actual = await cube.getPattern();
-      if (!mountedRef.current || cubeRef.current !== cube) return "failed";
+      if (!mountedRef.current || cubeRef.current !== cube || attemptEpoch.current !== epoch) return "failed";
+      if (isSolving()) return "busy";
       if (currentRef.current?.isIdentical(actual)) return "unchanged";
+      resetAttempt();
       currentRef.current = actual;
       setState(kpatternToFacelets(actual));
       void evaluateProgress();
@@ -416,11 +470,13 @@ export function useSmartCube({
     } catch {
       return "failed";
     }
-  }, [evaluateProgress]);
+  }, [evaluateProgress, resetAttempt]);
 
   const disconnect = useCallback(() => {
     const cube = cubeRef.current;
     cubeRef.current = null;
+    connectionEpoch.current += 1;
+    resetAttempt();
     try {
       cube?.stopTrackingMoves?.();
       cube?.disconnect();
@@ -430,17 +486,10 @@ export function useSmartCube({
     setCubeName(null);
     setBatteryPercent(null);
     setState(null);
-    setMoves([]);
-    setTps(null);
-    publishPhase("idle");
-    movesRef.current = [];
-    moveAtRef.current = [];
-    startedAtRef.current = null;
     setStatus(current =>
       current === "unsupported" ? current : "idle",
     );
-    marksRef.current = {};
-  }, [publishPhase]);
+  }, [resetAttempt]);
 
   return {
     status,

@@ -91,6 +91,18 @@ describe("historyView", () => {
     expect(csv).toContain(`"+2"`);
   });
 
+  it("exports historical averages from the stored session, not interleaved practice or other sessions", () => {
+    const history = Array.from({ length: 5 }, (_, index) => [
+      solve(`normal-${index}`, 15_009, { createdAt: 1_700_000_000_000 + index * 3 }),
+      solve(`practice-${index}`, 1000, { createdAt: 1_700_000_000_001 + index * 3, sessionId: "practice:oll" }),
+      solve(`named-${index}`, 30_000, { createdAt: 1_700_000_000_002 + index * 3, sessionId: "named" }),
+    ]).flat();
+    const rows = historyCsv([history[9], history[12], history[13]], history).split(/\n(?=")/);
+    expect(rows[1].endsWith('"",""')).toBe(true);
+    expect(rows[2].endsWith('"00:15.00",""')).toBe(true);
+    expect(rows[3].endsWith('"00:01.00",""')).toBe(true);
+  });
+
   it("ghi ao5 lúc đó tính trên cả lịch sử, không theo bộ lọc đang xuất", () => {
     const history = [1, 2, 3, 4, 5, 6].map(n => solve(`s${n}`, n * 1000, { createdAt: 1_700_000_000_000 + n }));
     const rows = historyCsv([history[5], history[3]], history).split(/\n(?=")/);

@@ -61,6 +61,19 @@ describe("scoreReconstruction", () => {
     expect(scoreReconstruction(result, label)).toMatchObject({ exact: true, solves: true });
   });
 
+  it("scores unsupported cancelling predictions as extras even when the final cube is solved", () => {
+    const label: VideoLabel = { ...LABEL, scramble: "R'", moves: [{ move: "R" }] };
+    for (const moves of [[["R"], ["R"], ["R'"]], [["L"], ["R"], ["L'"]]] as Array<Array<[string]>>) {
+      const result = { ...prediction(moves), scramble: label.scramble };
+      const score = scoreReconstruction(result, label);
+      expect(score).toMatchObject({ accuracy: 0, editDistance: 2, exact: false, solves: true, flagRecall: 0 });
+      expect(summarizeScores([score]).gate.passed).toBe(false);
+    }
+    const trueCancellation: VideoLabel = { ...label, moves: [{ move: "R" }, { move: "L" }, { move: "L'" }] };
+    expect(scoreReconstruction({ ...prediction([["L"], ["R"], ["L'"]]), scramble: label.scramble }, trueCancellation))
+      .toMatchObject({ accuracy: 1, editDistance: 0, exact: true, solves: true });
+  });
+
   it("checks the inspection rotation by orientation, not spelling", () => {
     const label: VideoLabel = { ...LABEL, inspection: "z2", moves: [{ move: "F'" }, { move: "D'" }, { move: "L'" }] };
     const result = prediction([["F'"], ["D'"], ["L'"]], "x2 y2");

@@ -143,7 +143,7 @@ export function historyTrend(entries: SolveHistoryEntry[]): HistoryTrendPoint[] 
     .map((point, index) => ({ solve: index + 1, ...point }));
 }
 
-/** history là toàn bộ lịch sử: ao5, ao12 lúc đó không đổi theo bộ lọc đang xuất. */
+/** Full history: historical Ao5/Ao12 in each stored session do not change with export filters. */
 export function historyCsv(entries: SolveHistoryEntry[], history: readonly SolveHistoryEntry[] = entries) {
   const averages = averagesByEntry(history);
   // Trống là chưa đủ lượt.
