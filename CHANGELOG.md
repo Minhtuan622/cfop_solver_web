@@ -1444,3 +1444,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Thống kê năm: đối chiếu mức thay đổi trung vị của từng nội dung thi với chính nội dung đó ở kỳ trước, đủ số mẫu mới hiển thị, không so trực tiếp thời gian giữa các nội dung.
 - Tìm tính năng: mở thẳng Xu hướng luyện case, không khởi động Timer/relay hoặc đổi lựa chọn và lịch sử; cả hai mục mới đều có liên kết trực tiếp (75 mục).
 - Kiểm định video: loại clip có thời lượng container hoặc PTS tích lũy không khớp số frame mà engine đọc; chuẩn hóa video-only CFR khi cần, không đồng nghĩa đã chứng minh nhận diện video thật.
+
+## Cải thiện Bảng kết quả và Ranked (#609, 27/12)
+- Bảng kết quả giải CLB hiển thị trọn tên dài và tự xuống hàng các lượt giải trên điện thoại/tablet; desktop giữ bố cục một hàng.
+- Củng cố bộ quy tắc Ranked: lệnh không hợp lệ không được tính là chấp nhận ghép cặp (kiểm thử nội bộ, chưa mở xếp hạng trực tuyến).
