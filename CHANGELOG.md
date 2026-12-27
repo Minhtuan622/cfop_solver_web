@@ -1381,6 +1381,13 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Menu tài khoản và Tìm tính năng mở thẳng màn hình Giải của tôi (2–3 thao tác) dù khối này bị ẩn trong bố cục Hồ sơ. Link hash cũ vẫn hoạt động; bố cục đã lưu không thay đổi.
 - Chưa liên kết WCA ID có hướng dẫn về Hồ sơ để liên kết, khách vẫn phải đăng nhập. Chỉ hiển thị dữ liệu được phép, không tự sửa tài khoản hoặc giải đấu. Thêm kiểm thử bàn phím/cảm ứng trên bốn kích thước màn hình.
 
+## Sửa nhận diện tự động khi nhập lời giải (27/12)
+
+- "Nhận diện tự động" (Cross, F2L, OLL, PLL) chạy đúng theo thế cầm của khối xem trước (màu cross ở dưới), cùng thế với lúc kiểm khi lưu; trước đây tính theo thế trắng ở trên nên thường không nhận ra gì.
+- Xoay khối (x, y, z), nước rộng và lát giữa trong lời giải không còn làm mất nhận diện.
+- Lượt smart cube: xem lại, chia sẻ và sửa lượt dùng đúng thế cầm trắng ở trên, xanh lá ở trước.
+- Ô dán nhanh lời giải nhận phím Enter; nút "Add" đổi thành "Thêm".
+
 ## Sáu nhóm tính năng chuyên sâu – đợt 1 (#599, 27/12)
 
 - Coach: nhận diện case OLL/PLL chậm hơn trên dữ liệu Smart Cube đã đối chiếu trạng thái, mốc và số mẫu; mở đúng case để luyện. Không suy diễn thiếu mốc hoặc kết quả video.
@@ -1389,3 +1396,4 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Thi đấu: lõi quy tắc Elo và điều kiện Ranked nghiêm ngặt, xử lý trùng vé/phòng; chưa bật xếp hạng hoặc thay đổi database.
 - Thống kê: ước tính điều kiện Ao5 kế tiếp từ bốn lượt cố định và mẫu lịch sử cùng phiên, áp dụng WCA +2/DNF. Không bảo đảm kết quả tương lai; điểm vào trực tiếp từ Kết quả/Tìm tính năng.
 - Cộng đồng: lọc cuber cùng tỉnh/thành từ thông tin công khai tự nguyện, giới hạn truy vấn và kiểm tra quyền riêng tư/chặn; không tự chia sẻ vị trí hoặc kết bạn.
+- Khi sửa thật sự scramble hoặc thuật toán của lượt Smart Cube, bỏ mốc thời gian đo từ chuỗi cũ; giữ tổng thời gian và dữ liệu không liên quan, tránh gợi ý OLL/PLL dựa trên bằng chứng sai.

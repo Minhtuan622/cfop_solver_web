@@ -49,12 +49,13 @@ function Step({ done, children }: { done: boolean; children: React.ReactNode }) 
  * gợi ý để thêm bằng một chạm (tiết kiệm thời gian gõ từng nước).
  */
 export function LiveCaseHints({
-  scramble,
+  startState,
   solution,
   onAppend,
   className,
 }: {
-  scramble: string;
+  /** Khối sau scramble theo đúng thế cầm của lời giải. */
+  startState: string;
   solution: string;
   onAppend: (moves: string) => void;
   className?: string;
@@ -62,12 +63,11 @@ export function LiveCaseHints({
   const { t } = useLanguage();
   const catalog = useCatalog();
   const moves = useMemo(() => readMoves(solution), [solution]);
-  const progress = useMemo(() => liveCaseProgress(scramble, moves, catalog), [scramble, moves, catalog]);
-  if (!progress) return null;
-
+  const progress = useMemo(() => liveCaseProgress(startState, moves, catalog), [startState, moves, catalog]);
   // Nhớ tên case đã nhận ra để vẫn hiện sau khi người dùng làm xong bước đó.
-  const remembered = useRef<{ scramble: string; oll: string | null; pll: string | null }>({ scramble, oll: null, pll: null });
-  if (remembered.current.scramble !== scramble) remembered.current = { scramble, oll: null, pll: null };
+  const remembered = useRef<{ startState: string; oll: string | null; pll: string | null }>({ startState, oll: null, pll: null });
+  if (!progress) return null;
+  if (remembered.current.startState !== startState) remembered.current = { startState, oll: null, pll: null };
   if (progress.oll) remembered.current.oll = progress.oll.name;
   if (progress.pll) remembered.current.pll = progress.pll.name;
 

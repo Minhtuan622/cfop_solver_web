@@ -1,4 +1,4 @@
-import { applyFastMoves, SOLVED_FAST_STATE, stateFromScramble } from "@/lib/fastCube";
+import { applyFastMoves, SOLVED_FAST_STATE } from "@/lib/fastCube";
 import {
   identifyOll,
   identifyPll,
@@ -88,6 +88,20 @@ function suggestPll(state: string, cases: readonly LiveCatalogCase[], preferred:
   return null;
 }
 
+const CENTERS = [4, 13, 22, 31, 40, 49] as const;
+
+/**
+ * Xoay cả khối (x, y, z), nước rộng và lát giữa làm tâm đổi chỗ. Đổi nhãn màu theo tâm hiện tại
+ * để mọi kiểm tra vị trí vẫn đúng theo cách người dùng đang cầm khối.
+ */
+function alignToCenters(state: string) {
+  const table: Record<string, string> = {};
+  for (const index of CENTERS) table[state[index]] = SOLVED_FAST_STATE[index];
+  let out = "";
+  for (const char of state) out += table[char] ?? char;
+  return out;
+}
+
 const faceScore = (state: string) => {
   if (!isCrossSolved(state)) return -1;
   return solvedPairCount(state);
@@ -95,20 +109,22 @@ const faceScore = (state: string) => {
 
 /**
  * Tiến độ CFOP sau các nước đã nhập: cross, số cặp F2L, case OLL rồi PLL, kèm công thức gợi ý
- * để hoàn thành bước kế tiếp (chỉ khi cross nằm ở mặt D, cùng khung với các nước người dùng nhập).
+ * để hoàn thành bước kế tiếp (chỉ khi cross đang ở dưới đáy theo cách cầm hiện tại). `startState` là khối sau scramble, đúng thế cầm
+ * mà lời giải được viết (cùng trạng thái dùng để kiểm khi lưu).
  */
 export function liveCaseProgress(
-  scramble: string,
+  startState: string,
   moves: readonly string[],
   catalog: LiveCatalog | null
 ): LiveCaseProgress | null {
   let state: string;
   try {
-    state = applyFastMoves(stateFromScramble(scramble), moves.join(" "));
+    state = applyFastMoves(startState, moves.join(" "));
   } catch {
     return null;
   }
   if (state.length !== 54) return null;
+  state = alignToCenters(state);
 
   let face: CrossFace = "D";
   let best = -1;
