@@ -122,3 +122,46 @@ it("does not accept recorded strict benchmark without frozen split even if flag 
   expect(result.status).toBe(1);
   expect(result.stderr).toContain("Recorded strict benchmark requires a verified frozen split");
 }), 30000);
+
+it("requires explicit matching frozen modes and exact known decoder metadata", () => fixture(({ dir, labels }) => {
+  const predictions = path.join(dir, "predictions"), report = path.join(dir, "report.json");
+  mkdirSync(predictions);
+  const frozen = verifyFrozenSplit(labels, true)!;
+  const make = (id: string, mode: "known" | "blind") => ({
+    version: 1, scramble: "R", inspection: "", producer: "engine",
+    moves: [{ move: "R'", startMs: 10, endMs: 100, confidence: 1 }],
+    benchmark: { mode, frame: mode === "known" ? "wca" : "solved-end-relative", status: "complete", startMs: 10, endMs: 100, lostFrames: 0 },
+    frozenInput: frozen.entries.get(id)!.input,
+  });
+  const put = (a: unknown, b: unknown) => {
+    writeFileSync(path.join(predictions, "a.json"), JSON.stringify(a));
+    writeFileSync(path.join(predictions, "b.json"), JSON.stringify(b));
+  };
+  const bench = (blind: boolean) => spawnSync(process.execPath,
+    ["--import", "tsx", "scripts/video-analysis/bench.mts", "--labels", labels, "--predictions", predictions, "--report", report, "--enforce-gate", "--require-frozen", ...(blind ? ["--blind"] : [])],
+    { cwd: path.resolve(import.meta.dirname, ".."), encoding: "utf8", timeout: 15000 });
+  const read = () => JSON.parse(readFileSync(report, "utf8"));
+  const a = make("a", "known"), b = make("b", "known"), ba = make("a", "blind"), bb = make("b", "blind");
+
+  put(a, b);
+  expect(bench(false).status).toBe(0);
+  expect(read()).toMatchObject({ frozen: { mode: "fixture", evaluationMode: "known" }, validation: { passed: true, coverage: 1 } });
+  put(ba, bb);
+  expect(bench(true).status).toBe(0);
+  expect(read()).toMatchObject({ frozen: { mode: "fixture", evaluationMode: "blind" }, validation: { passed: true, coverage: 1 } });
+  expect(bench(false).status).toBe(1);
+  expect(read()).toMatchObject({ unavailable: [{ id: "a", reason: "not-known" }, { id: "b", reason: "not-known" }], validation: { coverage: 0 } });
+
+  put(a, b);
+  expect(bench(true).status).toBe(1);
+  expect(read()).toMatchObject({ unavailable: [{ id: "a", reason: "not-blind" }, { id: "b", reason: "not-blind" }], validation: { coverage: 0 } });
+  put({ ...a, benchmark: { ...a.benchmark, frame: "solved-end-relative" } }, { ...b, scramble: "F", inspection: "z2" });
+  expect(bench(false).status).toBe(1);
+  expect(read()).toMatchObject({ unavailable: [{ id: "a", reason: "invalid-known-metadata" }, { id: "b", reason: "invalid-known-metadata" }], validation: { coverage: 0 } });
+  put({ ...a, moves: [], benchmark: { ...a.benchmark, startMs: null, endMs: null } }, { ...b, benchmark: { ...b.benchmark, startMs: 0 } });
+  expect(bench(false).status).toBe(1);
+  expect(read()).toMatchObject({ unavailable: [{ id: "a", reason: "invalid-known-metadata" }, { id: "b", reason: "invalid-known-metadata" }], validation: { coverage: 0 } });
+  put({ ...a, producer: "manual" }, { ...bb, frozenInput: { ...bb.frozenInput, manifestSha256: "d".repeat(64) } });
+  expect(bench(false).status).toBe(1);
+  expect(read()).toMatchObject({ unavailable: [{ id: "a", reason: "not-engine-prediction" }, { id: "b", reason: "wrong-frozen-input" }], validation: { coverage: 0 } });
+}), 60000);

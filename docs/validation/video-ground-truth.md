@@ -86,6 +86,13 @@ pnpm video:recon --dir tmp/recordings/frozen-v1/holdout --out tmp/recordings/pre
 pnpm video:bench --labels tmp/recordings/frozen-v1/holdout --predictions tmp/recordings/pred-holdout-known --enforce-gate --require-frozen --report tmp/recordings/known-report.json
 ```
 
+Benchmark frozen bắt buộc tách đúng chế độ: bỏ `--blind` nghĩa là known. Kết quả phải khai báo
+`producer: engine` và giữ đúng hash đầu vào; khai báo nguồn không tự chứng minh công cụ nào thực sự tạo file.
+Known phải có frame WCA, scramble/inspection khớp chính xác đầu vào đã cung cấp, có move và mốc đầu/cuối nhất quán.
+Sai chế độ, nguồn hoặc metadata được tính là kết quả không khả dụng; hash sai vẫn là lỗi đầu tiên. Không coi đây là
+chứng minh độ chính xác nhận diện thực.
+
+
 Không dùng `--limit` để tuyên bố đạt gate đầy đủ. Giữ báo cáo blind/known tách riêng, kể cả clip thất bại/huỷ/không có dự đoán; `--enforce-gate` chỉ đạt khi đủ coverage và ngưỡng hiện có (90% accuracy, 80% flag recall; blind còn kiểm trạng thái bắt đầu và giải độc lập). Báo số lượng, nhóm thiết bị/tốc độ/góc quay, sai nhận diện, thời điểm, phase coverage, ETM/STM/rotation và gap theo nhãn khi bổ sung bộ chấm; không suy diễn TPS/phase/case trên video chưa kiểm chứng. Tập fixture và synthetic chỉ kiểm cơ chế; không đủ điều kiện khuyên tập luyện hay ghi trace vào Timer/Coach. Khi chưa có clip thật và hai bản soát độc lập, **blocker là dữ liệu**, không phải thêm suy đoán từ engine.
 
 

@@ -1,6 +1,6 @@
-import { applyFastMoves, isSolvedAnyOrientation, parseFastMoves } from "@/lib/fastCube";
+import { applyFastMoves, isSolvedAnyOrientation, parseFastMoves, SOLVED_FAST_STATE } from "@/lib/fastCube";
 import { orientForCross } from "@/lib/scrambleOrientation";
-import type { CrossColor, OpeningMode, SolverResult } from "@/lib/solverRuntime";
+import type { CrossColor, F2LSlot, OpeningMode, SolverResult, XCrossOptions } from "@/lib/solverRuntime";
 
 export type ComparisonOpening = Extract<OpeningMode, "cross" | "xcross">;
 
@@ -58,22 +58,24 @@ const OPENING_PAIRS = new Map<string, number>([
 ]);
 const FACES = ["U", "R", "F", "D", "L", "B"] as const;
 const CROSS_STICKERS = [28, 25, 32, 16, 34, 52, 30, 43];
-const SLOT_STICKERS = [
-  [29, 15, 26, 23, 12], // FR
-  [27, 24, 44, 21, 41], // FL
-  [35, 51, 17, 48, 14], // BR
-  [33, 42, 53, 50, 39], // BL
-];
+const SLOT_STICKERS: Record<F2LSlot, readonly number[]> = {
+  FR: [29, 15, 26, 23, 12],
+  FL: [27, 24, 44, 21, 41],
+  BR: [35, 51, 17, 48, 14],
+  BL: [33, 42, 53, 50, 39],
+};
+const centerOrder = (state: string) => FACES.map((_, index) => state[index * 9 + 4]).join("");
 
 /**
  * The comparison displays the engine's requested and achieved opening.
  * Exact replay alone does not prove the label: a solved full sequence can
  * still attach false opening telemetry. Check the original request and the
- * actual first phase's cross and pair count in its current physical hold.
- * More pairs can happen incidentally; we only require the claimed minimum.
+ * actual first phase's cross and each named pair in the original Cross hold.
+ * Incidental extra pairs are allowed and do not violate slot selection.
  */
 export function isVerifiedOpeningCandidate(
-  result: SolverResult, initialState: string, crossColor: CrossColor, requested: OpeningMode
+  result: SolverResult, initialState: string, crossColor: CrossColor, requested: OpeningMode,
+  options: XCrossOptions = {}
 ): boolean {
   if (!isReplayableSolution(result, initialState)) return false;
   const opening = result.opening;
@@ -83,8 +85,16 @@ export function isVerifiedOpeningCandidate(
   const achieved = opening.achieved === "none" ? "cross" : opening.achieved;
   const pairs = OPENING_PAIRS.get(achieved);
   const targetPairs = OPENING_PAIRS.get(target);
+  const [phaseTier, ...claimedSlots] = phase.name.split("_");
   if (pairs === undefined || targetPairs === undefined || pairs > targetPairs ||
-    opening.target !== target || phase.name.split("_")[0] !== achieved) return false;
+    opening.target !== target || phaseTier !== achieved) return false;
+  if (claimedSlots.length !== pairs || new Set(claimedSlots).size !== pairs ||
+    !claimedSlots.every(slot => Object.hasOwn(SLOT_STICKERS, slot))) return false;
+  const slots = claimedSlots as F2LSlot[];
+  // Rust opening.rs: exclusions filter candidate slot sets, XCross merely
+  // prefers the requested slot, but XXCross and higher require it.
+  if (slots.some(slot => options.excludedSlots?.includes(slot)) ||
+    (pairs > 1 && options.preferredSlot && !slots.includes(options.preferredSlot))) return false;
   // The Rust pipeline uses "none" for an unavailable explicit extended
   // opening that still falls back to a valid Cross. Auto reports Cross.
   if (opening.achieved === "none" && (requested === "auto" || requested === "cross")) return false;
@@ -94,10 +104,17 @@ export function isVerifiedOpeningCandidate(
   try {
     const crossFace = FACES.find((_, index) => phase.state_after[index * 9 + 4] === crossColor);
     if (!crossFace) return false;
-    const held = orientForCross(phase.state_after, crossFace);
+    const bottom = orientForCross(phase.state_after, crossFace);
+    // The Rust frame for a selected color is exactly CROSS_TO_D_ROTATION.
+    // Putting only that color on D leaves four possible side orientations.
+    // Recover the intended front using center identities, so a cube rotation
+    // in the trace cannot turn a physical FR claim into a different slot.
+    const expectedCenters = centerOrder(orientForCross(SOLVED_FAST_STATE, crossColor));
+    const held = ["", "y", "y'", "y2"].map(rotation => applyFastMoves(bottom, rotation))
+      .find(state => centerOrder(state) === expectedCenters);
+    if (!held) return false;
     const matches = (index: number) => held[index] === held[Math.floor(index / 9) * 9 + 4];
-    return CROSS_STICKERS.every(matches) &&
-      SLOT_STICKERS.filter(slot => slot.every(matches)).length >= pairs;
+    return CROSS_STICKERS.every(matches) && slots.every(slot => SLOT_STICKERS[slot].every(matches));
   } catch {
     return false;
   }

@@ -71,3 +71,29 @@ it.each(["blind", "known"] as const)("rejects impossible timing in %s prediction
     }
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }, 30000);
+
+it("rejects malformed explicit known metadata even in a generic synthetic benchmark", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "cfop-known-artifact-"));
+  try {
+    const labels = path.join(dir, "labels.json"), predictions = path.join(dir, "predictions"), report = path.join(dir, "report.json");
+    mkdirSync(predictions);
+    const moves = [{ move: "R", startMs: 0, endMs: 100, confidence: 1 }, { move: "R'", startMs: 100, endMs: 200, confidence: 1 }];
+    const label = { version: 1, id: "known", source: "synthetic", scramble: "", inspection: "", moves, phases: [] };
+    writeFileSync(labels, JSON.stringify(label));
+    const good = enginePrediction("known", { moves, lostFrames: 0 }, { scramble: "", inspection: "" });
+    const run = (prediction: unknown) => {
+      writeFileSync(path.join(predictions, "known.json"), JSON.stringify(prediction));
+      return spawnSync(process.execPath, ["--import", "tsx", "scripts/video-analysis/bench.mts", "--labels", labels, "--predictions", predictions, "--report", report, "--enforce-gate"], { cwd: path.resolve(import.meta.dirname, ".."), encoding: "utf8", timeout: 15000 });
+    };
+    expect(run(good).status).toBe(0);
+    for (const invalid of [
+      { ...good, benchmark: { ...good.benchmark!, frame: "solved-end-relative" } },
+      { ...good, scramble: "F", inspection: "z2" },
+      { ...good, benchmark: { ...good.benchmark!, endMs: 300 } },
+      { ...good, moves: [], benchmark: { ...good.benchmark!, status: "complete", startMs: null, endMs: null } },
+    ]) {
+      expect(run(invalid).status).toBe(1);
+      expect(JSON.parse(readFileSync(report, "utf8"))).toMatchObject({ unavailable: [{ id: "known", reason: "invalid-known-metadata" }], validation: { passed: false, total: 1, coverage: 0 }, summary: { accuracy: 0 } });
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}, 30000);

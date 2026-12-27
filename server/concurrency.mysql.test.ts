@@ -212,4 +212,23 @@ describe.skipIf(!url)("ghi đồng thời trên MySQL", () => {
     expect(await handle.select().from(cfopWcaCompetitionLinks).where(eq(cfopWcaCompetitionLinks.accountId, id))).toEqual([]);
   });
 
+
+  it("excludes departed RSVP members from event notices and still lets them cancel", async () => {
+    const [owner, departed, active, noRsvp] = accounts;
+    const groupId = await db.createGroup({ ownerId: owner!, name: `private-fixture-${run}`, description: "", joinPolicy: "invite" });
+    for (const id of [departed!, active!, noRsvp!]) await db.addGroupMember(groupId, id);
+    const eventId = await db.insertGroupEvent({ groupId, creatorId: owner!, title: "Fixture session", place: "Fixture location", startsAt: new Date(Date.now() + 86_400_000) });
+    await db.setGroupEventRsvp(eventId, departed!, true);
+    await db.setGroupEventRsvp(eventId, active!, true);
+    expect(await db.groupEventRsvpIdsAfter(eventId, 0, 20)).toEqual([owner!, departed!, active!]);
+    await db.removeGroupMember(groupId, departed!);
+    expect(await db.groupEventRsvpIdsAfter(eventId, 0, 20)).toEqual([owner!, active!]);
+    expect(await db.groupEventNotificationRecipients(eventId, [departed!, active!, noRsvp!], true)).toEqual(new Set([active!]));
+    expect(await db.groupEventNotificationRecipients(eventId, [departed!, active!, noRsvp!], false)).toEqual(new Set([active!, noRsvp!]));
+    await db.setGroupEventRsvp(eventId, departed!, false);
+    expect(await db.groupEventRsvpIdsAfter(eventId, 0, 20)).toEqual([owner!, active!]);
+    await db.deleteGroupEvent(eventId);
+    expect(await db.groupEventNotificationRecipients(eventId, [owner!, active!], true)).toEqual(new Set());
+  });
+
 });

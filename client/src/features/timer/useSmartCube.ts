@@ -99,7 +99,8 @@ export function useSmartCube({
   enabledRef.current = enabled;
   const mountedRef = useRef(true);
   const currentRef = useRef<KPattern | null>(null);
-  const targetRef = useRef<KPattern | null>(null);
+  const solvedRef = useRef<KPattern | null>(null);
+  const targetRef = useRef<{ scramble: string; pattern: KPattern | null } | null>(null);
   const targetScrambleRef = useRef(targetScramble);
   targetScrambleRef.current = targetScramble;
   const phaseRef = useRef<SmartCubePhase>("idle");
@@ -140,20 +141,16 @@ export function useSmartCube({
     );
   }, []);
 
-  const evaluateProgress = useCallback(async () => {
+  // Evaluate each notification before the transport can deliver another move.
+  // Awaiting the solved pattern here would mix an old pattern with newer moves.
+  const evaluateProgress = useCallback(() => {
     const current = currentRef.current;
-    const cube = cubeRef.current;
-    if (!current || !cube || !enabledRef.current) return;
-    const epoch = attemptEpoch.current;
-    const scramble = targetScrambleRef.current;
-    const movesAtCall = movesRef.current.length;
-    const solved = await getSolvedPattern();
-    if (!mountedRef.current || cubeRef.current !== cube || attemptEpoch.current !== epoch ||
-      targetScrambleRef.current !== scramble || !enabledRef.current) return;
+    const solved = solvedRef.current;
+    if (!mountedRef.current || !current || !solved || !cubeRef.current || !enabledRef.current) return;
+    const target = targetRef.current;
+    if (!target || target.scramble !== targetScrambleRef.current) return;
     const isSolved = current.isIdentical(solved);
-    const isTarget = targetRef.current
-      ? current.isIdentical(targetRef.current)
-      : false;
+    const isTarget = target.pattern ? current.isIdentical(target.pattern) : false;
 
     if (phaseRef.current === "completed") {
       if (!isSolved) {
@@ -233,7 +230,7 @@ export function useSmartCube({
     }
     if (phaseRef.current === "ready" && !isTarget) {
       publishPhase("solving");
-      const first = Math.max(0, Math.min(movesAtCall, movesRef.current.length) - 1);
+      const first = Math.max(0, movesRef.current.length - 1);
       movesRef.current = movesRef.current.slice(first);
       moveAtRef.current = moveAtRef.current.slice(first);
       startedAtRef.current = moveAtRef.current[0] ?? performance.now();
@@ -269,7 +266,7 @@ export function useSmartCube({
     void (async () => {
       const pattern = enabled ? await targetPatternOf(targetScramble) : null;
       if (stale || !mountedRef.current) return;
-      targetRef.current = pattern;
+      targetRef.current = { scramble: targetScramble, pattern };
       void evaluateProgress();
     })();
 
@@ -339,6 +336,10 @@ export function useSmartCube({
         setErrorKey("failed");
         return;
       }
+      // Load the real solved pattern before accepting synchronous move batches.
+      const solved = await getSolvedPattern();
+      if (!mountedRef.current || cubeRef.current !== cube || connectionEpoch.current !== request) return;
+      solvedRef.current = solved;
       currentRef.current = current;
       setState(kpatternToFacelets(current));
 

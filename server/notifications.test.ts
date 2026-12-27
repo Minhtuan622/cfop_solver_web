@@ -5,9 +5,9 @@ vi.mock("./db", async () => {
   const notifications = await vi.importActual<typeof import("./db/notifications")>("./db/notifications");
   const social = await vi.importActual<typeof import("./db/social")>("./db/social");
   const alerts = await vi.importActual<typeof import("./db/alerts")>("./db/alerts");
-  return Object.fromEntries(
+  return { ...Object.fromEntries(
     Object.entries({ ...notifications, ...social, ...alerts }).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
-  );
+  ), groupEventNotificationRecipients: vi.fn() };
 });
 vi.mock("./services/chatEventBus", () => ({ publishChatEvent: vi.fn(), hasChatListener: vi.fn(() => false) }));
 
@@ -46,6 +46,7 @@ beforeEach(() => {
   mocked.upsertNotifications.mockResolvedValue(undefined as never);
   mocked.listAccountAlertSubscriptions.mockResolvedValue([]);
   mocked.findSocialAccount.mockResolvedValue({ ...actor, wcaId: null, isPrivate: false } as never);
+  mocked.groupEventNotificationRecipients.mockImplementation(async (_id, recipients) => new Set(recipients));
   vi.mocked(hasChatListener).mockReturnValue(false);
 });
 
@@ -61,6 +62,33 @@ describe("deliverNotification", () => {
       expect.any(Number)
     );
     expect(publishChatEvent).toHaveBeenCalledWith([5], "notify", 0);
+  });
+
+  it("rechecks event audience before storing, dropping a removed RSVP recipient", async () => {
+    mocked.groupEventNotificationRecipients.mockResolvedValue(new Set([5]));
+    const result = await deliverNotification({ kind: "event_update", actorId: 9, recipients: [3, 5], refId: 40, snippet: "Private location" }, null);
+    expect(mocked.groupEventNotificationRecipients).toHaveBeenCalledWith(40, [3, 5], true);
+    expect(result.stored).toEqual([5]);
+    expect(mocked.upsertNotifications).toHaveBeenCalledWith(expect.objectContaining({ kind: "event_update" }), [5], expect.any(Number));
+  });
+
+  it("rechecks current member and RSVP before push, including removal after storage", async () => {
+    mocked.groupEventNotificationRecipients.mockResolvedValueOnce(new Set([3, 5])).mockResolvedValueOnce(new Set([5]));
+    mocked.listAccountAlertSubscriptions.mockResolvedValue([device(3), device(5)] as never);
+    const send = vi.fn<DevicePushSender>().mockResolvedValue(undefined);
+    const result = await deliverNotification({ kind: "event_reminder", actorId: 9, recipients: [3, 5], refId: 40, snippet: "Private location" }, send, MIDDAY);
+    expect(mocked.groupEventNotificationRecipients).toHaveBeenCalledTimes(2);
+    expect(result.pushed).toBe(1);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ accountId: 5 }), expect.anything());
+  });
+
+  it("does not store or push deleted-event or nonmember notifications", async () => {
+    mocked.groupEventNotificationRecipients.mockResolvedValue(new Set());
+    const result = await deliverNotification({ kind: "group_event", actorId: 9, recipients: [3], refId: 40 }, null);
+    expect(mocked.groupEventNotificationRecipients).toHaveBeenCalledWith(40, [3], false);
+    expect(result).toEqual({ stored: [], pushed: 0 });
+    expect(mocked.upsertNotifications).not.toHaveBeenCalled();
   });
 
   it("reminds the organizer of their own session too", async () => {
