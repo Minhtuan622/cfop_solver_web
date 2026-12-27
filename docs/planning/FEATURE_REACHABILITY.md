@@ -45,3 +45,7 @@ Người chưa có lượt giải, bài học đã hoàn tất hoặc lựa ch�
 ## Báo lỗi tại nơi gặp vấn đề
 
 Khi Bộ giải hoặc tạo scramble ở Bấm giờ báo lỗi, nút **Báo lỗi này (mở tab mới)** mở form báo lỗi sau 1 thao tác, chọn trước đúng khu vực, không làm mất trang đang thao tác. Liên kết chỉ chứa loại tính năng cố định, không mang nội dung lỗi, scramble, dữ liệu lượt giải, video, tài khoản, đường dẫn đang mở hoặc referrer. Người dùng tự điền nội dung, tự bật đính kèm thông tin thiết bị nếu muốn và chọn gửi qua kênh hiện có. Cảnh báo issue GitHub công khai đặt ngay trước nút gửi; không gửi nội dung tự động.
+
+## Giải của tôi (hồ sơ WCA)
+
+Từ danh mục Tìm tính năng/Thêm hoặc menu tài khoản, **Giải của tôi** mở thẳng mục giải của tài khoản đã đăng nhập (2 thao tác duyệt/chọn, tối đa 3 khi tìm kiếm). Liên kết mở một màn hình chỉ xem riêng trong Hồ sơ, không phụ thuộc khối Giải của tôi có bị ẩn trong bố cục tùy chỉnh hay không. Người chưa liên kết WCA ID thấy hướng dẫn và nút về Hồ sơ để liên kết; chưa đăng nhập vẫn cần đăng nhập. Link #wca-competitions cũ được hỗ trợ. Không thay đổi hay ghi đè bố cục đã lưu.

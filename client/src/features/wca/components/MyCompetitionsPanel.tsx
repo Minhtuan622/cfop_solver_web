@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { Link } from "wouter";
 import { requestSignIn } from "@/lib/signInRequest";
 import { Calendar3, Trophy } from "@/components/ui/Icon";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClass } from "@/components/ui/Button";
+import { cn } from "@/lib/utils";
 import { EmptyState, RefreshIndicator, SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
@@ -59,7 +61,7 @@ function List({ items }: { items: readonly MyCompetition[] }) {
 }
 
 /** `compact` drops the summary chips and PR table, for the profile page that already shows them. */
-export function MyCompetitionsPanel({ compact = false }: { compact?: boolean } = {}) {
+export function MyCompetitionsPanel({ compact = false, linkProfile = false }: { compact?: boolean; linkProfile?: boolean } = {}) {
   const { language, t } = useLanguage();
   const trpc = useTRPC();
   const accountQuery = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { staleTime: 30_000, retry: false }));
@@ -71,13 +73,20 @@ export function MyCompetitionsPanel({ compact = false }: { compact?: boolean } =
     retry: false,
   }));
   const profileQuery = useQuery(trpc.cfopAccount.wca.profile.queryOptions(undefined, {
-    enabled: linked,
+    // The compact competition list does not render profile medals or personal records.
+    enabled: linked && !compact,
     staleTime: 10 * 60 * 1000,
     retry: false,
   }));
   const [visiblePast, setVisiblePast] = useState(PAST_STEP);
 
   if (accountQuery.isLoading) return <SkeletonList rows={3} label={t("wca.mine.loading")} />;
+  if (accountQuery.isError && !account)
+    return (
+      <StatusFeedback tone="danger" title={t("profile.loadFailed")} onRetry={() => void accountQuery.refetch()}>
+        {t("profile.loadFailedHint")}
+      </StatusFeedback>
+    );
   if (!account)
     return (
       <EmptyState
@@ -97,6 +106,11 @@ export function MyCompetitionsPanel({ compact = false }: { compact?: boolean } =
         icon={<Trophy className="text-2xl" />}
         title={t("wca.mine.linkTitle")}
         description={t("wca.mine.linkBody")}
+        action={linkProfile ? (
+          <Link href="/profile" className={cn(buttonClass("primary", "md"), "min-h-11 max-w-full !whitespace-normal text-center")}>
+            {t("profile.competitions.linkProfile")}
+          </Link>
+        ) : undefined}
       />
     );
   if (mineQuery.isLoading) return <SkeletonList rows={4} label={t("wca.mine.loading")} />;

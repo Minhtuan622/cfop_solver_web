@@ -103,6 +103,8 @@ export const profileWords: Dictionary = {
   "profile.wcaOauthLinkShort": ["Liên kết", "Link"],
   "profile.wcaOauthLink": ["Liên kết bằng WCA", "Link with WCA"],
   "profile.wcaLinkTitle": ["Liên kết WCA ID", "Link your WCA ID"],
+  "profile.competitions.back": ["Về hồ sơ", "Back to profile"],
+  "profile.competitions.linkProfile": ["Mở hồ sơ để liên kết WCA ID", "Open profile to link your WCA ID"],
   "profile.wcaLinkHint": [
     "Đăng nhập WCA để xác minh ID của bạn, rồi xem thành tích chính thức ngay cạnh thành tích bấm giờ.",
     "Sign in with WCA to verify your ID, then see your official results next to your timer results.",

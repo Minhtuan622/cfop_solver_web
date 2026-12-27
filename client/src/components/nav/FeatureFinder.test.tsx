@@ -38,6 +38,8 @@ describe("global feature registry", () => {
     expect(hrefs).toContain("/history?backup");
     expect(hrefs).toContain("/learn/review?lane=bld&memo");
     expect(hrefs).toContain("/wca/compare");
+    expect(hrefs).toContain("/profile?view=competitions");
+    expect(hrefs).not.toContain("/profile#wca-competitions");
   });
 
   it("searches Vietnamese without accents, English aliases, and multiword group terms", () => {
@@ -55,9 +57,10 @@ describe("global feature registry", () => {
 
   it("does not expose admin, personal settings or wide-only layout for a guest on a phone", () => {
     const guest = paths(visibleFinderGroups({ signedIn: false, admin: false, wide: false }).flatMap(group => [...group.entries]));
-    for (const href of ["/admin", "/profile", "/settings?group=account", "/settings?group=privacy", "/community?layout=1"]) expect(guest).not.toContain(href);
+    for (const href of ["/admin", "/profile", "/profile?view=competitions", "/settings?group=account", "/settings?group=privacy", "/community?layout=1"]) expect(guest).not.toContain(href);
     const account = paths(visibleFinderGroups({ signedIn: true, admin: false, wide: true }).flatMap(group => [...group.entries]));
     expect(account).toContain("/profile");
+    expect(account).toContain("/profile?view=competitions");
     expect(account).toContain("/community?layout=1");
     expect(account).not.toContain("/admin");
     expect(paths(visibleFinderGroups({ signedIn: true, admin: true, wide: true }).flatMap(group => [...group.entries]))).toContain("/admin");
@@ -65,6 +68,19 @@ describe("global feature registry", () => {
 });
 
 describe("FeatureFinder", () => {
+  it("opens the signed-in competitions view directly from the catalogue", async () => {
+    const user = userEvent.setup();
+    const onNavigate = vi.fn();
+    render(<FeatureFinder signedIn onNavigate={onNavigate} onClose={vi.fn()} />);
+    const search = screen.getByRole("searchbox");
+    await user.type(search, "giai cua toi wca");
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "Giải của tôi" }).getAttribute("href")).toBe("/profile?view=competitions");
+    await user.keyboard("{Enter}");
+    expect(window.location.pathname + window.location.search).toBe("/profile?view=competitions");
+    expect(onNavigate).toHaveBeenCalledOnce();
+  });
+
   it("starts with direct links and filters on typing, then navigates in a single selection", async () => {
     const user = userEvent.setup();
     const onNavigate = vi.fn();

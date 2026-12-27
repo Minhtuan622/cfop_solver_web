@@ -7,6 +7,7 @@ import {
   type NavDestination,
 } from "./navDestinations";
 import { SETTINGS_GROUPS } from "@/features/settings/lib/settingsGroups";
+import { PROFILE_COMPETITIONS_HREF } from "@/features/profile/lib/profileViews";
 
 export type FinderEntry = NavDestination & {
   /** Search aliases in both languages; the production dictionary only loads the current locale. */
@@ -97,7 +98,7 @@ export const FEATURE_FINDER_GROUPS: readonly FinderGroup[] = [
   {
     id: "account", labelKey: "nav.finder.accountGroup", entries: [
       target("/profile", "account.profile", PersonCircle, "ho so ca nhan profile", "account"),
-      target("/profile#wca-competitions", "account.myCompetitions", Trophy, "my competitions giai cua toi wca", "account"),
+      target(PROFILE_COMPETITIONS_HREF, "account.myCompetitions", Trophy, "my competitions giai cua toi wca", "account"),
       target("/settings", "nav.settings", Settings, "cai dat settings preferences"),
       ...SETTINGS_GROUPS.map(group =>
         target(
