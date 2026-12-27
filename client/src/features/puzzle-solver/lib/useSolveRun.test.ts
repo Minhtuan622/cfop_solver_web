@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, renderHook } from "@testing-library/react";
-import { useLayoutEffect } from "react";
+import { StrictMode, useLayoutEffect } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { onStopSolving } from "./stopSolving";
 import { useSolveRun } from "./useSolveRun";
@@ -69,6 +69,73 @@ describe("useSolveRun", () => {
     const hook = renderHook(() => useSolveRun([], onStop));
     act(() => void hook.result.current.stop());
     expect(onStop).not.toHaveBeenCalled();
+  });
+
+  it("invalidates a completion already queued when the page unmounts", async () => {
+    const onStop = vi.fn();
+    const writeResult = vi.fn();
+    const hook = renderHook(() => useSolveRun(["R"], onStop));
+    let run!: ReturnType<typeof hook.result.current.begin>;
+    act(() => { run = hook.result.current.begin(); });
+    // A worker reply may already have queued its promise continuation
+    // before React tears down the page. The deferred stop runs after it.
+    const completion = Promise.resolve().then(() => {
+      if (run.current()) writeResult();
+      run.end();
+    });
+    hook.unmount();
+    const currentAfterUnmount = run.current();
+    await completion;
+    expect(writeResult).not.toHaveBeenCalled();
+    expect(currentAfterUnmount).toBe(false);
+    expect(run.current()).toBe(false);
+    expect(onStop).toHaveBeenCalledOnce();
+  });
+
+  it("keeps a live StrictMode run and stops only a real unmount", async () => {
+    const onStop = vi.fn();
+    const hook = renderHook(() => useSolveRun(["R"], onStop), { wrapper: StrictMode });
+    let first!: ReturnType<typeof hook.result.current.begin>;
+    act(() => { first = hook.result.current.begin(); });
+    // StrictMode's simulated cleanup queues a stop but immediately remounts.
+    await Promise.resolve();
+    expect(first.current()).toBe(true);
+    expect(hook.result.current.loading).toBe(true);
+    expect(onStop).not.toHaveBeenCalled();
+    hook.unmount();
+    expect(first.current()).toBe(false);
+    await Promise.resolve();
+    expect(onStop).toHaveBeenCalledOnce();
+
+    const remount = renderHook(() => useSolveRun(["R"], onStop), { wrapper: StrictMode });
+    let second!: ReturnType<typeof remount.result.current.begin>;
+    act(() => { second = remount.result.current.begin(); });
+    await Promise.resolve();
+    expect(second.current()).toBe(true);
+    expect(first.current()).toBe(false);
+    expect(onStop).toHaveBeenCalledOnce();
+    act(() => { second.end(); });
+    expect(remount.result.current.loading).toBe(false);
+    expect(second.current()).toBe(true);
+    remount.unmount();
+    await Promise.resolve();
+    expect(onStop).toHaveBeenCalledOnce();
+  });
+
+  it("invalidates a superseded run ID but not an ordinarily completed run", () => {
+    const onStop = vi.fn();
+    const hook = renderHook(() => useSolveRun(["R"], onStop));
+    let first!: ReturnType<typeof hook.result.current.begin>;
+    let second!: ReturnType<typeof hook.result.current.begin>;
+    act(() => { first = hook.result.current.begin(); });
+    act(() => { second = hook.result.current.begin(); });
+    expect(first.current()).toBe(false);
+    expect(second.current()).toBe(true);
+    expect(onStop).toHaveBeenCalledOnce();
+    act(() => { second.end(); });
+    expect(hook.result.current.loading).toBe(false);
+    expect(second.current()).toBe(true);
+    expect(onStop).toHaveBeenCalledOnce();
   });
 
   it("dừng lượt đang chạy khi rời trang", async () => {

@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, gt, gte, inArray, isNull, like, lte, sql } from "drizzle-orm";
-import { cfopAccounts, cfopGroupEventRsvps, cfopGroupEvents, cfopGroupInvites, cfopGroupMembers, cfopGroups } from "../../drizzle/schema";
+import { cfopAccounts, cfopAlertSubscriptions, cfopGroupEventRsvps, cfopGroupEvents, cfopGroupInvites, cfopGroupMembers, cfopGroups } from "../../drizzle/schema";
 import { asGroupRole, asJoinPolicy, canManageGroup, type GroupJoinPolicy, type GroupRole } from "../../shared/groups";
 import { requireDb } from "./core";
 import { recountGroupMembers } from "./counters";
@@ -368,7 +368,7 @@ export async function groupEventRsvpIdsAfter(eventId: number, afterId: number, l
 /** Recheck the live audience before writing or pushing an event notice.
  * The event (not caller-provided group metadata) determines membership.
  * Updates/reminders additionally require a current RSVP. */
-export async function groupEventNotificationRecipients(eventId: number, accountIds: readonly number[], requireRsvp: boolean) {
+export async function groupEventNotificationRecipients(eventId: number, accountIds: readonly number[], requireRsvp: boolean, subscriptionId?: number) {
   if (!accountIds.length) return new Set<number>();
   const db = await requireDb();
   const rows = await db.select({ accountId: cfopGroupMembers.accountId }).from(cfopGroupEvents)
@@ -379,6 +379,7 @@ export async function groupEventNotificationRecipients(eventId: number, accountI
       inArray(cfopGroupMembers.accountId, [...accountIds]),
       isNull(cfopAccounts.lockedAt),
       requireRsvp ? sql`exists (select 1 from ${cfopGroupEventRsvps} where ${cfopGroupEventRsvps.eventId} = ${cfopGroupEvents.id} and ${cfopGroupEventRsvps.accountId} = ${cfopGroupMembers.accountId})` : undefined,
+      subscriptionId === undefined ? undefined : sql`exists (select 1 from ${cfopAlertSubscriptions} where ${cfopAlertSubscriptions.id} = ${subscriptionId} and ${cfopAlertSubscriptions.accountId} = ${cfopGroupMembers.accountId})`,
     ));
   return new Set(rows.map(row => row.accountId));
 }

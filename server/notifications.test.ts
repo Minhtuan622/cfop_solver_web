@@ -7,7 +7,7 @@ vi.mock("./db", async () => {
   const alerts = await vi.importActual<typeof import("./db/alerts")>("./db/alerts");
   return { ...Object.fromEntries(
     Object.entries({ ...notifications, ...social, ...alerts }).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
-  ), groupEventNotificationRecipients: vi.fn() };
+  ), groupEventNotificationRecipients: vi.fn(), isCurrentAlertSubscriptionBinding: vi.fn(), deleteCommunityAlertSubscriptionIfCurrent: vi.fn() };
 });
 vi.mock("./services/chatEventBus", () => ({ publishChatEvent: vi.fn(), hasChatListener: vi.fn(() => false) }));
 
@@ -45,6 +45,8 @@ beforeEach(() => {
   mocked.existingNotifications.mockResolvedValue(new Map());
   mocked.upsertNotifications.mockResolvedValue(undefined as never);
   mocked.listAccountAlertSubscriptions.mockResolvedValue([]);
+  mocked.isCurrentAlertSubscriptionBinding.mockResolvedValue(true);
+  mocked.deleteCommunityAlertSubscriptionIfCurrent.mockResolvedValue(undefined as never);
   mocked.findSocialAccount.mockResolvedValue({ ...actor, wcaId: null, isPrivate: false } as never);
   mocked.groupEventNotificationRecipients.mockImplementation(async (_id, recipients) => new Set(recipients));
   vi.mocked(hasChatListener).mockReturnValue(false);
@@ -79,8 +81,8 @@ describe("deliverNotification", () => {
     const result = await deliverNotification({ kind: "event_reminder", actorId: 9, recipients: [3, 5], refId: 40, snippet: "Private location" }, send, MIDDAY);
     expect(mocked.groupEventNotificationRecipients).toHaveBeenCalledTimes(3);
     expect(mocked.groupEventNotificationRecipients).toHaveBeenNthCalledWith(1, 40, [3, 5], true);
-    expect(mocked.groupEventNotificationRecipients).toHaveBeenNthCalledWith(2, 40, [3], true);
-    expect(mocked.groupEventNotificationRecipients).toHaveBeenNthCalledWith(3, 40, [5], true);
+    expect(mocked.groupEventNotificationRecipients).toHaveBeenNthCalledWith(2, 40, [3], true, 30);
+    expect(mocked.groupEventNotificationRecipients).toHaveBeenNthCalledWith(3, 40, [5], true, 50);
     expect(result.pushed).toBe(1);
     expect(send).toHaveBeenCalledTimes(1);
     expect(send).toHaveBeenCalledWith(expect.objectContaining({ accountId: 5 }), expect.anything());
@@ -127,6 +129,80 @@ describe("deliverNotification", () => {
     await deliverNotification({ kind: "event_reminder", actorId: 9, recipients: [5], refId: 40 }, send, Date.UTC(2026, 11, 17, 12));
     expect(send).not.toHaveBeenCalled();
     expect(mocked.groupEventNotificationRecipients).toHaveBeenCalledTimes(1);
+    expect(mocked.isCurrentAlertSubscriptionBinding).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["event_reminder", "logout"], ["event_update", "rebind"], ["group_event", "delete"],
+    ["comment", "logout"], ["message", "rebind"], ["follow", "delete"],
+  ] as const)("checks current binding before queued %s after %s", async (kind, change) => {
+    const binding = new Map<number, number | null>([[30, 3], [50, 5], [70, 7]]);
+    mocked.groupEventNotificationRecipients.mockImplementation(async (_id, ids, _rsvp, subscriptionId) =>
+      new Set(ids.filter(id => subscriptionId === undefined || binding.get(subscriptionId) === id)));
+    mocked.isCurrentAlertSubscriptionBinding.mockImplementation(async (id, accountId) => binding.get(id) === accountId);
+    mocked.listAccountAlertSubscriptions.mockResolvedValue([device(3), device(5), device(7)] as never);
+    const sent: number[] = [];
+    const send = vi.fn<DevicePushSender>(async device => {
+      sent.push(device.id);
+      if (sent.length === 1) {
+        await Promise.resolve();
+        if (change === "delete") binding.delete(50);
+        else binding.set(50, change === "logout" ? null : 7);
+      }
+    });
+    const result = await deliverNotification({ kind, actorId: 9, recipients: [3, 5, 7], refId: 40 }, send, MIDDAY);
+    expect(sent).toEqual([30, 70]);
+    expect(result.pushed).toBe(2);
+    if (kind === "event_reminder" || kind === "event_update" || kind === "group_event") {
+      expect(mocked.isCurrentAlertSubscriptionBinding).not.toHaveBeenCalled();
+    } else {
+      expect(mocked.groupEventNotificationRecipients).not.toHaveBeenCalled();
+      expect(mocked.isCurrentAlertSubscriptionBinding).toHaveBeenCalledTimes(3);
+    }
+  });
+
+  it("checks a second subscription for the same event recipient independently", async () => {
+    const binding = new Map<number, number | null>([[30, 3], [31, 3], [50, 5]]);
+    mocked.groupEventNotificationRecipients.mockImplementation(async (_id, ids, _rsvp, subscriptionId) =>
+      new Set(ids.filter(id => subscriptionId === undefined || binding.get(subscriptionId) === id)));
+    mocked.listAccountAlertSubscriptions.mockResolvedValue([device(3), device(3, { id: 31 }), device(5)] as never);
+    const sent: number[] = [];
+    const send = vi.fn<DevicePushSender>(async d => { sent.push(d.id); binding.set(31, null); });
+    await deliverNotification({ kind: "event_update", actorId: 9, recipients: [3, 5], refId: 40 }, send, MIDDAY);
+    expect(sent).toEqual([30, 50]);
+  });
+
+  it("fails closed when an ordinary queued subscription cannot be checked", async () => {
+    let unavailable = false;
+    mocked.isCurrentAlertSubscriptionBinding.mockImplementation(async () => {
+      if (unavailable) throw new Error("synthetic binding outage");
+      return true;
+    });
+    mocked.listAccountAlertSubscriptions.mockResolvedValue([device(3), device(5)] as never);
+    const sent: number[] = [];
+    const send = vi.fn<DevicePushSender>(async d => { sent.push(d.id); unavailable = true; });
+    await expect(deliverNotification({ kind: "comment", actorId: 9, recipients: [3, 5], refId: 40 }, send, MIDDAY)).rejects.toThrow("synthetic binding outage");
+    expect(sent).toEqual([30]);
+  });
+
+  it("does not delete a rebound subscription after an earlier send returns 410", async () => {
+    const current = { ...device(3) };
+    mocked.listAccountAlertSubscriptions.mockResolvedValue([{ ...current }] as never);
+    const rows = new Map([[30, current]]);
+    mocked.deleteAlertSubscriptionById.mockImplementation(async id => { rows.delete(id); });
+    mocked.deleteCommunityAlertSubscriptionIfCurrent.mockImplementation(async expected => {
+      const row = rows.get(expected.id);
+      if (row && row.accountId === expected.accountId && row.endpoint === expected.endpoint && row.p256dh === expected.p256dh && row.auth === expected.auth) rows.delete(expected.id);
+    });
+    const send = vi.fn<DevicePushSender>(async () => {
+      await Promise.resolve();
+      current.accountId = 7;
+      current.p256dh = "new-synthetic";
+      throw Object.assign(new Error("gone"), { statusCode: 410 });
+    });
+    expect((await deliverNotification({ kind: "follow", actorId: 9, recipients: [3] }, send, MIDDAY)).pushed).toBe(0);
+    expect(rows.get(30)?.accountId).toBe(7);
+    expect(mocked.deleteAlertSubscriptionById).not.toHaveBeenCalled();
   });
 
   it("does not store or push deleted-event or nonmember notifications", async () => {
@@ -180,6 +256,7 @@ describe("deliverNotification", () => {
     const noon = Date.UTC(2026, 11, 17, 12);
     await deliverNotification({ kind: "follow", actorId: 9, recipients: [5] }, send, noon);
     expect(send).not.toHaveBeenCalled();
+    expect(mocked.isCurrentAlertSubscriptionBinding).not.toHaveBeenCalled();
   });
 
   it("does not push a message to someone who has the community page open", async () => {
@@ -194,10 +271,10 @@ describe("deliverNotification", () => {
     const send = vi.fn<DevicePushSender>(async () => {
       throw Object.assign(new Error("gone"), { statusCode: 410 });
     });
-    mocked.deleteAlertSubscriptionById.mockResolvedValue(undefined as never);
     mocked.listAccountAlertSubscriptions.mockResolvedValue([device(5)] as never);
     await deliverNotification({ kind: "follow", actorId: 9, recipients: [5] }, send, MIDDAY);
-    expect(mocked.deleteAlertSubscriptionById).toHaveBeenCalledWith(50);
+    expect(mocked.deleteCommunityAlertSubscriptionIfCurrent).toHaveBeenCalledWith(expect.objectContaining({ id: 50, accountId: 5 }));
+    expect(mocked.deleteAlertSubscriptionById).not.toHaveBeenCalled();
   });
 });
 
