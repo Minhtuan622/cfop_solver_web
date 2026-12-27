@@ -1490,3 +1490,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Video: Bộ theo dõi không còn nhận nhầm vùng tối trơn thành khối Rubik chỉ vì đã tìm thấy khối ở frame trước; kiểm tra tương phản lưới/tâm ô tại bước chấp nhận cuối. Không thay ngưỡng tìm kiếm và chưa khẳng định nhận diện video thực tế.
 - Video: Lấy mẫu màu ở vùng trung tâm theo phép chiếu riêng từng mặt, tránh lẫn đường lưới ở mặt nghiêng; kiểm thử độc lập đạt nhưng video holdout vẫn chưa dựng được lời giải.
 - Tài khoản: Khóa tài khoản và thu hồi phiên đăng nhập trong cùng giao dịch; kiểm tra lại trạng thái tài khoản khi cấp phiên, không phát hành phiên mới cho tài khoản đã khóa/xóa và giữ đúng giới hạn 10 phiên khi truy cập đồng thời.
+
+## Đợt 15: Bằng chứng so sánh Solver và giai đoạn lịch sử (#619, 27/12)
+- Solver: So sánh phương án opening chỉ khi cùng yêu cầu last layer ban đầu; vẫn chấp nhận fallback thực tế hợp lệ và không thay lời giải đang xem nếu metadata không đủ để so sánh.
+- Analytics: Chỉ tính thời gian nhận diện/thực hiện theo phase khi replay hợp lệ từ scramble và có mốc nước đầy đủ, không tạo số liệu PLL từ trace chưa giải xong hoặc sai thứ tự mốc; giữ nguyên tổng thời gian và phân tích split thủ công.

@@ -28,6 +28,22 @@ function isThreeByThree(entry: SolveHistoryEntry) {
   return entry.eventId === undefined || entry.eventId === "333";
 }
 
+/** Only a replay-qualified scramble/trace can attribute recognition or
+ * execution to CFOP phases. Manual split fallback in analyzeSolve is useful
+ * for other views, but cannot establish measured history phase attribution.
+ */
+export function analyzeHistoryTrace(entry: SolveHistoryEntry) {
+  if (!isThreeByThree(entry) || entry.inputKind !== "scramble" ||
+      !entry.solution.trim() || !entry.moveTimes?.length) return null;
+  const moves = entry.solution.trim().split(/\s+/);
+  const moveTimes = entry.moveTimes;
+  if (moves.length !== moveTimes.length ||
+      moveTimes.some((at, i) => !Number.isFinite(at) || at < 0 || (i > 0 && at < moveTimes[i - 1]))) return null;
+  const marks = deriveMarks(entry.input, moves);
+  if (!marks) return null;
+  return analyzeSolve({ moves, moveTimes, phaseSplits: entry.phaseSplits, marks });
+}
+
 /**
  * Xu hướng nhận diện và thực hiện theo từng giai đoạn của các solve 3×3 có nhịp
  * từng nước. Mốc giai đoạn được tính lại từ chuỗi nước nên cross không ở D vẫn
@@ -47,11 +63,7 @@ export function phaseTrend(entries: readonly SolveHistoryEntry[]): PhaseTrendRow
 
   const rows: PhaseTrendRow[] = [];
   for (const entry of usable) {
-    const moves = entry.solution.trim().split(/\s+/);
-    const moveTimes = entry.moveTimes!;
-    if (moves.length !== moveTimes.length) continue;
-    const marks = deriveMarks(entry.input, moves);
-    const analysis = analyzeSolve({ moves, moveTimes, phaseSplits: entry.phaseSplits, marks });
+    const analysis = analyzeHistoryTrace(entry);
     if (!analysis) continue;
     const row: PhaseTrendRow = {
       solve: rows.length + 1,
