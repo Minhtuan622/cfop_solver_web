@@ -1,8 +1,8 @@
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { CrossColor, SolverResult } from "@/lib/solverRuntime";
-import { alternativeOpening, sameSolutionSequence, solutionMeasures } from "../lib/solutionComparison";
+import { alternativeOpening, sameSolutionSequence, solutionMeasures, verifiedMultiSlotOutcomes } from "../lib/solutionComparison";
 
 import { heldMoveFamilyProfile } from "../lib/moveFamilyProfile";
 import { MoveFamilyDetails } from "./MoveFamilyDetails";
@@ -60,6 +60,12 @@ export function SolutionComparison({
     }
   }, [loading, alternative, sameOpening]);
   const duplicate = alternative ? sameSolutionSequence(original, alternative) : false;
+  // Candidate identities/hold change only on solve or selection, not playback ticks.
+  const multiSlot = useMemo(() => ({
+    original: verifiedMultiSlotOutcomes(original, original.initial_state, crossColor),
+    alternative: alternative ? verifiedMultiSlotOutcomes(alternative, original.initial_state, crossColor) : [],
+    sameOpening: sameOpening ? verifiedMultiSlotOutcomes(sameOpening, original.initial_state, crossColor) : [],
+  }), [original, alternative, sameOpening, crossColor]);
   return (
     <section aria-labelledby={titleId} className="flex min-w-0 flex-col gap-3 rounded-card bg-surface p-4 sm:p-6 short:sm:p-3">
       <h2 id={titleId} ref={headingRef} tabIndex={-1} className="mb-0 text-base font-semibold text-ink">{t("solverCompare.title")}</h2>
@@ -85,9 +91,9 @@ export function SolutionComparison({
         ) : null}
       </div>
       <MoveFamilyDetails entries={[
-        { label: t("solverCompare.original"), profile: heldMoveFamilyProfile(original, crossColor) },
-        ...(alternative ? [{ label: t("solverCompare.alternative"), profile: heldMoveFamilyProfile(alternative, crossColor) }] : []),
-        ...(sameOpening ? [{ label: t("solverCompare.sameOpening"), profile: heldMoveFamilyProfile(sameOpening, crossColor) }] : []),
+        { label: t("solverCompare.original"), profile: heldMoveFamilyProfile(original, crossColor), multiSlot: multiSlot.original },
+        ...(alternative ? [{ label: t("solverCompare.alternative"), profile: heldMoveFamilyProfile(alternative, crossColor), multiSlot: multiSlot.alternative }] : []),
+        ...(sameOpening ? [{ label: t("solverCompare.sameOpening"), profile: heldMoveFamilyProfile(sameOpening, crossColor), multiSlot: multiSlot.sameOpening }] : []),
       ]} />
       <p role="status" aria-live="polite" className={alternative || sameOpening || loading ? "mb-0 text-sm text-muted" : "sr-only"}>
         {loading ? t(slow ? "otherPuzzles.solvingLong" : "solverCompare.searching")

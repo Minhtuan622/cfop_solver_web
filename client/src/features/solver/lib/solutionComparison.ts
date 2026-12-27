@@ -173,6 +173,37 @@ export function isVerifiedOpeningCandidate(
   }
 }
 
+export type MultiSlotOutcome = { phase: string; gained: F2LSlot[] };
+
+/** Observe multiple completed pairs at a named F2L phase boundary. This is
+ * evidence of a state change, not the solver's intent or a specific technique.
+ * The comparison's candidates have passed request verification; independently
+ * require complete replay and valid named milestones before showing details. */
+export function verifiedMultiSlotOutcomes(result: SolverResult, initialState: string, crossColor: CrossColor): MultiSlotOutcome[] {
+  if (!isReplayableSolution(result, initialState)) return [];
+  const first = result.phases[0];
+  if (!first || !OPENING_PAIRS.has(first.name.split("_")[0]!)) return [];
+  try {
+    if (!f2lCheckpoint(first.state_after, crossColor)?.cross || !hasValidNamedPhaseObjectives(result, crossColor)) return [];
+    const outcomes: MultiSlotOutcome[] = [];
+    let beforeState = first.state_after;
+    for (const phase of result.phases.slice(1)) {
+      if (phase.name.startsWith("f2l_")) {
+        const before = f2lCheckpoint(beforeState, crossColor)!;
+        const after = f2lCheckpoint(phase.state_after, crossColor)!;
+        // The named objective validation above proves the chosen target was
+        // gained with Cross and all prior pairs preserved, in the same hold.
+        const gained = [...after.slots].filter(slot => !before.slots.has(slot));
+        if (gained.length >= 2) outcomes.push({ phase: phase.name, gained });
+      }
+      beforeState = phase.state_after;
+    }
+    return outcomes;
+  } catch {
+    return [];
+  }
+}
+
 export function sameSolutionSequence(first: SolverResult, second: SolverResult): boolean {
   return parseFastMoves(first.trace.map(step => step.move).join(" ")).join(" ") ===
     parseFastMoves(second.trace.map(step => step.move).join(" ")).join(" ");

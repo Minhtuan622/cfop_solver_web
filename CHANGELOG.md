@@ -1544,3 +1544,6 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Đợt 25: Bằng chứng Sub-X lịch sử (#630, 28/12)
 - Analytics: Không lấy lượt lỗi 0 ms, dữ liệu tương lai, lượt trùng/đã xóa hoặc điểm/số nước FMC/MBLD làm tỷ lệ Sub-X. DNF hợp lệ vẫn là lượt không đạt; nếu chưa có mẫu hiển thị dấu — thay vì 0% và giữ mục tiêu người dùng đã lưu.
 - Solver: Có thêm một lựa chọn tìm phương án cùng mở đầu nhưng thứ tự F2L khác. Chỉ chạy một lần khi chọn; giữ scramble, màu Cross và cài đặt, xác minh replay/mở đầu và loại phương án trùng, không tự đổi lời giải hoặc lịch sử.
+
+## Đợt 26: Bằng chứng hoàn thành nhiều cặp F2L (#631, 28/12)
+- Solver: Trong chi tiết so sánh lời giải hiện có, ghi nhận giai đoạn F2L hoàn thành từ hai cặp mới trở lên dựa trên replay và trạng thái thực của khối. Giữ đúng hướng cầm, chỉ hiển thị khi Cross và các cặp đã hoàn thành được bảo toàn; không suy đoán kỹ thuật Keyhole/Pseudo, ý định hoặc độ khó. Không thêm lượt gọi bộ giải.
