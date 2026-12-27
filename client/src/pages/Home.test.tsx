@@ -423,6 +423,8 @@ describe("the Rubik solver workspace", () => {
     const user = within(screen.getByRole("region", { name: "So sánh lời giải của bạn" }));
     const next = within(screen.getByRole("region", { name: "Làm theo" })).getByRole("button", { name: "Tiếp" });
     fireEvent.click(next);
+    expect(screen.getAllByRole("region", { name: "So sánh lời giải của bạn", exact: true })).toHaveLength(1);
+    expect(screen.getAllByRole("region", { name: "Viết lại ký hiệu bỏ xoay cả khối", exact: true })).toHaveLength(1);
     const shareUrl = document.querySelector("[data-share-url]")?.getAttribute("data-share-url");
     const storedBefore = JSON.stringify(localStorage);
     const draftBefore = JSON.stringify(sessionStorage);
@@ -445,6 +447,8 @@ describe("the Rubik solver workspace", () => {
     mocks.solve.mockResolvedValueOnce(comparisonFixture(["U", "U'", "L'"], "xcross"));
     fireEvent.click(compare.getByRole("button", { name: "Tìm thêm: XCROSS" }));
     fireEvent.click(await compare.findByRole("button", { name: "Làm theo: Phương án khác" }));
+    expect(screen.getAllByRole("region", { name: "So sánh lời giải của bạn", exact: true })).toHaveLength(1);
+    expect(screen.getAllByRole("region", { name: "Viết lại ký hiệu bỏ xoay cả khối", exact: true })).toHaveLength(1);
     expect(user.queryByTestId("user-solution-metrics")).not.toBeInTheDocument();
     expect(user.getByRole("status")).toHaveTextContent(/Phương án bộ giải đã đổi/);
     expect(field).toHaveValue("L'");
