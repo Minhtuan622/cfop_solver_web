@@ -17,6 +17,12 @@ const configuredBase = (import.meta.env.VITE_API_BASE_URL as string | undefined)
 /** Web dùng đường dẫn tương đối; app native cần URL tuyệt đối tới backend. */
 export const apiBaseUrl = () => (isNativeApp() ? configuredBase : "");
 
+/**
+ * Gốc của link đem đi chia sẻ. Trong app, trang chạy ở https://localhost nên link phải trỏ về web thật,
+ * không thì người nhận bấm vào không mở được gì.
+ */
+export const publicOrigin = () => apiBaseUrl() || window.location.origin;
+
 export const readNativeToken = (): string | null => {
   try {
     return localStorage.getItem(TOKEN_KEY);

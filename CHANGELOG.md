@@ -1388,6 +1388,10 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Lượt smart cube: xem lại, chia sẻ và sửa lượt dùng đúng thế cầm trắng ở trên, xanh lá ở trước.
 - Ô dán nhanh lời giải nhận phím Enter; nút "Add" đổi thành "Thêm".
 
+## Link chia sẻ trong app Android, iOS (27/12)
+
+- Link chia sẻ từ app (phòng thi, bài viết, sự kiện nhóm, replay, lời giải, mẫu Rubik ảo, thử thách ngày, phân tích video) giờ trỏ về web thật thay vì https://localhost.
+
 ## Sáu nhóm tính năng chuyên sâu – đợt 1 (#599, 27/12)
 
 - Coach: nhận diện case OLL/PLL chậm hơn trên dữ liệu Smart Cube đã đối chiếu trạng thái, mốc và số mẫu; mở đúng case để luyện. Không suy diễn thiếu mốc hoặc kết quả video.
