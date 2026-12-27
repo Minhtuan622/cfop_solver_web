@@ -29,27 +29,48 @@ export type ReadSessionInput = {
 
 /** Chạy engine trong Worker, cấp khung theo yêu cầu; huỷ bằng `signal` thì Worker bị dừng ngay. */
 export function runReadSession(input: ReadSessionInput): Promise<AutoReadResult> {
-  const worker = new Worker(new URL("./autoReadWorker.ts", import.meta.url), { type: "module" });
+  if (input.signal?.aborted) return Promise.reject(new DOMException("aborted", "AbortError"));
   return new Promise<AutoReadResult>((resolve, reject) => {
-    const abort = () => reject(new DOMException("aborted", "AbortError"));
-    if (input.signal?.aborted) return abort();
+    const worker = new Worker(new URL("./autoReadWorker.ts", import.meta.url), { type: "module" });
+    let closed = false;
+    const finish = (settle: () => void) => {
+      if (closed) return;
+      closed = true;
+      input.signal?.removeEventListener("abort", abort);
+      worker.onmessage = null;
+      worker.onerror = null;
+      worker.terminate();
+      settle();
+    };
+    const fail = (error: unknown) => finish(() => reject(error));
+    const abort = () => fail(new DOMException("aborted", "AbortError"));
+
     input.signal?.addEventListener("abort", abort, { once: true });
-    worker.onerror = event => reject(new Error(event.message));
+    if (input.signal?.aborted) { abort(); return; }
+    worker.onerror = event => fail(new Error(event.message));
     worker.onmessage = async (event: MessageEvent<AutoReadResponse>) => {
+      if (closed) return;
       const message = event.data;
-      if (message.type === "progress") input.onProgress?.(message.done, message.total);
-      else if (message.type === "done") resolve(message.result);
-      else if (message.type === "error") reject(new Error(message.message));
-      else {
-        try {
+      try {
+        if (message.type === "progress") input.onProgress?.(message.done, message.total);
+        else if (message.type === "done") finish(() => resolve(message.result));
+        else if (message.type === "error") fail(new Error(message.message));
+        else {
           const buffer = await input.getFrame(message.index);
+          // The decoder can finish after an abort, failure or completion.
+          // Never transfer its buffer to a disposed session.
+          if (closed) return;
           const reply: AutoReadRequest = { type: "frame", index: message.index, width: input.size.width, height: input.size.height, buffer };
           worker.postMessage(reply, [buffer]);
-        } catch (error) {
-          reject(error);
         }
+      } catch (error) {
+        fail(error);
       }
     };
-    worker.postMessage({ type: "start", scramble: input.scramble, inspection: input.inspection, fps: input.fps, frameCount: input.frameCount } satisfies AutoReadRequest);
-  }).finally(() => worker.terminate());
+    try {
+      worker.postMessage({ type: "start", scramble: input.scramble, inspection: input.inspection, fps: input.fps, frameCount: input.frameCount } satisfies AutoReadRequest);
+    } catch (error) {
+      fail(error);
+    }
+  });
 }

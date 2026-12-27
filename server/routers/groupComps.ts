@@ -50,7 +50,7 @@ const id = z.number().int().positive();
 const competitorName = z.string().trim().min(1).max(COMP_COMPETITOR_NAME_MAX);
 const compFields = z.object({
   name: z.string().trim().min(COMP_NAME_MIN).max(COMP_NAME_MAX),
-  heldOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  heldOn: z.iso.date(),
   events: z.array(z.object({ eventId: z.enum(COMP_EVENT_IDS as [CompEventId, ...CompEventId[]]), format: z.enum(COMP_FORMATS) }))
     .min(1)
     .max(COMP_EVENT_IDS.length)

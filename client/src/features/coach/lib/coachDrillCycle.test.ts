@@ -17,7 +17,7 @@ function solve(overrides: Partial<SolveHistoryEntry> = {}): SolveHistoryEntry {
     input: "R U", inputKind: "scramble", moves: 0, solution: "", note: "", tags: [], phaseSplits: [], eventId: "333", source: "manual", ...overrides };
 }
 const f2lDraw = drawPractice("f2l", F2L_4WAY_CASES, { exactId: "F2L-01", random: () => 0 });
-const practice = (overrides: Partial<SolveHistoryEntry> = {}) => solve({ sessionId: "practice:drill", input: f2lDraw.scramble, tags: [f2lDraw.caseId], ...overrides });
+const practice = (overrides: Partial<SolveHistoryEntry> = {}) => solve({ createdAt: START + 4000, elapsedMs: 2000, sessionId: "practice:drill", input: f2lDraw.scramble, tags: [f2lDraw.caseId], ...overrides });
 const manyPractice = (count: number) => Array.from({ length: count }, () => practice());
 const cycle: CoachDrillCycle = { phase: "f2l", startedAt: START, remeasureAt: null };
 const measuring: CoachDrillCycle = { ...cycle, remeasureAt: START + 10_000 };

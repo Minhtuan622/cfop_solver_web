@@ -93,3 +93,33 @@ it("readable competition results return existing audience; private guests read n
   await expect(caller(1).groupComps.get({ compId: 7 })).resolves.toMatchObject({ groupJoinPolicy: "invite", canManage: true });
   await expect(caller(3).groupComps.get({ compId: 7 })).resolves.toMatchObject({ groupJoinPolicy: "invite", canManage: false });
 });
+
+describe("Club competition calendar date integrity", () => {
+  const events = [{ eventId: "333" as const, format: "ao5" as const }];
+
+  const invalidDates = [
+    "2026-02-29", "1900-02-29", "2026-04-31", "2026-13-01",
+    "2026-01-00", "2026-00-01", "2026-01-32", "2026-2-01",
+    "2026-02-1", " 2026-12-27", "2026-12-27 ", "2026-12-27\n",
+  ];
+  it.each(invalidDates)("create rejects invalid heldOn %j before persistence", async heldOn => {
+    await expect(caller(2).groupComps.create({ groupId: 5, name: "Giải", heldOn, events }))
+      .rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(mocked.insertGroupComp).not.toHaveBeenCalled();
+  });
+  it.each(invalidDates)("update rejects invalid heldOn %j before persistence", async heldOn => {
+    await expect(caller(2).groupComps.update({ compId: 7, name: "Giải", heldOn, events }))
+      .rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(mocked.updateGroupComp).not.toHaveBeenCalled();
+  });
+
+  it.each(["2026-12-27", "2028-02-29", "2000-02-29", "1900-02-28", "0000-02-29", "0001-01-01", "0099-12-31"])
+    ("preserves exact valid ISO heldOn %s in create and update", async heldOn => {
+      const values = { name: "Giải", heldOn, events };
+      mocked.insertGroupComp.mockResolvedValue(7);
+      await expect(caller(2).groupComps.create({ groupId: 5, ...values })).resolves.toEqual({ id: 7 });
+      expect(mocked.insertGroupComp).toHaveBeenCalledWith({ groupId: 5, ...values });
+      await expect(caller(2).groupComps.update({ compId: 7, ...values })).resolves.toEqual({ success: true });
+      expect(mocked.updateGroupComp).toHaveBeenCalledWith(7, values);
+    });
+});

@@ -1,4 +1,5 @@
-import { effectiveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
+import type { SolveHistoryEntry } from "@/lib/solveHistory";
+import { observedPeriodComparison } from "@/lib/observedPeriodStats";
 
 export type WeekStats = { count: number; mean: number | null; best: number | null };
 export type WeekCompare = { thisWeek: WeekStats; lastWeek: WeekStats };
@@ -11,15 +12,6 @@ export function weekStart(now: number) {
   // carry 01:00 (rather than 00:00) into the actual Monday boundary.
   const monday = date.getDate() - ((date.getDay() + 6) % 7);
   return new Date(date.getFullYear(), date.getMonth(), monday).getTime();
-}
-
-function stats(entries: readonly SolveHistoryEntry[]): WeekStats {
-  const times = entries.map(effectiveTime).filter((value): value is number => value !== null);
-  return {
-    count: entries.length,
-    mean: times.length ? times.reduce((sum, value) => sum + value, 0) / times.length : null,
-    best: times.length ? times.reduce((low, value) => (value < low ? value : low)) : null,
-  };
 }
 
 /**
@@ -47,8 +39,9 @@ export function periodCompare(entries: readonly SolveHistoryEntry[], period: Com
   const thisStart = startOf(now);
   const lastStart = startOf(thisStart - 1);
   const lastEnd = Math.min(thisStart, lastStart + (now - thisStart) + 1);
+  const { current, previous } = observedPeriodComparison(entries, { from: thisStart, to: now + 1 }, { from: lastStart, to: lastEnd }, now);
   return {
-    thisWeek: stats(entries.filter(entry => entry.createdAt >= thisStart && entry.createdAt <= now)),
-    lastWeek: stats(entries.filter(entry => entry.createdAt >= lastStart && entry.createdAt < lastEnd)),
+    thisWeek: { count: current.count, mean: current.meanMs, best: current.bestMs },
+    lastWeek: { count: previous.count, mean: previous.meanMs, best: previous.bestMs },
   };
 }

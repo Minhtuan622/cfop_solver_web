@@ -1526,3 +1526,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Cộng đồng: Khi giờ, tiêu đề hoặc địa điểm đã thay đổi trước khi nhận quyền gửi nhắc lịch, bỏ qua nội dung cũ và để lịch mới được xét đúng ở lần sau. Không tăng số truy vấn và không đổi lịch gửi đã bắt đầu.
 - Analytics: Không lấy kết quả nhập lỗi 0 ms, dữ liệu tương lai hoặc lượt trùng/đã xóa làm bằng chứng khung giờ luyện; FMC/MBLD chỉ tính hoạt động, không diễn giải số nước/điểm thành tốc độ. DNF hợp lệ và +2 vẫn được xử lý đúng.
 - Solver: Khi đổi lời giải hoặc bản ghi, đồng bộ vị trí phát lại về đầu; nút bước tiếp và tự phát không bỏ qua nước đầu hay nhảy theo vị trí của lượt trước.
+
+## Đợt 22: Quản lý vòng đời bộ đọc video (#627, 27/12)
+- Video Analyzer: Khi hủy, hoàn thành hoặc lỗi đọc video, dừng worker và giải phóng callback; bỏ các khung hình và tiến độ đến muộn từ phiên đã đóng, không khởi tạo worker nếu đã hủy. Không thay thuật toán nhận diện.
+- Coach: Chỉ tính lượt luyện đúng case bắt đầu sau mốc mở vòng F2L/OLL/PLL vào tiến độ vòng hiện tại; lượt cũ bắt đầu trước hoặc đúng mốc không thể mở đo lại. Giữ thống kê lượt lưu trong bảy ngày và xử lý +2/DNF đúng.
+- Giải đấu câu lạc bộ: Kiểm tra ngày lịch thực khi tạo hoặc chỉnh sửa giải, không tự chuyển ngày sai sang tháng khác; với dữ liệu cũ không hợp lệ hiển thị giá trị gốc, không thay đổi bản ghi.
+- Analytics: So sánh tuần/tháng trong History và Timer dùng chung bằng chứng hợp lệ; giữ lượt DNF và hoạt động FMC/MBLD, không dùng kết quả lỗi 0 ms hoặc điểm/số nước để suy ra tốc độ, không so thời gian thô giữa nội dung khác.

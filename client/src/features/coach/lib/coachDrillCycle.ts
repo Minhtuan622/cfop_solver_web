@@ -55,7 +55,14 @@ function recordedTimerEntry(entry: SolveHistoryEntry) {
     (entry.penalty === "none" || entry.penalty === "+2" || entry.penalty === "DNF");
 }
 
-function timedPractice(entries: readonly SolveHistoryEntry[], sessions: readonly SolveSession[], cycle: CoachDrillCycle, now: number, exact?: { id: string; algorithm: string }) {
+function timedPractice(
+  entries: readonly SolveHistoryEntry[],
+  sessions: readonly SolveSession[],
+  cycle: CoachDrillCycle,
+  now: number,
+  requireWholeCycle: boolean,
+  exact?: { id: string; algorithm: string },
+) {
   const end = cycle.remeasureAt ?? now;
   const practice = practiceSessionIds(sessions);
   const knownSession = new Map(sessions.map(session => [session.id, session]));
@@ -67,6 +74,11 @@ function timedPractice(entries: readonly SolveHistoryEntry[], sessions: readonly
     if (typeof entry.id !== "string" || !entry.id || deleted.has(entry.id) || seen.has(entry.id)) continue;
     if (!Number.isFinite(entry.createdAt) || entry.createdAt <= cycle.startedAt || entry.createdAt > end || entry.deletedAt !== undefined) continue;
     if (!recordedTimerEntry(entry) || !isPracticeSessionId(entry.sessionId, practice) || !Array.isArray(entry.tags)) continue;
+    // Timer stores completion/save time and raw elapsed duration. A known
+    // pre-start or exactly-at-start attempt cannot fulfill a newly started
+    // cycle; +2 is not elapsed wall time. Rolling exact-case history remains
+    // a count of saved attempts rather than an active-cycle commitment.
+    if (requireWholeCycle && entry.createdAt - entry.elapsedMs <= cycle.startedAt) continue;
     const metadata = entry.sessionId ? knownSession.get(entry.sessionId) : undefined;
     if (metadata && (metadata.kind !== "practice" || metadata.eventId !== "333")) continue;
     // A practice session, a unique case tag AND the generated scramble are
@@ -89,7 +101,7 @@ export function countCoachExactCasePractice(entries: readonly SolveHistoryEntry[
   if (!PHASE_CASE[phase].test(id)) return { attempts: 0, valid: 0 };
   const exact = PHASE_CATALOG[phase].get(id);
   if (!exact) return { attempts: 0, valid: 0 };
-  return timedPractice(entries, sessions, { phase, startedAt: now - BASELINE_MS, remeasureAt: null }, now, exact);
+  return timedPractice(entries, sessions, { phase, startedAt: now - BASELINE_MS, remeasureAt: null }, now, false, exact);
 }
 
 type PhaseMethod = "manual" | "smartcube";
@@ -146,7 +158,7 @@ export function buildCoachDrillProgress(
 ): CoachDrillProgress {
   const validated = parseCoachDrillCycle(cycle, now);
   if (!validated) return { practiceAttempts: 0, practiceValid: 0, beforeValid: 0, afterValid: 0, beforeMeanMs: null, afterMeanMs: null, beforePhaseCount: 0, afterPhaseCount: 0, phaseCounts: { manual: {before:0,after:0}, smartcube:{before:0,after:0} }, phaseComparison: null };
-  const practice = timedPractice(entries, sessions, validated, now);
+  const practice = timedPractice(entries, sessions, validated, now, true);
   return { ...practiceAsProgress(practice), ...measureCoachPhaseRemeasurement(entries, sessions, PHASE_NAME[validated.phase], validated.startedAt, validated.remeasureAt, practice.valid >= COACH_DRILL_COUNT, now) };
 }
 
