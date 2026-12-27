@@ -1,4 +1,5 @@
-import { KEYHOLE_EXERCISE_HREF } from "@/features/learn/lib/keyholeRoute";
+import { CASE_TREND_HREF } from "@/features/timer/lib/caseTrendRoute";
+import { KEYHOLE_EXERCISE_HREF, PSEUDO_EXERCISE_HREF } from "@/features/learn/lib/keyholeRoute";
 import { BarChart3, BookOpenCheck, PersonCircle, Settings, ShieldCheck, Swords, Trophy } from "@/components/ui/Icon";
 import {
   ABOUT, AWARDS, CATALOG, COACH, COMMUNITY_FEED, COMMUNITY_EXPLORE, COMMUNITY_FRIENDS,
@@ -13,6 +14,8 @@ import { PROFILE_COMPETITIONS_HREF } from "@/features/profile/lib/profileViews";
 export type FinderEntry = NavDestination & {
   /** Search aliases in both languages; the production dictionary only loads the current locale. */
   keywords?: string;
+  /** Searchable route text for distinct features that share a parent URL. */
+  searchHrefText?: string;
   access?: "account" | "admin" | "wide";
 };
 export type FinderGroup = { id: string; labelKey: string; entries: readonly FinderEntry[] };
@@ -30,6 +33,7 @@ export const FEATURE_FINDER_GROUPS: readonly FinderGroup[] = [
       alias(REVIEW, "on tap practice review flashcard OLL PLL SRS"),
       alias(CATALOG, "thu vien cong thuc algorithm library F2L OLL PLL"),
       target(KEYHOLE_EXERCISE_HREF, "learn.keyhole.title", BookOpenCheck, "keyhole f2l bai tap slot trong muon slot advanced"),
+      { ...target(PSEUDO_EXERCISE_HREF, "learn.pseudo.title", BookOpenCheck, "pseudo f2l pseudoslot hai slot multislot advanced"), searchHrefText: "example=pseudo" },
       ...([
         ["lastlayer", "study.laneLastLayer", "ZBLL 1LLL tang cuoi last layer"],
         ["bld", "study.laneBld", "blindfold bit mat 3-style"],
@@ -52,6 +56,7 @@ export const FEATURE_FINDER_GROUPS: readonly FinderGroup[] = [
   {
     id: "practice", labelKey: "nav.group.practice", entries: [
       alias(TIMER, "bam gio timer stopwatch scramble split smart cube"),
+      target(CASE_TREND_HREF, "timer.practiceTrend.title", BarChart3, "xu huong luyen case theo thoi gian timed case practice trend algorithm stats"),
       alias(COACH, "rubik coach huan luyen thong ke ke hoach training progress"),
       alias(HISTORY, "ket qua lich su history solves replay xem lai"),
       target("/history?view=ao5", "history.ao5Estimate.title", BarChart3, "ao5 sub-x sub20 sub15 sub10 sub-20 sub-15 sub-10 du bao tuan uoc tinh forecast weekly goal chance probability thong ke"),
@@ -141,12 +146,14 @@ export function visibleFinderGroups(options: { signedIn: boolean; admin: boolean
 }
 
 export function filterFinderGroups(groups: readonly FinderGroup[], query: string, t: (key: string) => string) {
-  const tokens = normalizeFinderText(query).split(/\s+/).filter(Boolean);
+  const normalizedQuery = normalizeFinderText(query);
+  const tokens = normalizedQuery.split(/\s+/).filter(Boolean);
   if (!tokens.length) return groups;
   return groups.map(group => ({
     ...group,
     entries: group.entries.filter(item => {
-      const text = normalizeFinderText(`${t(item.labelKey)} ${t(group.labelKey)} ${item.keywords ?? ""} ${item.href}`);
+      if (normalizedQuery === normalizeFinderText(item.href)) return true;
+      const text = normalizeFinderText(`${t(item.labelKey)} ${t(group.labelKey)} ${item.keywords ?? ""} ${item.searchHrefText ?? item.href}`);
       return tokens.every(token => text.includes(token));
     }),
   })).filter(group => group.entries.length > 0);

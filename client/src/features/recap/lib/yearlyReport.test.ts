@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { SolveHistoryEntry } from "@/lib/solveHistory";
 import { DEFAULT_SESSION_ID, type SolveSession } from "@/lib/solveSessions";
-import { buildYearReport, isYearReportTimedEvent, yearReportCsv, yearReportPeriods, yearReportSessions, yearReportYears } from "./yearlyReport";
+import { buildEventYearProgress, buildYearReport, isYearReportTimedEvent, yearReportCsv, yearReportPeriods, yearReportSessions, yearReportYears } from "./yearlyReport";
 
 const NOW = new Date(2024, 2, 1, 12, 30).getTime(); // leap year, local clock
 let id = 0;
@@ -122,5 +122,44 @@ describe("year report scope and export", () => {
     expect(csv).not.toContain("record-");
     expect(csv).toContain(new Date(report.current.period.to).toISOString());
     expect(csv).toContain('"1","1","0","0","1","12000",""');
+  });
+});
+
+describe("normalized progress across timed events", () => {
+  it("compares each default event only to its own prior median, including penalties", () => {
+    const periods = yearReportPeriods(2024, NOW)!;
+    const current = periods.current.from, previous = periods.previous.from;
+    const rows = [
+      ...Array.from({ length: 10 }, () => solve(current, { elapsedMs: 8000, penalty: "+2" })),
+      ...Array.from({ length: 10 }, () => solve(previous, { elapsedMs: 20000 })),
+      solve(current, { elapsedMs: 0, penalty: "DNF" }),
+      ...Array.from({ length: 10 }, () => solve(current, { eventId: "222", elapsedMs: 6000 })),
+      ...Array.from({ length: 10 }, () => solve(previous, { eventId: "222", elapsedMs: 4000 })),
+      solve(current, { elapsedMs: 1, sessionId: "named" }),
+      solve(current, { elapsedMs: 1, tags: ["OLL-01"] }),
+      solve(current, { eventId: "333fm" }),
+      solve(current, { eventId: "333mbf" }),
+      solve(current, { eventId: "444", deletedAt: NOW }),
+    ];
+    const progress = buildEventYearProgress(rows, 2024, NOW);
+    expect(progress.map(row => [row.eventId, row.medianChangePercent])).toEqual([["222", 50], ["333", -50]]);
+    expect(progress[1].current).toMatchObject({ attempts: 11, valid: 10, dnf: 1 });
+    expect(progress[1].previous.valid).toBe(10);
+  });
+
+  it("withholds changes for sparse or non-positive WCA medians and ignores out-of-period records", () => {
+    const { current, previous } = yearReportPeriods(2024, NOW)!;
+    const rows = [
+      ...Array.from({ length: 10 }, () => solve(current.from, { elapsedMs: 1 })),
+      ...Array.from({ length: 10 }, () => solve(previous.from, { elapsedMs: 12000 })),
+      solve(current.from, { eventId: "222" }),
+      solve(previous.to, { eventId: "222" }),
+      solve(current.to, { eventId: "444" }),
+    ];
+    const progress = buildEventYearProgress(rows, 2024, NOW);
+    expect(progress.map(row => [row.eventId, row.medianChangePercent])).toEqual([["222", null], ["333", null]]);
+    expect(progress[0].previous.attempts).toBe(0);
+    expect(buildEventYearProgress(rows, 2025, NOW)).toEqual([]);
+    expect(buildEventYearProgress([], 2024, NOW)).toEqual([]);
   });
 });

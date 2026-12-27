@@ -38,6 +38,15 @@ export type ProbedVideo = {
   frameTimesMs: number[];
 };
 
+/** Match recon's uniform index/fps sampling. Two milliseconds allows rounded WebM PTS;
+ * small duration padding is OK only if the decoder frame count is unchanged. */
+export function matchesDecoderTimeline({ fps, durationMs, frameTimesMs }: Pick<ProbedVideo, "fps" | "durationMs" | "frameTimesMs">): boolean {
+  return Number.isFinite(fps) && fps > 0 && Number.isFinite(durationMs) && durationMs > 0 && frameTimesMs.length >= 2 &&
+    Math.round(durationMs * fps / 1000) === frameTimesMs.length && frameTimesMs[0] === 0 &&
+    frameTimesMs.every((time, index) => Number.isFinite(time) && time <= durationMs && Math.abs(time - index * 1000 / fps) <= 2);
+}
+
+
 /** Holdout leakage is blocked by both pseudonymous participant and device. */
 export function validateManifest(manifest: RecordingManifest) {
   const ids = new Set<string>(), files = new Set<string>();

@@ -18,8 +18,19 @@
   không từ text gắn nhãn; cuối ví dụ không báo đã giải xong cả khối.
 
 Đây mới là **ví dụ Keyhole**, không phải hỗ trợ tự động sinh Keyhole cho các
-trạng thái bất kỳ. Pseudo F2L và Multislotting vẫn chỉ có phần hướng dẫn lý
-thuyết; cần ví dụ đúng predicate và dữ liệu kiểm chứng từng kỹ thuật. Nếu
+trạng thái bất kỳ. Ví dụ Pseudo F2L bên dưới minh họa hai slot cùng hoàn thành;
+Multislotting tổng quát vẫn cần các ví dụ và điều kiện tìm kiếm riêng. Nếu
 sau này thêm bộ tìm kiếm Keyhole có giới hạn, cần kiểm tra precondition,
 cùng trạng thái ban đầu, toàn bộ replay, giữ các slot đã giải và báo thất bại
 khi không chứng minh được, không tự gắn nhãn hoặc chạy ngầm.
+
+## Ví dụ Pseudo F2L: hai slot cùng hoàn thành
+
+Finder: "pseudo f2l" → bài tập; hoặc chuyển ví dụ từ trang Keyhole.
+Chuẩn bị từ khối đã giải: `R U R' U R U2 R' D R U R' D'`; phục hồi bằng
+`D R U' R' D'`. Khi bắt đầu, Cross và hai slot sau đã đúng; góc FR và
+cạnh FL đúng, nhưng góc FL ở UFL và cạnh FR ở UF. Tại bước 3, góc thuộc
+FL ở URF, cạnh FR ở UR; bước 4 chèn chúng cạnh nhau ở vị trí FR, dù thuộc
+hai slot khác nhau. Bước D' cuối trả cả hai slot trước, Cross và hai
+slot sau đúng; tầng cuối vẫn chưa giải. Không tuyên bố đây là thuật toán
+tối ưu, hoặc engine tự sinh Pseudo F2L/Multislotting cho mọi trường hợp.

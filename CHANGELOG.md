@@ -1436,3 +1436,11 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Xây dựng lõi điều phối ba lượt có scramble chung từ máy chủ, mã lượt hiện tại, kiểm tra kết quả và hết thời gian thì hủy không tính Elo; chưa bật ghi điểm thực tế.
 - OLL/PLL: mở thảo luận đúng case từ thư viện/học tập, bài viết chỉ gửi khi người dùng chủ động nhập và xác nhận; quyền hiển thị theo tài khoản hiện tại.
 - Giải CLB: chế độ kết quả chỉ xem, liên kết chính xác nội dung thi đang chọn, người quản lý có thể xem thử rồi trở về màn nhập; quyền xem không thay đổi khi chia sẻ. Liên kết native dùng địa chỉ web thật, không phải localhost.
+
+## Luyện tập chuyên sâu và kiểm chứng dữ liệu – đợt 5 (#608, 27/12)
+
+- Coach: mở Bấm giờ đúng case F2L/OLL/PLL được đề xuất sau xác nhận, giữ case đó trong lượt truy cập Timer, thoát khi chọn chế độ khác. Tiến độ 7 ngày chỉ tính lượt luyện đúng case đã ghi, không tính PB hay suy diễn hiệu quả.
+- Học F2L: thêm bài Pseudo F2L cụ thể đã kiểm chứng, ghép cả hai slot trước và giữ Cross/cặp sau; cho phép chuyển Keyhole/Pseudo với trạng thái từng bước, không khẳng định giải mọi bài multislot.
+- Thống kê năm: đối chiếu mức thay đổi trung vị của từng nội dung thi với chính nội dung đó ở kỳ trước, đủ số mẫu mới hiển thị, không so trực tiếp thời gian giữa các nội dung.
+- Tìm tính năng: mở thẳng Xu hướng luyện case, không khởi động Timer/relay hoặc đổi lựa chọn và lịch sử; cả hai mục mới đều có liên kết trực tiếp (75 mục).
+- Kiểm định video: loại clip có thời lượng container hoặc PTS tích lũy không khớp số frame mà engine đọc; chuẩn hóa video-only CFR khi cần, không đồng nghĩa đã chứng minh nhận diện video thật.

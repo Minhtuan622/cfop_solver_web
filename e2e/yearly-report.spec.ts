@@ -42,6 +42,12 @@ for (const device of viewports) test.describe(device.name, () => {
     await expect(selected.getByText("11", { exact: true })).toBeVisible();
     await expect(prior.getByText("15s", { exact: true })).toHaveCount(2);
     await expect(prior.getByText("1s", { exact: true })).toHaveCount(0);
+    const progress = report.getByRole("region", { name: "Thay đổi theo từng nội dung" });
+    const three = progress.getByRole("heading", { name: "3×3×3", exact: true }).locator("..");
+    const two = progress.getByRole("heading", { name: "2×2×2", exact: true }).locator("..");
+    await expect(three.getByText("Trung vị thay đổi -33%", { exact: true })).toBeVisible();
+    await expect(three.getByText("2026: 10/11 hợp lệ · DNF 1", { exact: true })).toBeVisible();
+    await expect(two.getByText("Chưa đủ mẫu hoặc trung vị không dương", { exact: true })).toBeVisible();
 
     const year = report.getByRole("combobox", { name: "Năm", exact: true });
     expect((await year.boundingBox())!.height).toBeGreaterThanOrEqual(44);
@@ -55,6 +61,7 @@ for (const device of viewports) test.describe(device.name, () => {
     await report.getByRole("combobox", { name: "Phiên thường" }).click();
     await page.getByRole("option", { name: "Tên phiên riêng", exact: true }).click();
     await expect(report.getByRole("heading", { name: "Năm 2025 đã chọn" }).locator("..").getByText("5s", { exact: true })).toBeVisible();
+    await expect(two.getByText("2025: 1/1 hợp lệ · DNF 0", { exact: true })).toBeVisible();
     const downloaded = page.waitForEvent("download");
     await report.getByRole("button", { name: "Tải báo cáo CSV" }).click();
     const file = await downloaded;

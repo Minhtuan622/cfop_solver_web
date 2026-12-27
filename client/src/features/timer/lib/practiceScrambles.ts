@@ -47,9 +47,9 @@ export function loadPracticeCases(kind: PracticeKind): Promise<readonly Practice
  * Chọn ngẫu nhiên một case và AUF trước khi giải. Scramble = nghịch đảo công thức của case rồi thêm AUF,
  * nên giải được bằng đúng công thức đó (cộng một AUF). Không lặp lại case vừa ra khi còn lựa chọn khác.
  */
-export function drawPractice(kind: PracticeKind, cases: readonly PracticeCase[], options: { random?: () => number; avoidId?: string } = {}): PracticeDraw {
+export function drawPractice(kind: PracticeKind, cases: readonly PracticeCase[], options: { random?: () => number; avoidId?: string; exactId?: string | null } = {}): PracticeDraw {
   const random = options.random ?? Math.random;
-  const pool = cases.length > 1 && options.avoidId ? cases.filter(item => item.id !== options.avoidId) : cases;
+  const pool = options.exactId ? cases.filter(item => item.id === options.exactId) : cases.length > 1 && options.avoidId ? cases.filter(item => item.id !== options.avoidId) : cases;
   if (!pool.length) throw new Error("Không có trường hợp nào để luyện.");
   const picked = pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))];
   const auf = Math.min(3, Math.floor(random() * 4));

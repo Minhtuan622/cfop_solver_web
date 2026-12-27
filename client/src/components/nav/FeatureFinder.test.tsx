@@ -27,7 +27,7 @@ describe("global feature registry", () => {
     expect(missing).toEqual([]);
     expect(paths(all())).toContain("/history");
     expect(new Set(paths(all())).size).toBe(paths(all()).length);
-    expect(all()).toHaveLength(73);
+    expect(all()).toHaveLength(75);
   });
 
   it("lists real deep links for study, WCA, backup and settings, in one selection", () => {
@@ -37,9 +37,11 @@ describe("global feature registry", () => {
     for (const group of ["solver", "timer", "study", "appearance", "privacy", "account"]) expect(hrefs).toContain(`/settings?group=${group}`);
     expect(hrefs).toContain("/history?backup");
     expect(hrefs).toContain("/history?view=ao5");
+    expect(hrefs).toContain("/timer?view=case-trend");
     expect(hrefs).toContain("/learn/review?lane=bld&memo");
     expect(hrefs).toContain("/wca/compare");
     expect(hrefs).toContain("/learn/keyhole?example=fr");
+    expect(hrefs).toContain("/learn/keyhole?example=pseudo");
     expect(hrefs).toContain("/profile?view=competitions");
     expect(hrefs).not.toContain("/profile#wca-competitions");
   });
@@ -50,8 +52,18 @@ describe("global feature registry", () => {
     expect(search("bam gio")).toContain("/timer");
     expect(search("huan luyen")).toContain("/coach");
     expect(search("keyhole f2l")).toEqual(["/learn/keyhole?example=fr"]);
+    expect(search("pseudo f2l")).toEqual(["/learn/keyhole?example=pseudo"]);
+    expect(search("keyhole")).toEqual(["/learn/keyhole?example=fr"]);
+    expect(search("multislot")).toEqual(["/learn/keyhole?example=pseudo"]);
+    expect(search("/learn/keyhole?example=fr")).toEqual(["/learn/keyhole?example=fr"]);
+    expect(search("/learn/keyhole?example=pseudo")).toEqual(["/learn/keyhole?example=pseudo"]);
+    const searchEn = (query: string) => paths(filterFinderGroups(groups, query, key => translate("en", key)).flatMap(group => [...group.entries]));
+    expect(searchEn("keyhole f2l")).toEqual(["/learn/keyhole?example=fr"]);
+    expect(searchEn("pseudo f2l")).toEqual(["/learn/keyhole?example=pseudo"]);
     expect(search("sao luu cstimer")).toEqual(["/history?backup"]);
     expect(search("ao5 du bao")).toEqual(["/history?view=ao5"]);
+    expect(search("xu huong luyen case")).toEqual(["/timer?view=case-trend"]);
+    expect(search("timed case practice trend")).toEqual(["/timer?view=case-trend"]);
     expect(search("wca so sanh")).toContain("/wca/compare");
     expect(search("bld memo")).toContain("/learn/review?lane=bld&memo");
     expect(search("cai dat timer")).toContain("/settings?group=timer");

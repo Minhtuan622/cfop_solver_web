@@ -6,8 +6,9 @@ import type { CoachTimerSetup } from "@/lib/coachTimerLink";
 const actionClass = "!min-h-[48px] !transform-none !transition-none";
 
 /** A deep link is a request, not permission to reset a pending scramble. */
-export function CoachTimerSetupDialog({ setup, blocked = false, relay = false, onConfirm, onCancel }: {
+export function CoachTimerSetupDialog({ setup, caseId, blocked = false, relay = false, onConfirm, onCancel }: {
   setup: CoachTimerSetup;
+  caseId?: string | null;
   blocked?: boolean;
   relay?: boolean;
   onConfirm: () => void;
@@ -19,7 +20,7 @@ export function CoachTimerSetupDialog({ setup, blocked = false, relay = false, o
       <div className="flex flex-col gap-3 px-2">
         <p className="m-0 text-sm leading-relaxed text-ink">{relay
           ? t("timer.coachSetup.relay")
-          : setup === "remeasure" ? t("timer.coachSetup.remeasure") : t("timer.coachSetup.practice", { phase: setup.toUpperCase() })}</p>
+          : setup === "remeasure" ? t("timer.coachSetup.remeasure") : caseId ? t("timer.coachSetup.exactCase", { id: caseId }) : t("timer.coachSetup.practice", { phase: setup.toUpperCase() })}</p>
         <p className="m-0 text-sm text-muted">{t("timer.coachSetup.warning")}</p>
         {blocked ? <p className="m-0 text-sm text-muted" role="status">{t("timer.coachSetup.blocked")}</p> : null}
         <div className="flex flex-wrap gap-2">

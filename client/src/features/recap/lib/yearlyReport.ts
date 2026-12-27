@@ -2,7 +2,7 @@ import { dayKey } from "@/features/timer/lib/dailyDigest";
 import { effectiveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { DEFAULT_SESSION_ID, type SolveSession } from "@/lib/solveSessions";
 import { isPracticeSessionId, practiceSessionIds } from "@shared/personalBests";
-import { isTimerEventId, type TimerEventId } from "@shared/timerEvents";
+import { isTimerEventId, TIMER_EVENT_IDS, type TimerEventId } from "@shared/timerEvents";
 import { toCentis } from "@shared/wcaAverage";
 
 export const YEAR_REPORT_MIN_MEDIAN = 10;
@@ -132,6 +132,26 @@ export function buildYearReport(
     current: summarize(scoped, periods.current),
     previous: summarize(scoped, periods.previous),
   };
+}
+
+/** Relative median change against each event's own prior sample. Reuse the
+ * annual report's exact local period and eligibility rules; never mix events
+ * or named sessions. Only include events with actual recorded attempts.
+ */
+export function buildEventYearProgress(
+  entries: readonly SolveHistoryEntry[], year: number, now = Date.now(),
+) {
+  return TIMER_EVENT_IDS.flatMap(eventId => {
+    if (!isYearReportTimedEvent(eventId)) return [];
+    const report = buildYearReport(entries, [], year, eventId, DEFAULT_SESSION_ID, now);
+    if (!report || !(report.current.attempts || report.previous.attempts)) return [];
+    const { current, previous } = report;
+    const medianChangePercent = current.medianMs !== null && current.medianMs > 0 &&
+      previous.medianMs !== null && previous.medianMs > 0
+      ? Math.round((current.medianMs / previous.medianMs - 1) * 100)
+      : null;
+    return [{ eventId, current, previous, medianChangePercent }];
+  });
 }
 
 const csvHeaders = [

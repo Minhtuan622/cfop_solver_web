@@ -1,3 +1,6 @@
+import { CoachExactCaseButton } from "./CoachExactCaseButton";
+import type { SolveHistoryEntry } from "@/lib/solveHistory";
+import type { SolveSession } from "@/lib/solveSessions";
 import { Link } from "wouter";
 import { buttonClass } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -5,7 +8,7 @@ import { formatNumber, localeOf } from "@/lib/locale";
 import { formatSolveTime } from "@/lib/solveHistory";
 import { F2L_MIN_PAIR_TRACES, F2L_MIN_CASE_SAMPLES, F2L_MIN_PEER_SAMPLES, F2L_MIN_PEER_CASES, F2L_CASE_RATIO, F2L_CASE_EXCESS_MS, type CoachF2LInsights } from "../lib/coachF2LInsights";
 
-export function CoachF2LInsightsView({ result }: { result?: CoachF2LInsights }) {
+export function CoachF2LInsightsView({ result, entries, sessions, now }: { result?: CoachF2LInsights; entries: readonly SolveHistoryEntry[]; sessions: readonly SolveSession[]; now: number }) {
   const { t, language } = useLanguage();
   const locale = localeOf(language);
   const count = (n: number) => formatNumber(n, locale);
@@ -41,6 +44,7 @@ export function CoachF2LInsightsView({ result }: { result?: CoachF2LInsights }) 
                     <Link href={`/learn/review?lane=cfop&case=${encodeURIComponent(item.id)}`} className={`${buttonClass("soft")} !min-h-[48px] !transition-none self-start shrink-0`}>
                       {t("coach.case.review",{id:item.id})}
                     </Link>
+                    <CoachExactCaseButton phase="f2l" id={item.id} entries={entries} sessions={sessions} now={now} />
                   </li>
                 ))}
               </ul>

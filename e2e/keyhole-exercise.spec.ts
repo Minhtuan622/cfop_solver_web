@@ -70,6 +70,37 @@ test.describe("Keyhole on touch displays", () => {
   });
 });
 
+test.describe("Pseudo F2L on touch displays", () => {
+  test.use({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
+  test("Finder in three actions, both slots restored and variant switches reset", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("cfop-language", "vi"));
+    await page.goto("/coach");
+    await page.getByRole("button", { name: "Thêm", exact: true }).tap();
+    const finder = page.getByRole("dialog", { name: "Các mục khác" }).locator("[data-feature-finder]");
+    await finder.getByRole("searchbox").fill("pseudo f2l");
+    await expect(finder.getByRole("link")).toHaveCount(1);
+    await finder.getByRole("link", { name: "Bài tập Pseudo F2L: hai slot" }).tap();
+    await expect(page).toHaveURL(/\/learn\/keyhole\?example=pseudo$/);
+    const replay = page.getByRole("region", { name: "Mô phỏng Pseudo F2L" });
+    const controls = replay.getByRole("group", { name: "Mô phỏng Pseudo F2L" });
+    for (const viewport of [{ width: 320, height: 640 }, { width: 844, height: 390 }, { width: 820, height: 1180 }, { width: 1440, height: 900 }]) {
+      await page.setViewportSize(viewport);
+      await noOverflow(page);
+    }
+    await replay.getByRole("group", { name: "Các nước Pseudo F2L" }).getByRole("button", { name: "R'", exact: true }).click();
+    await expect(replay.getByRole("status")).toContainText("Nước 4 / 5");
+    await controls.getByRole("button", { name: "Tiếp" }).click();
+    const table = replay.getByRole("table");
+    for (const slot of ["FR", "FL"]) {
+      await expect(table.getByRole("row", { name: new RegExp("^" + slot + " ") }).getByRole("cell", { name: "Đúng", exact: true })).toHaveCount(2);
+    }
+    await expect(replay.getByText(/tầng cuối vẫn chưa giải/)).toBeVisible();
+    await page.getByRole("link", { name: "Mở bài tập Keyhole" }).click();
+    await expect(page.getByRole("heading", { name: "Bài tập Keyhole F2L" })).toBeVisible();
+    await expect(page.getByRole("status")).toContainText("Nước 0 / 5");
+  });
+});
+
 test.describe("Keyhole on desktop", () => {
   test.use({ viewport: { width: 1440, height: 900 }, hasTouch: false });
   test("Finder route and keyboard step controls work in the desktop layout", async ({ page }) => {
