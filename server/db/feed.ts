@@ -1,3 +1,4 @@
+import { wcaDiscussionId } from "../../shared/wcaDiscussion";
 import { and, desc, eq, gte, inArray, isNotNull, isNull, like, lt, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
 import type { SubqueryWithSelection } from "drizzle-orm/mysql-core";
 import {
@@ -162,7 +163,7 @@ function scopeFilter(scope: FeedScope, home: HomeSources): SQL {
   if (scope.kind === "saved")
     return sql`${cfopFeedPosts.id} in (select ${cfopFeedSaves.postId} from ${cfopFeedSaves} where ${cfopFeedSaves.accountId} = ${scope.viewerId})`;
   if (scope.kind === "tag")
-    return sql`${cfopFeedPosts.id} in (select ${cfopFeedPostTags.postId} from ${cfopFeedPostTags} where ${cfopFeedPostTags.tag} = ${scope.tag})`;
+    return sql`${cfopFeedPosts.id} in (select ${cfopFeedPostTags.postId} from ${cfopFeedPostTags} where ${cfopFeedPostTags.tag} = ${scope.tag}${wcaDiscussionId(scope.tag) ? sql` and CAST(${cfopFeedPostTags.tag} AS BINARY) = CAST(${scope.tag} AS BINARY)` : sql``})`;
   // Bài trong nhóm hiện ở bảng tin của nhóm, và ở bảng tin của người đang ở trong nhóm đó.
   const personal = isNull(cfopFeedPosts.groupId);
   if (scope.kind === "account") return and(personal, eq(cfopFeedPosts.accountId, scope.accountId))!;

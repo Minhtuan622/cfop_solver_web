@@ -1,3 +1,6 @@
+import { wcaDiscussionHref } from "@shared/wcaDiscussion";
+import { buttonClass } from "@/components/ui/Button";
+import { isNativeApp, publicOrigin } from "@/lib/nativeApp";
 import { WcaLoadError } from "@/features/wca/components/WcaLoadError";
 import { useMemo } from "react";
 import { useRoute } from "wouter";
@@ -37,6 +40,7 @@ export default function WcaCompetitionPage() {
     trpc.cfopAccount.wca.competitionDetail.queryOptions({ id }, { enabled: Boolean(id) && linked, staleTime: 5 * 60 * 1000, retry: false })
   );
   const info = query.data;
+  const discussion = info && !query.isError ? wcaDiscussionHref(info.id) : undefined;
   const mineDetail = mineQuery.data ?? null;
   const mine = useMemo(
     () => (mineDetail ? new Set([...(mineDetail.registeredEventIds ?? []), ...mineDetail.results.map(row => row.eventId)]) : null),
@@ -76,6 +80,9 @@ export default function WcaCompetitionPage() {
       {info ? (
         <>
           <CompetitionHero info={info} mine={mine} />
+          {discussion ? <a className={buttonClass("outline", "md")} href={isNativeApp() ? new URL(discussion, publicOrigin()).href : discussion} target={isNativeApp() ? "_blank" : undefined} rel="noopener noreferrer">
+            {t("feed.wcaDiscussion.link")}
+          </a> : null}
           <div className={`grid items-start gap-4 sm:gap-5${showSidebar ? " lg:grid-cols-[minmax(0,1fr)_21rem]" : ""}`}>
             <div className={`${card} min-w-0`}>
               <CompetitionExplorer

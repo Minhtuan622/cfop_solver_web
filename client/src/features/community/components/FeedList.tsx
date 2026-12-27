@@ -1,3 +1,4 @@
+import { wcaDiscussionTag } from "@shared/wcaDiscussion";
 import { caseDiscussionByTag } from "@/features/cfop/lib/caseDiscussion";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -36,20 +37,20 @@ export type FeedSource =
   | { kind: "search"; query: string };
 
 /** Ô viết bài (lời nhắn và tối đa 4 ảnh), đặt trên đầu bảng tin; có groupId thì đăng vào nhóm đó. */
-export function FeedComposer({ groupId, topicTag }: { groupId?: number; topicTag?: string } = {}) {
+export function FeedComposer({ groupId, topicTag, competitionId }: { groupId?: number; topicTag?: string; competitionId?: string } = {}) {
   const trpc = useTRPC();
   const me = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { staleTime: 30_000, retry: false }));
-  const topic = !groupId && topicTag ? caseDiscussionByTag(topicTag) : undefined;
+  const topic = !groupId && topicTag ? caseDiscussionByTag(topicTag) ?? (competitionId && wcaDiscussionTag(competitionId) === topicTag ? { tag: topicTag } : undefined) : undefined;
   if (topicTag && !topic) return null;
   const draftKey = me.data ? `${me.data.id}:${topic ? `topic:${topic.tag}` : groupId ?? "home"}` : null;
-  return draftKey && me.data ? <ComposerForm key={draftKey} groupId={groupId} draftKey={draftKey} me={me.data} topicTag={topic?.tag} /> : null;
+  return draftKey && me.data ? <ComposerForm key={draftKey} groupId={groupId} draftKey={draftKey} me={me.data} topicTag={topic?.tag} competitionTopic={Boolean(competitionId)} /> : null;
 }
 
 /**
  * Ô viết bài thu gọn một dòng (ảnh mình và lời mời viết) như Threads; bấm vào mới mở rộng ra cùng các công cụ
  * thêm ảnh, gắn lần giải và bình chọn, để đầu bảng tin không bị chiếm chỗ.
  */
-function ComposerForm({ groupId, draftKey, me, topicTag }: { groupId?: number; topicTag?: string; draftKey: string; me: { displayName: string; avatarUrl?: string | null } }) {
+function ComposerForm({ groupId, draftKey, me, topicTag, competitionTopic }: { competitionTopic?: boolean; groupId?: number; topicTag?: string; draftKey: string; me: { displayName: string; avatarUrl?: string | null } }) {
   const { t } = useLanguage();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -101,7 +102,7 @@ function ComposerForm({ groupId, draftKey, me, topicTag }: { groupId?: number; t
             id={composerId}
             aria-label={t("feed.composer.label")}
             aria-describedby={topicTag ? `${composerId}-hint` : undefined}
-            placeholder={t(topicTag ? "feed.case.placeholder" : groupId ? "feed.composer.groupPlaceholder" : "feed.composer.placeholder")}
+            placeholder={t(topicTag ? competitionTopic ? "feed.wcaDiscussion.placeholder" : "feed.case.placeholder" : groupId ? "feed.composer.groupPlaceholder" : "feed.composer.placeholder")}
             rows={expanded ? 3 : 1}
             maxLength={maxLength}
             {...draft.fieldProps}

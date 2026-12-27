@@ -498,4 +498,30 @@ describe.skipIf(!url)("ghi đồng thời trên MySQL", () => {
     expect((await db.claimDueGroupEvents(now,hour,100)).filter(e=>[claimed,deleted].includes(e.id))).toEqual([]);
   });
 
+  it("WCA discussion exact hashtag does not fold accented aliases or bypass audience", async () => {
+    const [owner, member] = accounts;
+    const tag = "wca_c__test2027";
+    async function post(text: string, tags: string[], groupId?: number) {
+      const id = await db.insertFeedPost({ accountId: owner!, kind: "text", details: null, text, dedupeKey: null, ...(groupId ? {groupId} : {}) });
+      await db.replaceFeedTags(id!, tags);
+      return id!;
+    }
+    const publicPost = await post("Fixture public", [tag]);
+    const alias = await post("Fixture accent alias", ["wca_c__tést2027"]);
+    const hidden = await post("Fixture hidden", [tag]);
+    await db.setContentHidden("post", hidden, true);
+    const group = await db.createGroup({ownerId:owner!,name:"Fixture invite topic",description:"",joinPolicy:"invite"});
+    await db.addGroupMember(group,member!);
+    const privatePost = await post("Fixture invite-only", [tag], group);
+    const guest = await db.listFeedPosts({kind:"tag",tag,viewerId:null},null,100);
+    expect(guest.map(row=>row.id)).toContain(publicPost);
+    expect(guest.map(row=>row.id)).not.toContain(alias);
+    expect(guest.map(row=>row.id)).not.toContain(hidden);
+    expect(guest.map(row=>row.id)).not.toContain(privatePost);
+    const signed = await db.listFeedPosts({kind:"tag",tag,viewerId:member!},null,100);
+    expect(signed.map(row=>row.id)).toContain(privatePost);
+    expect(signed.map(row=>row.id)).not.toContain(alias);
+    expect(signed.map(row=>row.id)).not.toContain(hidden);
+  });
+
 });
