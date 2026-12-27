@@ -1,3 +1,4 @@
+import { publicOrigin } from "@/lib/nativeApp";
 import { ScrambleMoves } from "@/components/common/ScrambleMoves";
 import { ErrorNote } from "@/components/ui/ErrorNote";
 import { copyText } from "@/lib/copyText";
@@ -272,7 +273,7 @@ export default function Daily() {
       [
         `${t("daily.shareText", { date: shortDateKey(today.data?.dateKey ?? "") })} · ${timerEventLabel(eventId as TimerEventId, language)}: ${resultLabel(entry.mine.elapsedMs, entry.mine.penalty)}`,
         scrambleQuery.data.scramble,
-        `${window.location.origin}/daily`,
+        `${publicOrigin()}/daily`,
       ].join("\n")
     );
     if (!copied) throw new Error("copy failed");

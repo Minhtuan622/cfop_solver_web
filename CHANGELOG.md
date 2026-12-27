@@ -1380,3 +1380,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 - Menu tài khoản và Tìm tính năng mở thẳng màn hình Giải của tôi (2–3 thao tác) dù khối này bị ẩn trong bố cục Hồ sơ. Link hash cũ vẫn hoạt động; bố cục đã lưu không thay đổi.
 - Chưa liên kết WCA ID có hướng dẫn về Hồ sơ để liên kết, khách vẫn phải đăng nhập. Chỉ hiển thị dữ liệu được phép, không tự sửa tài khoản hoặc giải đấu. Thêm kiểm thử bàn phím/cảm ứng trên bốn kích thước màn hình.
+
+## Link chia sẻ trong app Android, iOS (27/12)
+
+- Link chia sẻ từ app (phòng thi, bài viết, sự kiện nhóm, replay, lời giải, mẫu Rubik ảo, thử thách ngày, phân tích video) giờ trỏ về web thật thay vì https://localhost.

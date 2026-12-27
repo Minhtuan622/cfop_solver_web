@@ -1,3 +1,4 @@
+import { publicOrigin } from "@/lib/nativeApp";
 import { formatSeconds } from "@/lib/formatShortSolveTime";
 import { useState } from "react";
 import { Link2, Play, Timer } from "@/components/ui/Icon";
@@ -49,7 +50,7 @@ export function TimerReplayDialog({
   const [linkCopied, setLinkCopied] = useState(false);
   const shareLink = () => {
     if (!replay) return;
-    const url = `${window.location.origin}${buildReplayPath(replay)}`;
+    const url = `${publicOrigin()}${buildReplayPath(replay)}`;
     void shareOrCopy({ title: t("replay.shareTitle"), url }).then(outcome => {
       if (outcome !== "copied") return;
       setLinkCopied(true);

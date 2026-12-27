@@ -1,3 +1,4 @@
+import { publicOrigin } from "@/lib/nativeApp";
 import { copyText } from "@/lib/copyText";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -164,7 +165,7 @@ export default function Replay() {
   };
 
   const shareReplay = () => {
-    const url = window.location.href;
+    const url = `${publicOrigin()}${window.location.pathname}${window.location.search}${window.location.hash}`;
     void shareOrCopy({
       title: `${t("replay.shareTitle")} · ${eventLabel} ${result}`,
       url,

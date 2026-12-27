@@ -1,3 +1,4 @@
+import { publicOrigin } from "@/lib/nativeApp";
 import { copyText } from "@/lib/copyText";
 import { readStateDraft, writeStateDraft } from "@/features/solver/lib/stateDraft";
 import { stateMessage } from "@/features/solver/lib/stateMessage";
@@ -374,7 +375,7 @@ export default function Home() {
   }, [mode, stateValidation, usesOtherSolverNow]);
 
   const shareUrl = useMemo(() => {
-    const origin = typeof window === "undefined" ? "" : window.location.origin;
+    const origin = typeof window === "undefined" ? "" : publicOrigin();
     if (puzzleKind !== "333") {
       return otherShare ? buildShareUrl(origin, { kind: puzzleKind, scramble: otherShare }) : null;
     }
