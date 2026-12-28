@@ -134,6 +134,30 @@ const FACE_FRAMES: readonly { origin: [number, number, number]; a: [number, numb
   { origin: [-1.5, 1.5, 1.5], a: [3, 0, 0], b: [0, -3, 0] },
 ];
 
+/** Conservative screen bounds of the modeled camera-facing planes.
+ * Pixel samples use Math.round, so [-0.5, size - 0.5) can map to pixels.
+ * Bounding-box overlap is only a possibility of evidence, not proof that
+ * the plane or a sticker is actually visible. */
+export function hasCameraFacingFaceInFrame(pose: CubePose, width: number, height: number): boolean {
+  const facing = cameraFacingFaces(pose);
+  if (!facing.some(Boolean)) return false;
+  // A corner box is conservative for the ordinary unclamped perspective
+  // projection. Near the depth clamp, leave the prior acceptance rule intact.
+  if (pose.depth <= 1.5 * Math.sqrt(3) + 0.5) return true;
+  return FACE_FRAMES.some((face, index) => {
+    if (!facing[index]) return false;
+    const corners = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([u, v]) =>
+      projectPoint(pose,
+        face.origin[0] + face.a[0] * u + face.b[0] * v,
+        face.origin[1] + face.a[1] * u + face.b[1] * v,
+        face.origin[2] + face.a[2] * u + face.b[2] * v));
+    return Math.max(...corners.map(point => point.x)) >= -0.5
+      && Math.min(...corners.map(point => point.x)) < width - 0.5
+      && Math.max(...corners.map(point => point.y)) >= -0.5
+      && Math.min(...corners.map(point => point.y)) < height - 0.5;
+  });
+}
+
 /** The same world-space grid and center samples for every candidate pose.
  * Build once, preserving the original traversal and floating-point operations. */
 const GRID_POINTS: [number, number, number][] = [];
@@ -274,11 +298,10 @@ function runFit(
   }
   if (!best || !Number.isFinite(best.score) || best.score < 0.15) return null;
   const pose = toPose(best.params, focal);
-  // A tracked pose can drift until all modeled faces point away from the
-  // camera, yet still score against unrelated projected lines. The sticker
-  // reader cannot obtain any observations from it. Reject it so tracking
-  // falls back to fresh localization, without changing the optimizer.
-  if (!cameraFacingFaces(pose).some(Boolean)) return null;
+  // A tracked pose can still score against unrelated projected lines when
+  // the modeled faces all point away or lie wholly outside the image. The
+  // sticker reader has no possible observation; try fresh localization.
+  if (!hasCameraFacingFaceInFrame(pose, frame.width, frame.height)) return null;
   if (!Number.isFinite(poseScore(evidence[evidence.length - 1], pose, true))) return null;
   return { pose, score: best.score };
 }
