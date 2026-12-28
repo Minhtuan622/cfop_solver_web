@@ -1,11 +1,12 @@
 import { pickView } from "@/test/pickView";
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Home from "./Home";
 import type { BldResult, SolverResult } from "@/lib/solverRuntime";
 import { applyFastMoves } from "@/lib/fastCube";
 import { sameOpeningFixture } from "@/features/solver/lib/sameOpeningCandidate.fixture";
+import { isVerifiedOpeningCandidate } from "@/features/solver/lib/solutionComparison";
 import { scrambledState } from "@/lib/scrambleOrientation";
 import { readStateDraft, writeStateDraft } from "@/features/solver/lib/stateDraft";
 
@@ -334,6 +335,83 @@ describe("the Rubik solver workspace", () => {
     expect(mocks.solve).toHaveBeenCalledTimes(1);
     return within(panel);
   }
+
+  function prepareRecentCrossU() {
+    const original = sameOpeningFixture("U");
+    original.last_layer.requested = "auto";
+    const scramble = "R U R' L' U' L";
+    expect(original.initial_state).toBe(scrambledState(scramble));
+    expect(isVerifiedOpeningCandidate(original, original.initial_state, "U", "cross", { lastLayer: "auto" })).toBe(true);
+    expect(isVerifiedOpeningCandidate(original, original.initial_state, "D", "cross", { lastLayer: "auto" })).toBe(false);
+    localStorage.setItem("cfop-studio-recent-states-v1", JSON.stringify([{
+      id: "saved-u", state: original.initial_state, label: "Fixture U cross", savedAt: "2026-12-28T00:00:00.000Z", crossColor: "U",
+    }]));
+    render(<Home />);
+    goToInput();
+    fireEvent.click(screen.getByRole("button", { name: "Fixture U cross" }));
+    pickView("Ký hiệu scramble");
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: scramble } });
+    return { original, scramble };
+  }
+
+  it("does not reuse a verified U-Cross solution after resetting the selected hold to D", async () => {
+    const { original, scramble } = prepareRecentCrossU();
+    mocks.solve.mockResolvedValueOnce(original);
+    fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
+    await screen.findByRole("region", { name: "So sánh lời giải CFOP" });
+    expect(mocks.solve.mock.calls[0]?.[2]).toBe("U");
+    const steps = within(screen.getByRole("navigation", { name: "Các bước giải" }));
+    fireEvent.click(steps.getByRole("button", { name: "Nhập khối" }));
+    expect(steps.getByRole("button", { name: "Làm theo" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Đặt lại tùy chọn" }));
+    expect(steps.getByRole("button", { name: "Làm theo" })).toBeDisabled();
+    expect(screen.getByRole("textbox")).toHaveValue(scramble);
+    expect(mocks.solve).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId("follow-moves")).not.toBeInTheDocument();
+    const moves = original.trace.map(step => step.move);
+    const next: SolverResult = { ...original, phases: [{ ...original.phases[0]!, moves, algorithm: moves.join(" "), state_after: original.final_state, end: moves.length }], trace: original.trace.map(step => ({ ...step, phase: "cross" })) };
+    expect(isVerifiedOpeningCandidate(next, next.initial_state, "D", "cross", { lastLayer: "auto" })).toBe(true);
+    mocks.solve.mockResolvedValueOnce(next);
+    fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
+    await screen.findByRole("region", { name: "So sánh lời giải CFOP" });
+    expect(mocks.solve.mock.calls[1]?.[2]).toBe("D");
+  });
+
+  it("discards an in-flight U-Cross completion when Reset changes the Cross", async () => {
+    const { original, scramble } = prepareRecentCrossU();
+    let resolve!: (result: SolverResult) => void;
+    mocks.solve.mockReturnValueOnce(new Promise<SolverResult>(done => { resolve = done; }));
+    fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
+    await waitFor(() => expect(mocks.solve).toHaveBeenCalledTimes(1));
+    expect(mocks.solve.mock.calls[0]?.[2]).toBe("U");
+    fireEvent.click(screen.getByRole("button", { name: "Đặt lại tùy chọn" }));
+    await act(async () => { resolve(original); });
+    const steps = within(screen.getByRole("navigation", { name: "Các bước giải" }));
+    expect(steps.getByRole("button", { name: "Nhập khối" })).toHaveAttribute("aria-current", "step");
+    expect(steps.getByRole("button", { name: "Làm theo" })).toBeDisabled();
+    expect(screen.getByRole("textbox")).toHaveValue(scramble);
+    expect(screen.queryByTestId("follow-moves")).not.toBeInTheDocument();
+    expect(mocks.solve).toHaveBeenCalledTimes(1);
+  });
+
+  it("retains the explicitly selected candidate and cursor on a same-Cross options reset", async () => {
+    const compare = await solveForComparison();
+    mocks.solve.mockResolvedValueOnce(comparisonFixture(["U", "U'", "L'"], "xcross"));
+    fireEvent.click(compare.getByRole("button", { name: "Tìm thêm: XCROSS" }));
+    fireEvent.click(await compare.findByRole("button", { name: "Làm theo: Phương án khác" }));
+    fireEvent.click(within(screen.getByRole("region", { name: "Làm theo" })).getByRole("button", { name: "Tiếp" }));
+    const cursor = screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')?.textContent;
+    expect(cursor).toBeTruthy();
+    const steps = within(screen.getByRole("navigation", { name: "Các bước giải" }));
+    fireEvent.click(steps.getByRole("button", { name: "Nhập khối" }));
+    fireEvent.click(screen.getByRole("button", { name: "Đặt lại tùy chọn" }));
+    expect(steps.getByRole("button", { name: "Làm theo" })).toBeEnabled();
+    fireEvent.click(steps.getByRole("button", { name: "Làm theo" }));
+    const restored = within(await screen.findByRole("region", { name: "So sánh lời giải CFOP" }));
+    expect(restored.getByRole("button", { name: "Làm theo: Phương án khác" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')).toHaveTextContent(cursor!);
+    expect(mocks.solve).toHaveBeenCalledTimes(2);
+  });
 
   it("builds comparison from the physical scramble when a shared move uses three reverse quarters", async () => {
     // R3' is R, not R'. The worker and both comparison tools must use the

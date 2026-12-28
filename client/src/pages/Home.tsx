@@ -222,7 +222,7 @@ export default function Home() {
     resetToStart,
   } = useSolverPlayback(playbackSource);
   const { begin, stop, loading, slow } = useSolveRun(
-    [puzzleKind, mode, methodId, step, value],
+    [puzzleKind, mode, methodId, step, value, method.engine === "cfop" ? crossColor : null],
     cancelSolverInBrowser
   );
   const [solverStatus, setSolverStatus] = useState("");
@@ -498,6 +498,21 @@ export default function Home() {
 
   const cancelSolver = () => {
     if (stop()) setError(t("home.solverCancelled"));
+  };
+
+  const resetSolverOptions = () => {
+    const defaults = resetDefaults();
+    // Named CFOP phases describe the physical Cross of the original run.
+    // Reorienting that result to a different Cross would mislabel phases,
+    // even though replaying all the moves still solves the cube.
+    if (method.engine !== "cfop" || defaults.crossColor === crossColor) return;
+    stop();
+    setResult(null);
+    setComparison(null);
+    setPlaying(false);
+    resetToStart();
+    setError("");
+    setSolverStatus("");
   };
 
   const saveRecentState = (state: string, color: CrossColor) => {
@@ -832,7 +847,7 @@ export default function Home() {
         onRemoveRecentState={removeRecentState}
         onCameraState={state => applyCameraState(wcaStateToStudio(state))}
         stateExtras={<SmartCubeStateButton disabled={loading} onState={state => applyCameraState(wcaStateToStudio(state))} asRow={phone} />}
-        onResetDefaults={resetDefaults}
+        onResetDefaults={resetSolverOptions}
         advancedOptions={
           method.engine === "cfop" && opening !== "cross" && opening !== "xxxxcross" ? (
             <SolverF2LOptions
@@ -1189,7 +1204,7 @@ export default function Home() {
             stateExtras={
               <SmartCubeStateButton disabled={loading} onState={state => applyCameraState(wcaStateToStudio(state))} />
             }
-            onResetDefaults={resetDefaults}
+            onResetDefaults={resetSolverOptions}
             advancedOptions={
               opening !== "cross" && opening !== "xxxxcross" ? (
                 <SolverF2LOptions

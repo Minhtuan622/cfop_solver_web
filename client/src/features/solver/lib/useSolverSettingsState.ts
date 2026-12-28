@@ -43,6 +43,7 @@ export function useSolverSettingsState() {
     setLastLayer(defaults.lastLayer);
     setPreferredSlot(defaults.preferredSlot);
     setExcludedSlots(defaults.excludedSlots);
+    return defaults;
   };
 
   return {
