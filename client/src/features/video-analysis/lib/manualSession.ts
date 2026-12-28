@@ -60,10 +60,13 @@ export function sessionReducer(state: ManualSession, action: SessionAction): Man
     case "markEnd":
       return { ...state, endMs: Math.max(0, Math.round(action.ms)) };
     case "addMoves": {
+      // Reject the whole batch at capacity: truncating after an earlier
+      // insertion would silently discard already-recorded later moves.
+      if (!action.moves.length || state.moves.length + action.moves.length > MAX_SESSION_MOVES) return state;
       const ms = Math.max(0, Math.round(action.ms));
       const at = insertionIndex(state.moves, ms);
       const added = action.moves.map(move => manualMove(move, ms));
-      return { ...state, moves: [...state.moves.slice(0, at), ...added, ...state.moves.slice(at)].slice(0, MAX_SESSION_MOVES) };
+      return { ...state, moves: [...state.moves.slice(0, at), ...added, ...state.moves.slice(at)] };
     }
     case "editMove":
       if (!state.moves[action.index] || state.moves[action.index].move === action.move) return state;

@@ -1,5 +1,7 @@
 import { MAX_RECORDED_MOVES, type SolveHistoryEntry, type SplitPhase } from "@/lib/solveHistory";
 import { recordedPhaseBoundariesAgree } from "@/features/timer/lib/solveMarks";
+import { F2L_4WAY_CASES, OLL_CASES, PLL_CASES } from "@/features/cfop/lib/cfopCatalogData";
+import { matchesGeneratedPracticeScramble } from "@/features/timer/lib/practiceScrambles";
 import type { SolveSession } from "@/lib/solveSessions";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -51,7 +53,7 @@ export type CoachAnalysis = {
 
 /**
  * The app used case IDs as tags before durable practice session IDs.
- * Only treat exact case-shaped tags as a fallback where session metadata is absent.
+ * In a known normal session, a tag alone can be a harmless user annotation.
  */
 const PRACTICE_TAG = /^(?:F2L-\d{2}(?:-(?:FL|BR|BL))?|OLL-\d{2}|PLL-(?:Aa|Ab|[EFHYTVZ]|Ga|Gb|Gc|Gd|Ja|Jb|Na|Nb|Ra|Rb|Ua|Ub)|COLL-(?:AS|Sune|Pi|[LUTH])-\d+|OLLCP-\d{2}-\d+|ZBLL[A-Z]+-\d+|1LLL-\d{2}-\d+)$/i;
 
@@ -59,6 +61,22 @@ export const isCoachPositiveTime = (value: number) =>
   Number.isFinite(value) && value > 0 && value <= Number.MAX_SAFE_INTEGER - 2_000;
 
 export const isCoachCaseTag = (tag: unknown): boolean => typeof tag === "string" && PRACTICE_TAG.test(tag);
+
+// Coach's three exact-case drill catalogs are already used by the drill cycle.
+// Match the same generated inverse+AUF sequence; do not treat an ordinary
+// scramble with a manually assigned case label as evidence of practice.
+// Keep the larger direct last-layer catalogs lazy as before.
+const COACH_PRACTICE_ALGORITHMS = new Map(
+  [...F2L_4WAY_CASES, ...OLL_CASES, ...PLL_CASES].map(item => [item.id, item.algorithm]),
+);
+
+function isRecordedCoachPractice(entry: SolveHistoryEntry) {
+  return typeof entry.input === "string" && Array.isArray(entry.tags) &&
+    entry.tags.some(tag => {
+      const algorithm = COACH_PRACTICE_ALGORITHMS.get(tag);
+      return algorithm !== undefined && matchesGeneratedPracticeScramble(entry.input, algorithm);
+    });
+}
 
 const mean = (values: readonly number[]) =>
   values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
@@ -82,6 +100,10 @@ function isEligibleFullSolve(
   if (entry.sessionId && otherEventSessionIds.has(entry.sessionId)) return false;
   if (entry.sessionId?.startsWith("practice:") || (entry.sessionId && practiceIds.has(entry.sessionId))) return false;
   if ((!entry.sessionId || !knownIds.has(entry.sessionId)) && Array.isArray(entry.tags) && entry.tags.some(isCoachCaseTag)) return false;
+  // Timer can merge a practice session into a named normal one, preserving
+  // both the original case tag and exact practice scramble. That positive
+  // evidence of isolated practice must not be erased by session reassignment.
+  if (isRecordedCoachPractice(entry)) return false;
   // A recorded DNF may have no elapsed time (including Timer's explicit
   // typed DNF). It remains a failed attempt in the denominator, never a
   // valid zero-time solve. Other zero, negative and non-finite times are invalid.

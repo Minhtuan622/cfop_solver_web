@@ -10,7 +10,8 @@ import { writeCrossCycle } from "@/features/coach/lib/coachCrossCycle";
 import { F2L_4WAY_CASES } from "@/features/cfop/lib/cfopCatalogData";
 import { drawPractice } from "@/features/timer/lib/practiceScrambles";
 import { f2lEntries } from "@/features/coach/lib/coachF2LInsights.fixtures";
-import type { SolveHistoryEntry } from "@/lib/solveHistory";
+import { importSolveHistory, reassignSolveSession, type SolveHistoryEntry } from "@/lib/solveHistory";
+import { restoreSessions, removeSession, type SolveSession } from "@/lib/solveSessions";
 import Coach from "./Coach";
 const NOW=1_800_000_000_000;
 let now=NOW;
@@ -59,6 +60,30 @@ describe("weekly plan through Coach",()=>{
     });
     expect(section().getByText(/Ghi thêm 5 lượt 3×3 đầy đủ hợp lệ/)).toBeTruthy();
     expect(section().queryByText(/Vòng F2L thiếu/)).toBeNull();
+  });
+
+  it("retains weekly goal evidence after actual history session merge, without counting isolated case drills", () => {
+    const draw = drawPractice("f2l", F2L_4WAY_CASES, { exactId: "F2L-01", random: () => 0 });
+    const sessions: SolveSession[] = [
+      { id: "regular", name: "Regular", kind: "normal", eventId: "333", createdAt: NOW-10000 },
+      { id: "practice:isolated", name: "F2L Practice", kind: "practice", eventId: "333", createdAt: NOW-10000 },
+    ];
+    const ordinary = Array.from({length: 5}, (_,i) => ({ ...solve("ordinary"+i,NOW-2000-i),sessionId:"regular",tags:i === 0 ? [draw.caseId] : [] }));
+    const practice = Array.from({length: 5}, (_,i) => ({
+      ...solve("isolated"+i,NOW-1000-i),elapsedMs:2000,phaseSplits:[],input:draw.scramble,sessionId:"practice:isolated",tags:[draw.caseId],
+    }));
+    importSolveHistory({entries:[...ordinary,...practice],sessions});
+    restoreSessions(sessions);
+    mount();
+    fireEvent.click(screen.getByRole("button",{name:"Sub-15"}));
+    expect(section().getByText(/Mục tiêu Sub-15: còn 5 lượt/)).toBeTruthy();
+    act(()=>{
+      reassignSolveSession("practice:isolated","regular");
+      removeSession("practice:isolated");
+      window.dispatchEvent(new Event(CFOP_CLOUD_APPLIED_EVENT));
+    });
+    expect(section().getByText(/Mục tiêu Sub-15: còn 5 lượt/)).toBeTruthy();
+    expect(section().queryByText(/Mục tiêu Sub-15: đã đạt/)).toBeNull();
   });
 
   it("refreshes Cross progress after local saves, DNF, clear, and ending tracking without changing Timer history",()=>{

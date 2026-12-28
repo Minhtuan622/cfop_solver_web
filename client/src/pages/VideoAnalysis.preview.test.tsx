@@ -111,3 +111,22 @@ describe("known Timer video preview", () => {
     expect(autoReadVideo).toHaveBeenCalledTimes(1);
   });
 });
+
+it("does not overwrite the final move of a full known-solve reconstruction while correcting the beginning", async () => {
+  const tokens = ["U'", "R'", ...Array.from({length:398},(_,i)=>i%2?"F'":"F")];
+  vi.mocked(autoReadVideo).mockResolvedValue({ ...result(tokens), moves: tokens.map((move,i)=>({move,startMs:100+40*i,endMs:120+40*i,confidence:0.3})) });
+  mount();
+  file();
+  fireEvent.click(screen.getByRole("button", { name: "White top, green front" }));
+  fireEvent.click(screen.getByTestId("known-video-read"));
+  await waitFor(() => expect(screen.getByText(/This sequence solves the recorded scramble/)).toBeTruthy());
+  const text=screen.getByLabelText("Enter moves (Enter adds them at the current time)") as HTMLInputElement;
+  fireEvent.change(text,{target:{value:"R"}});
+  fireEvent.keyDown(text,{key:"Enter"});
+  expect(text.value).toBe("R");
+  expect((screen.getByLabelText("Edit move 1") as HTMLInputElement).value).toBe("U'");
+  expect((screen.getByLabelText("Edit move 400") as HTMLInputElement).value).toBe("F'");
+  expect(screen.getByText(/This sequence solves the recorded scramble/)).toBeTruthy();
+  expect(localStorage.getItem("cfop-solve-history-v1")).toBe(history);
+  expect(localStorage.getItem("cfop-video-draft-v1")).toBe(draft);
+});

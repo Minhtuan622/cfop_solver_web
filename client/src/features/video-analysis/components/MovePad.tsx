@@ -11,7 +11,7 @@ const MODIFIERS = [
 ] as const;
 
 /** Bàn phím bấm nước xoay cho điện thoại; mỗi lần bấm gọi `onMove` với nước đã có dấu ' hoặc 2. */
-export function MovePad({ onMove }: { onMove: (move: string) => void }) {
+export function MovePad({ onMove, disabled = false }: { onMove: (move: string) => void; disabled?: boolean }) {
   const { t } = useLanguage();
   const [modifier, setModifier] = useState<string>("");
   return (
@@ -34,7 +34,7 @@ export function MovePad({ onMove }: { onMove: (move: string) => void }) {
       </div>
       <div className="grid grid-cols-3 gap-1 sm:grid-cols-6">
         {FACE_MOVES.map(face => (
-          <Button key={face} type="button" size="sm" variant="secondary" className="min-h-11 min-w-11" onClick={() => onMove(face + modifier)}>
+          <Button key={face} type="button" size="sm" variant="secondary" className="min-h-11 min-w-11" disabled={disabled} onClick={() => onMove(face + modifier)}>
             {face}
             {modifier}
           </Button>
@@ -42,7 +42,7 @@ export function MovePad({ onMove }: { onMove: (move: string) => void }) {
       </div>
       <div className="grid grid-cols-3 gap-1 sm:grid-cols-6">
         {OTHER_MOVES.map(move => (
-          <Button key={move} type="button" size="xs" variant="soft" className="min-h-11 min-w-11" onClick={() => onMove(move + modifier)}>
+          <Button key={move} type="button" size="xs" variant="soft" className="min-h-11 min-w-11" disabled={disabled} onClick={() => onMove(move + modifier)}>
             {move}
             {modifier}
           </Button>

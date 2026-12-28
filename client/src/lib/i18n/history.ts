@@ -78,7 +78,7 @@ export const historyWords: Dictionary = {
   "history.subx.targetLabel": ["Mốc giây", "Target seconds"],
   "history.subx.option": ["sub-{seconds}", "sub-{seconds}"],
   "history.subx.recent": ["lượt dưới {seconds} giây trong {count} lượt gần nhất", "of the last {count} solves under {seconds} seconds"],
-  "history.subx.previous": ["100 lượt trước đó {percent}%", "100 before that {percent}%"],
+  "history.subx.previous": ["{count} lượt trước đó {percent}%", "{count} before that {percent}%"],
   "history.subx.all": ["tổng cộng {count} lượt sub-{seconds}", "{count} sub-{seconds} solves in all"],
   "history.period.validDnfPair": ["Hợp lệ {valid} / {priorValid} · DNF {dnf} / {priorDnf}", "Valid {valid} / {priorValid} · DNF {dnf} / {priorDnf}"],
   "history.period.medianPair": ["Trung vị {current} / {previous}", "Median {current} / {previous}"],

@@ -126,9 +126,32 @@ describe("conversion", () => {
 });
 
 describe("session limits", () => {
-  it("caps added moves at the session maximum", () => {
+  const atCapacity: ManualSession = {...SOLVED_BY, moves: Array.from({length:MAX_SESSION_MOVES}, (_,i)=>({
+    move: i%2 ? "R'" : "R", startMs:1500+i*2, endMs:1501+i*2, confidence: i%2 ? 0.3 : 0.9
+  }))};
+
+  it("rejects an oversized batch atomically instead of keeping only its first tokens", () => {
     const many = Array.from({ length: MAX_SESSION_MOVES + 20 }, () => "R");
-    const next = sessionReducer(EMPTY_SESSION, { type: "addMoves", moves: many, ms: 0 });
+    expect(sessionReducer(EMPTY_SESSION, { type: "addMoves", moves: many, ms: 0 })).toBe(EMPTY_SESSION);
+  });
+
+  it("never discards an existing later move when a full session is edited at an earlier time", () => {
+    expect(sessionReducer(atCapacity,{type:"addMoves",moves:["U"],ms:1200})).toBe(atCapacity);
+  });
+
+  it("keeps all prior notation, times and confidences if a pasted batch exceeds remaining capacity", () => {
+    const state={...atCapacity,moves:atCapacity.moves.slice(0,-1)};
+    expect(sessionReducer(state,{type:"addMoves",moves:["U","U'"],ms:1200})).toBe(state);
+  });
+
+  it("allows exact-fit insertion, preserving each original record and time order", () => {
+    const state={...atCapacity,moves:atCapacity.moves.slice(0,-2)};
+    const next=sessionReducer(state,{type:"addMoves",moves:["U","U'"],ms:1200});
     expect(next.moves).toHaveLength(MAX_SESSION_MOVES);
+    expect(next.moves.slice(2)).toEqual(state.moves);
+    expect(next.moves.slice(0,2)).toEqual([
+      {move:"U",startMs:1200,endMs:1200,confidence:1},
+      {move:"U'",startMs:1200,endMs:1200,confidence:1}
+    ]);
   });
 });
