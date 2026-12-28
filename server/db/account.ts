@@ -1,6 +1,6 @@
-import { and, desc, eq, gt, isNull, lt, ne } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNull, lt, ne, sql } from "drizzle-orm";
 import { packJson, unpackJson } from "./packed";
-import { CfopAccount, cfopAccountAvatars, cfopAccountBackgrounds, cfopAccountCloudStates, cfopAccountIdentities, cfopAccountSessions, cfopAccounts, cfopAlertSubscriptions, cfopPasswordResetTokens, cfopPushSubscriptions, cfopWcaOauthStates } from "../../drizzle/schema";
+import { CfopAccount, cfopAccountAvatars, cfopAccountBackgrounds, cfopAccountCloudStates, cfopAccountIdentities, cfopAccountSessions, cfopAccounts, cfopAlertSubscriptions, cfopGroupEventRsvps, cfopGroupEvents, cfopPasswordResetTokens, cfopPushSubscriptions, cfopWcaOauthStates } from "../../drizzle/schema";
 import { requireDb, getDb } from "./core";
 import { AccountSessionUnavailableError } from "./accountSessionError";
 import { countersTouchedBy, recountTouched } from "./counters";
@@ -363,7 +363,45 @@ export async function deleteCfopAccount(accountId: number) {
   const db = await requireDb();
   // Cảm xúc, phiếu bầu, bình luận và tư cách thành viên nhóm xóa theo cascade, nên ghi lại chỗ cần đếm lại trước.
   const touched = await countersTouchedBy(accountId);
-  await db.delete(cfopAccounts).where(eq(cfopAccounts.id, accountId));
+  for (let attempt = 0; ; attempt += 1) {
+    let rolledBackDeadlock: unknown;
+    try {
+      await db.transaction(async tx => {
+        try {
+          // Lock the parent before enumerating its RSVP contributions; the FK
+          // prevents a new check-in for this account from committing behind deletion.
+          const [account] = await tx.select({ id: cfopAccounts.id }).from(cfopAccounts)
+            .where(eq(cfopAccounts.id, accountId)).for("update");
+          if (!account) return;
+          const rsvps = await tx.select({ eventId: cfopGroupEventRsvps.eventId }).from(cfopGroupEventRsvps)
+            .where(eq(cfopGroupEventRsvps.accountId, accountId)).for("update");
+          // Exactly one RSVP per (event, account). Use the same atomic delta as
+          // setGroupEventRsvp, in the deletion transaction, so a failure rolls back
+          // both the counter change and FK cascade. Existing events not affected by
+          // this account are untouched; events owned by it will disappear anyway.
+          const eventIds = rsvps.map(row => row.eventId).sort((a, b) => a - b);
+          for (let start = 0; start < eventIds.length; start += 500) {
+            await tx.update(cfopGroupEvents).set({ goingCount: sql`greatest(${cfopGroupEvents.goingCount} - 1, 0)` })
+              .where(inArray(cfopGroupEvents.id, eventIds.slice(start, start + 500)));
+          }
+          await tx.delete(cfopAccounts).where(eq(cfopAccounts.id, accountId));
+        } catch (error) {
+          // mysql2 returns ER_LOCK_DEADLOCK; Drizzle may wrap it in cause.
+          // InnoDB rolls back the entire transaction for 1213. Record only
+          // errors raised by a statement, never by an uncertain COMMIT.
+          const e = error as { code?: string; errno?: number; cause?: { code?: string; errno?: number } } | null;
+          if (e?.code === "ER_LOCK_DEADLOCK" || e?.errno === 1213 || e?.cause?.code === "ER_LOCK_DEADLOCK" || e?.cause?.errno === 1213) rolledBackDeadlock = error;
+          throw error;
+        }
+      }, { isolationLevel: "read committed" });
+      break;
+    } catch (error) {
+      // Drizzle rethrows the original callback error only after successful
+      // rollback. A different error (including rollback/connection failure)
+      // is not retryable. Re-read all locked rows on the fresh transaction.
+      if (rolledBackDeadlock === undefined || error !== rolledBackDeadlock || attempt >= 2) throw error;
+    }
+  }
   sessionAccountCache.invalidateAccount(accountId);
   await recountTouched(touched);
 }
