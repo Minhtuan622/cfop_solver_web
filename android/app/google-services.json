@@ -21,6 +21,41 @@
       "api_key": [
         {
           "current_key": "AIzaSyCkFefRMw694XRyy5-JL_VdLWC-vUeJfac"
+        },
+        {
+          "current_key": "AIzaSyDyAMHzLpdI7-dLNwnNVbe-HZL2OLY-ZgA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "374918547540-erhndboq0p7ec999t04men97v59114mk.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:374918547540:android:60c7196bb5216b0fb405c1",
+        "android_client_info": {
+          "package_name": "com.minhtuan622.cubivance"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "374918547540-erhndboq0p7ec999t04men97v59114mk.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCkFefRMw694XRyy5-JL_VdLWC-vUeJfac"
+        },
+        {
+          "current_key": "AIzaSyDyAMHzLpdI7-dLNwnNVbe-HZL2OLY-ZgA"
         }
       ],
       "services": {
