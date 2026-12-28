@@ -19,7 +19,7 @@ describe("thẻ trang chèn từ máy chủ", () => {
     expect(html).toContain('<html lang="en"');
     expect(html).toContain('<link rel="canonical" href="https://example.test/timer" />');
     expect(meta(html, "property", "og:url")).toBe("https://example.test/timer");
-    expect(meta(html, "property", "og:image")).toBe("https://example.test/og.png");
+    expect(meta(html, "property", "og:image")).toBe("https://example.test/og.png?v=2");
     expect(meta(html, "name", "twitter:card")).toBe("summary_large_image");
     expect(meta(html, "name", "robots")).toBe("index, follow");
     expect(meta(html, "name", "description")).toContain("inspection");
