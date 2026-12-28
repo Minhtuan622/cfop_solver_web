@@ -17,7 +17,8 @@ export type RouteSeo = {
 
 export const SITE_NAME = "Cubivance";
 export const DEFAULT_SITE_URL = "https://cfopsolver.up.railway.app/";
-export const SHARE_IMAGE_PATH = "/og.png";
+// Đổi số `v` mỗi khi thay ảnh: Facebook nhớ ảnh theo địa chỉ.
+export const SHARE_IMAGE_PATH = "/og.png?v=2";
 export const SHARE_IMAGE_ALT: Words = [
   "Cubivance: giải, học và bấm giờ Rubik 3x3",
   "Cubivance: solve, learn and time the 3x3",
