@@ -1,4 +1,4 @@
-# CFOP Solver Studio
+# Cubivance
 
 [Tiếng Việt](README.md) · English
 
@@ -79,7 +79,7 @@ The app can run most client-side features without a Database:
 - Theme, language and settings customization.
 
 Features that **require** DATABASE_URL:
-- CFOP account (sign up/sign in, change password).
+- Cubivance account (sign up/sign in, change password).
 - Cloud sync between devices.
 - Competition rooms and leaderboard.
 - WCA OAuth linking.

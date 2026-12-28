@@ -15,7 +15,7 @@ function meta(html: string, attribute: string, key: string): string | undefined 
 describe("thẻ trang chèn từ máy chủ", () => {
   it("mỗi trang có tiêu đề, mô tả, canonical và ảnh chia sẻ tuyệt đối của riêng nó", () => {
     const html = renderPageMeta(template, { pathname: "/timer", language: "en", siteUrl: site });
-    expect(html).toContain("<title>WCA-style Rubik's cube timer · CFOP Solver Studio</title>");
+    expect(html).toContain("<title>WCA-style Rubik's cube timer · Cubivance</title>");
     expect(html).toContain('<html lang="en"');
     expect(html).toContain('<link rel="canonical" href="https://example.test/timer" />');
     expect(meta(html, "property", "og:url")).toBe("https://example.test/timer");
@@ -34,7 +34,7 @@ describe("thẻ trang chèn từ máy chủ", () => {
     expect(languageFromAcceptLanguage(undefined)).toBe("en");
     const html = renderPageMeta(template, { pathname: "/timer", language: "vi", siteUrl: site });
     expect(html).toContain('<html lang="vi"');
-    expect(html).toContain("<title>Bấm giờ Rubik kiểu WCA · CFOP Solver Studio</title>");
+    expect(html).toContain("<title>Bấm giờ Rubik kiểu WCA · Cubivance</title>");
     expect(meta(html, "property", "og:locale")).toBe("vi_VN");
   });
 
@@ -95,7 +95,7 @@ describe("thẻ chia sẻ cho bài và hashtag", () => {
     const override = await communityMeta("/community/p/7", "vi", find);
     expect(override).toEqual({ title: "Bài của Trần Gia Huy", description: "Cuối cùng cũng sub 9! #3x3OH", imagePath: "/api/feed-image/abc123" });
     const html = renderPageMeta(template, { pathname: "/community/p/7", language: "vi", siteUrl: site, override });
-    expect(html).toContain("<title>Bài của Trần Gia Huy · CFOP Solver Studio</title>");
+    expect(html).toContain("<title>Bài của Trần Gia Huy · Cubivance</title>");
     expect(meta(html, "property", "og:image")).toBe("https://example.test/api/feed-image/abc123");
     expect(meta(html, "property", "og:url")).toBe("https://example.test/community/p/7");
     expect(meta(html, "name", "robots")).toBe("noindex, follow");
@@ -104,7 +104,7 @@ describe("thẻ chia sẻ cho bài và hashtag", () => {
   it("bài không xem được thì giữ thẻ chung của trang Cộng đồng", async () => {
     await expect(communityMeta("/community/p/8", "en", find)).resolves.toBeNull();
     const html = renderPageMeta(template, { pathname: "/community/p/8", language: "en", siteUrl: site, override: null });
-    expect(html).toContain("<title>Community · CFOP Solver Studio</title>");
+    expect(html).toContain("<title>Community · Cubivance</title>");
   });
 
   it("trang hashtag có tiêu đề riêng, bỏ qua hashtag không hợp lệ", async () => {
@@ -114,7 +114,7 @@ describe("thẻ chia sẻ cho bài và hashtag", () => {
   });
 
   it("mô tả cắt bớt lời nhắn dài và có câu thay thế khi bài không có chữ", () => {
-    expect(postDescription("", "en")).toContain("CFOP Solver Studio community");
+    expect(postDescription("", "en")).toContain("Cubivance community");
     const long = postDescription("x".repeat(500), "vi");
     expect(long.length).toBe(200);
     expect(long.endsWith("…")).toBe(true);

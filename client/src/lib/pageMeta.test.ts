@@ -18,12 +18,12 @@ describe("applyPageMeta", () => {
 
   it("đặt tiêu đề, mô tả và canonical theo trang và ngôn ngữ", () => {
     applyPageMeta("/timer", "en");
-    expect(document.title).toBe("WCA-style Rubik's cube timer · CFOP Solver Studio");
+    expect(document.title).toBe("WCA-style Rubik's cube timer · Cubivance");
     expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute("href")).toMatch(/\/timer$/);
     expect(document.head.querySelector('meta[name="description"]')?.getAttribute("content")).toContain("inspection");
 
     applyPageMeta("/timer", "vi");
-    expect(document.title).toBe("Bấm giờ Rubik kiểu WCA · CFOP Solver Studio");
+    expect(document.title).toBe("Bấm giờ Rubik kiểu WCA · Cubivance");
   });
 
   it("không cho lập chỉ mục trang riêng của người dùng", () => {

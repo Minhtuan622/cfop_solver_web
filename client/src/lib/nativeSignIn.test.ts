@@ -44,7 +44,7 @@ describe("đăng nhập OAuth trong app", () => {
     vi.stubGlobal("fetch", fetchMock);
     const onSignedIn = vi.fn();
     await listenForNativeSignIn(onSignedIn);
-    await deliver("com.minhtuan622.cfopsolver://auth?code=abc123");
+    await deliver("com.minhtuan622.cubivance://auth?code=abc123");
     expect(browser.close).toHaveBeenCalled();
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toContain("/api/native-auth/exchange");
@@ -60,9 +60,9 @@ describe("đăng nhập OAuth trong app", () => {
     await listenForNativeSignIn(onSignedIn);
     await deliver("https://evil.example/auth?code=x");
     await deliver("com.other.app://auth?code=x");
-    await deliver("com.minhtuan622.cfopsolver://auth");
+    await deliver("com.minhtuan622.cubivance://auth");
     expect(fetchMock).not.toHaveBeenCalled();
-    await deliver("com.minhtuan622.cfopsolver://auth?code=bad");
+    await deliver("com.minhtuan622.cubivance://auth?code=bad");
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(readNativeToken()).toBeNull();
     expect(onSignedIn).not.toHaveBeenCalled();
@@ -72,7 +72,7 @@ describe("đăng nhập OAuth trong app", () => {
     vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new Error("offline"))));
     const onSignedIn = vi.fn();
     await listenForNativeSignIn(onSignedIn);
-    await deliver("com.minhtuan622.cfopsolver://auth?code=abc");
+    await deliver("com.minhtuan622.cubivance://auth?code=abc");
     expect(readNativeToken()).toBeNull();
     expect(onSignedIn).not.toHaveBeenCalled();
   });

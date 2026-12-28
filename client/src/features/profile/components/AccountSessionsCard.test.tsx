@@ -37,7 +37,7 @@ describe("AccountSessionsCard", () => {
 
     expect(screen.getByText("Chrome · Windows")).toBeInTheDocument();
     expect(screen.getByText("Thiết bị này")).toBeInTheDocument();
-    expect(screen.getByText("App CFOP Solver")).toBeInTheDocument();
+    expect(screen.getByText("App Cubivance")).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "Đăng xuất" })).toHaveLength(2);
   });
 

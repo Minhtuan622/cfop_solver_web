@@ -1,6 +1,6 @@
-# Đóng góp cho CFOP Solver Studio
+# Đóng góp cho Cubivance
 
-Cảm ơn bạn muốn cải thiện CFOP Solver Studio. Bạn có thể đóng góp bằng code, test, tài liệu, bản dịch, báo lỗi hoặc đề xuất UX.
+Cảm ơn bạn muốn cải thiện Cubivance. Bạn có thể đóng góp bằng code, test, tài liệu, bản dịch, báo lỗi hoặc đề xuất UX.
 
 ## Quy trình đề xuất
 

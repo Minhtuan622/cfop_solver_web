@@ -176,8 +176,8 @@ export const wcaWords: Dictionary = {
     "The WCA link has expired or is not valid.",
   ],
   "wca.errorOAuthAccountMismatch": [
-    "Phiên tài khoản CFOP không khớp với yêu cầu liên kết WCA.",
-    "The CFOP account session does not match the WCA link request.",
+    "Phiên tài khoản Cubivance không khớp với yêu cầu liên kết WCA.",
+    "The Cubivance account session does not match the WCA link request.",
   ],
   "wca.errorOAuthLinkFailed": [
     "Không thể xác minh tài khoản WCA. Hãy thử liên kết lại.",
@@ -213,8 +213,8 @@ export const wcaWords: Dictionary = {
   "wca.tabs": ["Chế độ xem", "View"],
   "wca.mine.loginTitle": ["Đăng nhập để xem giải của bạn", "Sign in to see your competitions"],
   "wca.mine.loginBody": [
-    "Giải đã tham gia, đang diễn ra và sắp tới được lấy từ hồ sơ WCA gắn với tài khoản CFOP của bạn.",
-    "Past, ongoing and upcoming competitions come from the WCA profile linked to your CFOP account.",
+    "Giải đã tham gia, đang diễn ra và sắp tới được lấy từ hồ sơ WCA gắn với tài khoản Cubivance của bạn.",
+    "Past, ongoing and upcoming competitions come from the WCA profile linked to your Cubivance account.",
   ],
   "wca.mine.linkTitle": ["Chưa liên kết WCA ID", "No WCA ID linked yet"],
   "wca.mine.linkBody": [
@@ -251,7 +251,7 @@ export const wcaWords: Dictionary = {
   "wca.mine.closesIn": ["Còn {count} ngày", "In {count} days"],
   "wca.mine.registerOnWca": ["Đăng ký trên WCA", "Register on WCA"],
   "wca.mine.watchLive": ["Xem trực tiếp", "Watch live"],
-  "wca.mine.watchLiveOurs": ["Xem từng vòng trên CFOP Solver", "See every round on CFOP Solver"],
+  "wca.mine.watchLiveOurs": ["Xem từng vòng trên Cubivance", "See every round on Cubivance"],
   "wca.mine.openOnWca": ["Trang giải trên WCA", "Competition on WCA"],
   "wca.mine.reg.notYet": ["Chưa mở đăng ký", "Registration not open yet"],
   "wca.mine.reg.open": ["Đang mở đăng ký", "Registration open"],

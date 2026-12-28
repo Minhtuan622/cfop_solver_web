@@ -1,8 +1,8 @@
 import type { Dictionary } from "./index";
 
 export const shellWords: Dictionary = {
-  "nav.brand": ["CFOP Solver Studio", "CFOP Solver Studio"],
-  "nav.brandLabel": ["CFOP Solver Studio — Trang chủ", "CFOP Solver Studio — Home"],
+  "nav.brand": ["Cubivance", "Cubivance"],
+  "nav.brandLabel": ["Cubivance — Trang chủ", "Cubivance — Home"],
   "nav.toggle": ["Mở điều hướng", "Toggle navigation"],
   "nav.finder.title": ["Tìm tính năng", "Find a feature"],
   "nav.finder.search": ["Tìm tên tính năng…", "Search features…"],
@@ -56,7 +56,7 @@ export const shellWords: Dictionary = {
   "nav.tabUnread": ["{name}, {count} tin nhắn chưa đọc", "{name}, {count} unread messages"],
   "nav.moreUnread": ["Thêm, {count} thông báo chưa đọc", "More, {count} unread notifications"],
   "nav.moreLabel": ["Các mục khác", "More pages"],
-  "share.previewTitle": ["CFOP Solver Studio — Giải Rubik CFOP", "CFOP Solver Studio — Rubik Solver"],
+  "share.previewTitle": ["Cubivance — Giải Rubik CFOP", "Cubivance — Rubik Solver"],
   "nav.skip": ["Bỏ qua điều hướng", "Skip to navigation"],
 
 
@@ -112,7 +112,7 @@ export const shellWords: Dictionary = {
   "sessions.phone": ["Điện thoại", "Phone"],
   "sessions.tablet": ["Máy tính bảng", "Tablet"],
   "sessions.desktop": ["Máy tính", "Computer"],
-  "sessions.app": ["App CFOP Solver", "CFOP Solver app"],
+  "sessions.app": ["App Cubivance", "Cubivance app"],
   "sessions.unknown": ["Thiết bị không rõ", "Unknown device"],
   "sessions.lastActive": ["Hoạt động {time}", "Active {time}"],
   "sessions.signedInOn": ["Đăng nhập {date}", "Signed in {date}"],
@@ -127,7 +127,7 @@ export const shellWords: Dictionary = {
   "sessions.loadError": ["Không tải được danh sách thiết bị.", "Could not load the device list."],
   "account.reset.forgot": ["Quên mật khẩu?", "Forgot password?"],
   "account.reset.back": ["Quay lại đăng nhập", "Back to sign in"],
-  "account.reset.help": ["Nhập đúng email của tài khoản CFOP (tạo bằng WCA thì là email WCA).", "Enter the exact email of your CFOP account (if you signed up with WCA, it is your WCA email)."],
+  "account.reset.help": ["Nhập đúng email của tài khoản Cubivance (tạo bằng WCA thì là email WCA).", "Enter the exact email of your Cubivance account (if you signed up with WCA, it is your WCA email)."],
   "account.dialog.noAccount": ["Chưa có tài khoản?", "New here?"],
   "account.dialog.haveAccount": ["Đã có tài khoản?", "Already have an account?"],
   "account.unlinkLastHint": ["Muốn gỡ liên kết này, hãy liên kết thêm một cách đăng nhập khác trước.", "To remove this sign-in, link another one first."],
@@ -138,8 +138,8 @@ export const shellWords: Dictionary = {
   "account.reset.detail": ["Mọi máy sẽ bị đăng xuất và các liên kết Google, Facebook, WCA được gỡ. Bạn liên kết lại trong Cài đặt, mục Đăng nhập & thiết bị.", "All devices are signed out and Google, Facebook and WCA sign-ins are removed. Link them again in Settings, under Sign-in & devices."],
   "account.reset.newPassword": ["Mật khẩu mới", "New password"],
   "account.reset.submit": ["Đặt lại mật khẩu", "Reset password"],
-  "account.dialog.loginTitle": ["Đăng nhập CFOP Solver", "Sign in to CFOP Solver"],
-  "account.dialog.registerTitle": ["Tạo tài khoản CFOP Solver", "Create a CFOP Solver account"],
+  "account.dialog.loginTitle": ["Đăng nhập Cubivance", "Sign in to Cubivance"],
+  "account.dialog.registerTitle": ["Tạo tài khoản Cubivance", "Create a Cubivance account"],
   "account.dialog.description": [
     "Lưu kết quả lên mây, dùng trên nhiều máy và tham gia thi đấu.",
     "Back up your results, use them on any device and join competitions.",
@@ -156,8 +156,8 @@ export const shellWords: Dictionary = {
   "account.dialog.close": ["Đóng", "Close"],
   "account.dialog.createAccount": ["Tạo tài khoản", "Create account"],
   "account.error.emailTaken": [
-    "Email này đã có tài khoản CFOP.",
-    "This email already has a CFOP account.",
+    "Email này đã có tài khoản Cubivance.",
+    "This email already has a Cubivance account.",
   ],
   "account.error.invalidCredentials": [
     "Email hoặc mật khẩu không đúng.",

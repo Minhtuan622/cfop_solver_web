@@ -59,7 +59,7 @@ export function eventIcs(event: { id: number; title: string; place: string; star
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//CFOP Solver//Group sessions//VI",
+    "PRODID:-//Cubivance//Group sessions//VI",
     "CALSCALE:GREGORIAN",
     "BEGIN:VEVENT",
     `UID:group-event-${event.id}@cfopsolver`,

@@ -5,21 +5,21 @@ export const termsWords: Dictionary = {
 
   "terms.title": ["Điều khoản sử dụng", "Terms of use"],
   "terms.subtitle": [
-    "Vài quy định ngắn khi bạn dùng CFOP Solver Studio, để trang luôn công bằng và dễ chịu cho mọi người.",
-    "A few short rules for using CFOP Solver Studio, so the site stays fair and pleasant for everyone.",
+    "Vài quy định ngắn khi bạn dùng Cubivance, để trang luôn công bằng và dễ chịu cho mọi người.",
+    "A few short rules for using Cubivance, so the site stays fair and pleasant for everyone.",
   ],
   "terms.updated": ["Cập nhật lần cuối: 17/12/2026", "Last updated: 17 December 2026"],
 
   "terms.accept.title": ["Khi bạn dùng ứng dụng", "Using the app"],
   "terms.accept.body": [
-    "Khi mở trang web hoặc ứng dụng CFOP Solver Studio, bạn đồng ý với các điều khoản này và với Chính sách quyền riêng tư. Nếu không đồng ý, bạn có thể ngừng dùng bất cứ lúc nào; dữ liệu trên thiết bị vẫn là của bạn.",
-    "By opening the CFOP Solver Studio website or app you agree to these terms and to the Privacy policy. If you do not agree you can stop using it at any time; the data on your device stays yours.",
+    "Khi mở trang web hoặc ứng dụng Cubivance, bạn đồng ý với các điều khoản này và với Chính sách quyền riêng tư. Nếu không đồng ý, bạn có thể ngừng dùng bất cứ lúc nào; dữ liệu trên thiết bị vẫn là của bạn.",
+    "By opening the Cubivance website or app you agree to these terms and to the Privacy policy. If you do not agree you can stop using it at any time; the data on your device stays yours.",
   ],
 
   "terms.service.title": ["Dịch vụ miễn phí", "A free service"],
   "terms.service.body": [
-    "CFOP Solver Studio là dự án cá nhân, miễn phí và không có tính năng trả phí. Tính năng có thể được thêm, đổi hoặc gỡ bỏ, và trang có thể tạm ngừng để bảo trì mà không báo trước. Chúng tôi cố gắng giữ dữ liệu của bạn an toàn, nhưng không cam kết trang luôn hoạt động liên tục.",
-    "CFOP Solver Studio is a personal, free project with no paid features. Features may be added, changed or removed, and the site may pause for maintenance without notice. We try to keep your data safe but cannot promise the site will always be available.",
+    "Cubivance là dự án cá nhân, miễn phí và không có tính năng trả phí. Tính năng có thể được thêm, đổi hoặc gỡ bỏ, và trang có thể tạm ngừng để bảo trì mà không báo trước. Chúng tôi cố gắng giữ dữ liệu của bạn an toàn, nhưng không cam kết trang luôn hoạt động liên tục.",
+    "Cubivance is a personal, free project with no paid features. Features may be added, changed or removed, and the site may pause for maintenance without notice. We try to keep your data safe but cannot promise the site will always be available.",
   ],
 
   "terms.account.title": ["Tài khoản", "Your account"],
@@ -42,8 +42,8 @@ export const termsWords: Dictionary = {
 
   "terms.wca.title": ["Dữ liệu WCA", "WCA data"],
   "terms.wca.body": [
-    "Thông tin giải đấu, kết quả và xếp hạng WCA được lấy từ API và bản export công khai của World Cube Association. Phần xếp hạng dựa trên kết quả thi đấu do World Cube Association sở hữu và duy trì, công bố tại worldcubeassociation.org/results; ngày của bản export hiện ngay dưới bảng. CFOP Solver Studio là dự án độc lập, không thuộc, không được WCA bảo trợ hay chứng nhận, và không dùng logo của WCA; tên WCA chỉ dùng để nói nguồn dữ liệu và nút đăng nhập bằng tài khoản WCA. Kết quả trong bấm giờ, phòng thi hay thử thách của ứng dụng không phải kết quả chính thức của WCA.",
-    "Competition, result and ranking information comes from the World Cube Association's public API and results export. The rankings are based on competition results owned and maintained by the World Cube Association, published at worldcubeassociation.org/results; the export date is shown under each table. CFOP Solver Studio is an independent project, not affiliated with, endorsed or certified by the WCA, and it does not use the WCA logo; the WCA name is used only to credit the data source and for signing in with a WCA account. Results from the app's timer, rooms or challenges are not official WCA results.",
+    "Thông tin giải đấu, kết quả và xếp hạng WCA được lấy từ API và bản export công khai của World Cube Association. Phần xếp hạng dựa trên kết quả thi đấu do World Cube Association sở hữu và duy trì, công bố tại worldcubeassociation.org/results; ngày của bản export hiện ngay dưới bảng. Cubivance là dự án độc lập, không thuộc, không được WCA bảo trợ hay chứng nhận, và không dùng logo của WCA; tên WCA chỉ dùng để nói nguồn dữ liệu và nút đăng nhập bằng tài khoản WCA. Kết quả trong bấm giờ, phòng thi hay thử thách của ứng dụng không phải kết quả chính thức của WCA.",
+    "Competition, result and ranking information comes from the World Cube Association's public API and results export. The rankings are based on competition results owned and maintained by the World Cube Association, published at worldcubeassociation.org/results; the export date is shown under each table. Cubivance is an independent project, not affiliated with, endorsed or certified by the WCA, and it does not use the WCA logo; the WCA name is used only to credit the data source and for signing in with a WCA account. Results from the app's timer, rooms or challenges are not official WCA results.",
   ],
 
   "terms.accuracy.title": ["Lời giải và bài học", "Solutions and lessons"],

@@ -10,8 +10,8 @@ export const infoWords: Dictionary = {
 
   "about.title": ["Về chúng tôi", "About us"],
   "about.subtitle": [
-    "CFOP Solver Studio là ứng dụng web mã nguồn mở để giải, luyện tập, bấm giờ và thi đấu Rubik.",
-    "CFOP Solver Studio is an open-source web app for solving, practising, timing and competing at the Rubik's Cube.",
+    "Cubivance là ứng dụng web mã nguồn mở để giải, luyện tập, bấm giờ và thi đấu Rubik.",
+    "Cubivance is an open-source web app for solving, practising, timing and competing at the Rubik's Cube.",
   ],
   "about.eyebrow": ["Mã nguồn mở · MIT", "Open source · MIT"],
   "about.hero.title": [
@@ -154,8 +154,8 @@ export const infoWords: Dictionary = {
   ],
   "guide.faq.wca.title": ["Ứng dụng có thuộc WCA không?", "Is this an official WCA app?"],
   "guide.faq.wca.body": [
-    "Không. CFOP Solver Studio là dự án độc lập. Thông tin giải đấu và xếp hạng lấy từ dữ liệu công khai của World Cube Association. Kết quả chính thức luôn nằm trên worldcubeassociation.org.",
-    "No. CFOP Solver Studio is an independent project. Competition and ranking information comes from the World Cube Association's public data. Official results always live on worldcubeassociation.org.",
+    "Không. Cubivance là dự án độc lập. Thông tin giải đấu và xếp hạng lấy từ dữ liệu công khai của World Cube Association. Kết quả chính thức luôn nằm trên worldcubeassociation.org.",
+    "No. Cubivance is an independent project. Competition and ranking information comes from the World Cube Association's public data. Official results always live on worldcubeassociation.org.",
   ],
   "guide.faq.delete.title": ["Xóa tài khoản thế nào?", "How do I delete my account?"],
   "guide.faq.delete.body": [

@@ -36,7 +36,7 @@ function fold(line: string) {
 
 export function buildIcs(events: readonly IcsEvent[], calendarName: string, now = new Date()): string {
   const stamp = utcStamp(now.toISOString());
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//CFOP Solver Studio//WCA//VI", "CALSCALE:GREGORIAN", `X-WR-CALNAME:${escapeText(calendarName)}`];
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Cubivance//WCA//VI", "CALSCALE:GREGORIAN", `X-WR-CALNAME:${escapeText(calendarName)}`];
   for (const event of events) {
     lines.push("BEGIN:VEVENT", `UID:${event.uid}`, `DTSTAMP:${stamp}`, `DTSTART:${utcStamp(event.start)}`, `DTEND:${utcStamp(event.end)}`, `SUMMARY:${escapeText(event.title)}`);
     if (event.location) lines.push(`LOCATION:${escapeText(event.location)}`);

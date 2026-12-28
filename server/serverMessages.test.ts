@@ -8,7 +8,7 @@ const serverRoot = path.resolve(import.meta.dirname);
 const VIETNAMESE = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừừửữựỳýỷỹịđÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴĐ]/;
 
 const NOT_INTERFACE_TEXT = [
-  "Đặt lại mật khẩu CFOP Solver Studio",
+  "Đặt lại mật khẩu Cubivance",
   "Chào ${",
   // Email báo lỗi gửi cho người làm app, không hiện ở giao diện client.
   "[Báo lỗi] ${",

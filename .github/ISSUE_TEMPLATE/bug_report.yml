@@ -1,5 +1,5 @@
 name: Bug report
-description: Báo lỗi có thể tái hiện trong CFOP Solver Studio
+description: Báo lỗi có thể tái hiện trong Cubivance
 title: "[Bug]: "
 labels: [bug]
 body:

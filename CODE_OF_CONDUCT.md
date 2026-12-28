@@ -1,6 +1,6 @@
 # Code of Conduct
 
-CFOP Solver Studio hướng tới một không gian cộng đồng cởi mở, tôn trọng và hữu ích cho mọi trình độ speedcuber và contributor.
+Cubivance hướng tới một không gian cộng đồng cởi mở, tôn trọng và hữu ích cho mọi trình độ speedcuber và contributor.
 
 Mọi người tham gia cần giao tiếp tôn trọng, góp ý vào vấn đề thay vì công kích cá nhân, chấp nhận khác biệt về kinh nghiệm và ưu tiên trao đổi có thể giúp dự án tốt hơn.
 

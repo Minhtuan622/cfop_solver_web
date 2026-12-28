@@ -71,7 +71,7 @@ export async function completeWcaOAuth(input: { code: string; state: string; act
   if (!config) throw new WcaOAuthError("WCA OAuth chưa được cấu hình trên máy chủ.", "NOT_CONFIGURED");
   const savedState = await consumeCfopWcaOauthState(stateHash(input.state));
   if (!savedState) throw new WcaOAuthError("Liên kết WCA đã hết hạn hoặc không hợp lệ.", "INVALID_STATE");
-  if (savedState.accountId !== input.activeAccountId) throw new WcaOAuthError("Phiên tài khoản CFOP không khớp với yêu cầu liên kết WCA.", "ACCOUNT_MISMATCH");
+  if (savedState.accountId !== input.activeAccountId) throw new WcaOAuthError("Phiên tài khoản Cubivance không khớp với yêu cầu liên kết WCA.", "ACCOUNT_MISMATCH");
 
   const me = await fetchWcaMe(config, input.code);
   const wcaId = normalizeWcaId(me.wcaId);
@@ -154,7 +154,7 @@ export function clearWcaLoginCookie(req: Request, res: Response) {
 }
 
 /**
- * Đổi `code` lấy tài khoản WCA rồi tìm hoặc tạo tài khoản CFOP tương ứng.
+ * Đổi `code` lấy tài khoản WCA rồi tìm hoặc tạo tài khoản Cubivance tương ứng.
  * Chỉ khớp theo WCA ID đã xác minh; không bao giờ gộp theo email để người khác
  * không chiếm được tài khoản có sẵn.
  */
@@ -180,7 +180,7 @@ export async function completeWcaLogin(code: string) {
   }
   if (!me.email || !me.email.includes("@")) throw new WcaOAuthError("WCA không trả về email.", "LINK_FAILED");
   if (await findCfopAccountByEmail(me.email)) {
-    throw new WcaOAuthError("Email này đã có tài khoản CFOP.", "EMAIL_TAKEN");
+    throw new WcaOAuthError("Email này đã có tài khoản Cubivance.", "EMAIL_TAKEN");
   }
   try {
     const account = await createCfopAccount({

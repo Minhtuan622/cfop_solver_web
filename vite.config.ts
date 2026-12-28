@@ -180,8 +180,8 @@ const plugins = [
     injectRegister: false,
     includeAssets: ["icon.svg", "icon-maskable.svg", "apple-touch-icon.png"],
     manifest: {
-      name: "CFOP Solver Studio",
-      short_name: "CFOP Studio",
+      name: "Cubivance",
+      short_name: "Cubivance",
       description:
         "Giải Rubik CFOP: giải từng bước, bấm giờ, luyện tập và thi đấu",
       lang: "vi",

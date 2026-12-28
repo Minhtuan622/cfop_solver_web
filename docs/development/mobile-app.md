@@ -1,6 +1,6 @@
 # App di động (Capacitor)
 
-App Android/iOS bọc bản web trong WebView bằng Capacitor. Mã định danh: `com.minhtuan622.cfopsolver`
+App Android/iOS bọc bản web trong WebView bằng Capacitor. Mã định danh: `com.minhtuan622.cubivance`
 (không đổi được sau khi phát hành). Cấu hình ở `capacitor.config.ts`; thư mục `android/` và `ios/` là project native.
 
 ## Cách app nói chuyện với backend
@@ -62,7 +62,7 @@ VITE_API_BASE_URL=https://cfopsolver.up.railway.app pnpm cap:sync
 
 Google chặn OAuth trong WebView, nên app mở trình duyệt hệ thống (`@capacitor/browser`) tới
 `/api/native-auth/start?provider=google|facebook|wca`. Xong, server chuyển về deep link
-`com.minhtuan622.cfopsolver://auth?code=…` (mã dùng một lần, sống 60 giây, nằm trong bộ nhớ server). App đổi mã ở
+`com.minhtuan622.cubivance://auth?code=…` (mã dùng một lần, sống 60 giây, nằm trong bộ nhớ server). App đổi mã ở
 `/api/native-auth/exchange` lấy token phiên. Mã nguồn: `server/services/nativeAuth.ts`, `client/src/lib/nativeApp.ts`.
 Server giữ mã trong bộ nhớ nên chỉ đúng khi chạy một instance (như Railway hiện tại).
 
@@ -89,16 +89,16 @@ iOS gửi thẳng tới APNs bằng khóa `.p8` (không cần Firebase SDK trên
 ### Android (Firebase, miễn phí)
 
 1. Vào <https://console.firebase.google.com> → **Add project** → đặt tên (ví dụ `cfop-solver-studio`), tắt Google Analytics được.
-2. **Project overview → Add app → Android**: Package name `com.minhtuan622.cfopsolver` → **Register app**.
+2. **Project overview → Add app → Android**: Package name `com.minhtuan622.cubivance` → **Register app**.
 3. Tải `google-services.json`, đặt vào `android/app/google-services.json` (file này không phải bí mật, được commit). Bỏ qua các bước thêm Gradle: project đã có sẵn.
 4. **Project settings (bánh răng) → Service accounts → Generate new private key** → tải file JSON. File này là **bí mật**: không commit, không gửi vào chat.
 5. Railway → service `cfop_solver_web` → **Variables** → thêm `FCM_SERVICE_ACCOUNT_JSON` = toàn bộ nội dung file JSON ở bước 4 → Railway tự redeploy.
 
 ### iOS (cần tài khoản Apple Developer trả phí)
 
-1. <https://developer.apple.com/account> → **Certificates, Identifiers & Profiles → Identifiers** → App ID `com.minhtuan622.cfopsolver` (tạo nếu chưa có) → bật **Push Notifications** → Save.
+1. <https://developer.apple.com/account> → **Certificates, Identifiers & Profiles → Identifiers** → App ID `com.minhtuan622.cubivance` (tạo nếu chưa có) → bật **Push Notifications** → Save.
 2. **Keys → +** → đặt tên, tick **Apple Push Notifications service (APNs)** → Register → tải file `.p8` (**chỉ tải được một lần**) và ghi lại **Key ID** (10 ký tự). **Team ID** nằm ở **Membership details**.
-3. Railway → Variables: `APNS_KEY_P8` (nội dung file `.p8`; có thể thay xuống dòng bằng `\n`), `APNS_KEY_ID`, `APNS_TEAM_ID`. Tùy chọn: `APNS_BUNDLE_ID` (mặc định `com.minhtuan622.cfopsolver`), `APNS_ENVIRONMENT=sandbox` khi thử bản cài từ Xcode (bỏ biến này cho TestFlight và App Store).
+3. Railway → Variables: `APNS_KEY_P8` (nội dung file `.p8`; có thể thay xuống dòng bằng `\n`), `APNS_KEY_ID`, `APNS_TEAM_ID`. Tùy chọn: `APNS_BUNDLE_ID` (mặc định `com.minhtuan622.cubivance`), `APNS_ENVIRONMENT=sandbox` khi thử bản cài từ Xcode (bỏ biến này cho TestFlight và App Store).
 4. Xcode: mở `ios/App/App.xcodeproj` → target **App → Signing & Capabilities** → chọn Team, kiểm tra có capability **Push Notifications** (file `App.entitlements` đã được thêm sẵn).
 
 Server dùng một môi trường APNs tại một thời điểm: token từ bản debug (sandbox) và từ TestFlight/App Store (production) không dùng chung.

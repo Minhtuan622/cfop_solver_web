@@ -6,8 +6,8 @@ export const communityWords: Dictionary = {
   "community.loading": ["Đang tải", "Loading"],
   "community.signIn.title": ["Đăng nhập để kết bạn", "Sign in to make friends"],
   "community.signIn.detail": [
-    "Đăng nhập tài khoản CFOP để theo dõi, kết bạn và xem hoạt động của bạn bè.",
-    "Sign in with a CFOP account to follow people, make friends and see what they are up to.",
+    "Đăng nhập tài khoản Cubivance để theo dõi, kết bạn và xem hoạt động của bạn bè.",
+    "Sign in with a Cubivance account to follow people, make friends and see what they are up to.",
   ],
   "community.signIn.action": ["Đăng nhập", "Sign in"],
 
@@ -187,7 +187,7 @@ export const communityWords: Dictionary = {
   "community.profile.sharedGroups": ["Cùng ở nhóm", "Both in"],
   "community.profile.andMoreGroups": ["và {count} nhóm khác", "and {count} more groups"],
   "community.profile.joinedOn": ["Tham gia {date}", "Joined {date}"],
-  "community.profile.webStats": ["Thành tích trên CFOP Solver Studio", "On CFOP Solver Studio"],
+  "community.profile.webStats": ["Thành tích trên Cubivance", "On Cubivance"],
   "community.profile.streak": ["Chuỗi ngày", "Streak"],
   "community.profile.bestStreak": ["Chuỗi dài nhất", "Best streak"],
   "community.profile.dailyDays": ["Ngày thử thách", "Daily days"],
@@ -614,7 +614,7 @@ export const communityWords: Dictionary = {
   "feed.comments.replyingTo": ["Đang trả lời {name}", "Replying to {name}"],
   "feed.hidden.notice": ["Đã ẩn bài của {name} khỏi bảng tin của bạn.", "{name}'s post is hidden from your feed."],
   "feed.hidden.undo": ["Hoàn tác", "Undo"],
-  "feed.share.systemTitle": ["Bài của {name} trên CFOP Solver Studio", "{name}'s post on CFOP Solver Studio"],
+  "feed.share.systemTitle": ["Bài của {name} trên Cubivance", "{name}'s post on Cubivance"],
   "feed.tags.trending": ["Hashtag thịnh hành", "Trending hashtags"],
   "feed.tags.posts": ["{count} bài", "{count} posts"],
   "feed.tags.suggestions": ["Gợi ý hashtag", "Hashtag suggestions"],

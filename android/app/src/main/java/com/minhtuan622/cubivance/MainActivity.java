@@ -1,4 +1,4 @@
-package com.minhtuan622.cfopsolver;
+package com.minhtuan622.cubivance;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

@@ -1,6 +1,6 @@
 # Thông báo bên thứ ba (Third-Party Notices)
 
-Dự án CFOP Solver Studio sử dụng các thư viện và tài nguyên bên thứ ba sau. Dưới đây là danh sách giấy phép và bản quyền để minh bính.
+Dự án Cubivance sử dụng các thư viện và tài nguyên bên thứ ba sau. Dưới đây là danh sách giấy phép và bản quyền để minh bính.
 
 ## Các thư viện chính (npm)
 
@@ -74,6 +74,6 @@ Các crate chỉ dùng lúc biên dịch (proc-macro như `serde_derive`, `syn`,
 
 ## Triết lý
 
-Mã nguồn chính của CFOP Solver Studio (thư mục gốc, trừ các thư viện bên trên) được cấp phép theo **MIT License** (xem `LICENSE`).
+Mã nguồn chính của Cubivance (thư mục gốc, trừ các thư viện bên trên) được cấp phép theo **MIT License** (xem `LICENSE`).
 
 Nếu bạn là tác giả của bất kỳ thành phần bên thứ ba trong danh sách này và có quan ngại về giấy phép, vui lòng mở issue trên repo để chúng tôi điều chỉnh hoặc gỡ bỏ ngay lập tức.

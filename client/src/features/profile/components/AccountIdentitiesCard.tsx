@@ -12,7 +12,7 @@ import { GoogleSignInButton } from "./GoogleSignInButton";
 import { FacebookSignInButton } from "./FacebookSignInButton";
 
 /**
- * Liên kết nhiều nhà cung cấp vào một tài khoản CFOP: nếu mất Google hoặc
+ * Liên kết nhiều nhà cung cấp vào một tài khoản Cubivance: nếu mất Google hoặc
  * Facebook, người dùng vẫn đăng nhập được bằng nhà cung cấp còn lại.
  */
 export function AccountIdentitiesCard() {
