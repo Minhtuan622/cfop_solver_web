@@ -128,6 +128,17 @@ describe("AppNav", () => {
     expect(screen.getByRole("button", { name: "Tìm tính năng" })).toBeTruthy();
   });
 
+  it("cột dọc: trang ghim dùng tên ngắn, chuông và tài khoản nằm ngoài phần cuộn", () => {
+    window.localStorage.setItem(NAV_CUSTOM_KEY, JSON.stringify({ pinned: ["/learn/catalog", "/rooms"] }));
+    const { container } = renderNav("left");
+
+    const items = container.querySelector("[data-nav-items]") as HTMLElement;
+    expect(within(items).getByRole("link", { name: "Công thức" }).getAttribute("href")).toBe("/learn/catalog");
+    expect(within(items).getByRole("link", { name: "Phòng đấu" }).getAttribute("href")).toBe("/rooms");
+    expect(within(items).queryByRole("button", { name: "Tài khoản và tùy chọn" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Tài khoản và tùy chọn" })).toBeTruthy();
+  });
+
   it("điện thoại: thanh dưới theo đúng mục và thứ tự đã chọn", () => {
     window.history.pushState({}, "", "/learn/solve");
     window.localStorage.setItem(NAV_CUSTOM_KEY, JSON.stringify({ tabs: ["/daily", "/learn/solve", "/learn"] }));

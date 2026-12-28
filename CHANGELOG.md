@@ -1562,3 +1562,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Cài đặt > Giao diện > Mục trên thanh điều hướng. Điện thoại: chọn 1 tới 4 mục cho thanh dưới và đổi thứ tự, nút Thêm vẫn ở cuối.
 - Máy tính và máy tính bảng: ẩn menu hoặc nút Tin nhắn, ghim thêm tối đa 3 trang lên thanh. Mục đã ẩn vẫn tìm được ở nút kính lúp.
 - Có nút Về mặc định; lựa chọn lưu trên từng máy, ai chưa chỉnh thì thanh giữ như cũ.
+
+## Đợt 30: Thanh điều hướng dọc khi có nhiều mục (28/12)
+- Cột bên trái hoặc phải: chuông và tài khoản luôn nằm trong màn hình, chỉ danh sách mục ở giữa cuộn; nhiều mục thì ô thấp lại.
+- Trang đã ghim hiện tên ngắn ở cột hẹp nên không bị cắt chữ. Thanh trên của máy tính bảng dọc thu chữ để đỡ xuống hàng.

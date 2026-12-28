@@ -68,7 +68,14 @@ export function resolveNavGroups(navStyle: NavStyle, custom: NavCustom) {
   const groups = NAV_GROUPS[navStyle].filter(group => !custom.hidden.includes(group.id));
   const pinned = byHref(PINNABLE_PAGES, custom.pinned).filter(page => !onBarAlready(navStyle, page.href));
   return {
-    groups: [...groups, ...pinned.map((page): NavGroup => ({ ...singleGroup(`pin:${page.href}`, page), pinned: true }))],
+    groups: [
+      ...groups,
+      ...pinned.map((page): NavGroup => ({
+        ...singleGroup(`pin:${page.href}`, page),
+        pinned: true,
+        shortLabelKey: PHONE_TAB_CHOICES.find(choice => choice.href === page.href)?.labelKey,
+      })),
+    ],
     pinned,
   };
 }
