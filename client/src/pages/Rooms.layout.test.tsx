@@ -47,9 +47,10 @@ vi.mock("@/lib/trpc", async () =>
     },
   })
 );
-vi.mock("@tanstack/react-query", async importOriginal =>
-  (await import("@/test/trpcMock")).reactQueryModule(await importOriginal<typeof import("@tanstack/react-query")>())
-);
+vi.mock("@tanstack/react-query", async importOriginal => ({
+  ...(await import("@/test/trpcMock")).reactQueryModule(await importOriginal<typeof import("@tanstack/react-query")>()),
+  useMutationState: () => [],
+}));
 
 const renderRoom = () => {
   const { hook } = memoryLocation({ path: "/rooms/ABCD" });

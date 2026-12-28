@@ -1,4 +1,5 @@
 import { effectiveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
+import { DEFAULT_SESSION_ID } from "@/lib/solveSessions";
 import { normalizeTimerEventId } from "@/lib/timerEvents";
 import { toCentis, wcaAverage } from "@shared/wcaAverage";
 
@@ -35,12 +36,18 @@ export function recordJourney(entries: readonly SolveHistoryEntry[], now = Date.
   const ordered = [...usable].sort((a, b) => a.createdAt - b.createdAt);
   const single: RecordStep[] = [];
   const average: RecordStep[] = [];
-  const window: (number | null)[] = [];
+  // Compare records globally across the selected event, but form each Ao5
+  // from consecutive attempts in one *stored* session. Unknown/deleted session
+  // IDs stay distinct; legacy undefined and explicit default share a cohort.
+  const sessionWindows = new Map<string, (number | null)[]>();
   for (const entry of ordered) {
     const value = effectiveTime(entry);
     // Same recorded precision as Timer; sub-centisecond differences do not
     // constitute a new single record.
     if (value !== null) push(single, entry.createdAt, toCentis(value) * 10);
+    const sessionId = entry.sessionId ?? DEFAULT_SESSION_ID;
+    const window = sessionWindows.get(sessionId) ?? [];
+    if (!sessionWindows.has(sessionId)) sessionWindows.set(sessionId, window);
     window.push(value);
     if (window.length > 5) window.shift();
     if (window.length === 5) {
