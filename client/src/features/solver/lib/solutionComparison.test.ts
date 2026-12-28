@@ -5,7 +5,7 @@ import * as wasm from "@solver-wasm/solver_wasm.js";
 import { applyFastMoves, invertAlgorithm, isSolvedAnyOrientation, SOLVED_FAST_STATE, stateFromScramble } from "@/lib/fastCube";
 import { CROSS_TO_D_ROTATION, heldNotationResult, orientForCross, scrambledState } from "@/lib/scrambleOrientation";
 import type { CrossColor, OpeningMode, SolverResult, XCrossOptions } from "@/lib/solverRuntime";
-import { alternativeOpening, isReplayableSolution, isVerifiedOpeningCandidate, sameSolutionSequence, solutionMeasures } from "./solutionComparison";
+import { alternativeOpening, isReplayableSolution, isVerifiedOpeningCandidate, rankDistinctCandidates, sameSolutionSequence, solutionMeasures } from "./solutionComparison";
 
 const initialState = scrambledState("R U R' U' L2 D F2 U R2 B' L F'");
 const colors = ["U", "R", "F", "D", "L", "B"] as const;
@@ -154,6 +154,18 @@ describe("independent CFOP candidate verification", () => {
     expect(sameSolutionSequence(original, alternative)).toBe(false);
     expect(alternativeOpening(alternative)).toBe("cross");
     expect(solutionMeasures(original).turns + solutionMeasures(original).rotations).toBe(original.trace.length);
+    // Both candidates have just passed independent phase/trace validation.
+    // Compute the expected rank directly from physical execution tokens.
+    const rawCounts = (result: SolverResult) => {
+      const rotations = result.trace.filter(step => /^[xyz]/.test(step.move)).length;
+      return { turns: result.trace.length - rotations, rotations };
+    };
+    const first = rawCounts(original), second = rawCounts(alternative);
+    const difference = first.turns - second.turns || first.rotations - second.rotations;
+    const ranked = rankDistinctCandidates(original, [alternative, structuredClone(original)]);
+    expect(ranked).toHaveLength(2);
+    expect(ranked.find(entry => entry.result === original)?.rank).toBe(difference > 0 ? 2 : 1);
+    expect(ranked.find(entry => entry.result === alternative)?.rank).toBe(difference < 0 ? 2 : 1);
     // Report copy uses simplified algorithms expressed in the held frame,
     // not the raw trace. Verify this separately for both genuine candidates.
     for (const candidate of [original, alternative]) {

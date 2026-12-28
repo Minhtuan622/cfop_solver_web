@@ -34,7 +34,7 @@ vi.mock("@tanstack/react-query", async importOriginal => (await import("@/test/t
 import Coach from "./Coach";
 import TimerLab from "./TimerLab";
 import { coachDrillStorageKey, readCoachDrill, writeCoachDrill } from "@/features/coach/lib/coachDrillPreference";
-import { buildCoachDrillProgress } from "@/features/coach/lib/coachDrillCycle";
+import { buildCoachDrillProgress, countCoachExactCasePractice } from "@/features/coach/lib/coachDrillCycle";
 import { createCoachTimerPath } from "@/lib/coachTimerLink";
 import { competitiveEntries, readStoredSessions } from "@/lib/solveSessions";
 import { readSolveHistory, type SolveHistoryEntry } from "@/lib/solveHistory";
@@ -137,6 +137,30 @@ describe("Coach → actual Timer history → Coach", () => {
     fireEvent.click(screen.getByRole("button", { name: "Kết thúc vòng theo dõi" }));
     expect(readCoachDrill()).toBeNull();
     expect(readSolveHistory()).toHaveLength(20);
+  });
+
+  it("counts a saved typed DNF in Coach drill and exact-case attempts without crediting a valid case", async () => {
+    localStorage.setItem("cfop-solve-history-v1", JSON.stringify(baseline()));
+    mount();
+    fireEvent.click(screen.getByRole("button", { name: "Bắt đầu luyện F2L" }));
+    await screen.findByRole("dialog", { name: "Thiết lập luyện từ Coach" });
+    apply();
+    await screen.findByTestId("practice-case");
+
+    now += 1000;
+    fireEvent.click(screen.getByRole("button", { name: "Tùy chọn" }));
+    const input = await screen.findByRole("textbox", { name: "Nhập thời gian" });
+    fireEvent.change(input, { target: { value: "DNF" } });
+    fireEvent.click(screen.getByRole("button", { name: "Lưu lượt" }));
+    await vi.waitFor(() => expect(readSolveHistory()).toHaveLength(6));
+    const newest = readSolveHistory()[0];
+    expect(newest).toMatchObject({ elapsedMs: 0, penalty: "DNF", source: "manual", eventId: "333" });
+    expect(newest.sessionId?.startsWith("practice:")).toBe(true);
+    expect(newest.tags[0]).toMatch(/^F2L-/);
+    expect(competitiveEntries(readSolveHistory(), readStoredSessions())).toHaveLength(5);
+    expect(countCoachExactCasePractice(readSolveHistory(), readStoredSessions(), "f2l", newest.tags[0], now)).toEqual({ attempts: 1, valid: 0 });
+    go("/coach");
+    expect(await screen.findByText(/Case hợp lệ: 0\/10 · 1 lượt đã ghi/)).toBeVisible();
   });
 
   it("cancels a requested setup without touching the current selection, pending scramble or saved history", async () => {

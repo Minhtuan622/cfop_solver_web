@@ -114,6 +114,10 @@ export function collectCaseSamples(
     try {
       const moves = entry.solution.trim().split(/\s+/);
       const marks = deriveMarks(entry.input, moves);
+      // Recommendations from a recorded trace need replay-qualified CFOP
+      // boundaries. Manual split fallback remains useful for a single solve's
+      // analysis, but cannot prove an identified case was fully executed.
+      if (!marks) continue;
       const analysis = analyzeSolve({ moves, moveTimes: entry.moveTimes!, phaseSplits: entry.phaseSplits, marks });
       if (!analysis) continue;
       samples.push(...samplesFromSolve(identifySolveCases(entry.input, moves, analysis, catalog), analysis));

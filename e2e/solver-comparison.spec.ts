@@ -30,6 +30,15 @@ test("compare two real WASM CFOP solutions, keep the original and switch only on
   const followAlternative = compare.getByRole("button", { name: "Làm theo: Phương án khác" });
   await expect(followAlternative).toBeVisible({ timeout: 60_000 });
   await expect(compare.getByText("Yêu cầu XCROSS · đạt XCROSS")).toBeVisible();
+  // Rank the two actual WASM candidates by the counts displayed in the cards,
+  // not by a speed estimate or by which candidate is currently active.
+  const originalCard = compare.locator("article").filter({ has: page.getByRole("heading", { name: "Phương án gốc", exact: true }) });
+  const alternateCard = compare.locator("article").filter({ has: page.getByRole("heading", { name: "Phương án khác", exact: true }) });
+  const [originalTurns, , originalRotations] = (await originalCard.locator("dd").allTextContents()).map(Number);
+  const [alternateTurns, , alternateRotations] = (await alternateCard.locator("dd").allTextContents()).map(Number);
+  const difference = originalTurns! - alternateTurns! || originalRotations! - alternateRotations!;
+  await expect(originalCard.getByText(`Hạng ${difference > 0 ? 2 : 1}/2`, { exact: true })).toBeVisible();
+  await expect(alternateCard.getByText(`Hạng ${difference < 0 ? 2 : 1}/2`, { exact: true })).toBeVisible();
   expect((await followAlternative.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await expect(moves.locator('[aria-current="step"]')).toHaveText(originalStep);
   expect(await moveTokens()).toEqual(initialMoves);

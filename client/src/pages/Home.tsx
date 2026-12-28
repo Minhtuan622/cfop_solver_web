@@ -371,7 +371,10 @@ export default function Home() {
     }
     const requested = sameOpening ? source.requestedOpening : alternativeOpening(source.original);
     const run = begin();
-    setComparison({ ...source, error: "" });
+    // An explicit cancellation does not consume the one distinct F2L-order
+    // attempt. Commit its attempted flag only with a current run's outcome;
+    // stale worker results cannot remove the retry action or change ranking.
+    setComparison({ ...comparable, error: "" });
     try {
       const request = ["state", source.initialState, source.crossColor, requested, source.slots,
         source.lastLayer, source.openingDepth, source.openingFindResult, source.directNodeBudget] as const;

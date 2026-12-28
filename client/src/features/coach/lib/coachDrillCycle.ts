@@ -51,7 +51,10 @@ function recordedTimerEntry(entry: SolveHistoryEntry) {
   return entry.eventId === "333" && entry.inputKind === "scramble" &&
     typeof entry.input === "string" && entry.input.trim().length > 0 &&
     (entry.source === "manual" || entry.source === "bluetooth" || entry.source === "smartcube") &&
-    !entry.fmc && !entry.multiBlind && isCoachPositiveTime(entry.elapsedMs) &&
+    // Timer's typed DNF is saved with zero elapsed time. Count the attempt
+    // without crediting a valid practice case or a valid full solve.
+    !entry.fmc && !entry.multiBlind &&
+    (isCoachPositiveTime(entry.elapsedMs) || (entry.elapsedMs === 0 && entry.penalty === "DNF")) &&
     (entry.penalty === "none" || entry.penalty === "+2" || entry.penalty === "DNF");
 }
 
