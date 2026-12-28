@@ -74,9 +74,12 @@ function GroupEntry({ group, path, side, rich, menuActive }: { group: NavGroup; 
             : linkClass(active)
         }
         aria-current={active ? "page" : undefined}
+        title={group.pinned ? t(item.labelKey) : undefined}
       >
         {group.highlight ? <Icon aria-hidden="true" className="text-lg" /> : null}
-        {t(item.labelKey)}
+        {/* Ghim thêm trang mà vẫn gọn một hàng: dưới 1440px chỉ hiện biểu tượng, tên vẫn đọc được. */}
+        {group.pinned ? <Icon aria-hidden="true" className="text-lg min-[90rem]:hidden" /> : null}
+        {group.pinned ? <span className="max-[90rem]:sr-only">{t(item.labelKey)}</span> : t(item.labelKey)}
       </Link>
     );
   }

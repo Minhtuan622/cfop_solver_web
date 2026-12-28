@@ -72,7 +72,7 @@ function PhoneTabsEditor() {
     <div className="flex flex-col gap-4">
       <p className={note}>{t("nav.custom.phoneHint", { max: MAX_PHONE_TABS })}</p>
       {/* Xem trước thanh dưới, vì bảng này đang che thanh thật. */}
-      <div aria-hidden="true" data-nav-preview="" className="flex items-stretch gap-1 rounded-card bg-surface-2 p-1.5">
+      <div aria-hidden="true" data-nav-preview="" className="flex items-stretch rounded-card bg-surface-2 px-0.5 py-1.5">
         {tabs.map(tab => <PreviewTab key={tab.href} icon={tab.icon} label={t(tab.labelKey)} />)}
         <PreviewTab icon={MoreHorizontal} label={t("nav.more")} />
       </div>
@@ -114,7 +114,7 @@ function PhoneTabsEditor() {
 
 function PreviewTab({ icon: Icon, label }: { icon: NavIcon; label: string }) {
   return (
-    <span className="flex min-w-0 flex-1 flex-col items-center gap-0.5 px-0.5 py-1.5 text-[min(0.75rem,3.2vw)] font-semibold text-muted">
+    <span className="flex min-w-0 flex-1 flex-col items-center gap-0.5 py-1.5 text-[min(0.6875rem,2.9vw)] font-semibold text-muted">
       <Icon className="text-xl" aria-hidden="true" />
       <span className="max-w-full truncate">{label}</span>
     </span>

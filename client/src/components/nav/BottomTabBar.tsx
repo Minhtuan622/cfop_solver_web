@@ -27,7 +27,8 @@ import {
 // Điện thoại xoay ngang (short): màn thấp nên thanh gọn lại, chỉ còn icon, chữ vẫn đọc được bằng trình đọc màn hình.
 const TAB_CLASS =
   "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 max-[22rem]:px-0 max-[22rem]:text-[min(0.6875rem,3.4vw)] text-[min(0.75rem,3.2vw)] font-semibold leading-tight whitespace-nowrap transition-colors short:min-h-11";
-const TAB_LABEL_CLASS = "short:sr-only";
+// Người dùng tự chọn mục nên có thể gặp toàn tên dài trên màn hẹp: cắt gọn thay vì đè lên ô bên cạnh.
+const TAB_LABEL_CLASS = "max-w-full truncate short:sr-only";
 
 /**
  * Thanh tab dưới, chỉ có trên điện thoại (App chỉ gắn nó ở chế độ điện thoại):

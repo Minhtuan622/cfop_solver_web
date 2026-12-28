@@ -183,7 +183,7 @@ export function AppearanceSettingsGroup() {
               options={NAV_STYLES.map(id => ({ value: id, label: t(`nav.style.${id}`) }))}
               onChange={setNavStyle}
             />
-            <SettingSheetRow label={t("nav.custom.label")} help={t("nav.custom.help")} value={navItemsState}>
+            <SettingSheetRow label={t("nav.custom.label")} value={navItemsState}>
               {() => <NavItemsEditor />}
             </SettingSheetRow>
             <SettingChoiceRow
