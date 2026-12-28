@@ -34,6 +34,20 @@ function projectWithRotation(
   return { x: pose.u0 + scale * x3, y: pose.v0 - scale * y3 };
 }
 
+/** A face plane is visible only when its outward normal faces the camera.
+ * Under projectPoint's pinhole convention the camera is at (0, 0, depth)
+ * in rotated coordinates; the cube's face planes are 1.5 units from its
+ * centre. Roll and the image offset do not change the facing direction. */
+export function cameraFacingFaces(pose: CubePose): readonly [boolean, boolean, boolean] {
+  const cameraY = pose.depth * Math.sin(pose.pitch);
+  const cameraZAfterYaw = pose.depth * Math.cos(pose.pitch);
+  return [
+    cameraY > 1.5, // U outward normal
+    -Math.sin(pose.yaw) * cameraZAfterYaw > 1.5, // R
+    Math.cos(pose.yaw) * cameraZAfterYaw > 1.5, // F
+  ];
+}
+
 /** Toạ độ 3D của tâm facelet thuộc ba mặt nhìn thấy U (0–8), R (9–17), F (18–26). */
 export function faceletCenter(facelet: number): [number, number, number] {
   const face = Math.floor(facelet / 9);

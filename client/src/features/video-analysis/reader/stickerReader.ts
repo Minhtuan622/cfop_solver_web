@@ -1,9 +1,9 @@
 import type { FrameImage } from "./cubeLocator";
 import type { Point } from "./homography";
-import { faceletCenter, isSkin, projectPoint, type CubePose } from "./cubePose";
+import { cameraFacingFaces, faceletCenter, isSkin, projectPoint, type CubePose } from "./cubePose";
 
 export type Rgb = [number, number, number];
-/** `occluded`: điểm lấy mẫu rơi vào vùng màu da (tay che), màu đọc được không đáng tin. */
+/** `occluded`: mặt khuất, ngoài ảnh hoặc vùng màu da (tay che), nên màu đọc không đáng tin. */
 export type StickerSample = { facelet: number; rgb: Rgb; point: Point; occluded: boolean };
 
 /** Sample a central patch in the sticker's own plane. The same world-space
@@ -35,10 +35,13 @@ function medianStickerRgb(frame: FrameImage, pose: CubePose, facelet: number): R
 
 /** Màu 27 sticker của ba mặt nhìn thấy: lấy trung vị vùng giữa từng facelet theo phép chiếu của mặt đó. */
 export function sampleVisibleStickers(frame: FrameImage, pose: CubePose): StickerSample[] {
+  const cameraFacing = cameraFacingFaces(pose);
   return Array.from({ length: 27 }, (_, facelet) => {
     const [x, y, z] = faceletCenter(facelet);
     const point = projectPoint(pose, x, y, z);
-    const rgb = medianStickerRgb(frame, pose, facelet);
+    // A hidden plane may project onto pixels of a front face, hand or
+    // background. Those pixels are not evidence for its sticker colours.
+    const rgb = cameraFacing[Math.floor(facelet / 9)] ? medianStickerRgb(frame, pose, facelet) : null;
     // Ngoài khung hình thì không có gì để đọc: coi như bị che chứ không báo màu đen đáng tin.
     return { facelet, rgb: rgb ?? [0, 0, 0], point, occluded: rgb === null || isSkin(rgb) };
   });
