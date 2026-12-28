@@ -25,7 +25,7 @@ import {
   readVideoDraft,
   writeVideoDraft,
 } from "@/features/video-analysis/lib/sessionDraft";
-import { invertAlgorithm } from "@/lib/fastCube";
+import { invertAlgorithm, stateFromScramble } from "@/lib/fastCube";
 
 vi.mock("@/features/video-analysis/engine/autoRead", () => ({
   autoReadVideo: vi.fn(),
@@ -43,11 +43,13 @@ const prior: ManualSession = {
   moves: [],
 };
 const history = JSON.stringify([]);
-function result(count: number): AutoReadResult {
+function result(count: number, reducible = true): AutoReadResult {
   const tokens = [
     "U'",
     "R'",
-    ...Array.from({ length: count - 2 }, (_, i) => (i % 2 ? "F'" : "F")),
+    ...Array.from({ length: count - 2 }, (_, i) =>
+      reducible ? (i % 2 ? "F'" : "F") : ["F", "L", "D", "B", "R", "U"][i % 6]
+    ),
   ];
   return {
     moves: tokens.map((move, i) => ({
@@ -148,7 +150,7 @@ it("does not replace a restorable draft with a non-restorable over-capacity blin
 it.each([201, 400])(
   "rejects an actual blind inverse shape of %i moves whose scramble exceeds the existing draft limit",
   async count => {
-    const over = result(count);
+    const over = result(count, false);
     expect(over.moves.length).toBeLessThanOrEqual(MAX_SESSION_MOVES);
     expect(over.scramble!.length).toBeGreaterThan(400);
     vi.mocked(autoReadVideo).mockResolvedValue(over);
@@ -216,9 +218,41 @@ it.each([120, 400])(
   }
 );
 
+it.each([201, 400])(
+  "restores a reducible inferred inverse of %i turns without changing the logged evidence",
+  async count => {
+    const original = result(count);
+    const originalMoves = JSON.stringify(original.moves);
+    expect(original.scramble!.length).toBeGreaterThan(400);
+    vi.mocked(autoReadVideo).mockResolvedValue(original);
+    const page = mount();
+    file();
+    await waitFor(() =>
+      expect(screen.queryByTestId("video-reading")).toBeNull()
+    );
+    const restored = readVideoDraft()?.session;
+    expect(restored?.moves).toHaveLength(count);
+    expect(JSON.stringify(restored!.moves)).toBe(originalMoves);
+    expect(restored!.scramble.length).toBeLessThanOrEqual(400);
+    expect(stateFromScramble(restored!.scramble)).toBe(
+      stateFromScramble(original.scramble!)
+    );
+    expect(restored!.startMs).toBe(original.moves[0].startMs);
+    expect(restored!.endMs).toBe(original.moves.at(-1)!.endMs);
+    expect(restored!.inspection).toBe("");
+    expect(screen.getByText(/Using a shorter equivalent inferred scramble/)).toBeTruthy();
+    expect(screen.getByTestId("video-replay")).toBeTruthy();
+    page.unmount();
+    mount();
+    expect(readVideoDraft()?.session).toEqual(restored);
+    expect(screen.getByTestId("video-replay")).toBeTruthy();
+    expect(localStorage.getItem("cfop-solve-history-v1")).toBe(history);
+  }
+);
+
 it("shows the existing scramble bound in Vietnamese without discarding the draft", async () => {
   localStorage.setItem("cfop-language", "vi");
-  vi.mocked(autoReadVideo).mockResolvedValue(result(201));
+  vi.mocked(autoReadVideo).mockResolvedValue(result(201, false));
   mount();
   file();
   await waitFor(() =>

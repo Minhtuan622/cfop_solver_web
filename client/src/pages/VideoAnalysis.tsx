@@ -14,6 +14,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import {
   ChooseVideo,
   clearVideoDraft,
+  compactInferredScramble,
   decodeShareHash,
   detectFps,
   EMPTY_SESSION,
@@ -187,8 +188,10 @@ function StandaloneVideoAnalysis() {
         if (target.kind === "file") setManual(true);
         return;
       }
+      const inferred = result.scramble ?? "";
+      const scramble = compactInferredScramble(inferred, result.moves);
       const next = manualSessionSchema.safeParse({
-        scramble: result.scramble ?? "", inspection: "", startMs: result.moves[0].startMs,
+        scramble, inspection: "", startMs: result.moves[0].startMs,
         endMs: result.moves[result.moves.length - 1].endMs, moves: result.moves,
       });
       if (!next.success) {
@@ -197,6 +200,7 @@ function StandaloneVideoAnalysis() {
         return;
       }
       dispatch({ type: "load", session: next.data });
+      if (scramble !== inferred) setMessage({ tone: "ok", text: t("video.auto.compactScramble") });
     } catch (error) {
       if (!controller.signal.aborted && !(error instanceof DOMException && error.name === "AbortError")) {
         const reason = error instanceof Error ? error.message : "";

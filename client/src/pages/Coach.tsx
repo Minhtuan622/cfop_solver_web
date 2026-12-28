@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
-import { buttonClass } from "@/components/ui/Button";
+import { Button, buttonClass } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { PageHeader, pageContainerClass, StatTile } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { CoachCaseCard, CoachGoalCard, CoachPlan, buildCoachAnalysis, COACH_PHASE_REFERENCE, COACH_MIN_TREND_SAMPLES, COACH_MIN_PHASE_SAMPLES, type CoachCaseInsights, type CoachGoalTarget, readCoachGoal } from "@/features/coach";
 import { ACCOUNT_DATA_OWNER_CHANGED_EVENT } from "@/lib/accountData";
+import { useResolvedDirectPracticeEntries } from "@/features/coach/lib/useResolvedDirectPracticeEntries";
 import { coachTimerOwner } from "@/lib/coachTimerLink";
 import { CFOP_CLOUD_APPLIED_EVENT, CFOP_CLOUD_SYNC_EVENT } from "@/lib/cloudSyncSignal";
 import { formatSolveTime, readSolveHistory, SOLVE_HISTORY_TRIMMED_EVENT } from "@/lib/solveHistory";
@@ -33,45 +34,50 @@ export default function Coach() {
     return () => events.forEach(event => window.removeEventListener(event, refresh));
   }, []);
   const now = useMemo(() => Date.now(), [data]);
-  const analysis = useMemo(() => buildCoachAnalysis(data.entries, data.sessions, now), [data, now]);
-  const { solveCount, validCount, meanMs, dnfCount, plusTwoCount, recentMeanMs, priorMeanMs, recentValidCount, priorValidCount, phaseSampleCount, phases } = analysis;
+  const evidence = useResolvedDirectPracticeEntries(data.entries,data.sessions,now);
+  const analysis = useMemo(() => evidence.state === "ready" ? buildCoachAnalysis(evidence.entries, data.sessions, now) : null, [evidence, data.sessions, now]);
+  const { solveCount, validCount, meanMs, dnfCount, plusTwoCount, recentMeanMs, priorMeanMs, recentValidCount, priorValidCount, phaseSampleCount, phases } = analysis ?? buildCoachAnalysis([],[],now);
   const locale = localeOf(language);
   const percent = (value: number) => formatNumber(value, locale, { style: "percent", maximumFractionDigits: 1 });
   const count = (value: number) => formatNumber(value, locale);
   const delta = recentMeanMs !== null && priorMeanMs !== null && recentValidCount >= COACH_MIN_TREND_SAMPLES && priorValidCount >= COACH_MIN_TREND_SAMPLES ? recentMeanMs - priorMeanMs : null;
   const trend = delta === null ? t("coach.trendLow") : Math.abs(delta) < 10 ? t("coach.trendSame")
     : t(delta < 0 ? "coach.trendFaster" : "coach.trendSlower", { value: formatSolveTime(Math.abs(delta)) });
+  const withholding = evidence.state !== "ready" ? <p role="status" className="m-0 text-sm text-muted">{t(`coach.directEvidence.${evidence.state}`)}</p> : null;
   return (
     <div className={pageContainerClass("default", "flex flex-col gap-5")}>
       <PageHeader title={t("coach.title")} description={t("coach.subtitle")} mobileDescription className="mb-1" />
       <p className="m-0 text-center text-sm text-muted">{t("coach.scope")}</p>
       <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <CoachPlan analysis={analysis} entries={data.entries} sessions={data.sessions} now={now} owner={data.owner} caseInsights={caseReport?.snapshot === data ? caseReport.result : null} goalSelection={goalSelection} />
+        <CoachPlan analysis={analysis} entries={data.entries} measuredEntries={evidence.state === "ready" ? evidence.entries : undefined} sessions={data.sessions} now={now} owner={data.owner} caseInsights={caseReport?.snapshot === data ? caseReport.result : null} goalSelection={goalSelection} />
         <Card padded className="flex min-w-0 flex-col gap-3">
           <h2 className="text-lg font-semibold text-ink">{t("coach.summary")}</h2>
-          <div className="grid grid-cols-2 gap-3">
+          {analysis ? <div className="grid grid-cols-2 gap-3">
             <StatTile label={t("coach.solves")} value={count(solveCount)} detail={t("coach.valid", { count: count(validCount) })} />
             <StatTile label={t("coach.mean")} value={numberOfMs(meanMs)} detail={t("coach.meanRule")} />
             <StatTile label={t("coach.dnf")} value={count(dnfCount)} />
             <StatTile label={t("coach.plusTwo")} value={count(plusTwoCount)} />
-          </div>
+          </div> : <>{withholding}{evidence.state === "error" ? <Button variant="soft" onClick={evidence.retry}>{t("coach.directEvidence.retry")}</Button> : null}</>}
           <Link href="/history" className={`${buttonClass("outline")} self-start`}>{t("coach.openHistory")}</Link>
         </Card>
       </div>
       <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-5">
-          <CoachGoalCard entries={data.entries} sessions={data.sessions} now={now} onGoalChange={onGoalChange} />
+          <CoachGoalCard evidenceState={evidence.state} entries={evidence.state === "ready" ? evidence.entries : data.entries} sessions={data.sessions} now={now} onGoalChange={onGoalChange} />
           <Card padded className="flex min-w-0 flex-col gap-3">
             <h2 className="text-lg font-semibold text-ink">{t("coach.trend")}</h2>
+            {analysis ? <>
             <div className="grid grid-cols-2 gap-3">
               <StatTile label={t("coach.recent")} value={numberOfMs(recentMeanMs)} detail={t("coach.valid", { count: count(recentValidCount) })} />
               <StatTile label={t("coach.prior")} value={numberOfMs(priorMeanMs)} detail={t("coach.valid", { count: count(priorValidCount) })} />
             </div>
             <p className="m-0 text-sm text-muted leading-relaxed">{trend}</p>
+            </> : withholding}
           </Card>
         </div>
         <Card padded className="flex min-w-0 flex-col gap-3">
           <h2 className="text-lg font-semibold text-ink">{t("coach.phaseTitle")}</h2>
+          {analysis ? <>
           <p className="m-0 text-sm leading-relaxed text-muted">{t("coach.phaseCoverage", { count: count(phaseSampleCount), valid: count(validCount) })}</p>
           {phases.length ? (
             <ul className="m-0 flex list-none flex-col gap-3 p-0">
@@ -91,6 +97,7 @@ export default function Coach() {
           ) : <p className="m-0 text-sm text-muted">{t("coach.phaseNone")}</p>}
           {phaseSampleCount > 0 && phaseSampleCount < COACH_MIN_PHASE_SAMPLES ? <p className="m-0 text-sm text-muted">{t("coach.phaseLow")}</p> : null}
           <p className="m-0 text-xs leading-relaxed text-muted">{t("coach.phaseBaseline")}</p>
+          </> : withholding}
         </Card>
       </div>
       <CoachCaseCard entries={data.entries} sessions={data.sessions} now={now} onInsights={onInsights} />

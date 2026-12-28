@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   EMPTY_SESSION,
+  compactInferredScramble,
   manualSessionSchema,
   MAX_SESSION_MOVES,
   scrambleProblem,
@@ -12,6 +13,7 @@ import {
   type ManualSession,
 } from "./manualSession";
 import { videoReconstructionSchema } from "./reconstruction";
+import { applyFastMoves, invertAlgorithm, stateFromScramble, SOLVED_FAST_STATE } from "@/lib/fastCube";
 
 const SOLVED_BY: ManualSession = {
   ...EMPTY_SESSION,
@@ -153,5 +155,44 @@ describe("session limits", () => {
       {move:"U",startMs:1200,endMs:1200,confidence:1},
       {move:"U'",startMs:1200,endMs:1200,confidence:1}
     ]);
+  });
+});
+
+describe("compacting only a verified inferred scramble",()=>{
+  const moves=(tokens:string[])=>tokens.map((move,i)=>({move,startMs:i*100,endMs:i*100+50,confidence:i%2?0.3:0.8}));
+  const inverse=(tokens:string[])=>invertAlgorithm(tokens.join(" "));
+  it("preserves the exact permutation and nontrivial center orientation for rotations, slices and wide turns",()=>{
+    const pairs=["x","x'","M","M'","r","r'","E","E'","u","u'","z2","z2"];
+    const tokens=["R","x","x","M","r",...Array.from({length:30},()=>pairs).flat()];
+    const original=inverse(tokens);
+    const logged=moves(tokens);
+    const snapshot=JSON.stringify(logged);
+    expect(original.length).toBeGreaterThan(400);
+    const compact=compactInferredScramble(original,logged);
+    expect(compact.length).toBeLessThanOrEqual(400);
+    expect(compact).not.toBe(original);
+    const centers=(state:string)=>[4,13,22,31,40,49].map(i=>state[i]).join("");
+    const originalState=stateFromScramble(original);
+    expect(centers(originalState)).not.toBe(centers(SOLVED_FAST_STATE));
+    expect(stateFromScramble(compact)).toBe(originalState);
+    const unique=Array.from({length:54},(_,i)=>String.fromCharCode(0x100+i)).join("");
+    expect(applyFastMoves(unique,compact)).toBe(applyFastMoves(unique,original));
+    expect(JSON.stringify(logged)).toBe(snapshot);
+  });
+  it("leaves the prior rejection path for irreducible, empty, non-exact, malformed and over-limit inputs",()=>{
+    const alternating=Array.from({length:400},(_,i)=>["R","U","F","L","D","B"][i%6]);
+    expect(compactInferredScramble(inverse(alternating),moves(alternating))).toBe(inverse(alternating));
+    const identity=Array.from({length:200},()=>["R","R'"]).flat();
+    expect(compactInferredScramble(inverse(identity),moves(identity))).toBe(inverse(identity));
+    const reducible=["U'","R'",...identity.slice(0,398)];
+    const mismatch="F "+inverse(reducible).slice(2);
+    expect(compactInferredScramble(mismatch,moves(reducible))).toBe(mismatch);
+    expect(compactInferredScramble(inverse(reducible),moves(["Q",...reducible.slice(1)]))).toBe(inverse(reducible));
+    const tooMany=[...reducible,"F"];
+    expect(compactInferredScramble(inverse(tooMany),moves(tooMany))).toBe(inverse(tooMany));
+  });
+  it("leaves a short exact inverse unchanged even if it could be simplified",()=>{
+    const tokens=["R","R'","U","U"];
+    expect(compactInferredScramble(inverse(tokens),moves(tokens))).toBe(inverse(tokens));
   });
 });
