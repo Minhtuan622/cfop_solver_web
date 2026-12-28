@@ -24,14 +24,15 @@ const resources = {
   consistency: { href: "/timer", label: "coach.openTimer" },
 } as const;
 
-export function CoachPlan({ analysis, entries, sessions, now, owner, caseInsights, goalSelection }: { analysis: CoachAnalysis; entries: readonly SolveHistoryEntry[]; sessions: readonly SolveSession[]; now: number; owner: string; caseInsights: CoachCaseInsights | null; goalSelection: { target: CoachGoalTarget | null; persisted: boolean } }) {
+export function CoachPlan({ analysis, entries, measuredEntries, sessions, now, owner, caseInsights, goalSelection }: { analysis: CoachAnalysis | null; entries: readonly SolveHistoryEntry[]; measuredEntries?: readonly SolveHistoryEntry[]; sessions: readonly SolveSession[]; now: number; owner: string; caseInsights: CoachCaseInsights | null; goalSelection: { target: CoachGoalTarget | null; persisted: boolean } }) {
   const { t, language } = useLanguage();
-  const { recommendation, focusPhase, phases } = analysis;
+  const recommendation = analysis?.recommendation ?? "collect";
+  const { focusPhase, phases } = analysis ?? { focusPhase:null, phases:[] };
   const focus = focusPhase ? phases.find(phase => phase.phase === focusPhase) : undefined;
   const locale = localeOf(language);
   const percent = (value: number) => formatNumber(value, locale, { style: "percent", maximumFractionDigits: 1 });
   const count = (value: number) => formatNumber(value, locale);
-  const why = recommendation === "collect" ? t("coach.why.collect", { count: count(analysis.validCount) })
+  const why = !analysis ? "" : recommendation === "collect" ? t("coach.why.collect", { count: count(analysis.validCount) })
     : recommendation === "measure" ? t("coach.why.measure", { count: count(analysis.phaseSampleCount) })
     : recommendation === "penalty" ? t("coach.why.penalty", { count: count(analysis.dnfCount + analysis.plusTwoCount), total: count(analysis.solveCount), rate: percent((analysis.dnfCount + analysis.plusTwoCount) / analysis.solveCount) })
     : focus ? t("coach.why.phase", { phase: focus.phase, share: percent(focus.share), baseline: percent(COACH_PHASE_REFERENCE[focus.phase]) })
@@ -41,23 +42,25 @@ export function CoachPlan({ analysis, entries, sessions, now, owner, caseInsight
   const crossKey = crossPracticeKey();
   return (
     <Card padded className="flex min-w-0 flex-col gap-4 bg-surface">
+      {analysis ? <>
       <div>
         <h2 className="mb-2 text-sm font-semibold text-muted">{t("coach.plan")}</h2>
         <h3 className="font-display text-2xl font-bold text-ink">{t(`coach.focus.${recommendation}`)}</h3>
         <p className="mt-2 text-sm leading-relaxed text-muted">{why}</p>
       </div>
-      <CoachWeeklyPlan analysis={analysis} entries={entries} sessions={sessions} owner={owner} drillKey={storageKey} crossKey={crossKey} caseInsights={caseInsights} goalSelection={goalSelection} />
+      <CoachWeeklyPlan analysis={analysis} entries={measuredEntries ?? entries} sessions={sessions} owner={owner} drillKey={storageKey} crossKey={crossKey} caseInsights={caseInsights} goalSelection={goalSelection} />
       <ol className="list-decimal space-y-3 pl-5 text-sm leading-relaxed text-ink">
         <li>{t(`coach.drill.${recommendation}.1`)}</li>
         <li>{t(`coach.drill.${recommendation}.2`)}</li>
       </ol>
+      </> : null}
       <CoachDrillCycleCard key={storageKey} recommendation={recommendation} entries={entries} sessions={sessions} now={now} storageKey={storageKey} />
       <CoachCrossPractice key={crossKey} storageKey={crossKey} historyEntries={entries} sessions={sessions} />
-      <div className="flex flex-wrap gap-2">
+      {analysis ? <div className="flex flex-wrap gap-2">
         <Link href={resource.href} className={buttonClass("primary")}>{t(resource.label)}</Link>
         {resource.href !== "/timer" ? <Link href="/timer" className={buttonClass("soft")}>{t("coach.openTimer")}</Link> : null}
         {(recommendation === "consistency" || recommendation === "penalty") ? <Link href="/history" className={buttonClass("soft")}>{t("coach.openHistory")}</Link> : null}
-      </div>
+      </div> : <Link href="/timer" className={buttonClass("soft")}>{t("coach.openTimer")}</Link>}
     </Card>
   );
 }

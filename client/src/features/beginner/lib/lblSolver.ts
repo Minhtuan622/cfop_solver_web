@@ -1,4 +1,5 @@
-import { applyFastMoves, parseFastMoves, SOLVED_FAST_STATE } from "@/lib/fastCube";
+import { applyFastMoves, parseFastMoves, simplifyCanonicalFastMoves as simplifyMoves, SOLVED_FAST_STATE } from "@/lib/fastCube";
+export { simplifyMoves };
 
 /**
  * Bộ giải phương pháp cơ bản (layer-by-layer) cho người mới.
@@ -332,21 +333,6 @@ function solveTopEdges(cube: Cube) {
   const turn = turnUntil(cube.state, solved);
   if (turn === null) throw new LblUnsolvableError();
   cube.apply(turn);
-}
-
-/** Gộp các nước liên tiếp cùng mặt (U U → U2, U U' → bỏ). */
-export function simplifyMoves(moves: readonly string[]): string[] {
-  const out: { face: string; turns: number }[] = [];
-  for (const move of moves) {
-    const face = move[0]!;
-    const turns = move.endsWith("'") ? 3 : move.endsWith("2") ? 2 : 1;
-    const last = out[out.length - 1];
-    if (last && last.face === face) {
-      last.turns = (last.turns + turns) % 4;
-      if (last.turns === 0) out.pop();
-    } else out.push({ face, turns });
-  }
-  return out.map(({ face, turns }) => (turns === 1 ? face : turns === 2 ? `${face}2` : `${face}'`));
 }
 
 /**

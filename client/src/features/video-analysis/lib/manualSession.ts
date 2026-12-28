@@ -1,8 +1,9 @@
 import { z } from "zod";
-import { applyFastMoves, isSolvedAnyOrientation, parseFastMoves } from "@/lib/fastCube";
+import { applyFastMoves, invertAlgorithm, isSolvedAnyOrientation, parseFastMoves, simplifyCanonicalFastMoves, stateFromScramble } from "@/lib/fastCube";
 import { toCenterFixedMoves } from "./frameConvert";
 import {
   checkReconstruction,
+  MOVE_TOKEN_PATTERN,
   reconstructedMoveSchema,
   solveStartState,
   type ReconstructedMove,
@@ -20,13 +21,33 @@ export type ManualSession = {
 
 export const EMPTY_SESSION: ManualSession = { scramble: "", inspection: "z2", startMs: null, endMs: null, moves: [] };
 
+const MAX_SESSION_SCRAMBLE_CHARS = 400;
+
 export const manualSessionSchema = z.object({
-  scramble: z.string().max(400),
+  scramble: z.string().max(MAX_SESSION_SCRAMBLE_CHARS),
   inspection: z.string().regex(/^(?:[xyz](?:2|')?(?: [xyz](?:2|')?)*)?$/),
   startMs: z.number().finite().nonnegative().nullable(),
   endMs: z.number().finite().nonnegative().nullable(),
   moves: z.array(reconstructedMoveSchema).max(400),
 });
+
+/** The blind reader's scramble is inferred by inverting its logged moves.
+ * A long inverse may have a short equivalent notation; change only this
+ * inferred setup, never the original logged turns, timing or confidence.
+ * Keep the existing rejection path for any other input, including an empty
+ * or still-too-long result. */
+export function compactInferredScramble(scramble: string, moves: readonly ReconstructedMove[]): string {
+  if (scramble.length <= MAX_SESSION_SCRAMBLE_CHARS || !moves.length ||
+    moves.length > MAX_SESSION_MOVES || scramble.length > 3 * MAX_SESSION_MOVES - 1) return scramble;
+  const tokens = moves.map(item => item.move);
+  if (!tokens.every(move => MOVE_TOKEN_PATTERN.test(move)) ||
+    invertAlgorithm(tokens.join(" ")) !== scramble) return scramble;
+  const compact = simplifyCanonicalFastMoves(scramble.split(" ")).join(" ");
+  if (!compact || compact.length > MAX_SESSION_SCRAMBLE_CHARS) return scramble;
+  // Exact 54-sticker equality includes the six centers; merely ending in
+  // some solved orientation or matching visible faces is insufficient.
+  return stateFromScramble(compact) === stateFromScramble(scramble) ? compact : scramble;
+}
 
 export type SessionAction =
   | { type: "setScramble"; scramble: string }

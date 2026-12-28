@@ -159,6 +159,7 @@ export const videoWords: Dictionary = {
   "video.auto.done": ["Đã đọc {count} nước, {flagged} nước cần kiểm tra.", "Read {count} moves, {flagged} need checking."],
   "video.auto.empty": ["Không đọc được nước nào. Thử quay rõ hơn hoặc nhập tay.", "No moves could be read. Try a clearer video or enter them by hand."],
   "video.auto.failed": ["Không đọc được video này.", "This video could not be read."],
+  "video.auto.compactScramble": ["Dùng ký hiệu scramble suy ngược tương đương, ngắn hơn. Trạng thái khối và các nước đã ghi đều giữ nguyên.", "Using a shorter equivalent inferred scramble. The cube state and all logged moves are unchanged."],
   "video.auto.invalidDraft": ["Không thể lưu kết quả đọc thành bản nháp. Scramble tối đa 400 ký tự, ký hiệu nước xoay và thời điểm phải hợp lệ. Hãy thử video ngắn hơn hoặc nhập tay.", "The read result cannot be saved as a draft. Scramble can contain at most 400 characters, and move notation and timestamps must be valid. Try a shorter video or enter moves manually."],
   "video.auto.needScramble": ["Nhập scramble hợp lệ trước khi đọc tự động.", "Enter a valid scramble before reading automatically."],
   "video.auto.youtubeHint": [

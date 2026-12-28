@@ -1,4 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
+import { Button } from "@/components/ui/Button";
+import { useResolvedDirectPracticeEntries } from "@/features/coach/lib/useResolvedDirectPracticeEntries";
 import { ChevronDown } from "@/components/ui/Icon";
 import { periodCompare } from "../lib/weekCompare";
 import { defaultSubXTarget, percent, subXStats } from "../lib/subX";
@@ -44,6 +46,7 @@ const PHASES = [
 
 const COMPARE_WINDOW = 12;
 const BINS = 9;
+const EMPTY_SESSIONS: readonly SolveSession[] = [];
 
 const tile = "min-w-0 rounded-card p-5 sm:p-6";
 const labelClass = "m-0 text-xs font-semibold";
@@ -70,7 +73,7 @@ export function HistoryBento({
   narrow = false,
   onShowDay,
   calendarEntries,
-  phaseSessions = [],
+  phaseSessions = EMPTY_SESSIONS,
 }: {
   filtered: SolveHistoryEntry[];
   /** Lịch luyện tập đếm mọi loại Rubik dù số liệu chỉ tính cho một loại; mặc định là filtered. */
@@ -92,7 +95,10 @@ export function HistoryBento({
   const before = times.slice(COMPARE_WINDOW, COMPARE_WINDOW * 2).filter((value): value is number => value !== null);
   const delta = recent.length >= 3 && before.length >= 3 ? average(recent) - average(before) : null;
   const dist = distribution(valid);
-  const measuredPhases = phaseComposition(filtered.slice(0, 100), phaseSessions);
+  const phaseEntries = useMemo(() => filtered.slice(0,100), [filtered]);
+  const phaseNow = useMemo(() => Date.now(),[phaseEntries, phaseSessions]);
+  const phaseEvidence = useResolvedDirectPracticeEntries(phaseEntries,phaseSessions,phaseNow,Number.NEGATIVE_INFINITY,true);
+  const measuredPhases = phaseEvidence.state === "ready" ? phaseComposition(phaseEvidence.entries, phaseSessions,phaseNow) : null;
   const phases = measuredPhases?.map((row, index) => ({ ...PHASES[index], value: row.value })) ?? null;
   const phaseTotal = phases?.reduce((sum, row) => sum + (row.value ?? 0), 0) ?? 0;
   const today = filtered.filter(entry => isSameDay(entry.createdAt, Date.now()));
@@ -184,9 +190,12 @@ export function HistoryBento({
             )}
           </div>
         </Row>
-        <Row title={t(phases ? "history.bento.phases" : "history.validSolves")} value={phases ? formatShortSolveTime(phaseTotal) : `${valid.length}/${filtered.length}`}>
+        <Row title={t(phaseEvidence.state !== "ready" || phases ? "history.bento.phases" : "history.validSolves")} value={phaseEvidence.state !== "ready" ? "—" : phases ? formatShortSolveTime(phaseTotal) : `${valid.length}/${filtered.length}`}>
           <div className="px-5 pb-5">
-            {phases ? (
+            {phaseEvidence.state !== "ready" ? <>
+              <p role="status" className="m-0 text-sm text-muted">{t(`coach.directEvidence.${phaseEvidence.state}`)}</p>
+              {phaseEvidence.state === "error" ? <Button variant="soft" onClick={phaseEvidence.retry}>{t("coach.directEvidence.retry")}</Button> : null}
+            </> : phases ? (
               <>
             <dl className="m-0 mt-3 grid grid-cols-4 gap-2 lg:grid-cols-2 lg:gap-x-4 xl:grid-cols-4">
                 {phases.map(row => (

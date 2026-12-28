@@ -32,6 +32,21 @@ export function invertAlgorithm(text: string): string {
     .join(" ");
 }
 
+/** Combine adjacent turns of the same canonical one-letter move (no search or state inference). */
+export function simplifyCanonicalFastMoves(moves: readonly string[]): string[] {
+  const out: { face: string; turns: number }[] = [];
+  for (const move of moves) {
+    const face = move[0]!;
+    const turns = move.endsWith("'") ? 3 : move.endsWith("2") ? 2 : 1;
+    const last = out[out.length - 1];
+    if (last && last.face === face) {
+      last.turns = (last.turns + turns) % 4;
+      if (last.turns === 0) out.pop();
+    } else out.push({ face, turns });
+  }
+  return out.map(({ face, turns }) => (turns === 1 ? face : turns === 2 ? `${face}2` : `${face}'`));
+}
+
 export function stateFromScramble(text: string): string {
   return applyFastMoves(SOLVED_FAST_STATE, text);
 }

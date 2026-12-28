@@ -19,10 +19,12 @@ export function CoachGoalCard({
   sessions,
   now,
   onGoalChange,
+  evidenceState = "ready",
 }: {
   entries: readonly SolveHistoryEntry[];
   sessions: readonly SolveSession[];
   now: number;
+  evidenceState?: "ready" | "loading" | "error";
   onGoalChange?: (target: CoachGoalTarget | null, persisted: boolean) => void;
 }) {
   const { t, language } = useLanguage();
@@ -45,7 +47,7 @@ export function CoachGoalCard({
     setGoal(next);
     onGoalChange?.(next, persisted);
   };
-  const progress = useMemo(() => goal === null ? null : buildCoachGoalProgress(entries, sessions, goal, now), [entries, sessions, goal, now]);
+  const progress = useMemo(() => goal === null || evidenceState !== "ready" ? null : buildCoachGoalProgress(entries, sessions, goal, now), [entries, sessions, goal, now, evidenceState]);
   const locale = localeOf(language);
   const count = (value: number) => formatNumber(value, locale);
   // Do not round a measured 79.99% to the required 80% visually.
@@ -66,6 +68,7 @@ export function CoachGoalCard({
         ))}
       </div>
       {storageFailed ? <p className="m-0 text-sm text-warning" role="status">{t("coach.goal.storageFailed")}</p> : null}
+      {goal !== null && evidenceState !== "ready" ? <p role="status" className="m-0 text-sm text-muted">{t(`coach.directEvidence.${evidenceState}`)}</p> : null}
       {goal !== null && progress ? (
         <div className="flex min-w-0 flex-col gap-2">
           <p className="m-0 text-sm font-semibold text-ink">{t("coach.goal.recent")}</p>

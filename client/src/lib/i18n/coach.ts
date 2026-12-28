@@ -3,6 +3,9 @@ import type { Dictionary } from "./index";
 export const coachWords: Dictionary = {
   "coach.title": ["Rubik Coach", "Rubik Coach"],
   "coach.subtitle": ["Kế hoạch luyện tập 3×3 từ chính các lượt giải của bạn.", "A 3×3 training plan based on your own solves."],
+  "coach.directEvidence.loading": ["Đang kiểm tra các lượt luyện ZBLL/1LLL đã nhập vào phiên thường…", "Checking ZBLL/1LLL practice records merged into normal sessions…"],
+  "coach.directEvidence.error": ["Chưa kiểm tra được lượt luyện ZBLL/1LLL; số liệu liên quan tạm ẩn.", "ZBLL/1LLL practice records could not be verified; affected stats are withheld."],
+  "coach.directEvidence.retry": ["Kiểm tra lại", "Retry verification"],
   "coach.scope": ["30 ngày gần đây · Chỉ lượt giải 3×3 đầy đủ từ Bấm giờ hoặc lịch sử scramble, không tính phiên luyện từng phần và lượt nhập từ video.", "Last 30 days · Full 3×3 timer or scramble-history solves only; partial practice sessions and video-imported solves are excluded."],
   "coach.summary": ["Tổng quan", "Overview"],
   "coach.solves": ["Lượt giải", "Solves"],
