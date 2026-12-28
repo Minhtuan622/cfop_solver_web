@@ -36,7 +36,7 @@ Bộ đếm nằm trong bộ nhớ tiến trình. Railway chạy một bản nê
 
 Máy chủ tự sao lưu mỗi ngày một lần (`server/services/backup/`): chụp toàn bộ cơ sở dữ liệu trong một ảnh chụp nhất quán, nén, mã hóa bằng khóa công khai rồi gửi qua Resend tới các email trong `CFOP_ADMIN_EMAILS`. Không tốn thêm tiền và chạy được trên gói Free: máy chủ kiểm tra lúc khởi động rồi mỗi giờ, nên khi web đang ngủ thì lần thức dậy đầu tiên sau 24 giờ sẽ gửi bản mới.
 
-Bảng `cfop_wca_export` chỉ lưu cấu trúc (số liệu công khai của WCA, khoảng 100 MB). Sau khi khôi phục, bảng xếp hạng WCA trống cho tới khi máy chủ nhập lại, việc này cần máy có ít nhất 900 MB bộ nhớ (`WCA_EXPORT_MIN_MEMORY_MB`).
+Bảng `cfop_wca_export` chỉ lưu cấu trúc (số liệu công khai của WCA, khoảng 100 MB). Sau khi khôi phục, bảng xếp hạng WCA trống cho tới khi tác vụ nhập lại thành công. Tác vụ nhập WCA chạy định kỳ qua GitHub Actions (`wca-export.yml`); cần kiểm tra kết quả nhập thực tế và ngày dữ liệu WCA riêng, không suy ra từ `/healthz`.
 
 Bật lần đầu: đăng nhập bằng tài khoản quản trị, mở `https://cfopsolver.up.railway.app/admin?tab=backup`, bấm **Tạo khóa và tải về**, kiểm tra file `.pem` đã nằm trong máy rồi bấm **Đã có file, bật sao lưu**. File khóa là thứ duy nhất mở được bản sao lưu: cất ở chỗ khác hộp thư nhận bản sao lưu, không gửi cho ai, không đưa vào repo. Biến `BACKUP_PUBLIC_KEY` (PEM hoặc base64 của khóa SPKI) dùng được khi chưa tạo khóa trên trang.
 
@@ -46,9 +46,8 @@ Railway cũng có sao lưu nguyên volume (tab **Backups** của dịch vụ `My
 
 ## Khôi phục
 
-1. Tải hết file đính kèm của bản cần dùng (bản lớn chia thành `.001`, `.002`…).
-2. Mở thành file SQL: `pnpm backup:restore cfop-khoa-sao-luu-<ngày>.pem cfop-backup-<ngày-giờ>.cfopbak`.
-3. Nạp vào một database **trống** (file không xóa bảng có sẵn nên nạp đè sẽ báo lỗi ngay): `mysql <database-trống> < cfop-restore.sql`. Thử trước trên MySQL cục bộ (`pnpm db:setup`), chạy app trỏ vào đó và mở `/healthz`.
-4. Đưa lên production: tạo database mới trên dịch vụ `MySQL`, nạp file vào, đổi `DATABASE_URL` của `cfop_solver_web` sang database đó rồi redeploy. Database cũ còn nguyên để quay lại.
-5. Đăng nhập thử, mở Lịch sử và Hồ sơ để chắc dữ liệu đúng mốc, rồi xóa `cfop-restore.sql`.
-
+1. Tải hết file đính kèm của **cùng một** bản cần dùng (bản lớn chia thành `.001`, `.002`…), đặt trong thư mục riêng. Chỉ sử dụng bản sao lưu có nguồn gốc tin cậy.
+2. Mở thành file SQL: `pnpm backup:restore cfop-khoa-sao-luu-<ngày>.pem cfop-backup-<ngày-giờ>.cfopbak` (truyền đủ các phần nếu có). File đích mặc định `cfop-restore.sql`; khi đã tồn tại, lệnh từ chối ghi đè. Đặt biến `RESTORE_OUT` thành đường dẫn mới trong thư mục riêng trên hệ thống file hỗ trợ hard link. File SQL có quyền 0600 trên POSIX (Windows cần kiểm tra quyền truy cập thư mục). Nếu máy dừng đột ngột, kiểm tra và xóa thư mục tạm `.cfop-restore-*` do chính lần chạy đó tạo trong thư mục đích.
+3. Nạp vào một database **trống, cách ly**, không kết nối website thật hay bật các tác vụ gửi dữ liệu ra ngoài: `mysql <database-trống> < cfop-restore.sql`. Thử trước trên MySQL cục bộ, kiểm tra lỗi import, cấu trúc và phiên bản schema, quan hệ khóa ngoại, dữ liệu mồ côi, nhất quán dữ liệu và số đếm. `/healthz` chỉ kiểm tra kết nối MySQL, không xác nhận dữ liệu khôi phục chính xác.
+4. **Không tự chuyển production chỉ vì import hoặc health check thành công.** Bản sao lưu cũ có thể chứa tài khoản đã xóa, mật khẩu hay liên kết đăng nhập đã thay đổi, các phiên/token cũ, quyền nhóm đã thu hồi; các cập nhật sau mốc chụp có thể bị mất. Chưa có cơ chế độc lập để đối chiếu đầy đủ các thay đổi, việc xóa dữ liệu và tình trạng xác thực sau mốc này. Trước khi cân nhắc chuyển production, cần xác minh nguồn gốc và mốc bản chụp, đối chiếu các thay đổi sau đó, đảm bảo không hồi sinh dữ liệu đã xóa hoặc quyền/cách đăng nhập cũ, đánh giá phần dữ liệu mất và được người vận hành chấp thuận. Không dùng lại code trước PR #623 với các cloud state đã nén.
+5. Giữ database production chưa đổi và bản staging cách ly cho đến khi đạt các điều kiện trên. Sau kiểm tra, xóa file SQL chứa dữ liệu nhạy cảm theo quy trình bảo mật.
