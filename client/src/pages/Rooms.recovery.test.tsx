@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom/vitest";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Router } from "wouter";
 import { memoryLocation } from "wouter/memory-location";
 import { LanguageProvider } from "@/contexts/LanguageContext";
@@ -14,6 +15,9 @@ const submit = vi.hoisted(() => ({
   isPending: false,
   isPaused: false,
   error: null as unknown,
+  realMode: false,
+  deferred: [] as { variables: { roundId: number }; resolve: (result: unknown) => void; reject: (error: Error) => void }[],
+  cache: null as null | { mutationId: number; state: { variables: unknown; status: "pending" | "success" | "error"; isPaused: boolean; error: unknown } }[],
   variables: undefined as { roundId: number } | undefined,
   options: null as null | { onError: (error: unknown, variables: { roundId: number }) => void; onSuccess: (result: unknown, variables: { roundId: number }) => void | Promise<void> },
 }));
@@ -72,23 +76,51 @@ vi.mock("@/lib/trpc", async () =>
     },
   })
 );
-vi.mock("@tanstack/react-query", async importOriginal =>
-  (await import("@/test/trpcMock")).reactQueryModule(await importOriginal<typeof import("@tanstack/react-query")>())
-);
+vi.mock("@tanstack/react-query", async importOriginal => {
+  const actual = await importOriginal<typeof import("@tanstack/react-query")>();
+  const base = (await import("@/test/trpcMock")).reactQueryModule(actual);
+  return {
+    ...base,
+    useMutation: (options: Parameters<typeof base.useMutation>[0] & { mutationKey?: string[] }) => {
+      if (submit.realMode && options.mutationKey?.join(".") === "competition.submit") {
+        const callbacks = options.__args?.[0] as typeof submit.options;
+        return actual.useMutation({
+          mutationKey: options.mutationKey,
+          ...callbacks,
+          mutationFn: (variables: { roundId: number }) => new Promise((resolve, reject) => {
+            submit.deferred.push({ variables, resolve, reject });
+          }),
+        });
+      }
+      return base.useMutation(options);
+    },
+    useMutationState: (options: {
+      filters: { predicate: (item: NonNullable<typeof submit.cache>[number]) => boolean };
+      select: (item: NonNullable<typeof submit.cache>[number]) => unknown;
+    }) => {
+      if (submit.realMode) return actual.useMutationState(options as never);
+      const items = submit.cache ?? (submit.variables ? [{ mutationId: 1, state: { variables: submit.variables, status: submit.isPending ? "pending" as const : submit.error ? "error" as const : "success" as const, isPaused: submit.isPaused, error: submit.error } }] : []);
+      return items.filter(options.filters.predicate).map(options.select);
+    },
+  };
+});
 
 const solve = { elapsedMs: 9_000, inspectionMs: 0, automaticPenalty: "none", penalty: "none" };
 const sent = (roundId: number) => ({ code: "ABCD", roundId, elapsedMs: 9_000, inspectionMs: 0, penalty: "none" });
 const open = () => {
   const { hook } = memoryLocation({ path: "/rooms/ABCD" });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   const tree = () => (
-    <LanguageProvider>
-      <Router hook={hook}>
-        <Rooms />
-      </Router>
-    </LanguageProvider>
+    <QueryClientProvider client={client}>
+      <LanguageProvider>
+        <Router hook={hook}>
+          <Rooms />
+        </Router>
+      </LanguageProvider>
+    </QueryClientProvider>
   );
   const view = render(tree());
-  return { ...view, refresh: () => view.rerender(tree()) };
+  return { ...view, client, refresh: () => view.rerender(tree()) };
 };
 const props = () => panel.props as PanelProps;
 const submittedVars = (roundId: number) => {
@@ -103,6 +135,8 @@ beforeEach(() => {
   localStorage.clear();
   submit.mutate.mockClear();
   submit.error = null;
+  submit.cache = null;
+  submit.realMode = false; submit.deferred.length = 0;
   submit.isPending = false;
   submit.isPaused = false;
   submit.variables = undefined;
@@ -255,5 +289,113 @@ describe("Phòng: rớt mạng và máy chủ lỗi không làm mất kết qu�
     view.refresh();
     expect(props().submitError).toBe("");
     expect(props().draft).toMatchObject({ elapsedMs: 18000 });
+  });
+  it("does not dispatch an already pending round again or block the next round draft", async () => {
+    localStorage.setItem("cfop-room-pending:1:1", JSON.stringify(solve));
+    const view = open();
+    act(() => { props().onSubmitDraft(); props().onSubmitDraft(); });
+    const original = submittedVars(1);
+    submit.variables = original; submit.isPending = true; submit.isPaused = true;
+    view.refresh();
+    expect(props().submitPending).toBe(true); expect(props().submitPaused).toBe(true);
+    roomState.activeRound = round(2); stateUpdatedAt = 2; view.refresh();
+    expect.soft(submit.mutate).toHaveBeenCalledTimes(1);
+    act(() => props().onComplete({ elapsedMs: 18000, inspectionMs: 0, automaticPenalty: "none", phaseSplits: [] }));
+    expect(props().draft).toMatchObject({ elapsedMs: 18000 });
+    expect.soft(props().submitPending).toBe(false); expect.soft(props().submitPaused).toBe(false);
+    act(() => { props().onSubmitDraft(); props().onSubmitDraft(); });
+    expect(submit.mutate).toHaveBeenCalledTimes(2);
+    expect(submit.mutate).toHaveBeenLastCalledWith({ ...sent(2), elapsedMs: 18000 });
+    await act(async () => { await submit.options!.onSuccess({ success: true }, original); });
+    expect(localStorage.getItem("cfop-room-pending:1:1")).toBeNull();
+    expect(props().draft).toMatchObject({ elapsedMs: 18000 });
+  });
+  it("keeps pending old round on transient failure and retries on next entry", () => {
+    localStorage.setItem("cfop-room-pending:1:1", JSON.stringify(solve));
+    const view = open();
+    act(() => props().onSubmitDraft());
+    roomState.activeRound = round(2); stateUpdatedAt = 2; view.refresh();
+    expect.soft(submit.mutate).toHaveBeenCalledTimes(1);
+    failWith("INTERNAL_SERVER_ERROR", 1);
+    expect(localStorage.getItem("cfop-room-pending:1:1")).toBe(JSON.stringify(solve));
+    cleanup(); submit.mutate.mockClear(); open();
+    expect(submit.mutate).toHaveBeenCalledExactlyOnceWith(sent(1));
+  });
+  it("tracks the exact active request independently of the latest observer", async () => {
+    localStorage.setItem("cfop-room-round:1:ABCD", "1,2,2");
+    for (const id of [1, 2, 3]) localStorage.setItem(`cfop-room-pending:1:${id}`, JSON.stringify(solve));
+    roomState.activeRound = round(3);
+    const view = open();
+    expect.soft(submit.mutate).toHaveBeenCalledTimes(2);
+    expect(submit.mutate).toHaveBeenCalledWith(sent(1));
+    expect(submit.mutate).toHaveBeenCalledWith(sent(2));
+    const one = submittedVars(1), two = submittedVars(2);
+    act(() => { props().onSubmitDraft(); props().onSubmitDraft(); });
+    const three = submittedVars(3);
+    expect.soft(submit.mutate).toHaveBeenCalledTimes(3);
+    const state = (mutationId: number, variables: unknown, status: "pending" | "success" | "error", isPaused = false, error: unknown = null) => ({ mutationId, state: { variables, status, isPaused, error } });
+    // The active request is still paused while the observer points at an
+    // independent old request's error/success (TanStack keeps all in cache).
+    submit.cache = [state(1, one, "pending"), state(2, two, "error", false, new Error("old error")), state(3, three, "pending", true)];
+    submit.variables = two; submit.isPending = false; submit.isPaused = false; submit.error = new Error("old error");
+    view.refresh();
+    expect.soft(props().submitPending).toBe(true);
+    expect.soft(props().submitPaused).toBe(true);
+    expect.soft(props().submitError).toBe("");
+    await act(async () => { await submit.options!.onSuccess({ success: true }, one); });
+    expect(localStorage.getItem("cfop-room-pending:1:1")).toBeNull();
+    expect(localStorage.getItem("cfop-room-pending:1:3")).toBe(JSON.stringify(solve));
+    failWith("INTERNAL_SERVER_ERROR", 3);
+    submit.cache = [state(1, one, "success"), state(2, two, "error"), state(3, three, "error", false, new Error("current round error"))];
+    view.refresh();
+    expect(props().submitPending).toBe(false);
+    expect(props().submitError).not.toBe("");
+    expect(props().draft).toMatchObject({ elapsedMs: 9000 });
+    act(() => props().onSubmitDraft());
+    expect(submit.mutate).toHaveBeenLastCalledWith(sent(3));
+    expect(submit.mutate.mock.calls.filter(([v]) => v.roundId === 3)).toHaveLength(2);
+  });
+  it("does not send a retained player draft while viewing as spectator", () => {
+    localStorage.setItem("cfop-room-round:1:ABCD", "1");
+    localStorage.setItem("cfop-room-pending:1:1", JSON.stringify(solve));
+    roomState = { ...baseRoomState, activeRound: round(2), isSpectator: true };
+    const view = open();
+    expect.soft(submit.mutate).not.toHaveBeenCalled();
+    expect(localStorage.getItem("cfop-room-pending:1:1")).toBe(JSON.stringify(solve));
+    roomState = { ...roomState, isSpectator: false }; stateUpdatedAt = 2; view.refresh();
+    expect(submit.mutate).toHaveBeenCalledExactlyOnceWith(sent(1));
+  });
+  it("keeps a real TanStack mutation pending across the round transition and retries only the failed draft", async () => {
+    submit.realMode = true;
+    localStorage.setItem("cfop-room-pending:1:1", JSON.stringify(solve));
+    const view = open();
+    try {
+      act(() => { props().onSubmitDraft(); props().onSubmitDraft(); });
+      await waitFor(() => expect(submit.deferred).toHaveLength(1));
+      await waitFor(() => expect(props().submitPending).toBe(true));
+      roomState.activeRound = round(2); stateUpdatedAt = 2; view.refresh();
+      expect(props().submitPending).toBe(false);
+      act(() => props().onComplete({ elapsedMs: 18000, inspectionMs: 0, automaticPenalty: "none", phaseSplits: [] }));
+      act(() => { props().onSubmitDraft(); props().onSubmitDraft(); });
+      await waitFor(() => expect(submit.deferred.map(entry => entry.variables.roundId)).toEqual([1, 2]));
+      await waitFor(() => expect(props().submitPending).toBe(true));
+      await act(async () => { submit.deferred[0].resolve({ success: true }); });
+      await waitFor(() => expect(localStorage.getItem("cfop-room-pending:1:1")).toBeNull());
+      expect(props().draft).toMatchObject({ elapsedMs: 18000 });
+      expect(props().submitPending).toBe(true);
+      await act(async () => { submit.deferred[1].reject(new Error("current round temporary error")); });
+      await waitFor(() => expect(props().submitPending).toBe(false));
+      expect(props().submitError).not.toBe("");
+      expect(props().draft).toMatchObject({ elapsedMs: 18000 });
+      act(() => props().onSubmitDraft());
+      await waitFor(() => expect(submit.deferred.map(entry => entry.variables.roundId)).toEqual([1, 2, 2]));
+      await waitFor(() => expect(props().submitPending).toBe(true));
+      expect(props().submitError).toBe("");
+      await act(async () => { submit.deferred[2].resolve({ success: true }); });
+      await waitFor(() => expect(localStorage.getItem("cfop-room-pending:1:2")).toBeNull());
+      await waitFor(() => expect(props().submitPending).toBe(false));
+    } finally {
+      view.unmount(); view.client.clear();
+    }
   });
 });

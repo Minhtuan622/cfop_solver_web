@@ -41,7 +41,7 @@ import {
   isTimerEventId,
   type TimerEventId,
 } from "@/lib/timerEvents";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { useAsync } from "@/lib/useAsync";
 import { useSolveDraft } from "@/lib/useSolveDraft";
@@ -218,10 +218,14 @@ export default function Rooms() {
   // submit (including an account/room change). Keep the original local draft
   // identity attached to the request object, never in the API payload.
   const submitOrigins = useRef(new WeakMap<object, { viewerId: number; code: string; draftKey: string; wasLate: boolean }>());
+  // A round change or rapid click can try to send the same retained draft
+  // before its existing mutation settles. Different rounds remain independent.
+  const inFlightDraftKeys = useRef(new Set<string>());
   const submit = useMutation(trpc.competition.submit.mutationOptions({
     onSuccess: async (_result, variables) => {
       const origin = submitOrigins.current.get(variables);
       if (!origin) return;
+      inFlightDraftKeys.current.delete(origin.draftKey);
       setDraft(null, origin.draftKey);
       if (origin.viewerId !== viewerId || origin.code !== code || !room) return;
       // Lượt đang mở đã có thẻ "Đã nộp"; chỉ báo riêng khi nộp bù lượt trước.
@@ -231,6 +235,7 @@ export default function Rooms() {
     onError: (next, variables) => {
       const origin = submitOrigins.current.get(variables);
       if (!origin) return;
+      inFlightDraftKeys.current.delete(origin.draftKey);
       const sameRoom = origin.viewerId === viewerId && origin.code === code && Boolean(room);
       const late = origin.wasLate || (sameRoom && variables.roundId !== activeRoundId);
       // Chỉ bỏ bản nháp cũ mà máy chủ đã từ chối hẳn, không bỏ khi rớt mạng.
@@ -241,12 +246,31 @@ export default function Rooms() {
   }));
   const submitDraftForRoom = (variables: Parameters<typeof submit.mutate>[0]) => {
     const key = draftKeyFor(variables.roundId);
-    if (viewerId === undefined || !key) return;
+    if (viewerId === undefined || !key || room?.isSpectator !== false || inFlightDraftKeys.current.has(key)) return;
+    inFlightDraftKeys.current.add(key);
     submitOrigins.current.set(variables, { viewerId, code: variables.code, draftKey: key, wasLate: variables.roundId !== activeRoundId });
     submit.mutate(variables);
   };
-  const viewedSubmit = submit.variables ? submitOrigins.current.get(submit.variables) : undefined;
-  const currentSubmit = viewedSubmit?.viewerId === viewerId && viewedSubmit?.code === code;
+  // A single MutationObserver only exposes the most recent mutate() call.
+  // Match the exact current draft in the cache even when another round has
+  // its own independently pending or completed request.
+  const currentDraftKey = draftKeyFor(activeRoundId);
+  const currentSubmissions = useMutationState({
+    filters: {
+      mutationKey: trpc.competition.submit.mutationKey(),
+      exact: true,
+      predicate: mutation => {
+        const variables = mutation.state.variables;
+        if (!currentDraftKey || room?.isSpectator !== false || !variables || typeof variables !== "object") return false;
+        const origin = submitOrigins.current.get(variables);
+        return origin?.draftKey === currentDraftKey && origin.code === code;
+      },
+    },
+    select: mutation => ({ id: mutation.mutationId, status: mutation.state.status, isPaused: mutation.state.isPaused, error: mutation.state.error }),
+  });
+  const currentSubmit = currentSubmissions.reduce<(typeof currentSubmissions)[number] | undefined>(
+    (latest, candidate) => !latest || candidate.id > latest.id ? candidate : latest, undefined
+  );
   const send = useMutation(trpc.competition.sendMessage.mutationOptions({
     onSuccess: async () => {
       setChat("");
@@ -275,7 +299,7 @@ export default function Rooms() {
   const accountIdForDraft = account.data?.id;
   const isMultiBlindRoom = room?.room.eventId === "333mbf";
   useEffect(() => {
-    if (!activeRoundId || !accountIdForDraft) return;
+    if (!activeRoundId || !accountIdForDraft || room?.isSpectator !== false) return;
     const roundKey = `cfop-room-round:${accountIdForDraft}:${code}`;
     let known: number[] = [];
     try {
@@ -302,7 +326,7 @@ export default function Rooms() {
         penalty: late.penalty,
       })
     );
-  }, [code, activeRoundId, accountIdForDraft]);
+  }, [code, activeRoundId, accountIdForDraft, room?.isSpectator, isMultiBlindRoom]);
   // Câu báo của lần bấm trước không đứng mãi sang lượt sau hay phòng đấu lại.
   useEffect(() => {
     setError("");
@@ -703,9 +727,9 @@ export default function Rooms() {
                 }
                 startPending={start.isPending}
                 finishPending={finish.isPending}
-                submitPending={submit.isPending && currentSubmit}
-                submitPaused={submit.isPaused && currentSubmit}
-                submitError={currentSubmit && submit.error && submit.variables?.roundId === active?.id ? competitionErrorText(submit.error, t) : ""}
+                submitPending={currentSubmit?.status === "pending"}
+                submitPaused={currentSubmit?.status === "pending" && currentSubmit.isPaused}
+                submitError={currentSubmit?.status === "error" && currentSubmit.error ? competitionErrorText(currentSubmit.error, t) : ""}
                 submittedCount={submittedCount}
                 playerCount={playerCount}
               />

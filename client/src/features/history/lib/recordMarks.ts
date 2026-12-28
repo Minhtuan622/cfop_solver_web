@@ -1,6 +1,6 @@
 import { effectiveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { normalizeTimerEventId } from "@/lib/timerEvents";
-import { slidingAverages } from "@/lib/timerRecords";
+import { averagesByEntry } from "./averagesAt";
 
 export type RecordMark = "single" | "ao5" | "ao12";
 
@@ -23,6 +23,9 @@ export function recordMarks(entries: readonly SolveHistoryEntry[]): Map<string, 
     list.push(entry);
     byEvent.set(event, list);
   }
+  // Use the same stored-session windows as solve detail and CSV. A record
+  // can improve across sessions, but it must be an actual average from one.
+  const historicalAverages = averagesByEntry(entries);
   const marks = new Map<string, RecordMark[]>();
   const add = (id: string, mark: RecordMark) => marks.set(id, [...(marks.get(id) ?? []), mark]);
   for (const list of byEvent.values()) {
@@ -35,14 +38,15 @@ export function recordMarks(entries: readonly SolveHistoryEntry[]): Map<string, 
         add(ordered[index].id, "single");
       }
     });
-    for (const [size, mark] of [[5, "ao5"], [12, "ao12"]] as const) {
+    for (const mark of ["ao5", "ao12"] as const) {
       let bestAverage = Number.POSITIVE_INFINITY;
-      slidingAverages(values, size).forEach((value, start) => {
-        if (value !== null && value < bestAverage) {
+      for (const entry of ordered) {
+        const value = historicalAverages.get(entry.id)?.[mark];
+        if (value !== undefined && value !== null && value < bestAverage) {
           bestAverage = value;
-          add(ordered[start + size - 1].id, mark);
+          add(entry.id, mark);
         }
-      });
+      }
     }
   }
   return marks;

@@ -57,6 +57,20 @@ describe("hành trình kỷ lục", () => {
     expect(journey.ao5.map(step => step.value)).toEqual([12000]);
   });
 
+  it("never creates an Ao5 from interleaved attempts in distinct stored sessions", () => {
+    const entries=Array.from({length:6},(_,i)=>solve(20000-i*1000,{sessionId:i%2?"regular":"missing-session"}));
+    expect(recordJourney(entries)?.ao5).toEqual([]);
+    expect(recordJourney(entries)?.single.map(step=>step.value)).toEqual([20000,19000,18000,17000,16000,15000]);
+  });
+
+  it("compares genuine same-session WCA windows globally while retaining default legacy identity", () => {
+    const first=Array.from({length:5},(_,i)=>solve(i===1?0:12000,{...(i%2?{sessionId:"default"}:{}),penalty:i===1?"DNF":"none"}));
+    const second=Array.from({length:5},(_,i)=>solve(i===0?8000:10000,{sessionId:"regular",penalty:i===0?"+2":"none"}));
+    const slower=solve(11000,{sessionId:"regular"});
+    expect(recordJourney([...first,...second,slower])?.ao5.map(step=>step.value)).toEqual([12000,10000]);
+    expect(recordJourney([...first.slice(0,4),...second.slice(0,4)])?.ao5).toEqual([]);
+  });
+
   it("does not interpret legacy FMC or multi-blind records missing modern metadata as time records", () => {
     expect(recordJourney([solve(10_000, { eventId: "333fm" })])).toBeNull();
     expect(recordJourney([solve(10_000, { eventId: "333mbf" })])).toBeNull();
