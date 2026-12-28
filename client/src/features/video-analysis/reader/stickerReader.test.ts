@@ -144,6 +144,10 @@ function referenceFitScore(frame: FrameImage, pose: CubePose): number {
     return top * (1 - ty) + bottom * ty;
   }
 
+  function inImage(point: Point): boolean {
+    return point.x >= 0 && point.x < frame.width && point.y >= 0 && point.y < frame.height;
+  }
+
   let darkLines = 0, lineWeight = 0, darkCentres = 0, centreWeight = 0;
   for (const { origin, a, b } of FACES) {
     const at = (u: number, v: number) => projected(...origin.map((o, i) => o + a[i] * u + b[i] * v) as [number, number, number]);
@@ -151,6 +155,7 @@ function referenceFitScore(frame: FrameImage, pose: CubePose): number {
       for (let step = 0; step < 12; step++) {
         const t = (step + 0.5) / 12;
         for (const point of [at(t, grid / 3), at(grid / 3, t)]) {
+          if (!inImage(point)) continue;
           const visible = 1 - sample(skin, point);
           darkLines += visible * sample(dark, point);
           lineWeight += visible;
@@ -159,6 +164,7 @@ function referenceFitScore(frame: FrameImage, pose: CubePose): number {
     for (let row = 0; row < 3; row++)
       for (let col = 0; col < 3; col++) {
         const point = at((col + 0.5) / 3, (row + 0.5) / 3);
+        if (!inImage(point)) continue;
         const visible = 1 - sample(skin, point);
         darkCentres += visible * sample(dark, point);
         centreWeight += visible;
@@ -180,6 +186,16 @@ describe("geometry score reference", () => {
       expect(fit).not.toBeNull();
       expect(fit!.score).toBeCloseTo(referenceFitScore(frame, fit!.pose), 12);
     }
+  });
+
+  it("matches contrast using only visible projected points when a cube crosses the image edge", () => {
+    const pose = { ...poseOf(-45, 30, 8.8), u0: 28 };
+    const frame = render(pose, scrambled, shade);
+    const fit = fitCubePose(frame, { previous: pose, quick: true });
+    expect(fit).not.toBeNull();
+    expect(Math.abs(fit!.pose.u0 - pose.u0)).toBeLessThan(8);
+    expect(sampleVisibleStickers(frame, fit!.pose).some(sample => sample.occluded)).toBe(true);
+    expect(fit!.score).toBeCloseTo(referenceFitScore(frame, fit!.pose), 12);
   });
 
   it("does not assign a geometric score to a blank frame, even with an earlier pose", () => {

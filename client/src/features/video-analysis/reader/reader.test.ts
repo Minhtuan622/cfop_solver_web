@@ -167,6 +167,40 @@ describe("cube reader on a rendered cube", () => {
     }
   );
 
+  it.each(["left", "right", "above", "below"] as const)(
+    "does not give an entirely off-screen pose contrast from the %s border",
+    side => {
+      const width = 320, height = 180;
+      const data = new Uint8ClampedArray(width * height * 4);
+      for (let y = 0; y < height; y++)
+        for (let x = 0; x < width; x++) {
+          // A striped edge has no cube. Clamping every off-screen projected
+          // point to this strip used to fabricate dark-grid/bright-centre evidence.
+          const edge = side === "left" ? x < 4 : side === "right" ? x >= width - 4
+            : side === "above" ? y < 4 : y >= height - 4;
+          const along = side === "left" || side === "right" ? y : x;
+          const shade = edge && along % 15 < 5.25 ? 10 : 200;
+          data.set([shade, shade, shade, 255], (y * width + x) * 4);
+        }
+      const previous = { ...POSE,
+        u0: side === "left" ? -300 : side === "right" ? width + 300 : width / 2,
+        v0: side === "above" ? -300 : side === "below" ? height + 300 : height / 2,
+      };
+      expect(fitCubePose({ width, height, data }, { previous, quick: true })).toBeNull();
+    }
+  );
+
+  it("still tracks a partially clipped actual cube using its visible evidence", () => {
+    const pose = { ...POSE, u0: 28 };
+    const clipped = renderCube(pose, SOLVED_FAST_STATE, 340, 180);
+    const fit = fitCubePose(clipped, { previous: pose, quick: true });
+    expect(fit).not.toBeNull();
+    expect(Math.abs(fit!.pose.u0 - pose.u0)).toBeLessThan(8);
+    const reads = sampleVisibleStickers(clipped, fit!.pose);
+    expect(reads.some(sample => sample.occluded)).toBe(true);
+    expect(reads.some(sample => !sample.occluded)).toBe(true);
+  });
+
   it("finds no cube in an empty frame", () => {
     const empty: FrameImage = { width: 120, height: 80, data: new Uint8ClampedArray(120 * 80 * 4).fill(200) };
     expect(fitCubePose(empty)).toBeNull();
