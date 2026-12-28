@@ -18,13 +18,16 @@ import {
 import { IconButton } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { normalizeTimerEventId } from "@/lib/timerEvents";
-import type { SolvePenalty } from "@/lib/solveHistory";
+import { recordedTraceSequenceChanged, type SolvePenalty } from "@/lib/solveHistory";
 import { recordedInWcaFrame, solutionStartState } from "@/lib/entrySolution";
 import type { SolveEditor } from "../lib/useSolveEditor";
 
 export function SolveEditDialog({ editor }: { editor: SolveEditor }) {
   const { language, t } = useLanguage();
   const { editing } = editor;
+  const detachingVideoTiming = editing?.source === "video" &&
+    Boolean(editing.moveTimes?.length || editing.phaseSplits.length) &&
+    recordedTraceSequenceChanged(editing, { solution: editor.editSolution });
   return (
     <Dialog
       open={Boolean(editing)}
@@ -102,6 +105,11 @@ export function SolveEditDialog({ editor }: { editor: SolveEditor }) {
                   </div>
                 ) : null}
               </div>
+            ) : null}
+            {detachingVideoTiming ? (
+              <p role="status" className="col-span-12 m-0 text-sm text-muted">
+                {t("history.videoTimingDetached")}
+              </p>
             ) : null}
             {editor.solutionError ? (
               <div className="col-span-12">

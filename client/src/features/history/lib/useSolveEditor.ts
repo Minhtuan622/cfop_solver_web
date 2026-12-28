@@ -48,7 +48,11 @@ export function useSolveEditor({
     try {
       onSaved(
         updateSolveHistory(editing.id, {
-          elapsedMs: Math.round(seconds * 1000),
+          // The input displays centiseconds; a note/penalty/notation edit
+          // does not intentionally replace the originally measured milliseconds.
+          elapsedMs: seconds === Number((editing.elapsedMs / 1000).toFixed(2))
+            ? editing.elapsedMs
+            : Math.round(seconds * 1000),
           penalty: editPenalty,
           solution: validation.normalized,
           moves: validation.moveCount,

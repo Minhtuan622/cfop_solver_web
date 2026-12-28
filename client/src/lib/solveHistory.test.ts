@@ -450,3 +450,41 @@ describe("setSolvePenalties", () => {
     expect(stored()).toEqual(new Map([["a", "none"], ["b", "+2"], ["c", "none"]]));
   });
 });
+
+describe("recorded trace provenance when editing detached history", () => {
+  const splits = [
+    {phase:"Cross" as const, markedAtMs:200, elapsedMs:200},
+    {phase:"F2L" as const, markedAtMs:200, elapsedMs:0},
+    {phase:"OLL" as const, markedAtMs:200, elapsedMs:0},
+    {phase:"PLL" as const, markedAtMs:900, elapsedMs:700}
+  ];
+  const recorded = (source:"smartcube"|"video"|"manual") => addSolveHistory({
+    elapsedMs:1000,inspectionMs:0,input:"R L",inputKind:"scramble",
+    moves:2,source,solution:"L' R'",phaseSplits:splits,
+    ...(source==="manual"?{}:{moveTimes:[200,900]})
+  });
+  it.each(["smartcube","video"] as const)("keeps exact normalized %s trace through formatting and metadata, then drops it for a changed scramble",source=>{
+    const saved=recorded(source);
+    const [formatted]=updateSolveHistory(saved.id,{input:"R1 (L1)",solution:"L3 R3",note:"review",penalty:"+2"});
+    expect(formatted).toMatchObject({solution:"L' R'",moveTimes:[200,900],phaseSplits:splits,elapsedMs:1000,note:"review",penalty:"+2"});
+    const [changed]=updateSolveHistory(saved.id,{input:"F U"});
+    expect(changed.moveTimes).toBeUndefined();
+    expect(changed.phaseSplits).toEqual([]);
+    expect(changed.elapsedMs).toBe(1000);
+  });
+  it.each(["smartcube","video"] as const)("drops %s timings even for an equally long solved reordered sequence",source=>{
+    const saved=recorded(source);
+    const [edited]=updateSolveHistory(saved.id,{solution:"R' L'"});
+    expect(edited.solution).toBe("R' L'");
+    expect(edited.moveTimes).toBeUndefined();
+    expect(edited.phaseSplits).toEqual([]);
+    expect(edited.elapsedMs).toBe(1000);
+  });
+  it("does not erase independent manually supplied phase splits when notation changes",()=>{
+    const saved=recorded("manual");
+    const [edited]=updateSolveHistory(saved.id,{solution:"R' L'"});
+    expect(edited.solution).toBe("R' L'");
+    expect(edited.phaseSplits).toEqual(splits);
+    expect(edited.elapsedMs).toBe(1000);
+  });
+});

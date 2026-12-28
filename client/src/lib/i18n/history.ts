@@ -210,6 +210,7 @@ export const historyWords: Dictionary = {
   "history.baseTime": ["Thời gian gốc", "Base time"],
   "history.penalty": ["Phạt", "Penalty"],
   "history.noPenalty": ["Không phạt", "None"],
+  "history.videoTimingDetached": ["Lưu chuỗi nước đã thay đổi sẽ bỏ các mốc thời gian cũ của từng nước và giai đoạn. Tổng thời gian chỉ thay đổi khi bạn sửa thời gian gốc.", "Saving the changed moves removes the old move timestamps and phase timings. The total changes only if you edit the base time."],
   "history.recordedSolution": ["Lời giải thực tế", "Recorded solution"],
   "history.replayHint": [
     "Nhập các nước đã thực hiện để phát lại chính xác.",

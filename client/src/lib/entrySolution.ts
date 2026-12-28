@@ -8,9 +8,9 @@ export type EntrySolutionResult =
   | { ok: true; normalized: string; moveCount: number }
   | { ok: false; error: "unfinished" | "unsupported" };
 
-/** Smart cube ghi nước theo thế cầm WCA (U trắng, F xanh); lời giải gõ tay viết theo thế màu cross ở đáy. */
+/** Smart cube và video reconstruction ghi nước theo thế cầm WCA (U trắng, F xanh); lời giải gõ tay viết theo thế màu cross ở đáy. */
 export function recordedInWcaFrame(entry: Pick<SolveHistoryEntry, "source" | "inputKind">) {
-  return entry.inputKind === "scramble" && entry.source === "smartcube";
+  return entry.inputKind === "scramble" && (entry.source === "smartcube" || entry.source === "video");
 }
 
 /** Khối ngay trước nước đầu tiên của lời giải, đúng thế cầm mà lời giải được viết. */
