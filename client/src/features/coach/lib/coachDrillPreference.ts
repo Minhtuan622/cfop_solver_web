@@ -19,3 +19,18 @@ export function writeCoachDrill(key: string, cycle: CoachDrillCycle | null): boo
   if (saved) signalCoachPlanChanged();
   return saved;
 }
+
+
+/** Reject an already stale rendered cycle before changing it. Local storage
+ * has no cross-tab transaction; this is a synchronous action-time recheck,
+ * not a claim of atomic compare-and-swap across separate browser processes. */
+export function writeCoachDrillIfCurrent(key: string, expected: CoachDrillCycle | null, next: CoachDrillCycle | null): boolean {
+  if (storageBlocked || key !== coachDrillStorageKey()) return false;
+  try {
+    // A read failure or malformed existing record is not an empty cycle.
+    const raw = window.localStorage.getItem(key);
+    const current = raw === null ? null : parseCoachDrillCycle(JSON.parse(raw));
+    if ((raw !== null && current === null) || JSON.stringify(current) !== JSON.stringify(expected)) return false;
+    return writeCoachDrill(key, next);
+  } catch { return false; }
+}

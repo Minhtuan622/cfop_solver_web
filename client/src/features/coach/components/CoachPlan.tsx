@@ -24,7 +24,7 @@ const resources = {
   consistency: { href: "/timer", label: "coach.openTimer" },
 } as const;
 
-export function CoachPlan({ analysis, entries, measuredEntries, sessions, now, owner, caseInsights, goalSelection }: { analysis: CoachAnalysis | null; entries: readonly SolveHistoryEntry[]; measuredEntries?: readonly SolveHistoryEntry[]; sessions: readonly SolveSession[]; now: number; owner: string; caseInsights: CoachCaseInsights | null; goalSelection: { target: CoachGoalTarget | null; persisted: boolean } }) {
+export function CoachPlan({ analysis, entries, measuredEntries, sessions, now, owner, caseInsights, goalSelection, onRefreshHistory }: { analysis: CoachAnalysis | null; entries: readonly SolveHistoryEntry[]; measuredEntries?: readonly SolveHistoryEntry[]; sessions: readonly SolveSession[]; now: number; owner: string; caseInsights: CoachCaseInsights | null; goalSelection: { target: CoachGoalTarget | null; persisted: boolean }; onRefreshHistory?: () => void }) {
   const { t, language } = useLanguage();
   const recommendation = analysis?.recommendation ?? "collect";
   const { focusPhase, phases } = analysis ?? { focusPhase:null, phases:[] };
@@ -54,7 +54,7 @@ export function CoachPlan({ analysis, entries, measuredEntries, sessions, now, o
         <li>{t(`coach.drill.${recommendation}.2`)}</li>
       </ol>
       </> : null}
-      <CoachDrillCycleCard key={storageKey} recommendation={recommendation} entries={entries} sessions={sessions} now={now} storageKey={storageKey} />
+      <CoachDrillCycleCard key={storageKey} recommendation={recommendation} entries={entries} sessions={sessions} now={now} storageKey={storageKey} onRefreshHistory={onRefreshHistory} />
       <CoachCrossPractice key={crossKey} storageKey={crossKey} historyEntries={entries} sessions={sessions} />
       {analysis ? <div className="flex flex-wrap gap-2">
         <Link href={resource.href} className={buttonClass("primary")}>{t(resource.label)}</Link>

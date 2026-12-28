@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateEntrySolution } from "./entrySolution";
+import { recordedInWcaFrame, validateEntrySolution } from "./entrySolution";
 import type { SolveHistoryEntry } from "./solveHistory";
 
 const entry = (source: SolveHistoryEntry["source"]) =>
@@ -13,5 +13,12 @@ describe("validateEntrySolution: thế cầm của lời giải", () => {
 
   it("lời giải smart cube ghi theo thế WCA nên sửa lượt vẫn lưu được", async () => {
     expect((await validateEntrySolution(entry("smartcube"), "U' R'")).ok).toBe(true);
+  });
+  it("video adapter records center-fixed WCA notation; manual studio frame remains distinct", async () => {
+    expect(recordedInWcaFrame(entry("video"))).toBe(true);
+    expect((await validateEntrySolution(entry("video"), "U' R'")).ok).toBe(true);
+    expect((await validateEntrySolution(entry("video"), "D' L'")).ok).toBe(false);
+    expect(recordedInWcaFrame(entry("manual"))).toBe(false);
+    expect(recordedInWcaFrame({ source: "video", inputKind: "state" })).toBe(false);
   });
 });

@@ -153,6 +153,7 @@ export const coachWords: Dictionary = {
   "coach.cycle.noCausation": ["Đây là thời gian quan sát được từ lịch sử, không chứng minh bài luyện gây cải thiện hay đã thành thạo.", "These are observed history times, not proof that the drill caused improvement or mastery."],
   "coach.cycle.resumeMeasure": ["Tiếp tục đo lại", "Continue remeasurement"],
   "coach.cycle.end": ["Kết thúc vòng theo dõi", "End tracking cycle"],
+  "coach.cycle.cycleChanged": ["Vòng luyện vừa thay đổi. Đã tải lại trạng thái; hãy kiểm tra rồi thử lại.", "The drill cycle changed. Its current state has been loaded; review it and try again."],
   "coach.cycle.storageFailed": ["Không lưu được trạng thái theo dõi. Chưa thay đổi vòng luyện; lịch sử vẫn giữ nguyên.", "Could not save tracking state. The cycle is unchanged; solve history is intact."],
   "coach.f2lInsight.title": ["Nhịp ghép cặp và case F2L cuối", "F2L pair cadence and final case"],
   "coach.f2lInsight.intro": ["Đo khoảng giữa bốn mốc hoàn thành slot F2L thật, không chia đều tổng thời gian. Khoảng này có thể gồm quan sát, di chuyển và sửa lại cặp; không phải thời gian công thức đơn thuần.", "Measure the intervals between four actual F2L slot placements, not an even division of the total. Intervals can include recognition, movement and rework, not just algorithm execution."],

@@ -27,12 +27,12 @@ export default function Coach() {
   const onInsights = useCallback((result: CoachCaseInsights | null) => {
     setCaseReport(previous => previous?.snapshot === data && previous.result === result ? previous : {snapshot:data,result});
   }, [data]);
+  const refresh = useCallback(() => setData(readData()), []);
   useEffect(() => {
-    const refresh = () => setData(readData());
     const events = [ACCOUNT_DATA_OWNER_CHANGED_EVENT, CFOP_CLOUD_APPLIED_EVENT, CFOP_CLOUD_SYNC_EVENT, SOLVE_HISTORY_RESTORED_EVENT, SOLVE_HISTORY_TRIMMED_EVENT, "storage", "focus"];
     events.forEach(event => window.addEventListener(event, refresh));
     return () => events.forEach(event => window.removeEventListener(event, refresh));
-  }, []);
+  }, [refresh]);
   const now = useMemo(() => Date.now(), [data]);
   const evidence = useResolvedDirectPracticeEntries(data.entries,data.sessions,now);
   const analysis = useMemo(() => evidence.state === "ready" ? buildCoachAnalysis(evidence.entries, data.sessions, now) : null, [evidence, data.sessions, now]);
@@ -49,7 +49,7 @@ export default function Coach() {
       <PageHeader title={t("coach.title")} description={t("coach.subtitle")} mobileDescription className="mb-1" />
       <p className="m-0 text-center text-sm text-muted">{t("coach.scope")}</p>
       <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <CoachPlan analysis={analysis} entries={data.entries} measuredEntries={evidence.state === "ready" ? evidence.entries : undefined} sessions={data.sessions} now={now} owner={data.owner} caseInsights={caseReport?.snapshot === data ? caseReport.result : null} goalSelection={goalSelection} />
+        <CoachPlan analysis={analysis} entries={data.entries} measuredEntries={evidence.state === "ready" ? evidence.entries : undefined} sessions={data.sessions} now={now} owner={data.owner} caseInsights={caseReport?.snapshot === data ? caseReport.result : null} goalSelection={goalSelection} onRefreshHistory={refresh} />
         <Card padded className="flex min-w-0 flex-col gap-3">
           <h2 className="text-lg font-semibold text-ink">{t("coach.summary")}</h2>
           {analysis ? <div className="grid grid-cols-2 gap-3">

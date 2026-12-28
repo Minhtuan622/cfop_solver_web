@@ -4,33 +4,36 @@ import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { clearCoachTimerRequest, createCoachTimerPath, type CoachTimerSetup } from "@/lib/coachTimerLink";
 import { formatNumber, localeOf } from "@/lib/locale";
-import { formatSolveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
-import type { SolveSession } from "@/lib/solveSessions";
+import { formatSolveTime, readSolveHistory, type SolveHistoryEntry } from "@/lib/solveHistory";
+import { readStoredSessions, type SolveSession } from "@/lib/solveSessions";
 import type { CoachRecommendation } from "../lib/coachAnalysis";
 import { buildCoachDrillProgress, coachDrillPhaseName, COACH_DRILL_COUNT, COACH_REMEASURE_COUNT, isCoachDrillPhase, type CoachDrillCycle } from "../lib/coachDrillCycle";
-import { coachDrillStorageKey, readCoachDrill, writeCoachDrill } from "../lib/coachDrillPreference";
+import { coachDrillStorageKey, readCoachDrill, writeCoachDrillIfCurrent } from "../lib/coachDrillPreference";
 
 const actionClass = "!min-h-[48px] min-w-0 !transform-none !transition-none";
 
-export function CoachDrillCycleCard({ recommendation, entries, sessions, now, storageKey }: {
+export function CoachDrillCycleCard({ recommendation, entries, sessions, now, storageKey, onRefreshHistory }: {
   recommendation: CoachRecommendation;
   entries: readonly SolveHistoryEntry[];
   sessions: readonly SolveSession[];
   now: number;
   storageKey: string;
+  onRefreshHistory?: () => void;
 }) {
   const { t, language } = useLanguage();
   const [, navigate] = useLocation();
   const [cycle, setCycle] = useState(() => readCoachDrill(storageKey));
-  const [storageFailed, setStorageFailed] = useState(false);
+  const [notice, setNotice] = useState<"storageFailed" | "evidenceChanged" | "cycleChanged" | null>(null);
   useEffect(() => {
     const refresh = (event: StorageEvent) => {
       if (event.key !== storageKey && event.key !== null) return;
       setCycle(readCoachDrill(storageKey));
-      setStorageFailed(false);
+      setNotice(null);
     };
+    const focus = () => { setCycle(readCoachDrill(storageKey)); setNotice(null); };
     window.addEventListener("storage", refresh);
-    return () => window.removeEventListener("storage", refresh);
+    window.addEventListener("focus", focus);
+    return () => { window.removeEventListener("storage", refresh); window.removeEventListener("focus", focus); };
   }, [storageKey]);
   const progress = useMemo(() => cycle === null ? null : buildCoachDrillProgress(entries, sessions, cycle, now), [cycle, entries, sessions, now]);
   const locale = localeOf(language);
@@ -38,37 +41,51 @@ export function CoachDrillCycleCard({ recommendation, entries, sessions, now, st
   const phase = cycle?.phase ?? (isCoachDrillPhase(recommendation) ? recommendation : null);
   if (!phase) return null;
   const phaseName = coachDrillPhaseName(phase);
+  const checkCurrent = () => {
+    if (storageKey !== coachDrillStorageKey()) { setNotice("storageFailed"); return false; }
+    const current = readCoachDrill(storageKey);
+    if (JSON.stringify(current) === JSON.stringify(cycle)) return true;
+    setCycle(current);
+    setNotice("cycleChanged");
+    onRefreshHistory?.();
+    return false;
+  };
   const persist = (next: CoachDrillCycle | null) => {
-    if (!writeCoachDrill(storageKey, next)) {
-      setStorageFailed(true);
+    if (!writeCoachDrillIfCurrent(storageKey, cycle, next)) {
+      if (checkCurrent()) setNotice("storageFailed");
       return false;
     }
-    setStorageFailed(false);
+    setNotice(null);
     setCycle(next);
     return true;
   };
   const openSetup = (setup: CoachTimerSetup, next?: CoachDrillCycle) => {
-    // Even a resume (no cycle write) must not create a setup for a stale owner.
-    if (storageKey !== coachDrillStorageKey()) {
-      setStorageFailed(true);
-      return;
-    }
+    // Even a resume (no cycle write) must not create a setup for a stale owner or cycle.
+    if (!checkCurrent()) return;
     const path = createCoachTimerPath(setup);
     if (!path) {
-      setStorageFailed(true);
+      setNotice("storageFailed");
       return;
     }
     if (next && !persist(next)) {
       clearCoachTimerRequest(path.slice(path.indexOf("?")));
       return;
     }
-    setStorageFailed(false);
+    setNotice(null);
     navigate(path);
   };
   const start = () => openSetup(phase, { phase, startedAt: Date.now(), remeasureAt: null });
   const resumePractice = () => openSetup(phase, cycle && cycle.remeasureAt !== null ? { ...cycle, remeasureAt: null } : undefined);
   const startRemeasure = () => {
-    if (!cycle || !progress || progress.practiceValid < COACH_DRILL_COUNT) return;
+    if (!cycle || !checkCurrent()) return;
+    // The rendered count can be stale before a queued storage event arrives.
+    // Reread actual Timer rows and session metadata before creating a setup.
+    const latest = buildCoachDrillProgress(readSolveHistory(), readStoredSessions(), cycle, Date.now());
+    if (latest.practiceValid < COACH_DRILL_COUNT) {
+      setNotice("evidenceChanged");
+      onRefreshHistory?.();
+      return;
+    }
     openSetup("remeasure", cycle.remeasureAt === null ? { ...cycle, remeasureAt: Date.now() } : undefined);
   };
   const end = () => {
@@ -130,7 +147,7 @@ export function CoachDrillCycleCard({ recommendation, entries, sessions, now, st
           <Button variant="ghost" className={`self-start ${actionClass}`} onClick={end}>{t("coach.cycle.end")}</Button>
         </>
       )}
-      {storageFailed ? <p className="m-0 text-sm text-muted" role="status">{t("coach.cycle.storageFailed")}</p> : null}
+      {notice && (notice !== "evidenceChanged" || (progress?.practiceValid ?? 0) < COACH_DRILL_COUNT) ? <p className="m-0 text-sm text-muted" role="status">{t(`coach.cycle.${notice}`)}</p> : null}
     </section>
   );
 }

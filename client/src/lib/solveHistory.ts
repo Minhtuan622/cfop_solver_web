@@ -212,19 +212,29 @@ function normalize(item: Imported): SolveHistoryEntry {
     return fallbackEntry();
   }
 }
-// A Smart Cube's move timestamps and automatically derived phase marks belong
-// to its actual recorded scramble/sequence, not to an edited solution that
+// Smart Cube and video move timestamps and derived phase marks belong
+// to the recorded scramble/sequence, not to an edited solution that
 // happens to have the same move count and solve the cube. Formatting-only
 // changes and independent manual splits must not lose evidence.
 const normalizedTraceMoves = (value: string) => parseFastMoves(value).join(" ");
+const isRecordedTraceSource = (source: SolveHistoryEntry["source"]) =>
+  source === "smartcube" || source === "video";
+export function recordedTraceSequenceChanged(
+  entry: Pick<SolveHistoryEntry, "source" | "inputKind" | "input" | "solution">,
+  patch: Partial<Pick<SolveHistoryEntry, "input" | "solution">>,
+) {
+  if (!isRecordedTraceSource(entry.source)) return false;
+  const solutionChanged = patch.solution !== undefined &&
+    normalizedTraceMoves(patch.solution) !== normalizedTraceMoves(entry.solution);
+  const normalizeInput = entry.inputKind === "scramble" ? normalizedTraceMoves : (value: string) => value.trim();
+  const inputChanged = patch.input !== undefined && normalizeInput(patch.input) !== normalizeInput(entry.input);
+  return solutionChanged || inputChanged;
+}
 function edit(entry: SolveHistoryEntry, patch: Partial<SolveHistoryEntry>) {
-  if (entry.source === "smartcube") {
-    const solutionChanged = patch.solution !== undefined &&
-      normalizedTraceMoves(patch.solution) !== normalizedTraceMoves(entry.solution);
-    const normalizeInput = entry.inputKind === "scramble" ? normalizedTraceMoves : (value: string) => value.trim();
-    const inputChanged = patch.input !== undefined && normalizeInput(patch.input) !== normalizeInput(entry.input);
+  if (isRecordedTraceSource(entry.source)) {
+    const changed = recordedTraceSequenceChanged(entry, patch);
     if (patch.solution !== undefined) patch = { ...patch, solution: normalizedTraceMoves(patch.solution) };
-    if (solutionChanged || inputChanged) patch = { ...patch, moveTimes: undefined, phaseSplits: [] };
+    if (changed) patch = { ...patch, moveTimes: undefined, phaseSplits: [] };
   }
   return normalize({ ...entry, ...patch, updatedAt: Date.now() });
 }
