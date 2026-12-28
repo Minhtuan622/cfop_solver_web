@@ -24,6 +24,7 @@ import {
   manualSessionSchema,
   ManualEditor,
   KnownSolveVideoPreview,
+  MAX_SESSION_MOVES,
   MAX_VIDEO_SECONDS,
   nextFlaggedIndex,
   probeDurationMs,
@@ -179,10 +180,23 @@ function StandaloneVideoAnalysis() {
         if (target.kind === "file") setManual(true);
         return;
       }
-      dispatch({
-        type: "load",
-        session: { scramble: result.scramble ?? "", inspection: "", startMs: result.moves[0].startMs, endMs: result.moves[result.moves.length - 1].endMs, moves: result.moves },
+      // Do not replace a restorable draft with an engine result that the
+      // same draft/import schema would discard on reload.
+      if (result.moves.length > MAX_SESSION_MOVES) {
+        setMessage({ tone: "error", text: t("video.issue.tooManyMoves") });
+        if (target.kind === "file") setManual(true);
+        return;
+      }
+      const next = manualSessionSchema.safeParse({
+        scramble: result.scramble ?? "", inspection: "", startMs: result.moves[0].startMs,
+        endMs: result.moves[result.moves.length - 1].endMs, moves: result.moves,
       });
+      if (!next.success) {
+        setMessage({ tone: "error", text: t("video.auto.invalidDraft") });
+        if (target.kind === "file") setManual(true);
+        return;
+      }
+      dispatch({ type: "load", session: next.data });
     } catch (error) {
       if (!controller.signal.aborted && !(error instanceof DOMException && error.name === "AbortError")) {
         const reason = error instanceof Error ? error.message : "";
