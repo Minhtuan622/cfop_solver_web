@@ -1551,3 +1551,4 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Đợt 27: Đổi tên thành Cubivance (#633, 28/12)
 - Web và app đổi tên từ CFOP Solver Studio thành Cubivance; địa chỉ web, dữ liệu và file sao lưu giữ nguyên.
 - App Android/iOS đổi mã thành `com.minhtuan622.cubivance`, chuẩn bị nộp CH Play. APK cài thử trước đây cần cài bản mới.
+- Quyền riêng tư và Xóa dữ liệu: tên Cubivance hiện ở đầu trang cả trên điện thoại (trước đó dòng giới thiệu có tên bị ẩn ở màn hẹp).
