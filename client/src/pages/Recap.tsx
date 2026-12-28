@@ -16,6 +16,7 @@ import { mascotAnimal, mascotState } from "@/lib/mascot";
 import { solvesXp, studyXp } from "@/lib/mascotXp";
 import { siteUrl } from "@/lib/pageMeta";
 import { readSolveHistory } from "@/lib/solveHistory";
+import { readStoredSessions } from "@/lib/solveSessions";
 import { timerEventLabel } from "@/lib/timerEvents";
 import { readWardrobe } from "@/lib/wardrobe";
 
@@ -23,7 +24,7 @@ function readData() {
   const entries = readSolveHistory();
   const reviewDays = readReviewDayKeys();
   return {
-    recap: buildRecap(entries, reviewDays, recapYear(new Date())),
+    recap: buildRecap(entries, reviewDays, recapYear(new Date()), readStoredSessions()),
     mascot: mascotState([...entries.map(entry => dayKey(entry.createdAt)), ...reviewDays], solvesXp(entries) + studyXp()),
   };
 }

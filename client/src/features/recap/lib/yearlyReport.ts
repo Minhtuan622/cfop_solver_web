@@ -71,7 +71,7 @@ export function yearReportPeriods(year: number, now = Date.now()) {
 // estimates; old drills without practice metadata are not full timed solves.
 const CASE_TAG = /^(?:F2L-\d{2}(?:-(?:FL|BR|BL))?|OLL-\d{2}|PLL-(?:Aa|Ab|[EFHYTVZ]|Ga|Gb|Gc|Gd|Ja|Jb|Na|Nb|Ra|Rb|Ua|Ub)|COLL-(?:AS|Sune|Pi|[LUTH])-\d+|OLLCP-\d{2}-\d+|ZBLL[A-Z]+-\d+|1LLL-\d{2}-\d+)$/i;
 
-function scopeEntry(entry: SolveHistoryEntry, eventId: TimerEventId, sessionId: string) {
+export function isYearReportScopeEntry(entry: SolveHistoryEntry, eventId: TimerEventId, sessionId: string) {
   return (entry.eventId ?? "333") === eventId &&
     (entry.sessionId ?? DEFAULT_SESSION_ID) === sessionId &&
     entry.inputKind === "scramble" && entry.source !== "video" && !entry.fmc && !entry.multiBlind &&
@@ -121,7 +121,7 @@ export function buildYearReport(
   const seen = new Set<string>();
   const scoped: SolveHistoryEntry[] = [];
   for (const entry of entries) {
-    if (!entry.id || seen.has(entry.id) || deleted.has(entry.id) || !scopeEntry(entry, eventId, sessionId)) continue;
+    if (!entry.id || seen.has(entry.id) || deleted.has(entry.id) || !isYearReportScopeEntry(entry, eventId, sessionId)) continue;
     if (entry.createdAt < periods.previous.from || entry.createdAt >= periods.current.to) continue;
     seen.add(entry.id);
     scoped.push(entry);
