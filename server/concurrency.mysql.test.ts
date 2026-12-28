@@ -240,6 +240,211 @@ describe.skipIf(!url)("ghi đồng thời trên MySQL", () => {
   });
 
 
+  it("account deletion keeps surviving group event RSVP counters consistent", async () => {
+    const handle = await db.requireDb();
+    const [owner, active] = accounts;
+    const [row] = await handle
+      .insert(cfopAccounts)
+      .values({
+        email: `event-delete-${run}@example.test`,
+        displayName: "Fixture",
+        passwordHash: "x",
+      });
+    const departing = Number(row.insertId);
+    const groupId = await db.createGroup({
+      ownerId: owner!,
+      name: `Delete ${run}`,
+      description: "",
+      joinPolicy: "invite",
+    });
+    await db.addGroupMember(groupId, departing);
+    await db.addGroupMember(groupId, active!);
+    const event = (creatorId: number, title: string) =>
+      db.insertGroupEvent({
+        groupId,
+        creatorId,
+        title,
+        place: "",
+        startsAt: new Date(Date.now() + 86_400_000),
+      });
+    const affected = await event(owner!, "Affected"),
+      unaffected = await event(owner!, "Unaffected"),
+      cascaded = await event(departing, "Cascaded");
+    await db.setGroupEventRsvp(affected, departing, true);
+    await db.setGroupEventRsvp(affected, active!, true);
+    await db.setGroupEventRsvp(cascaded, active!, true);
+    expect((await db.findGroupEvent(affected))?.goingCount).toBe(3);
+    await db.deleteCfopAccount(departing);
+    expect(await db.groupEventRsvpIdsAfter(affected, 0, 20)).toEqual([
+      owner!,
+      active!,
+    ]);
+    expect((await db.findGroupEvent(affected))?.goingCount).toBe(2);
+    expect((await db.findGroupEvent(unaffected))?.goingCount).toBe(1);
+    expect(await db.findGroupEvent(cascaded)).toBeNull();
+    await db.deleteCfopAccount(departing);
+    expect((await db.findGroupEvent(affected))?.goingCount).toBe(2);
+  });
+
+  it("account deletion rolls back event counter delta if account delete fails", async () => {
+    const handle = await db.requireDb(),
+      owner = accounts[0]!;
+    const [row] = await handle
+      .insert(cfopAccounts)
+      .values({
+        email: `event-rollback-${run}@example.test`,
+        displayName: "Fixture",
+        passwordHash: "x",
+      });
+    const departing = Number(row.insertId);
+    const groupId = await db.createGroup({
+      ownerId: owner,
+      name: `Rollback ${run}`,
+      description: "",
+      joinPolicy: "invite",
+    });
+    await db.addGroupMember(groupId, departing);
+    const eventId = await db.insertGroupEvent({
+      groupId,
+      creatorId: owner,
+      title: "Rollback fixture",
+      place: "",
+      startsAt: new Date(Date.now() + 86_400_000),
+    });
+    await db.setGroupEventRsvp(eventId, departing, true);
+    await handle.execute(
+      sql.raw(
+        `CREATE TRIGGER fixture_group_rsvp_delete_fault BEFORE DELETE ON cfop_accounts FOR EACH ROW BEGIN IF OLD.id = ${departing} THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='fixture deletion failure'; END IF; END`
+      )
+    );
+    try {
+      await expect(db.deleteCfopAccount(departing)).rejects.toThrow();
+      expect(await db.findCfopAccountById(departing)).toBeDefined();
+      expect((await db.findGroupEvent(eventId))?.goingCount).toBe(2);
+      expect(await db.groupEventRsvpIdsAfter(eventId, 0, 20)).toEqual([
+        owner,
+        departing,
+      ]);
+    } finally {
+      await handle.execute(sql`DROP TRIGGER fixture_group_rsvp_delete_fault`);
+    }
+    await db.deleteCfopAccount(departing);
+    expect((await db.findGroupEvent(eventId))?.goingCount).toBe(1);
+  });
+
+  it.each([
+    "survivor-join",
+    "survivor-leave",
+    "departing-join",
+    "departing-leave",
+    "event-delete",
+    "two-account-delete",
+  ] as const)(
+    "overlapping RSVP/account deletion (%s) preserves event counters or event deletion",
+    async kind => {
+      const handle = await db.requireDb(),
+        owner = accounts[0]!,
+        active = accounts[1]!;
+      const newAccount = async (suffix: string) =>
+        Number(
+          (
+            await handle
+              .insert(cfopAccounts)
+              .values({
+                email: `event-concurrent-${run}-${kind}-${suffix}@example.test`,
+                displayName: "Fixture",
+                passwordHash: "x",
+              })
+          )[0].insertId
+        );
+      const departing = await newAccount("a"),
+        other = kind === "two-account-delete" ? await newAccount("b") : active;
+      const groupId = await db.createGroup({
+        ownerId: owner,
+        name: `Concurrent ${kind}`,
+        description: "",
+        joinPolicy: "invite",
+      });
+      await db.addGroupMember(groupId, departing);
+      await db.addGroupMember(groupId, other);
+      const eventId = await db.insertGroupEvent({
+        groupId,
+        creatorId: owner,
+        title: "Fixture",
+        place: "",
+        startsAt: new Date(Date.now() + 86_400_000),
+      });
+      if (kind !== "departing-join")
+        await db.setGroupEventRsvp(eventId, departing, true);
+      if (kind === "survivor-leave" || kind === "two-account-delete")
+        await db.setGroupEventRsvp(eventId, other, true);
+      const operations = [
+        () => db.deleteCfopAccount(departing),
+        () => {
+          if (kind === "event-delete")
+            return db.deleteGroupEvent(eventId, { groupId, accountId: owner });
+          if (kind === "two-account-delete") return db.deleteCfopAccount(other);
+          const subject = kind.startsWith("departing-") ? departing : other;
+          return db.setGroupEventRsvp(eventId, subject, kind.endsWith("join"));
+        },
+      ];
+      const outcomes = await Promise.allSettled(
+        operations.map(operation => operation())
+      );
+      for (const [i, outcome] of outcomes.entries()) {
+        if (outcome.status !== "rejected") continue;
+        // The actual account deletion helper must resolve with its own bounded
+        // retry; never hide a failing delete by rerunning it in this harness.
+        if (i === 0 || kind === "two-account-delete") throw outcome.reason;
+        const error = outcome.reason as {
+          code?: string;
+          errno?: number;
+          cause?: { code?: string; errno?: number };
+        };
+        const deadlock =
+          error.code === "ER_LOCK_DEADLOCK" ||
+          error.errno === 1213 ||
+          error.cause?.code === "ER_LOCK_DEADLOCK" ||
+          error.cause?.errno === 1213;
+        const deletedFk =
+          error.code === "ER_NO_REFERENCED_ROW_2" ||
+          error.errno === 1452 ||
+          error.cause?.code === "ER_NO_REFERENCED_ROW_2" ||
+          error.cause?.errno === 1452;
+        // A concurrent RSVP join after the parent was deleted must be rejected by FK.
+        if (i === 1 && kind === "departing-join" && deletedFk) continue;
+        expect(deadlock).toBe(true);
+        try {
+          await operations[i]!();
+        } catch (retryError) {
+          const cause = retryError as typeof error;
+          if (!(
+            i === 1 &&
+            kind === "departing-join" &&
+            (cause.code === "ER_NO_REFERENCED_ROW_2" ||
+              cause.errno === 1452 ||
+              cause.cause?.code === "ER_NO_REFERENCED_ROW_2" ||
+              cause.cause?.errno === 1452)
+          ))
+            throw retryError;
+        }
+      }
+      expect(await db.findCfopAccountById(departing)).toBeUndefined();
+      if (kind === "event-delete")
+        expect(await db.findGroupEvent(eventId)).toBeNull();
+      else {
+        expect(await db.groupEventRsvpIdsAfter(eventId, 0, 20)).toEqual(
+          kind === "survivor-join" ? [owner, other] : [owner]
+        );
+        expect((await db.findGroupEvent(eventId))?.goingCount).toBe(
+          kind === "survivor-join" ? 2 : 1
+        );
+      }
+      if (kind === "two-account-delete")
+        expect(await db.findCfopAccountById(other)).toBeUndefined();
+    }
+  );
+
   it("rechecks the live push subscription binding and only removes the matching old registration", async () => {
     const [owner, active] = accounts;
     const groupId = await db.createGroup({ ownerId: owner!, name: `push-binding-${run}`, description: "", joinPolicy: "invite" });
