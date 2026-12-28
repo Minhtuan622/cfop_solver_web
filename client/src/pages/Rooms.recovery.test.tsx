@@ -41,8 +41,8 @@ const baseRoomState = {
   isHost: false,
   isModerator: false,
   isSpectator: false,
-  members: [],
-  players: [],
+  members: [] as { accountId: number; displayName: string; role: string }[],
+  players: [] as { accountId: number; displayName: string; currentResult: { elapsedMs: number; penalty: "none" | "+2" | "DNF" } | null }[],
   messages: [],
   moderationLogs: [],
   onlineSpectators: [],
@@ -56,13 +56,15 @@ let viewerId = 1;
 let stateError: Error | null = null;
 let stateUpdatedAt = 1;
 let hasRoomData = true;
+let stateFetching = false;
+let statePaused = false;
 const idle = { mutate: vi.fn(), reset: vi.fn(), isPending: false };
 vi.mock("@/lib/trpc", async () =>
   (await import("@/test/trpcMock")).trpcModule({
     cfopAccount: { me: { useQuery: () => ({ data: { id: viewerId } }) } },
     competition: {
       preview: { useQuery: () => ({ data: undefined }) },
-      state: { useQuery: () => ({ data: hasRoomData ? roomState : undefined, isLoading: false, isError: Boolean(stateError), error: stateError, dataUpdatedAt: stateUpdatedAt }) },
+      state: { useQuery: () => ({ data: hasRoomData ? roomState : undefined, isLoading: false, isSuccess: hasRoomData && !stateError, isFetching: stateFetching, isPaused: statePaused, isError: Boolean(stateError), error: stateError, dataUpdatedAt: stateUpdatedAt }) },
       listMine: { useQuery: () => ({ data: [] }) },
       ...Object.fromEntries(
         ["create", "delete", "finish", "grantModerator", "join", "leave", "rematch", "removeSpectator", "revokeModerator", "sendMessage", "spectate", "startRound"].map(name => [name, { useMutation: () => idle }])
@@ -141,11 +143,82 @@ beforeEach(() => {
   submit.isPaused = false;
   submit.variables = undefined;
   roomState = { ...baseRoomState, activeRound: round(1) };
-  viewerId = 1; stateError = null; stateUpdatedAt = 1; hasRoomData = true;
+  viewerId = 1; stateError = null; stateUpdatedAt = 1; hasRoomData = true; stateFetching = false; statePaused = false;
 });
 afterEach(cleanup);
 
 describe("Phòng: rớt mạng và máy chủ lỗi không làm mất kết quả", () => {
+  const confirmedRoom = (ownResult = true) => ({
+    ...baseRoomState, isHost: true, canStartRound: true,
+    members: [{ accountId: 1, displayName: "Fixture one", role: "player" }, { accountId: 2, displayName: "Fixture two", role: "player" }],
+    players: [
+      { accountId: 1, displayName: "Fixture one", currentResult: ownResult ? { elapsedMs: 10000, penalty: "none" as const } : null },
+      { accountId: 2, displayName: "Fixture two", currentResult: ownResult ? null : { elapsedMs: 12000, penalty: "none" as const } },
+    ],
+  });
+  it("reconciles only the authoritative current slot after re-entry and opens the next-round action", () => {
+    const raw = JSON.stringify(solve);
+    localStorage.setItem("cfop-room-pending:1:1", raw);
+    localStorage.setItem("cfop-room-pending:2:1", raw);
+    localStorage.setItem("cfop-room-pending:1:9", raw);
+    roomState = confirmedRoom();
+    const view = open();
+    expect.soft(props().draft).toBeNull();
+    expect.soft(localStorage.getItem("cfop-room-pending:1:1")).toBeNull();
+    expect.soft(screen.queryByRole("button", { name: /Lượt tiếp|Next round/i })).toBeInTheDocument();
+    expect(localStorage.getItem("cfop-room-pending:2:1")).toBe(raw);
+    expect(localStorage.getItem("cfop-room-pending:1:9")).toBe(raw);
+    roomState = { ...roomState, activeRound: round(2), players: roomState.players.map(player => ({ ...player, currentResult: null })) };
+    stateUpdatedAt = 2; view.refresh();
+    expect.soft(submit.mutate).not.toHaveBeenCalled();
+  });
+  it("preserves the local draft when only another player has submitted", () => {
+    const raw = JSON.stringify(solve);
+    localStorage.setItem("cfop-room-pending:1:1", raw);
+    roomState = confirmedRoom(false);
+    open();
+    expect(props().draft).toMatchObject({ elapsedMs: 9000 });
+    expect(localStorage.getItem("cfop-room-pending:1:1")).toBe(raw);
+    expect(submit.mutate).not.toHaveBeenCalled();
+  });
+  it("does not consume a cached slot after temporary failure until a successful receipt", () => {
+    const raw = JSON.stringify(solve);
+    localStorage.setItem("cfop-room-pending:1:1", raw);
+    roomState = confirmedRoom();
+    stateError = Object.assign(new Error("temporary"), { data: { code: "INTERNAL_SERVER_ERROR" } });
+    const view = open();
+    expect(localStorage.getItem("cfop-room-pending:1:1")).toBe(raw);
+    stateError = null; stateUpdatedAt = 2; view.refresh();
+    expect.soft(props().draft).toBeNull();
+    expect.soft(localStorage.getItem("cfop-room-pending:1:1")).toBeNull();
+  });
+  it("waits for a successful state read if cached receipt revalidation is pending or paused", () => {
+    const raw = JSON.stringify(solve);
+    localStorage.setItem("cfop-room-pending:1:1", raw);
+    roomState = confirmedRoom();
+    stateFetching = true;
+    const view = open();
+    expect(localStorage.getItem("cfop-room-pending:1:1")).toBe(raw);
+    stateFetching = false; statePaused = true; view.refresh();
+    expect(localStorage.getItem("cfop-room-pending:1:1")).toBe(raw);
+    statePaused = false; stateUpdatedAt = 2; view.refresh();
+    expect(props().draft).toBeNull();
+    expect(localStorage.getItem("cfop-room-pending:1:1")).toBeNull();
+  });
+  it("does not consume a retained draft on terminal refusal or as spectator", () => {
+    const raw = JSON.stringify(solve);
+    localStorage.setItem("cfop-room-pending:1:1", raw);
+    roomState = confirmedRoom();
+    stateError = Object.assign(new Error("refused"), { data: { code: "FORBIDDEN" } });
+    const view = open();
+    expect(screen.queryByText("round-panel")).toBeNull();
+    expect(localStorage.getItem("cfop-room-pending:1:1")).toBe(raw);
+    stateError = null; stateUpdatedAt = 2;
+    roomState = { ...confirmedRoom(), isSpectator: true };
+    view.refresh();
+    expect(localStorage.getItem("cfop-room-pending:1:1")).toBe(raw);
+    expect(submit.mutate).not.toHaveBeenCalled();
+  });
   it("vào lại giữa lượt vẫn còn lượt đã giải để nộp", () => {
     localStorage.setItem("cfop-room-pending:1:1", JSON.stringify(solve));
     open();

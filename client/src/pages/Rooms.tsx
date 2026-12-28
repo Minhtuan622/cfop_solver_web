@@ -162,7 +162,22 @@ export default function Rooms() {
       : null;
   const draftKeyFor = (roundId: number | undefined) =>
     account.data && roundId ? `cfop-room-pending:${account.data.id}:${roundId}` : null;
-  const [draft, setDraft] = useSolveDraft(draftKeyFor(activeRoundId));
+  const viewedDraftKey = draftKeyFor(activeRoundId);
+  const [storedDraft, setDraft] = useSolveDraft(viewedDraftKey);
+  // A reconnect can reveal a slot already recorded by the server even when
+  // the original response never arrived. That slot cannot be submitted again.
+  // Only reconcile the exact current player/round after a successful state read.
+  const confirmedCurrentResult = Boolean(
+    roomQuery.isSuccess && !roomQuery.isFetching && !roomQuery.isPaused && roomDataUpdatedAt > 0 &&
+    room?.room.code === code && room.room.status === "active" && activeRoundId &&
+    viewerId !== undefined && room.isSpectator === false &&
+    room.members.some(member => member.accountId === viewerId && member.role === "player") &&
+    room.players.some(player => player.accountId === viewerId && player.currentResult)
+  );
+  const draft = confirmedCurrentResult ? null : storedDraft;
+  useLayoutEffect(() => {
+    if (confirmedCurrentResult && viewedDraftKey && storedDraft) setDraft(null, viewedDraftKey);
+  }, [confirmedCurrentResult, viewedDraftKey, storedDraft, setDraft]);
   useEffect(() => setWaitingRematch(!live && room?.room.status === "finished"), [live, room?.room.status]);
   const refresh = async () => {
     if (code) await queryClient.invalidateQueries(trpc.competition.state.queryFilter(roomInput));
