@@ -39,6 +39,7 @@ import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } fr
 import { TtlCache } from "../infrastructure/cache";
 import { closeFinishedAwardYears, dataAwardLeaders, voterBadges } from "../services/awards";
 import { adminProcedure } from "./admin";
+import { accountLockedError } from "../services/communityAdmin";
 
 const categoryInput = z.enum(VOTE_AWARDS);
 /** Bảng vinh danh hiện từng này năm gần nhất. */
@@ -145,7 +146,7 @@ export const awardsRouter = router({
       if (!nominee || nominee.year !== year || nominee.category !== input.category) throw new TRPCError({ code: "NOT_FOUND", message: NO_NOMINEE });
       if (!voter) throw new TRPCError({ code: "FORBIDDEN", message: TOO_NEW });
       const eligibility = await voterEligibility(ctx.cfopAccount.id, voter);
-      if (eligibility === "signin") throw new TRPCError({ code: "FORBIDDEN", message: "Tài khoản này đã bị khóa vì vi phạm quy định cộng đồng." });
+      if (eligibility === "signin") throw accountLockedError();
       if (eligibility === "tooNew") throw new TRPCError({ code: "FORBIDDEN", message: TOO_NEW });
       if (eligibility === "unverified") throw new TRPCError({ code: "FORBIDDEN", message: UNVERIFIED });
       await saveAwardVote({ year, category: input.category, voterId: ctx.cfopAccount.id, nomineeId: input.nomineeId });
