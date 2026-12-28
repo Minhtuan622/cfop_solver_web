@@ -1557,3 +1557,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Ảnh xem trước khi chia sẻ link ghi tên Cubivance thay cho tên cũ.
 - Link có gắn `?utm_source=ten-noi-dang` (thêm `utm_medium`, `utm_campaign` nếu muốn) được ghi trong báo cáo UTM của Umami; các tham số khác vẫn không gửi đi. Trang Quyền riêng tư ghi rõ điều này.
 
+
+## Đợt 29: Tự chọn mục trên thanh điều hướng (28/12)
+- Cài đặt > Giao diện > Mục trên thanh điều hướng. Điện thoại: chọn 1 tới 4 mục cho thanh dưới và đổi thứ tự, nút Thêm vẫn ở cuối.
+- Máy tính và máy tính bảng: ẩn menu hoặc nút Tin nhắn, ghim thêm tối đa 3 trang lên thanh. Mục đã ẩn vẫn tìm được ở nút kính lúp.
+- Có nút Về mặc định; lựa chọn lưu trên từng máy, ai chưa chỉnh thì thanh giữ như cũ.

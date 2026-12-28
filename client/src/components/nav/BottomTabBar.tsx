@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Bell, ChevronDown, MoreHorizontal } from "@/components/ui/Icon";
+import { Bell, ChevronDown, MessageCircle, MoreHorizontal } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
@@ -12,6 +12,8 @@ import { SIGN_IN_EVENT } from "@/lib/signInRequest";
 import { MoreSheetNotifications, NotificationSettings, UnreadBadge, useNotificationCenter } from "@/features/alerts";
 import { useChatUnreadCount } from "@/features/community/components/ChatMenu";
 import { useNavStyle } from "@/lib/navLayout";
+import { useNavCustom } from "@/lib/navCustom";
+import { activeTabHref, resolvePhoneTabs } from "./navCustomize";
 import {
   COMMUNITY,
   COMMUNITY_LAYOUT,
@@ -19,18 +21,18 @@ import {
   COMMUNITY_SECTIONS,
   LEARN,
   PHONE_GROUPS,
-  PHONE_TABS,
   type NavDestination,
 } from "./navDestinations";
 
 // Điện thoại xoay ngang (short): màn thấp nên thanh gọn lại, chỉ còn icon, chữ vẫn đọc được bằng trình đọc màn hình.
 const TAB_CLASS =
   "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 max-[22rem]:px-0 max-[22rem]:text-[min(0.6875rem,3.4vw)] text-[min(0.75rem,3.2vw)] font-semibold leading-tight whitespace-nowrap transition-colors short:min-h-11";
-const TAB_LABEL_CLASS = "short:sr-only";
+// Người dùng tự chọn mục nên có thể gặp toàn tên dài trên màn hẹp: cắt gọn thay vì đè lên ô bên cạnh.
+const TAB_LABEL_CLASS = "max-w-full truncate short:sr-only";
 
 /**
  * Thanh tab dưới, chỉ có trên điện thoại (App chỉ gắn nó ở chế độ điện thoại):
- * bốn đích dùng nhiều nhất, còn lại trong sheet "Thêm". Kiểu "Bấm giờ ở giữa" có nút Bấm giờ nổi ở giữa;
+ * tối đa bốn đích (mặc định theo kiểu thanh, người dùng tự chọn được ở Cài đặt), còn lại trong sheet "Thêm". Kiểu "Bấm giờ ở giữa" có nút Bấm giờ nổi ở giữa;
  * mọi kiểu dùng chung mục lục tính năng có tìm kiếm trong sheet "Thêm".
  */
 export function BottomTabBar() {
@@ -44,7 +46,9 @@ export function BottomTabBar() {
   const [communityOpen, setCommunityOpen] = useState(false);
   const [learnOpen, setLearnOpen] = useState(false);
   const [navStyle] = useNavStyle();
-  const tabs = PHONE_TABS[navStyle];
+  const custom = useNavCustom();
+  const tabs = resolvePhoneTabs(navStyle, custom.tabs);
+  const activeHref = activeTabHref(tabs, path);
   // Thông báo mới thu thành một dòng ở đầu sheet để danh sách trang không bị đẩy xuống dưới.
   const [noticesShown, setNoticesShown] = useState(false);
   // Tin nhắn chưa đọc hiện trên tab Cộng đồng và mục Tin nhắn, vì điện thoại không có nút tin nhắn ở đầu trang.
@@ -65,14 +69,16 @@ export function BottomTabBar() {
     window.addEventListener(SIGN_IN_EVENT, open);
     return () => window.removeEventListener(SIGN_IN_EVENT, open);
   }, [showSession]);
-  // "Thêm" sáng khi trang đang mở không thuộc bốn tab chính (vd Bộ giải nằm dưới Giải Rubik nên tab đó sáng).
-  const primaryActive = tabs.some(tab => tab.active(path));
-  const moreActive = !primaryActive && visibleFinderGroups({
+  // Bỏ tab Cộng đồng khỏi thanh thì số tin nhắn chưa đọc chuyển sang nút "Thêm".
+  const hiddenChat = tabs.some(tab => tab.href === COMMUNITY.href) ? 0 : chatUnread;
+  const moreUnread = notifications.unread + hiddenChat;
+  // "Thêm" sáng khi trang đang mở không thuộc tab nào (vd Bộ giải nằm dưới Giải Rubik nên tab đó sáng).
+  const moreActive = !activeHref && visibleFinderGroups({
     signedIn: Boolean(session.account), admin: Boolean(session.account?.isAdmin), wide: false,
   }).some(group => group.entries.some(item => item.active(path) || item.href.split(/[?#]/)[0] === path));
   // Đang ở Cộng đồng (hay Học) mà bấm lại tab đó thì mở danh sách các mục của nó.
   const reselect = (tab: NavDestination) => {
-    if (!tab.active(path)) return undefined;
+    if (tab.href !== activeHref) return undefined;
     if (tab.href === COMMUNITY.href) return () => setCommunityOpen(true);
     if (tab.href === LEARN.href) return () => setLearnOpen(true);
     return undefined;
@@ -98,12 +104,13 @@ export function BottomTabBar() {
         data-bottom-tabbar=""
         className="fixed inset-x-2 bottom-2 z-40 flex items-stretch gap-1 rounded-card bg-surface px-1.5 pt-1.5 max-[22rem]:gap-0 max-[22rem]:px-0.5 pb-tabbar-bar short:inset-x-auto short:left-1/2 short:w-[min(30rem,calc(100%-1rem))] short:-translate-x-1/2 short:pt-1"
       >
-        {tabs.map(tab => (
+        {tabs.map((tab, index) => (
           <TabLink
             key={tab.href}
             tab={tab}
-            active={tab.active(path)}
-            raised={navStyle === "center" && tab.href === "/timer"}
+            active={tab.href === activeHref}
+            // Chỉ nổi khi Bấm giờ đứng đúng ô giữa (tính cả nút "Thêm").
+            raised={navStyle === "center" && tab.href === "/timer" && index === tabs.length / 2}
             onReselect={reselect(tab)}
             badge={tab.href === COMMUNITY.href ? chatUnread : 0}
           />
@@ -113,12 +120,16 @@ export function BottomTabBar() {
           className={cn(TAB_CLASS, moreActive ? "cfop-tab-active bg-canvas text-ink" : "text-muted")}
           aria-haspopup="dialog"
           aria-expanded={moreOpen}
-          aria-label={notifications.unread > 0 ? t("nav.moreUnread", { count: notifications.unread }) : undefined}
+          aria-label={
+            hiddenChat > 0
+              ? t("nav.moreUnreadAll", { count: moreUnread })
+              : notifications.unread > 0 ? t("nav.moreUnread", { count: notifications.unread }) : undefined
+          }
           onClick={() => setMoreOpen(true)}
         >
           <span className="relative">
             <MoreHorizontal aria-hidden="true" className="text-xl" />
-            <UnreadBadge count={notifications.unread} className="-right-3 -top-1.5" />
+            <UnreadBadge count={moreUnread} className="-right-3 -top-1.5" />
           </span>
           <span className={TAB_LABEL_CLASS}>{t("nav.more")}</span>
         </button>
@@ -133,6 +144,16 @@ export function BottomTabBar() {
             extras={(
               <div className="flex flex-col gap-4">
                 <MoreAccountCard session={session} onNavigate={() => setMoreOpen(false)} />
+                {hiddenChat > 0 ? (
+                  <Link
+                    href={COMMUNITY_MESSAGES.href}
+                    onClick={() => setMoreOpen(false)}
+                    className="flex min-h-12 items-center gap-3 rounded-2xl bg-primary-soft px-4 text-sm font-semibold text-primary"
+                  >
+                    <MessageCircle aria-hidden="true" className="text-lg" />
+                    {t("nav.unreadMessages", { count: hiddenChat })}
+                  </Link>
+                ) : null}
                 {notifications.unread > 0 ? (
                   <>
                     <button
