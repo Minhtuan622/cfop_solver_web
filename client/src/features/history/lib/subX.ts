@@ -31,15 +31,14 @@ function observedSubXAttempts(entries: readonly SolveHistoryEntry[], now: number
   return rows;
 }
 
-/** Mốc mặc định: số giây nguyên ngay dưới trung bình của 100 lượt gần nhất (trung bình 13.67 thì là sub-13). */
+/** Mốc mặc định: số giây nguyên ngay dưới trung bình các lượt hợp lệ trong 100 lượt gần nhất (DNF vẫn chiếm chỗ trong cửa sổ). */
 export function defaultSubXTarget(entries: readonly SolveHistoryEntry[], now = Date.now()): number | null {
   const attempts = observedSubXAttempts(entries, now);
   if (!attempts) return null;
   const times: number[] = [];
-  for (const entry of attempts) {
+  for (const entry of attempts.slice(0, SUBX_WINDOW)) {
     const time = effectiveTime(entry);
     if (time !== null) times.push(time);
-    if (times.length >= SUBX_WINDOW) break;
   }
   if (!times.length) return null;
   const mean = times.reduce((sum, value) => sum + value, 0) / times.length;

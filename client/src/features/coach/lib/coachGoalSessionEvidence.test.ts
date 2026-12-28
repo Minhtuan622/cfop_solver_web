@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { importSolveHistory, readSolveHistory, type SolveHistoryEntry } from "@/lib/solveHistory";
-import { readStoredSessions, restoreSessions, type SolveSession } from "@/lib/solveSessions";
+import { importSolveHistory, readSolveHistory, reassignSolveSession, type SolveHistoryEntry } from "@/lib/solveHistory";
+import { readStoredSessions, restoreSessions, removeSession, type SolveSession } from "@/lib/solveSessions";
+import { drawPractice, loadPracticeCases, practiceTag } from "@/features/timer/lib/practiceScrambles";
 import { buildCoachGoalProgress } from "./coachGoals";
 import { buildCoachAnalysis } from "./coachAnalysis";
 
@@ -45,6 +46,46 @@ describe("Coach evidence from restored session metadata", () => {
     expect(buildCoachAnalysis(history, metadata, NOW)).toMatchObject({ solveCount: 7, validCount: 6, dnfCount: 1 });
     expect(localStorage.getItem("cfop-solve-history-v1")).toBe(historyBefore);
     expect(localStorage.getItem("cfop-solve-sessions-v1")).toBe(sessionsBefore);
+  });
+
+  it("does not turn exact saved isolated practice cases into full-solve evidence after Timer merges a session", async () => {
+    const named = "normal";
+    const drillsId = "practice:session";
+    const draws = await Promise.all((["f2l", "oll", "pll"] as const).map(async kind =>
+      drawPractice(kind, await loadPracticeCases(kind), { random: () => 0.2 })));
+    const cases = draws.flatMap((draw, index) => [
+      solve(`isolated-${index}`, { sessionId: drillsId, elapsedMs: 2000, input: draw.scramble, tags: [practiceTag(draw)] }),
+      solve(`isolated-penalty-${index}`, { sessionId: drillsId, elapsedMs: index === 0 ? 0 : 2000, penalty: index === 0 ? "DNF" : "+2", input: draw.scramble, tags: [practiceTag(draw)] }),
+    ]);
+    const ordinary = [
+      solve("ordinary-annotated", { sessionId: named, tags: [practiceTag(draws[0])], phaseSplits: [
+        { phase:"Cross",elapsedMs:1500,markedAtMs:1500 },
+        { phase:"F2L",elapsedMs:8500,markedAtMs:10000 },
+        { phase:"OLL",elapsedMs:2000,markedAtMs:12000 },
+        { phase:"PLL",elapsedMs:3000,markedAtMs:15000 },
+      ] }),
+      solve("ordinary-unrelated-tag", { sessionId: named, tags: ["OLL notes"] }),
+      solve("ordinary-plus2", { sessionId: named, elapsedMs: 13000, penalty: "+2" }),
+      solve("ordinary", { sessionId: named }),
+      solve("ordinary-dnf", { sessionId: named, elapsedMs: 0, penalty: "DNF" }),
+      solve("removed", { sessionId: named, deletedAt: NOW }),
+    ];
+    const sessions = [session(named, "333"), session(drillsId, "333", { kind: "practice" })];
+    importSolveHistory({ entries: [...cases, ...ordinary], sessions });
+    restoreSessions(sessions);
+    const before = buildCoachGoalProgress(readSolveHistory(), readStoredSessions(), 20000, NOW).recent;
+    expect(before).toMatchObject({ attemptCount: 5, validCount: 4, underCount: 4, enoughAttempts: false, met: false });
+    // Same persisted operations used by TimerLab's onMergeInto.
+    reassignSolveSession(drillsId, named);
+    removeSession(drillsId);
+    const saved = readSolveHistory();
+    expect(saved.filter(row => row.id.startsWith("isolated")).map(row => row.sessionId)).toEqual(Array(6).fill(named));
+    expect(saved.find(row => row.id === "isolated-0")).toMatchObject({ input: draws[0].scramble, tags: [practiceTag(draws[0])] });
+    const raw = localStorage.getItem("cfop-solve-history-v1");
+    const metadata = readStoredSessions();
+    expect(buildCoachGoalProgress(saved, metadata, 20000, NOW).recent).toEqual(before);
+    expect(buildCoachAnalysis(saved, metadata, NOW)).toMatchObject({ solveCount: 5, validCount: 4, dnfCount: 1, plusTwoCount: 1, meanMs: 15000, phaseSampleCount: 1, recommendation: "collect" });
+    expect(localStorage.getItem("cfop-solve-history-v1")).toBe(raw);
   });
 
   it("keeps legacy and normal 3x3 evidence, but also excludes conflicting historical session tombstones", () => {

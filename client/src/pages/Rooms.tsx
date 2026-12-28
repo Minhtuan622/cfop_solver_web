@@ -3,7 +3,8 @@ import { copyText } from "@/lib/copyText";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { StatusFeedback } from "@/components/ui/StudioFeedback";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { trpcCode } from "@/lib/apiError";
 import { useTabFlag } from "@/lib/useTabFlag";
 import { Link, useLocation } from "wouter";
 import type { TimerCompletion } from "@/components/common/SolveTimer";
@@ -57,6 +58,12 @@ import { Badge } from "@/components/ui/Badge";
 
 const isRefusal = (error: unknown) =>
   ["BAD_REQUEST", "CONFLICT", "FORBIDDEN"].includes((error as { data?: { code?: string } } | null)?.data?.code ?? "");
+
+// Query can retain a prior room snapshot through failed refetches. Remember
+// confirmed refusal only for that exact cached object/viewer, even across a
+// page remount; a weak key does not retain the snapshot or persist to storage.
+type RoomAccessReceipt = { viewerId: number; error: unknown; dataUpdatedAt: number };
+const roomAccessReceipts = new WeakMap<object, RoomAccessReceipt>();
 
 const ROOMS_PRESETS = ["focus", "balanced"] as const;
 const ROOMS_LAYOUT_BLOCKS: readonly BlockDef[] = [{ id: "sidebar", presets: ["balanced", "analysis"] }];
@@ -123,21 +130,40 @@ export default function Rooms() {
     refetchInterval: code ? roomPollInterval(live) : false,
     retry: false,
   }));
+  const viewerId = account.data?.id;
+  const rawRoom = roomQuery.data;
+  const receipt = rawRoom && viewerId !== undefined ? roomAccessReceipts.get(rawRoom) : undefined;
+  const priorRefusal = receipt?.viewerId === viewerId ? receipt : undefined;
+  const roomDataUpdatedAt = roomQuery.dataUpdatedAt ?? 0;
+  const stateErrorCode = trpcCode(roomQuery.error);
+  const terminalStateError = rawRoom && roomQuery.isError &&
+    (stateErrorCode === "FORBIDDEN" || stateErrorCode === "NOT_FOUND") ? roomQuery.error : null;
+  const accessError = terminalStateError ??
+    (priorRefusal && roomDataUpdatedAt <= priorRefusal.dataUpdatedAt ? priorRefusal.error : null);
+  const room = accessError ? undefined : rawRoom;
+  useLayoutEffect(() => {
+    if (!rawRoom || viewerId === undefined) return;
+    if (terminalStateError) {
+      roomAccessReceipts.set(rawRoom, { viewerId, error: terminalStateError, dataUpdatedAt: roomDataUpdatedAt });
+    } else if (priorRefusal && roomDataUpdatedAt > priorRefusal.dataUpdatedAt) {
+      roomAccessReceipts.delete(rawRoom);
+    }
+  }, [rawRoom, viewerId, terminalStateError, roomDataUpdatedAt, priorRefusal]);
   // Chưa là thành viên thì `state` từ chối; lấy phần giới thiệu để người được mời biết mình vào đâu.
   const preview = useQuery(trpc.competition.preview.queryOptions(roomInput, {
-    enabled: Boolean(account.data && code && roomQuery.isError && !roomQuery.data),
+    enabled: Boolean(account.data && code && roomQuery.isError && !room && !accessError),
     retry: false,
   }));
-  const activeRoundId = roomQuery.data?.activeRound?.id;
+  const activeRoundId = room?.activeRound?.id;
   // Chủ phòng bấm "Đấu lại" thì những người khác vẫn đứng ở phòng cũ: chỉ cho họ lối sang phòng mới.
   const rematchRoom =
-    roomQuery.data?.room.status === "finished"
-      ? findRematch(roomQuery.data.room, mine.data?.map(item => item.room) ?? [])
+    room?.room.status === "finished"
+      ? findRematch(room.room, mine.data?.map(item => item.room) ?? [])
       : null;
   const draftKeyFor = (roundId: number | undefined) =>
     account.data && roundId ? `cfop-room-pending:${account.data.id}:${roundId}` : null;
   const [draft, setDraft] = useSolveDraft(draftKeyFor(activeRoundId));
-  useEffect(() => setWaitingRematch(!live && roomQuery.data?.room.status === "finished"), [live, roomQuery.data?.room.status]);
+  useEffect(() => setWaitingRematch(!live && room?.room.status === "finished"), [live, room?.room.status]);
   const refresh = async () => {
     if (code) await queryClient.invalidateQueries(trpc.competition.state.queryFilter(roomInput));
     await queryClient.invalidateQueries(trpc.competition.listMine.queryFilter());
@@ -229,7 +255,7 @@ export default function Rooms() {
   // Scramble mới mở khi lượt vừa giải chưa được bấm nộp: tự nộp để không mất lượt.
   // Máy nhớ lượt đang mở và các lượt chưa gửi được, để tải lại trang vẫn tìm lại được.
   const accountIdForDraft = account.data?.id;
-  const isMultiBlindRoom = roomQuery.data?.room.eventId === "333mbf";
+  const isMultiBlindRoom = room?.room.eventId === "333mbf";
   useEffect(() => {
     if (!activeRoundId || !accountIdForDraft) return;
     const roundKey = `cfop-room-round:${accountIdForDraft}:${code}`;
@@ -267,10 +293,10 @@ export default function Rooms() {
     spectate.reset();
     create.reset();
   }, [code, activeRoundId]);
-  useTabFlag(roomQuery.data ? (activeRoundId ?? null) : undefined, t("rooms.round.newRound"));
+  useTabFlag(room ? (activeRoundId ?? null) : undefined, t("rooms.round.newRound"));
   useEffect(() => {
     setMultiBlindSolved(0);
-  }, [roomQuery.data?.activeRound?.id]);
+  }, [room?.activeRound?.id]);
 
   // Lỗi máy chủ khác với chưa đăng nhập. Giữ khung này cả lúc đang thử lại: đổi qua khung chờ
   // rồi dựng lại phần con (cũng đọc tài khoản) sẽ tải lại liên tục không dừng.
@@ -359,7 +385,15 @@ export default function Rooms() {
       </div>
     );
 
-  const room = roomQuery.data;
+  if (accessError)
+    return (
+      <div className={pageContainerClass("default")}>
+        <StatusFeedback tone="danger" className="mx-auto max-w-xl"
+          action={<Link href="/rooms" className={buttonClass("secondary", "sm")}>{t("rooms.invite.otherCode")}</Link>}>
+          {competitionErrorText(accessError, t)}
+        </StatusFeedback>
+      </div>
+    );
   if (roomQuery.isLoading || (!room && preview.isLoading))
     return (
       <div className={pageContainerClass("default")}>

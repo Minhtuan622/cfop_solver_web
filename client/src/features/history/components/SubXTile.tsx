@@ -55,9 +55,9 @@ export function SubXTile({ entries, className, onTargetChange }: { entries: Solv
       <p className="m-0 mt-3 font-display text-4xl font-bold tabular-nums tracking-tight text-ink">{stats.recent.total ? `${recent}%` : "—"}</p>
       <p className="m-0 mt-1 text-sm text-ink">{t("history.subx.recent", { seconds: target, count: stats.recent.total })}</p>
       <p className="m-0 mt-1 text-xs text-muted">
-        {before !== null ? (
+        {before !== null && stats.previous ? (
           <>
-            {t("history.subx.previous", { percent: before })}
+            {t("history.subx.previous", { count: stats.previous.total, percent: before })}
             {delta ? <span className={cn("ml-1 font-semibold", delta > 0 ? "text-success" : "text-danger")}>{`${delta > 0 ? "+" : "−"}${Math.abs(delta)}%`}</span> : null}
             {" · "}
           </>

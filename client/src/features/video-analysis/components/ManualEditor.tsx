@@ -6,7 +6,7 @@ import { Undo2, X } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatSolveTime } from "@/lib/solveHistory";
 import { isFlagged } from "../lib/flaggedMoves";
-import type { SessionAction } from "../lib/manualSession";
+import { MAX_SESSION_MOVES, type SessionAction } from "../lib/manualSession";
 import { parseMoveInput } from "../lib/moveInput";
 import type { ReconstructedMove } from "../lib/reconstruction";
 import { MovePad } from "./MovePad";
@@ -24,11 +24,15 @@ export function ManualEditor({ moves, dispatch, nowMs, onSelect }: Props) {
   const { t } = useLanguage();
   const [text, setText] = useState("");
   const parsed = parseMoveInput(text);
-  const add = (list: readonly string[]) => list.length && dispatch({ type: "addMoves", moves: list, ms: nowMs() });
+  const remaining = MAX_SESSION_MOVES - moves.length;
+  const overCapacity = remaining <= 0 || parsed.moves.length > remaining;
+  const add = (list: readonly string[]) => {
+    if (!list.length || list.length > remaining) return false;
+    dispatch({ type: "addMoves", moves: list, ms: nowMs() });
+    return true;
+  };
   const commit = () => {
-    if (parsed.invalid.length) return;
-    add(parsed.moves);
-    setText("");
+    if (!parsed.invalid.length && add(parsed.moves)) setText("");
   };
   const onKey = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Enter") {
@@ -69,12 +73,13 @@ export function ManualEditor({ moves, dispatch, nowMs, onSelect }: Props) {
         </label>
         <div className="flex gap-2">
           <Input id="video-moves" value={text} placeholder={t("video.moveInputPlaceholder")} autoComplete="off" autoCapitalize="off" spellCheck={false} onChange={event => setText(event.target.value)} onKeyDown={onKey} />
-          <Button type="button" variant="primary" className="min-h-11 min-w-11" disabled={!parsed.moves.length || parsed.invalid.length > 0} onClick={commit}>
+          <Button type="button" variant="primary" className="min-h-11 min-w-11" disabled={!parsed.moves.length || parsed.invalid.length > 0 || overCapacity} onClick={commit}>
             {t("video.add")}
           </Button>
         </div>
         {parsed.invalid.length ? <ErrorNote>{t("video.invalidMoves", { moves: parsed.invalid.join(" ") })}</ErrorNote> : null}
-        <MovePad onMove={move => add([move])} />
+        {overCapacity ? <ErrorNote>{t("video.issue.tooManyMoves")}</ErrorNote> : null}
+        <MovePad disabled={remaining <= 0} onMove={move => add([move])} />
         <Button type="button" size="sm" variant="soft" className="min-h-11" disabled={!moves.length} onClick={() => dispatch({ type: "removeLast" })}>
           <Undo2 className="h-4 w-4" aria-hidden />
           {t("video.undoMove")}

@@ -30,7 +30,7 @@ vi.mock("@/features/rooms", async importOriginal => ({
 }));
 
 const round = (id: number) => ({ id, sequence: id, scramble: "R", scrambleBundle: ["R"] });
-const roomState = {
+const baseRoomState = {
   room: { id: 1, code: "ABCD", name: "Phòng thử", eventId: "333", format: "ao5", status: "active", currentRound: 1, multiBlindCubes: 2 },
   activeRound: round(1),
   canStartRound: false,
@@ -47,13 +47,17 @@ const roomState = {
   standings: [],
   roundLimit: 5,
 };
+let roomState = { ...baseRoomState };
+let stateError: Error | null = null;
+let stateUpdatedAt = 1;
+let hasRoomData = true;
 const idle = { mutate: vi.fn(), reset: vi.fn(), isPending: false };
 vi.mock("@/lib/trpc", async () =>
   (await import("@/test/trpcMock")).trpcModule({
     cfopAccount: { me: { useQuery: () => ({ data: { id: 1 } }) } },
     competition: {
       preview: { useQuery: () => ({ data: undefined }) },
-      state: { useQuery: () => ({ data: roomState, isLoading: false }) },
+      state: { useQuery: () => ({ data: hasRoomData ? roomState : undefined, isLoading: false, isError: Boolean(stateError), error: stateError, dataUpdatedAt: stateUpdatedAt }) },
       listMine: { useQuery: () => ({ data: [] }) },
       ...Object.fromEntries(
         ["create", "delete", "finish", "grantModerator", "join", "leave", "rematch", "removeSpectator", "revokeModerator", "sendMessage", "spectate", "startRound"].map(name => [name, { useMutation: () => idle }])
@@ -75,13 +79,15 @@ const solve = { elapsedMs: 9_000, inspectionMs: 0, automaticPenalty: "none", pen
 const sent = (roundId: number) => ({ code: "ABCD", roundId, elapsedMs: 9_000, inspectionMs: 0, penalty: "none" });
 const open = () => {
   const { hook } = memoryLocation({ path: "/rooms/ABCD" });
-  return render(
+  const tree = () => (
     <LanguageProvider>
       <Router hook={hook}>
         <Rooms />
       </Router>
     </LanguageProvider>
   );
+  const view = render(tree());
+  return { ...view, refresh: () => view.rerender(tree()) };
 };
 const props = () => panel.props as PanelProps;
 const failWith = (code: string, roundId: number) =>
@@ -92,7 +98,8 @@ beforeEach(() => {
   submit.mutate.mockClear();
   submit.error = null;
   submit.variables = undefined;
-  roomState.activeRound = round(1);
+  roomState = { ...baseRoomState, activeRound: round(1) };
+  stateError = null; stateUpdatedAt = 1; hasRoomData = true;
 });
 afterEach(cleanup);
 
@@ -137,5 +144,54 @@ describe("Phòng: rớt mạng và máy chủ lỗi không làm mất kết qu�
     submit.mutate.mockClear();
     open();
     expect(submit.mutate).not.toHaveBeenCalled();
+  });
+  it("withdraws stale room UI after confirmed removal and never sends old draft", () => {
+    localStorage.setItem("cfop-room-pending:1:1", JSON.stringify(solve));
+    let view = open();
+    expect(screen.getByText("round-panel")).toBeInTheDocument();
+    roomState.activeRound = round(2);
+    stateError = Object.assign(new Error("Bạn đã bị quản trị viên loại khỏi phòng. Lý do: fixture reason"), { data: { code: "FORBIDDEN" } });
+    view.refresh();
+    expect(screen.queryByText("round-panel")).toBeNull();
+    expect(screen.getByRole("alert")).toHaveTextContent("fixture reason");
+    expect(submit.mutate).not.toHaveBeenCalled();
+    expect(localStorage.getItem("cfop-room-pending:1:1")).toBe(JSON.stringify(solve));
+    cleanup();
+    view = open();
+    expect(screen.queryByText("round-panel")).toBeNull();
+    expect(screen.getByRole("alert")).toHaveTextContent("fixture reason");
+    stateError = Object.assign(new Error("temporary"), { data: { code: "INTERNAL_SERVER_ERROR", httpStatus: 500 } });
+    view.refresh();
+    expect(screen.queryByText("round-panel")).toBeNull();
+    expect(screen.getByRole("alert")).toHaveTextContent("fixture reason");
+    cleanup();
+    view = open();
+    expect(screen.queryByText("round-panel")).toBeNull();
+    expect(screen.getByRole("alert")).toHaveTextContent("fixture reason");
+    expect(submit.mutate).not.toHaveBeenCalled();
+    roomState.activeRound = round(1);
+    stateError = null;
+    stateUpdatedAt = 2;
+    view.refresh();
+    expect(screen.getByText("round-panel")).toBeInTheDocument();
+  });
+  it("clears stale deleted room but preserves ordinary prior offline draft", () => {
+    localStorage.setItem("cfop-room-pending:1:1", JSON.stringify(solve));
+    const view = open();
+    stateError = Object.assign(new Error("temporary"), { data: { code: "INTERNAL_SERVER_ERROR", httpStatus: 500 } });
+    view.refresh();
+    expect(screen.getByText("round-panel")).toBeInTheDocument();
+    expect(props().draft).toMatchObject({ elapsedMs: 9000 });
+    stateError = Object.assign(new Error("Không tìm thấy phòng thi đấu này."), { data: { code: "NOT_FOUND" } });
+    view.refresh();
+    expect(screen.queryByText("round-panel")).toBeNull();
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+  });
+  it("keeps uncached invitation for a never-joined viewer", () => {
+    hasRoomData = false;
+    stateError = Object.assign(new Error("Bạn chưa tham gia phòng này."), { data: { code: "FORBIDDEN" } });
+    open();
+    expect(screen.getByRole("button", { name: /Tham gia thi|Join the competition/ })).toBeInTheDocument();
+    expect(screen.queryByText("round-panel")).toBeNull();
   });
 });

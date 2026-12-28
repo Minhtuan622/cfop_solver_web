@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { importSolveHistory, readSolveHistory, type SolveHistoryEntry } from "@/lib/solveHistory";
+import { importSolveHistory, readSolveHistory, updateSolveHistory, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { statsScope } from "./statsScope";
 import { defaultSubXTarget, subXStats } from "./subX";
 const NOW = new Date(2026, 11, 27, 12).getTime();
@@ -48,5 +48,28 @@ describe("observed History Sub-X evidence", () => {
     ];
     expect(subXStats(entries, 13)).toMatchObject({ recent: { under: 1, total: 3 }, allUnder: 1 });
     expect(subXStats([], 13)).toMatchObject({ recent: { under: 0, total: 0 } });
+  });
+  it("derives the default target from the same latest 100 attempts rather than borrowing older valid solves", () => {
+    const recent = Array.from({ length: 100 }, (_, i) => attempt(`recent-${i}`, {
+      createdAt: NOW - 1000 - i,
+      elapsedMs: i === 0 ? 17000 : 0,
+      penalty: i === 0 ? "+2" : "DNF",
+    }));
+    const older = Array.from({ length: 99 }, (_, i) => attempt(`older-${i}`, {
+      createdAt: NOW - 2000 - i, elapsedMs: 10000,
+    }));
+    importSolveHistory({ entries: [...older, ...recent] });
+    const entries = scoped(readSolveHistory());
+    const before = localStorage.getItem("cfop-solve-history-v1");
+    expect(entries).toHaveLength(199);
+    expect.soft(defaultSubXTarget(entries)).toBe(19);
+    expect.soft(subXStats(entries, 20)).toMatchObject({ recent: { under: 1, total: 100 }, previous: { under: 99, total: 99 }, allUnder: 100 });
+    expect(localStorage.getItem("cfop-solve-history-v1")).toBe(before);
+    updateSolveHistory("recent-0", { elapsedMs: 0, penalty: "DNF" });
+    const allRecentDnf = scoped(readSolveHistory());
+    const postEdit = localStorage.getItem("cfop-solve-history-v1");
+    expect(defaultSubXTarget(allRecentDnf)).toBeNull();
+    expect(subXStats(allRecentDnf, 20)).toMatchObject({ recent: { under: 0, total: 100 }, previous: { under: 99, total: 99 } });
+    expect(localStorage.getItem("cfop-solve-history-v1")).toBe(postEdit);
   });
 });
