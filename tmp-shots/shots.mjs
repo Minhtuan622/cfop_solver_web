@@ -1,6 +1,6 @@
 import { chromium } from "@playwright/test";
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
 const BASE = "http://127.0.0.1:4173";
 const desk = (width, height = 768) => ({ viewport: { width, height } });
 const tablet = (width, height) => ({ viewport: { width, height }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });

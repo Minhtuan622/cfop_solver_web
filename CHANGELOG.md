@@ -1566,3 +1566,4 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Đợt 30: Thanh điều hướng dọc khi có nhiều mục (28/12)
 - Cột bên trái hoặc phải: chuông và tài khoản luôn nằm trong màn hình, chỉ danh sách mục ở giữa cuộn; nhiều mục thì ô thấp lại.
 - Trang đã ghim hiện tên ngắn ở cột hẹp nên không bị cắt chữ. Thanh trên của máy tính bảng dọc thu chữ để đỡ xuống hàng.
+- Cột dọc không còn hiện thanh cuộn chen vào làm cắt chữ trên Windows.
