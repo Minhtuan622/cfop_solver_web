@@ -15,17 +15,17 @@ export type RouteSeo = {
   prefix?: boolean;
 };
 
-export const SITE_NAME = "CFOP Solver Studio";
+export const SITE_NAME = "Cubivance";
 export const DEFAULT_SITE_URL = "https://cfopsolver.up.railway.app/";
 export const SHARE_IMAGE_PATH = "/og.png";
 export const SHARE_IMAGE_ALT: Words = [
-  "CFOP Solver Studio: giải, học và bấm giờ Rubik 3x3",
-  "CFOP Solver Studio: solve, learn and time the 3x3",
+  "Cubivance: giải, học và bấm giờ Rubik 3x3",
+  "Cubivance: solve, learn and time the 3x3",
 ];
 
 const COMMUNITY_DESCRIPTION: Words = [
-  "Bảng tin, nhóm và tin nhắn của cộng đồng cuber trên CFOP Solver Studio.",
-  "Feed, groups and messages from the cuber community on CFOP Solver Studio.",
+  "Bảng tin, nhóm và tin nhắn của cộng đồng cuber trên Cubivance.",
+  "Feed, groups and messages from the cuber community on Cubivance.",
 ];
 
 /** Thẻ chia sẻ cho đường dẫn một bài (`/community/p/:id`) và một hashtag (`/community/tag/:tag`). */
@@ -33,11 +33,11 @@ export const COMMUNITY_POST_SEO = {
   /** `{name}` là tên người đăng. */
   title: ["Bài của {name}", "Post by {name}"] as Words,
   /** Bài chỉ có ảnh hay thành tích, không có lời nhắn. */
-  description: ["Xem bài viết trong cộng đồng CFOP Solver Studio.", "See this post in the CFOP Solver Studio community."] as Words,
+  description: ["Xem bài viết trong cộng đồng Cubivance.", "See this post in the Cubivance community."] as Words,
   tagTitle: ["#{tag}", "#{tag}"] as Words,
   tagDescription: [
-    "Bài viết có hashtag #{tag} trong cộng đồng CFOP Solver Studio.",
-    "Posts tagged #{tag} in the CFOP Solver Studio community.",
+    "Bài viết có hashtag #{tag} trong cộng đồng Cubivance.",
+    "Posts tagged #{tag} in the Cubivance community.",
   ] as Words,
 };
 
@@ -103,8 +103,8 @@ export const ROUTE_SEO: readonly RouteSeo[] = [
     path: "/competition",
     title: ["Bảng xếp hạng thi đấu", "Competition rankings"],
     description: [
-      "Bảng xếp hạng các vòng thi đấu trực tuyến trên CFOP Solver Studio.",
-      "Rankings from online competition rounds on CFOP Solver Studio.",
+      "Bảng xếp hạng các vòng thi đấu trực tuyến trên Cubivance.",
+      "Rankings from online competition rounds on Cubivance.",
     ],
     index: true,
   },
@@ -112,8 +112,8 @@ export const ROUTE_SEO: readonly RouteSeo[] = [
     path: "/leaderboard",
     title: ["Bảng xếp hạng", "Leaderboard"],
     description: [
-      "Thời gian tốt nhất của cộng đồng CFOP Solver Studio.",
-      "The best times from the CFOP Solver Studio community.",
+      "Thời gian tốt nhất của cộng đồng Cubivance.",
+      "The best times from the Cubivance community.",
     ],
     index: true,
   },
@@ -160,50 +160,50 @@ export const ROUTE_SEO: readonly RouteSeo[] = [
     path: "/about",
     title: ["Giới thiệu", "About"],
     description: [
-      "CFOP Solver Studio là dự án mã nguồn mở, miễn phí, giúp người mới học và luyện giải Rubik theo CFOP.",
-      "CFOP Solver Studio is a free, open-source project that helps cubers learn and practise CFOP.",
+      "Cubivance là dự án mã nguồn mở, miễn phí, giúp người mới học và luyện giải Rubik theo CFOP.",
+      "Cubivance is a free, open-source project that helps cubers learn and practise CFOP.",
     ],
     index: true,
   },
   {
     path: "/donate",
     title: ["Ủng hộ dự án", "Support the project"],
-    description: ["Ủng hộ để CFOP Solver Studio tiếp tục miễn phí.", "Help keep CFOP Solver Studio free."],
+    description: ["Ủng hộ để Cubivance tiếp tục miễn phí.", "Help keep Cubivance free."],
     index: true,
   },
   {
     path: "/contact",
     title: ["Liên hệ", "Contact"],
-    description: ["Gửi câu hỏi hoặc góp ý cho CFOP Solver Studio.", "Send a question or feedback to CFOP Solver Studio."],
+    description: ["Gửi câu hỏi hoặc góp ý cho Cubivance.", "Send a question or feedback to Cubivance."],
     index: true,
   },
   {
     path: "/report-bug",
     title: ["Báo lỗi", "Report a bug"],
-    description: ["Gửi báo lỗi cho CFOP Solver Studio.", "Report a bug in CFOP Solver Studio."],
+    description: ["Gửi báo lỗi cho Cubivance.", "Report a bug in Cubivance."],
     index: true,
   },
   {
     path: "/privacy",
     title: ["Chính sách quyền riêng tư", "Privacy policy"],
     description: [
-      "Dữ liệu nào CFOP Solver Studio lưu, lưu ở đâu và cách xóa.",
-      "What data CFOP Solver Studio stores, where it is kept and how to delete it.",
+      "Dữ liệu nào Cubivance lưu, lưu ở đâu và cách xóa.",
+      "What data Cubivance stores, where it is kept and how to delete it.",
     ],
     index: true,
   },
   {
     path: "/terms",
     title: ["Điều khoản sử dụng", "Terms of use"],
-    description: ["Điều khoản sử dụng CFOP Solver Studio.", "Terms of use for CFOP Solver Studio."],
+    description: ["Điều khoản sử dụng Cubivance.", "Terms of use for Cubivance."],
     index: true,
   },
   {
     path: "/licenses",
     title: ["Giấy phép bên thứ ba", "Third-party licenses"],
     description: [
-      "Các thư viện mã nguồn mở và nguồn dữ liệu mà CFOP Solver Studio dùng.",
-      "The open-source libraries and data sources CFOP Solver Studio is built on.",
+      "Các thư viện mã nguồn mở và nguồn dữ liệu mà Cubivance dùng.",
+      "The open-source libraries and data sources Cubivance is built on.",
     ],
     index: true,
   },
@@ -211,8 +211,8 @@ export const ROUTE_SEO: readonly RouteSeo[] = [
     path: "/data-deletion",
     title: ["Xóa dữ liệu", "Data deletion"],
     description: [
-      "Cách xóa tài khoản CFOP Solver Studio và mọi dữ liệu, kể cả khi đăng nhập bằng Facebook.",
-      "How to delete your CFOP Solver Studio account and all its data, including Facebook sign-ins.",
+      "Cách xóa tài khoản Cubivance và mọi dữ liệu, kể cả khi đăng nhập bằng Facebook.",
+      "How to delete your Cubivance account and all its data, including Facebook sign-ins.",
     ],
     index: true,
   },

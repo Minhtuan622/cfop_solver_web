@@ -464,8 +464,8 @@ export const timerWords: Dictionary = {
   "timer.exportNoSplits": ["Không có thời gian từng giai đoạn", "No phase splits"],
   "timer.exportNote": ["GHI CHÚ", "NOTE"],
   "timer.exportFooter": [
-    "BEST/WORST được loại theo quy tắc Ao5 · Xuất từ CFOP Solver Studio",
-    "BEST/WORST are discarded under Ao5 rules · Exported from CFOP Solver Studio",
+    "BEST/WORST được loại theo quy tắc Ao5 · Xuất từ Cubivance",
+    "BEST/WORST are discarded under Ao5 rules · Exported from Cubivance",
   ],
   "timer.wcaMetricColumn": ["Chỉ số", "Metric"],
   "timer.wcaDeltaColumn": ["Chênh lệch", "Difference"],

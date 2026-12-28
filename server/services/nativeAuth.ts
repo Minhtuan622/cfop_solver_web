@@ -17,7 +17,7 @@ import { beginWcaLogin } from "./wcaOAuth";
  * trong WebView), xong thì app được mở lại bằng deep link kèm mã dùng một lần. App đổi mã đó lấy token
  * phiên, nên token dài hạn không bao giờ nằm trong URL.
  */
-export const NATIVE_APP_SCHEME = "com.minhtuan622.cfopsolver";
+export const NATIVE_APP_SCHEME = "com.minhtuan622.cubivance";
 export const NATIVE_LOGIN_COOKIE = "cfop_native_login";
 const CODE_TTL_MS = 60_000;
 const LOGIN_TTL_MS = 10 * 60_000;
@@ -60,7 +60,7 @@ export function finishNativeLogin(req: Request, res: Response, sessionToken: str
   // Trang HTML thay vì 302: một số trình duyệt bỏ qua redirect HTTP tới scheme tùy chỉnh.
   const href = target.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
   res.setHeader("Cache-Control", "no-store");
-  res.type("html").send(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=${href}"><title>CFOP Solver Studio</title></head><body style="font-family:system-ui,sans-serif;padding:2rem;text-align:center"><p><a href="${href}">Mở ứng dụng / Open the app</a></p><script>location.replace(${JSON.stringify(target).replace(/</g, "\\u003c")});</script></body></html>`);
+  res.type("html").send(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=${href}"><title>Cubivance</title></head><body style="font-family:system-ui,sans-serif;padding:2rem;text-align:center"><p><a href="${href}">Mở ứng dụng / Open the app</a></p><script>location.replace(${JSON.stringify(target).replace(/</g, "\\u003c")});</script></body></html>`);
 }
 
 function sameNonce(a: string | null, b: string) {
@@ -100,7 +100,7 @@ function authorizeUrl(provider: string, req: Request, nonce: string) {
 }
 
 // Fragment (#id_token=…) không tới được server, nên trang này đọc nó rồi POST về /complete.
-const CALLBACK_PAGE = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CFOP Solver Studio</title></head><body style="font-family:system-ui,sans-serif;padding:2rem;text-align:center"><p id="m">Đang quay lại ứng dụng… / Returning to the app…</p><script>
+const CALLBACK_PAGE = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cubivance</title></head><body style="font-family:system-ui,sans-serif;padding:2rem;text-align:center"><p id="m">Đang quay lại ứng dụng… / Returning to the app…</p><script>
 (function(){var p=new URLSearchParams(location.hash.slice(1));var fail="${NATIVE_APP_SCHEME}://auth?error=login";
 var provider=p.get("id_token")?"google":p.get("access_token")?"facebook":"";
 if(!provider){location.replace(fail);return;}

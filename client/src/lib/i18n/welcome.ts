@@ -110,7 +110,7 @@ export const welcomeWords: Dictionary = {
   "mascot.item.scarf-gold": ["Khăn vàng", "Gold scarf"],
   "mascot.card.make": ["Tạo ảnh khoe", "Make a picture to share"],
   "mascot.card.saved": ["Đã tải ảnh về máy.", "Picture saved."],
-  "mascot.card.detail": ["Đang nuôi ở CFOP Solver Studio", "Growing at CFOP Solver Studio"],
+  "mascot.card.detail": ["Đang nuôi ở Cubivance", "Growing at Cubivance"],
   "mascot.how": ["Cách nuôi", "How it grows"],
   "mascot.level": ["Cấp {level}", "Level {level}"],
   "mascot.xp": ["{have}/{need} kinh nghiệm để lên cấp {next}", "{have}/{need} XP to level {next}"],

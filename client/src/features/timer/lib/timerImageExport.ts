@@ -97,7 +97,7 @@ export function exportAo5Image(
   context.fillRect(margin, 62, width - margin * 2, 184);
   context.fillStyle = palette.accent;
   context.font = "700 32px monospace";
-  context.fillText("CFOP SOLVER STUDIO · TIMER RECORD", 148, 118);
+  context.fillText("CUBIVANCE · TIMER RECORD", 148, 118);
   context.fillStyle = palette.paper;
   context.font = "800 84px monospace";
   context.fillText(
@@ -225,7 +225,7 @@ export function exportSolveImage(entry: SolveHistoryEntry, language: "vi" | "en"
 
   context.fillStyle = palette.accent;
   context.font = "800 30px monospace";
-  context.fillText("CFOP SOLVER STUDIO", margin, 92);
+  context.fillText("CUBIVANCE", margin, 92);
   const eventLabel = timerEventLabel(
     normalizeTimerEventId(entry.eventId),
     language
@@ -295,7 +295,7 @@ export function exportSolveImage(entry: SolveHistoryEntry, language: "vi" | "en"
   context.fillStyle = palette.muted;
   context.font = "600 21px monospace";
   context.fillText(
-    "CFOP SOLVER STUDIO · cfopsolver.up.railway.app",
+    "CUBIVANCE · cfopsolver.up.railway.app",
     width / 2,
     height - 40
   );

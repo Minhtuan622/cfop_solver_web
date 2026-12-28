@@ -189,7 +189,7 @@ export const studyWords: Dictionary = {
   "cfop.sheet.failed": ["Không tạo được bảng, hãy thử lại.", "Could not build the sheet, please try again."],
   "cfop.sheet.nativeHint": ["Trong app, bảng được xuất thành PDF để lưu vào Tệp hoặc gửi đi.", "In the app the sheet is exported as a PDF you can save to Files or send."],
   "cfop.sheet.pageTitle": ["Bảng công thức {family}", "{family} algorithm sheet"],
-  "cfop.sheet.footer": ["CFOP Solver Studio · in ngày {date} · ★ công thức riêng", "CFOP Solver Studio · printed {date} · ★ your own algorithm"],
+  "cfop.sheet.footer": ["Cubivance · in ngày {date} · ★ công thức riêng", "Cubivance · printed {date} · ★ your own algorithm"],
   "cfop.sheet.page": ["Trang {page}/{count}", "Page {page}/{count}"],
   "cfop.algo.title": ["Công thức của bạn", "Your algorithm"],
   "cfop.algo.usingDefault": ["Đang dùng công thức mặc định", "Using the default algorithm"],

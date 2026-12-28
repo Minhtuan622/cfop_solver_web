@@ -11,8 +11,8 @@ export const profileWords: Dictionary = {
   "profile.loading": ["Đang tải hồ sơ tài khoản", "Loading your profile"],
   "profile.guestTitle": ["Hồ sơ CFOP", "CFOP profile"],
   "profile.guestDetail": [
-    "Đăng nhập tài khoản CFOP để xem hồ sơ và đồng bộ dữ liệu giữa các thiết bị.",
-    "Sign in with a CFOP account to see your profile and sync data across devices.",
+    "Đăng nhập tài khoản Cubivance để xem hồ sơ và đồng bộ dữ liệu giữa các thiết bị.",
+    "Sign in with a Cubivance account to see your profile and sync data across devices.",
   ],
   "profile.guestBenefit.sync": ["Đồng bộ lượt giải giữa điện thoại và máy tính", "Sync your solves between phone and computer"],
   "profile.guestBenefit.goal": ["Đặt mục tiêu thời gian và theo dõi tiến bộ", "Set a time goal and follow your progress"],
@@ -170,8 +170,8 @@ export const profileWords: Dictionary = {
     "Could not sign in with WCA. Please try again.",
   ],
   "profile.wcaLoginEmail": [
-    "Email của tài khoản WCA đã có tài khoản CFOP. Hãy đăng nhập bằng cách quen thuộc, rồi liên kết WCA trong Hồ sơ.",
-    "That WCA email already has a CFOP account. Sign in the usual way, then link WCA from your profile.",
+    "Email của tài khoản WCA đã có tài khoản Cubivance. Hãy đăng nhập bằng cách quen thuộc, rồi liên kết WCA trong Hồ sơ.",
+    "That WCA email already has a Cubivance account. Sign in the usual way, then link WCA from your profile.",
   ],
   "profile.wcaLoginNoId": [
     "Tài khoản WCA này chưa có WCA ID (chưa tham gia giải nào) nên chưa đăng nhập được.",

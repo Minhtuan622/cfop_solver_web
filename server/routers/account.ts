@@ -101,7 +101,7 @@ export const accountRouter = router({
     }),
   register: publicProcedure.input(credentialsInput.extend({ displayName: z.string().trim().min(2, "Tên hiển thị cần ít nhất 2 ký tự.").max(80) })).use(rateLimitMiddleware("register", (input) => emailSubject(input))).mutation(async ({ ctx, input }) => {
     const email = normalizeEmail(input.email);
-    if (await findCfopAccountByEmail(email)) throw new TRPCError({ code: "CONFLICT", message: "Email này đã có tài khoản CFOP." });
+    if (await findCfopAccountByEmail(email)) throw new TRPCError({ code: "CONFLICT", message: "Email này đã có tài khoản Cubivance." });
     const account = await createCfopAccount({ email, displayName: input.displayName, passwordHash: await hashPassword(input.password) });
     await createCfopAccountBrowserSession(ctx.req, ctx.res, account.id);
     return findCfopAccountPublicById(account.id);

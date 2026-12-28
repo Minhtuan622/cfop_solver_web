@@ -1547,3 +1547,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 ## Đợt 26: Bằng chứng hoàn thành nhiều cặp F2L (#631, 28/12)
 - Solver: Trong chi tiết so sánh lời giải hiện có, ghi nhận giai đoạn F2L hoàn thành từ hai cặp mới trở lên dựa trên replay và trạng thái thực của khối. Giữ đúng hướng cầm, chỉ hiển thị khi Cross và các cặp đã hoàn thành được bảo toàn; không suy đoán kỹ thuật Keyhole/Pseudo, ý định hoặc độ khó. Không thêm lượt gọi bộ giải.
+
+## Đợt 27: Đổi tên thành Cubivance (#633, 28/12)
+- Web và app đổi tên từ CFOP Solver Studio thành Cubivance; địa chỉ web, dữ liệu và file sao lưu giữ nguyên.
+- App Android/iOS đổi mã thành `com.minhtuan622.cubivance`, chuẩn bị nộp CH Play. APK cài thử trước đây cần cài bản mới.

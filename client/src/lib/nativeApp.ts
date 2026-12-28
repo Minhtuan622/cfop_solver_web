@@ -64,7 +64,7 @@ export async function startNativeSignIn(provider: NativeProvider) {
   await Browser.open({ url: `${apiBaseUrl()}/api/native-auth/start?provider=${provider}` });
 }
 
-/** Nhận deep link `com.minhtuan622.cfopsolver://auth?code=…`, đổi mã lấy token phiên rồi gọi `onSignedIn`. */
+/** Nhận deep link `com.minhtuan622.cubivance://auth?code=…`, đổi mã lấy token phiên rồi gọi `onSignedIn`. */
 export async function listenForNativeSignIn(onSignedIn: () => void) {
   if (!isNativeApp()) return;
   await App.addListener("appUrlOpen", async ({ url }) => {
@@ -74,7 +74,7 @@ export async function listenForNativeSignIn(onSignedIn: () => void) {
     } catch {
       return;
     }
-    if (parsed.protocol !== "com.minhtuan622.cfopsolver:" || parsed.hostname !== "auth") return;
+    if (parsed.protocol !== "com.minhtuan622.cubivance:" || parsed.hostname !== "auth") return;
     await Browser.close().catch(() => undefined);
     const code = parsed.searchParams.get("code");
     if (!code) return;

@@ -16,8 +16,8 @@ export const legalWords: Dictionary = {
 
   "dataDeletion.title": ["Xóa dữ liệu của bạn", "Delete your data"],
   "dataDeletion.subtitle": [
-    "Cách xóa tài khoản CFOP Solver Studio và mọi dữ liệu gắn với nó, kể cả khi bạn đăng nhập bằng Facebook.",
-    "How to delete your CFOP Solver Studio account and all data tied to it, including when you sign in with Facebook.",
+    "Cách xóa tài khoản Cubivance và mọi dữ liệu gắn với nó, kể cả khi bạn đăng nhập bằng Facebook.",
+    "How to delete your Cubivance account and all data tied to it, including when you sign in with Facebook.",
   ],
   "dataDeletion.status.title": [
     "Đã nhận yêu cầu xóa",
@@ -32,8 +32,8 @@ export const legalWords: Dictionary = {
     "Delete inside the app",
   ],
   "dataDeletion.inApp.step.1": [
-    "Mở CFOP Solver Studio và đăng nhập (bằng email, Google, Facebook hoặc WCA).",
-    "Open CFOP Solver Studio and sign in (with email, Google, Facebook or WCA).",
+    "Mở Cubivance và đăng nhập (bằng email, Google, Facebook hoặc WCA).",
+    "Open Cubivance and sign in (with email, Google, Facebook or WCA).",
   ],
   "dataDeletion.inApp.step.2": ["Vào trang Hồ sơ.", "Go to the Profile page."],
   "dataDeletion.inApp.step.3": [
@@ -61,12 +61,12 @@ export const legalWords: Dictionary = {
     "Choose Apps and websites.",
   ],
   "dataDeletion.facebook.step.3": [
-    "Tìm CFOP Solver Studio và bấm Gỡ.",
-    "Find CFOP Solver Studio and press Remove.",
+    "Tìm Cubivance và bấm Gỡ.",
+    "Find Cubivance and press Remove.",
   ],
   "dataDeletion.facebook.step.4": [
-    "Mở mục Ứng dụng và trang web đã gỡ, bấm Xem cạnh CFOP Solver Studio.",
-    "Open the removed apps and websites list and press View next to CFOP Solver Studio.",
+    "Mở mục Ứng dụng và trang web đã gỡ, bấm Xem cạnh Cubivance.",
+    "Open the removed apps and websites list and press View next to Cubivance.",
   ],
   "dataDeletion.facebook.step.5": [
     "Bấm Gửi yêu cầu. Facebook sẽ đưa bạn một mã xác nhận và đường dẫn tới trang này để xem trạng thái.",
@@ -89,8 +89,8 @@ export const legalWords: Dictionary = {
 
   "licenses.title": ["Giấy phép bên thứ ba", "Third-party licenses"],
   "licenses.subtitle": [
-    "CFOP Solver Studio được xây trên {count} gói mã nguồn mở và vài nguồn dữ liệu bên ngoài. Cảm ơn các tác giả.",
-    "CFOP Solver Studio is built on {count} open-source packages and a few outside data sources. Thanks to their authors.",
+    "Cubivance được xây trên {count} gói mã nguồn mở và vài nguồn dữ liệu bên ngoài. Cảm ơn các tác giả.",
+    "Cubivance is built on {count} open-source packages and a few outside data sources. Thanks to their authors.",
   ],
   "licenses.summary": ["Theo giấy phép", "By license"],
   "licenses.other.title": ["Bộ giải và dữ liệu", "Solver and data"],
@@ -112,7 +112,7 @@ export const legalWords: Dictionary = {
     "Thông tin giải đấu và xếp hạng dựa trên kết quả thi đấu do World Cube Association sở hữu và duy trì, công bố tại worldcubeassociation.org/results. Ứng dụng không thuộc WCA.",
     "Competition and ranking information is based on competition results owned and maintained by the World Cube Association, published at worldcubeassociation.org/results. The app is not affiliated with the WCA.",
   ],
-  "licenses.other.self.title": ["CFOP Solver Studio", "CFOP Solver Studio"],
+  "licenses.other.self.title": ["Cubivance", "Cubivance"],
   "licenses.other.self.body": [
     "Mã nguồn của ứng dụng phát hành theo giấy phép MIT trên GitHub.",
     "The app's source code is released under the MIT license on GitHub.",

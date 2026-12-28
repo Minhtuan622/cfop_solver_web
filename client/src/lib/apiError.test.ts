@@ -11,11 +11,11 @@ function failure(message: string, data?: { code?: string; httpStatus?: number })
 
 describe("translateServerText", () => {
   it("speaks the language of the interface", () => {
-    expect(translateServerText("Email này đã có tài khoản CFOP.", vi)).toBe(
-      "Email này đã có tài khoản CFOP.",
+    expect(translateServerText("Email này đã có tài khoản Cubivance.", vi)).toBe(
+      "Email này đã có tài khoản Cubivance.",
     );
-    expect(translateServerText("Email này đã có tài khoản CFOP.", en)).toBe(
-      "This email already has a CFOP account.",
+    expect(translateServerText("Email này đã có tài khoản Cubivance.", en)).toBe(
+      "This email already has a Cubivance account.",
     );
   });
 
@@ -40,8 +40,8 @@ describe("errorMessage", () => {
   });
 
   it("translates a sentence the server sent", () => {
-    const taken = failure("Email này đã có tài khoản CFOP.", { code: "CONFLICT", httpStatus: 409 });
-    expect(errorMessage(taken, en)).toBe("This email already has a CFOP account.");
+    const taken = failure("Email này đã có tài khoản Cubivance.", { code: "CONFLICT", httpStatus: 409 });
+    expect(errorMessage(taken, en)).toBe("This email already has a Cubivance account.");
   });
 
   it("reads the wording of a validation failure instead of the raw payload", () => {

@@ -18,27 +18,27 @@ describe("profilePresentation", () => {
     });
     expect(errorMessage(serverError, t)).toBe("Máy chủ đang gặp sự cố. Vui lòng thử lại sau ít phút.");
 
-    const rejected = Object.assign(new Error("Email này đã có tài khoản CFOP."), {
+    const rejected = Object.assign(new Error("Email này đã có tài khoản Cubivance."), {
       data: { httpStatus: 400 },
     });
-    expect(errorMessage(rejected, t)).toBe("Email này đã có tài khoản CFOP.");
+    expect(errorMessage(rejected, t)).toBe("Email này đã có tài khoản Cubivance.");
 
     expect(errorMessage(new Error("Mạng bị ngắt."), t)).toBe("Không thể hoàn tất. Hãy thử lại.");
     expect(errorMessage("not an error", t)).toBe("Không thể hoàn tất. Hãy thử lại.");
   });
 
   it("translates a known error code into the wording of the current language", () => {
-    const taken = Object.assign(new Error("Email này đã có tài khoản CFOP."), {
+    const taken = Object.assign(new Error("Email này đã có tài khoản Cubivance."), {
       data: { code: "CONFLICT", httpStatus: 409 },
     });
     expect(errorMessage(taken, t, { CONFLICT: "account.error.emailTaken" })).toBe(
-      "Email này đã có tài khoản CFOP.",
+      "Email này đã có tài khoản Cubivance.",
     );
     expect(
       errorMessage(taken, (key, params) => translate("en", key, params), {
         CONFLICT: "account.error.emailTaken",
       }),
-    ).toBe("This email already has a CFOP account.");
+    ).toBe("This email already has a Cubivance account.");
 
     const unknown = Object.assign(new Error("Email hoặc mật khẩu không đúng."), {
       data: { code: "UNAUTHORIZED", httpStatus: 401 },

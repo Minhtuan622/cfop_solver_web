@@ -1,4 +1,4 @@
-# CFOP Solver Studio
+# Cubivance
 
 Tiếng Việt · [English](README.en.md)
 

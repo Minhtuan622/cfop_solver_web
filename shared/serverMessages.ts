@@ -31,7 +31,7 @@ export const serverMessageKeys: Record<string, string> = {
   "Chỉ chọn được người có tên trong danh sách đăng ký, ba người khác nhau.": "podium.error.pick",
   "Giải này không có nội dung đó.": "podium.error.event",
 
-  "Email này đã có tài khoản CFOP.": "account.error.emailTaken",
+  "Email này đã có tài khoản Cubivance.": "account.error.emailTaken",
   "Không thể xác thực tài khoản Google.": "account.googleError",
   "Không thể xác thực tài khoản Facebook.": "account.facebookError",
   "Không thể xác thực tài khoản liên kết.": "account.linkError",
@@ -137,7 +137,7 @@ export const serverMessageKeys: Record<string, string> = {
   "WCA không trả về WCA ID hợp lệ.": "wca.errorOAuthInvalidId",
   "WCA OAuth chưa được cấu hình trên máy chủ.": "wca.errorOAuthNotConfigured",
   "Liên kết WCA đã hết hạn hoặc không hợp lệ.": "wca.errorOAuthInvalidState",
-  "Phiên tài khoản CFOP không khớp với yêu cầu liên kết WCA.": "wca.errorOAuthAccountMismatch",
+  "Phiên tài khoản Cubivance không khớp với yêu cầu liên kết WCA.": "wca.errorOAuthAccountMismatch",
   "Không thể xác minh tài khoản WCA. Hãy thử liên kết lại.": "wca.errorOAuthLinkFailed",
   "Tài khoản WCA này chưa có WCA ID.": "wca.errorOAuthNoWcaId",
   "WCA không trả về email.": "wca.errorOAuthNoEmail",

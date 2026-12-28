@@ -19,7 +19,7 @@ import { cfopAccountSessions, cfopAccounts } from "../../drizzle/schema";
 import { eq } from "drizzle-orm";
 import { hashPassword, hashSessionToken } from "../services/cfopAccountAuth";
 
-describe.skipIf(!process.env.DATABASE_URL)("multiple sessions per CFOP account", () => {
+describe.skipIf(!process.env.DATABASE_URL)("multiple sessions per Cubivance account", () => {
   let accountId: number;
   const expiresIn30Days = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
 

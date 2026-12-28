@@ -24,7 +24,7 @@ function recorder() {
   return { ctx, texts, rects };
 }
 
-const text = { title: "Bảng OLL", brand: "CFOP Solver Studio", footer: "In ngày 11/12/2026", page: "Trang 1/3", customMark: "★" };
+const text = { title: "Bảng OLL", brand: "Cubivance", footer: "In ngày 11/12/2026", page: "Trang 1/3", customMark: "★" };
 const entries = (family: "oll" | "pll" | "f2l") => buildSheetEntries({ cases: CFOP_CATALOG, family, scope: "all", custom: {}, practicedKeys: new Set(), masteredKeys: new Set() });
 
 describe("drawSheetPage", () => {

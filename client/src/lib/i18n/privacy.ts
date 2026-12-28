@@ -3,10 +3,10 @@ import type { Dictionary } from "./index";
 export const privacyWords: Dictionary = {
   "privacy.title": ["Chính sách quyền riêng tư", "Privacy policy"],
   "privacy.subtitle": [
-    "CFOP Solver Studio thu thập ít dữ liệu nhất có thể. Trang này nói rõ dữ liệu nào được lưu, lưu ở đâu và bạn xóa nó thế nào.",
-    "CFOP Solver Studio collects as little data as possible. This page explains what is stored, where, and how you can delete it.",
+    "Cubivance thu thập ít dữ liệu nhất có thể. Trang này nói rõ dữ liệu nào được lưu, lưu ở đâu và bạn xóa nó thế nào.",
+    "Cubivance collects as little data as possible. This page explains what is stored, where, and how you can delete it.",
   ],
-  "privacy.updated": ["Cập nhật lần cuối: 26/12/2026", "Last updated: 26 December 2026"],
+  "privacy.updated": ["Cập nhật lần cuối: 28/12/2026", "Last updated: 28 December 2026"],
 
   "privacy.local.title": ["Dữ liệu chỉ nằm trên thiết bị", "Data that stays on your device"],
   "privacy.local.body": [

@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
-  appId: "com.minhtuan622.cfopsolver",
-  appName: "CFOP Solver Studio",
+  appId: "com.minhtuan622.cubivance",
+  appName: "Cubivance",
   webDir: "dist/public",
   backgroundColor: "#e9e1d4",
   android: { allowMixedContent: false },

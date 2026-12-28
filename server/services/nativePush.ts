@@ -40,7 +40,7 @@ export function readApnsConfig(env: Env = process.env): ApnsConfig | null {
   const keyId = env.APNS_KEY_ID?.trim();
   const teamId = env.APNS_TEAM_ID?.trim();
   if (!keyP8 || !keyId || !teamId) return null;
-  return { keyP8, keyId, teamId, bundleId: env.APNS_BUNDLE_ID?.trim() || "com.minhtuan622.cfopsolver", production: env.APNS_ENVIRONMENT?.trim() !== "sandbox" };
+  return { keyP8, keyId, teamId, bundleId: env.APNS_BUNDLE_ID?.trim() || "com.minhtuan622.cubivance", production: env.APNS_ENVIRONMENT?.trim() !== "sandbox" };
 }
 
 export const nativePushStatus = (env: Env = process.env) => ({ android: Boolean(readFcmConfig(env)), ios: Boolean(readApnsConfig(env)) });

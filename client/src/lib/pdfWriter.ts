@@ -37,7 +37,7 @@ export function buildPdf(pages: readonly PdfJpegPage[], options: { title?: strin
   push(text("%PDF-1.4\n%âãÏÓ\n"));
   object(1, ["<< /Type /Catalog /Pages 2 0 R >>"]);
   object(2, [`<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, index) => `${pageObject(index)} 0 R`).join(" ")}] >>`]);
-  object(3, [`<< /Producer (CFOP Solver Studio)${options.title ? ` /Title ${pdfTextString(options.title)}` : ""} >>`]);
+  object(3, [`<< /Producer (Cubivance)${options.title ? ` /Title ${pdfTextString(options.title)}` : ""} >>`]);
   pages.forEach((page, index) => {
     const pageId = pageObject(index);
     const contentId = pageId + 1;

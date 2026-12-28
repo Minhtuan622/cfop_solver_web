@@ -20,8 +20,8 @@ export async function sendCfopPasswordResetEmail({ email, displayName, resetToke
     body: JSON.stringify({
       from,
       to: [email],
-      subject: "Đặt lại mật khẩu CFOP Solver Studio",
-      text: `Chào ${displayName},\n\nDùng liên kết dưới đây để đặt lại mật khẩu CFOP Solver Studio. Liên kết hết hạn sau 30 phút:\n${resetUrl}\n\nNếu bạn không yêu cầu thao tác này, hãy bỏ qua email.`,
+      subject: "Đặt lại mật khẩu Cubivance",
+      text: `Chào ${displayName},\n\nDùng liên kết dưới đây để đặt lại mật khẩu Cubivance. Liên kết hết hạn sau 30 phút:\n${resetUrl}\n\nNếu bạn không yêu cầu thao tác này, hãy bỏ qua email.`,
     }),
   });
   if (!response.ok) throw new Error(`PASSWORD_RESET_EMAIL_FAILED_${response.status}`);

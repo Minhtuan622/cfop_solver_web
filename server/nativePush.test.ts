@@ -37,7 +37,7 @@ describe("cấu hình", () => {
     const config = readApnsConfig({ APNS_KEY_P8: "-----BEGIN\\nXYZ\\n-----END", APNS_KEY_ID: "ABC123DEFG", APNS_TEAM_ID: "TEAM123456" });
     expect(config?.keyP8).toBe("-----BEGIN\nXYZ\n-----END");
     expect(config?.production).toBe(true);
-    expect(config?.bundleId).toBe("com.minhtuan622.cfopsolver");
+    expect(config?.bundleId).toBe("com.minhtuan622.cubivance");
     expect(readApnsConfig({ APNS_KEY_P8: "x", APNS_KEY_ID: "y", APNS_TEAM_ID: "z", APNS_ENVIRONMENT: "sandbox" })?.production).toBe(false);
     expect(readApnsConfig({ APNS_KEY_ID: "y" })).toBeNull();
     expect(nativePushStatus({})).toEqual({ android: false, ios: false });
