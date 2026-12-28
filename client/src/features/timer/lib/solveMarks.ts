@@ -142,6 +142,10 @@ export function deriveMarks(scramble: string, moves: readonly string[]): SolveMa
       current = applyFastMoves(current, move);
       states.push(current);
     }
+    // OLL completion (or an earlier solved state) does not prove PLL is
+    // finished at the recorded end. Never derive complete-solve marks from
+    // a replay that still leaves the cube unsolved.
+    if (!isSolvedAnyOrientation(current)) return null;
   } catch {
     return null;
   }

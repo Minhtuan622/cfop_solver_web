@@ -363,6 +363,10 @@ describe("the Rubik solver workspace", () => {
     expect(screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')).toHaveTextContent("L'");
     fireEvent.click(compare.getByRole("button", { name: "Tìm thêm: XCROSS" }));
     const follow = await compare.findByRole("button", { name: "Làm theo: Phương án khác" });
+    // Ranking is observational: measured moves only, not the active candidate.
+    expect(within(compare.getByRole("heading", { name: "Phương án gốc" }).closest("article")!).getByText("Hạng 1/2")).toBeInTheDocument();
+    expect(within(compare.getByRole("heading", { name: "Phương án khác" }).closest("article")!).getByText("Hạng 2/2")).toBeInTheDocument();
+    expect(compare.getByText(/Xếp hạng.*nước xoay.*xoay cả khối/)).toBeInTheDocument();
     const initialRequest = mocks.solve.mock.calls[0]!;
     const secondRequest = mocks.solve.mock.calls[1]!;
     expect(secondRequest).toEqual(initialRequest.map((value, index) => index === 3 ? "xcross" : value));
@@ -407,8 +411,61 @@ describe("the Rubik solver workspace", () => {
     expect(panel.getByRole("button", { name: "Tìm thêm: XCROSS" })).toBeTruthy();
     fireEvent.click(select);
     expect(screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')).toBeNull();
+
+    // Third candidate completes BR at opening, has the same number of turns
+    // as the currently selected same-opening candidate, but extra rotations.
+    const third = sameOpeningFixture("D", true, false, "x x'");
+    third.opening = { ...third.opening, requested: "xcross", target: "xcross", achieved: "xcross", attempts: ["xcross"] };
+    third.last_layer.requested = "auto";
+    third.phases[0]!.name = "xcross_BR";
+    for (const step of third.trace.slice(0, third.phases[0]!.end)) step.phase = "xcross_BR";
+    mocks.solve.mockResolvedValueOnce(third);
+    fireEvent.click(panel.getByRole("button", { name: "Tìm thêm: XCROSS" }));
+    const thirdFollow = await panel.findByRole("button", { name: "Làm theo: Phương án khác" });
+    expect(mocks.solve).toHaveBeenCalledTimes(3);
+    expect(within(panel.getByRole("heading", { name: "Phương án gốc" }).closest("article")!).getByText("Hạng 3/3")).toBeInTheDocument();
+    expect(within(panel.getByRole("heading", { name: "Phương án khác" }).closest("article")!).getByText("Hạng 2/3")).toBeInTheDocument();
+    expect(within(panel.getByRole("heading", { name: "Cùng mở đầu, thứ tự F2L khác" }).closest("article")!).getByText("Hạng 1/3")).toBeInTheDocument();
+    expect(panel.getAllByRole("article").map(card => within(card).getByRole("heading").textContent)).toEqual([
+      "Phương án gốc", "Phương án khác", "Cùng mở đầu, thứ tự F2L khác",
+    ]);
+    expect(select).toHaveAttribute("aria-pressed", "true");
+    expect(thirdFollow).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')).toBeNull();
     expect(JSON.stringify(localStorage)).toBe(storedBefore);
     expect(JSON.stringify(sessionStorage)).toBe(draftBefore);
+  });
+
+  it("allows a cancelled same-opening search to be retried without ranking a late result", async () => {
+    const original = sameOpeningFixture("D"), alternate = sameOpeningFixture("D", true);
+    original.last_layer.requested = alternate.last_layer.requested = "auto";
+    mocks.solve.mockResolvedValueOnce(original);
+    render(<Home />);
+    goToInput();
+    pickView("Ký hiệu scramble");
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "z2 R U R' L' U' L z2" } });
+    fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
+    const panel = within(await screen.findByRole("region", { name: "So sánh lời giải CFOP" }));
+    let resolve!: (result: SolverResult) => void;
+    mocks.solve.mockReturnValueOnce(new Promise<SolverResult>(done => { resolve = done; }));
+    const search = panel.getByRole("button", { name: "Tìm thêm: đổi thứ tự F2L" });
+    search.focus();
+    fireEvent.click(search);
+    const cancel = await panel.findByRole("button", { name: "Dừng" });
+    expect(cancel).toHaveFocus();
+    fireEvent.click(cancel);
+    resolve(alternate);
+    const retry = await panel.findByRole("button", { name: "Tìm thêm: đổi thứ tự F2L" });
+    expect(retry).toHaveFocus();
+    expect(panel.queryByText(/^Hạng \d/)).not.toBeInTheDocument();
+    expect(panel.queryByRole("button", { name: "Làm theo: Cùng mở đầu, thứ tự F2L khác" })).not.toBeInTheDocument();
+    mocks.solve.mockResolvedValueOnce(alternate);
+    fireEvent.click(retry);
+    const follow = await panel.findByRole("button", { name: "Làm theo: Cùng mở đầu, thứ tự F2L khác" });
+    expect(follow).toHaveAttribute("aria-pressed", "false");
+    expect(panel.getByText("Hạng 1/2")).toBeInTheDocument();
+    expect(mocks.solve).toHaveBeenCalledTimes(3);
+    expect(mocks.solve.mock.calls[2]).toEqual(mocks.solve.mock.calls[1]);
   });
 
   it("labels the engine fallback and does not offer a duplicate sequence as another playable result", async () => {
@@ -417,6 +474,8 @@ describe("the Rubik solver workspace", () => {
     fireEvent.click(compare.getByRole("button", { name: "Tìm thêm: XCROSS" }));
     expect(await compare.findByText(/Yêu cầu XCROSS · đạt CROSS/)).toBeInTheDocument();
     expect(compare.getByText(/cùng chuỗi nước/)).toBeInTheDocument();
+    expect(compare.queryByText(/^Hạng \d/)).not.toBeInTheDocument();
+    expect(compare.getByText("Trùng phương án gốc (không xếp hạng riêng)")).toBeInTheDocument();
     expect(compare.queryByRole("button", { name: "Làm theo: Phương án khác" })).not.toBeInTheDocument();
   });
 
@@ -474,6 +533,7 @@ describe("the Rubik solver workspace", () => {
     await waitFor(() => expect(compare.getByRole("button", { name: "Tìm thêm: XCROSS" })).toBeEnabled());
     expect(compare.getByRole("button", { name: "Tìm thêm: XCROSS" })).toHaveFocus();
     expect(compare.getByRole("alert")).toHaveTextContent(/Đã dừng/);
+    expect(compare.queryByText(/^Hạng \d/)).not.toBeInTheDocument();
     expect(compare.queryByRole("button", { name: "Làm theo: Phương án khác" })).not.toBeInTheDocument();
   });
 

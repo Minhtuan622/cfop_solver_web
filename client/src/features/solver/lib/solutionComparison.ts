@@ -222,6 +222,33 @@ export function solutionMeasures(result: SolverResult) {
   };
 }
 
+/** Rank the comparison panel's already request/phase-verified candidates by
+ * observable execution tokens, not by an estimate of speed or difficulty.
+ * The original must be replayable; each other candidate must solve the same
+ * cube, and an identical normalized sequence must not add an extra rank.
+ * Ties share a rank and retain the supplied order (original, alternate,
+ * same-opening); opening turns are not compared across different opening tiers. */
+export function rankDistinctCandidates(
+  original: SolverResult,
+  candidates: readonly (SolverResult | null)[],
+): { result: SolverResult; rank: number }[] {
+  const initialState = original.initial_state;
+  if (!isReplayableSolution(original, initialState)) return [];
+  const distinct = [original];
+  for (const result of candidates) {
+    if (result && isReplayableSolution(result, initialState) &&
+      !distinct.some(previous => sameSolutionSequence(previous, result))) distinct.push(result);
+  }
+  const byMoves = distinct.map(result => ({ result, ...solutionMeasures(result) }))
+    .sort((a, b) => a.turns - b.turns || a.rotations - b.rotations);
+  let rank = 1;
+  return byMoves.map(({ result, turns, rotations }, index) => {
+    const previous = byMoves[index - 1];
+    if (previous && (turns !== previous.turns || rotations !== previous.rotations)) rank = index + 1;
+    return { result, rank };
+  });
+}
+
 /** Pick a deterministic different first unsolved F2L target in the original cross hold.
  * Full or near-full F2L openings and missing named evidence offer no extra run. */
 export function sameOpeningSlotOrder(original: SolverResult, crossColor: CrossColor): F2LSlot[] | null {
