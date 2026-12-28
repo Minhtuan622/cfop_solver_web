@@ -126,6 +126,8 @@ export type NavGroup = {
   active?: (path: string) => boolean;
   /** Mục nổi bật nhất của thanh. */
   highlight?: boolean;
+  /** Trang người dùng tự ghim: màn chưa đủ rộng thì thanh ngang chỉ hiện biểu tượng. */
+  pinned?: boolean;
 };
 
 export function groupActive(group: NavGroup, path: string) {
