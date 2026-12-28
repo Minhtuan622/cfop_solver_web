@@ -1,5 +1,6 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { pickOption } from "@/test/pickView";
 import { NextAo5EstimateView } from "./NextAo5EstimateView";
 import { drawPractice, loadPracticeCases, practiceTag } from "@/features/timer/lib/practiceScrambles";
 import { LanguageProvider } from "@/contexts/LanguageContext";
@@ -20,7 +21,7 @@ const renderView = () => render(<LanguageProvider><NextAo5EstimateView /></Langu
 const panel = () => screen.getByRole("region", { name: "Ước tính Ao5 kế tiếp" });
 
 beforeEach(() => localStorage.clear());
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 describe("NextAo5EstimateView", () => {
   it("renders all three targets with the same explicit denominator; no history mutation", () => {
@@ -65,5 +66,27 @@ describe("NextAo5EstimateView", () => {
     expect(screen.getByRole("heading", { name: "Next Ao5 estimate", level: 1 })).toBeTruthy();
     expect(screen.getByText(/Need 4 more eligible attempts/)).toBeTruthy();
     expect(screen.getByText(/0% or 100% describe the sample only/)).toBeTruthy();
+  });
+  it("refreshes rolling and calendar-week evidence when choosing a session after midnight", () => {
+    const before = new Date(2026, 0, 11, 23, 59, 59, 500).getTime();
+    expect(new Date(before).getDay()).toBe(0);
+    const clock = vi.spyOn(Date, "now").mockReturnValue(before);
+    const sessions = JSON.stringify([{ id: "boundary", name: "Boundary session", eventId: "333", kind: "normal", createdAt: before - 31 * 86_400_000 }]);
+    localStorage.setItem("cfop-solve-sessions-v1", sessions);
+    seed(24);
+    const entries = JSON.parse(localStorage.getItem("cfop-solve-history-v1")!);
+    const raw = JSON.stringify(entries.map((row: object, index: number) => ({
+      ...row, sessionId: "boundary", createdAt: index === 23 ? before - 30 * 86_400_000 : before - index * 1000,
+    })));
+    localStorage.setItem("cfop-solve-history-v1", raw);
+    renderView();
+    clock.mockReturnValue(before + 1000);
+    pickOption("Phiên 3×3 thường", "Boundary session");
+    expect.soft(within(panel()).queryByText("Mẫu lượt thứ 5: 19 lượt trước đó")).toBeTruthy();
+    expect.soft(within(panel()).queryByText("Sub-20")).toBeNull();
+    const weekly = screen.getByRole("region", { name: "Xu hướng đạt mốc Ao5 theo tuần" });
+    expect.soft(within(weekly).queryByText("Tuần đủ mẫu: 1/52; tuần có lượt: 2/52. Tổng lượt ghi: 24 (DNF: 0).")).toBeTruthy();
+    expect(localStorage.getItem("cfop-solve-history-v1")).toBe(raw);
+    expect(localStorage.getItem("cfop-solve-sessions-v1")).toBe(sessions);
   });
 });

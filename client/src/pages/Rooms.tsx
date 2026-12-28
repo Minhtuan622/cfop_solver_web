@@ -3,7 +3,7 @@ import { copyText } from "@/lib/copyText";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { StatusFeedback } from "@/components/ui/StudioFeedback";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { trpcCode } from "@/lib/apiError";
 import { useTabFlag } from "@/lib/useTabFlag";
 import { Link, useLocation } from "wouter";
@@ -214,21 +214,39 @@ export default function Rooms() {
     onSuccess: room => setLocation(`/rooms/${room.code}`),
     onError: next => setError(competitionErrorText(next, t)),
   }));
+  // MutationObserver may receive new callback options during an in-flight
+  // submit (including an account/room change). Keep the original local draft
+  // identity attached to the request object, never in the API payload.
+  const submitOrigins = useRef(new WeakMap<object, { viewerId: number; code: string; draftKey: string; wasLate: boolean }>());
   const submit = useMutation(trpc.competition.submit.mutationOptions({
     onSuccess: async (_result, variables) => {
-      setDraft(null, draftKeyFor(variables.roundId));
-      // Lượt đang mở đã có thẻ "Đã nộp" ngay trên màn hình; chỉ báo riêng khi nộp bù một lượt trước.
+      const origin = submitOrigins.current.get(variables);
+      if (!origin) return;
+      setDraft(null, origin.draftKey);
+      if (origin.viewerId !== viewerId || origin.code !== code || !room) return;
+      // Lượt đang mở đã có thẻ "Đã nộp"; chỉ báo riêng khi nộp bù lượt trước.
       setMessage(variables.roundId === activeRoundId ? "" : t("rooms.resultSubmitted"));
       await refresh();
     },
-    // Lỗi của lượt đang mở hiện ngay cạnh nút Nộp; lượt trước (tự nộp) thì báo ở cuối trang.
     onError: (next, variables) => {
-      if (variables.roundId === activeRoundId) return;
+      const origin = submitOrigins.current.get(variables);
+      if (!origin) return;
+      const sameRoom = origin.viewerId === viewerId && origin.code === code && Boolean(room);
+      const late = origin.wasLate || (sameRoom && variables.roundId !== activeRoundId);
+      // Chỉ bỏ bản nháp cũ mà máy chủ đã từ chối hẳn, không bỏ khi rớt mạng.
+      if (late && isRefusal(next)) setDraft(null, origin.draftKey);
+      if (!sameRoom || variables.roundId === activeRoundId) return;
       setError(competitionErrorText(next, t));
-      // Máy chủ đã từ chối hẳn thì bỏ; rớt mạng hay máy chủ lỗi thì giữ để gửi lại sau.
-      if (isRefusal(next)) setDraft(null, draftKeyFor(variables.roundId));
     },
   }));
+  const submitDraftForRoom = (variables: Parameters<typeof submit.mutate>[0]) => {
+    const key = draftKeyFor(variables.roundId);
+    if (viewerId === undefined || !key) return;
+    submitOrigins.current.set(variables, { viewerId, code: variables.code, draftKey: key, wasLate: variables.roundId !== activeRoundId });
+    submit.mutate(variables);
+  };
+  const viewedSubmit = submit.variables ? submitOrigins.current.get(submit.variables) : undefined;
+  const currentSubmit = viewedSubmit?.viewerId === viewerId && viewedSubmit?.code === code;
   const send = useMutation(trpc.competition.sendMessage.mutationOptions({
     onSuccess: async () => {
       setChat("");
@@ -276,7 +294,7 @@ export default function Rooms() {
       return;
     }
     unsent.forEach(({ roundId, late }) =>
-      submit.mutate({
+      submitDraftForRoom({
         code,
         roundId,
         elapsedMs: late.elapsedMs,
@@ -657,7 +675,7 @@ export default function Rooms() {
                 inviteSent={inviteSentFor === code}
                 onDraftPenalty={penalty => draft && setDraft({ ...draft, penalty })}
                 onSubmitDraft={() =>
-                  draft && submit.mutate({
+                  draft && submitDraftForRoom({
                     code,
                     roundId: active!.id,
                     elapsedMs: draft.elapsedMs,
@@ -671,7 +689,7 @@ export default function Rooms() {
                 onStartRound={() => start.mutate({ code })}
                 onFinish={() => finish.mutate({ code })}
                 onSubmitMultiBlind={() =>
-                  submit.mutate({
+                  submitDraftForRoom({
                     code,
                     roundId: active!.id,
                     elapsedMs: draft!.elapsedMs,
@@ -685,9 +703,9 @@ export default function Rooms() {
                 }
                 startPending={start.isPending}
                 finishPending={finish.isPending}
-                submitPending={submit.isPending}
-                submitPaused={submit.isPaused}
-                submitError={submit.error && submit.variables?.roundId === active?.id ? competitionErrorText(submit.error, t) : ""}
+                submitPending={submit.isPending && currentSubmit}
+                submitPaused={submit.isPaused && currentSubmit}
+                submitError={currentSubmit && submit.error && submit.variables?.roundId === active?.id ? competitionErrorText(submit.error, t) : ""}
                 submittedCount={submittedCount}
                 playerCount={playerCount}
               />

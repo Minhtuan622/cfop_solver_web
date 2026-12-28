@@ -46,7 +46,7 @@ export function NextAo5EstimateView() {
       <section aria-label={t("history.ao5Estimate.title")} className="min-w-0 rounded-card bg-surface p-4 sm:p-6">
         <p className="m-0 text-sm text-muted">{t("history.ao5Estimate.intro", { days: NEXT_AO5_WINDOW_DAYS, max: NEXT_AO5_MAX_SAMPLE })}</p>
         <label htmlFor="ao5-estimate-session" className="mt-4 mb-2 block text-sm font-semibold text-ink">{t("history.ao5Estimate.session")}</label>
-        <Select id="ao5-estimate-session" className="w-full sm:max-w-sm" buttonClassName="min-h-11 min-w-0 [&>span:first-child]:min-w-0 [&>span:first-child]:truncate" value={sessionId} onChange={event => setPicked(event.target.value)}>
+        <Select id="ao5-estimate-session" className="w-full sm:max-w-sm" buttonClassName="min-h-11 min-w-0 [&>span:first-child]:min-w-0 [&>span:first-child]:truncate" value={sessionId} onChange={event => { setPicked(event.target.value); setData(readData()); }}>
           <option value={DEFAULT_SESSION_ID}>{t("timer.session.default")}</option>
           {sessions.map(session => <option key={session.id} value={session.id}>{session.name}</option>)}
         </Select>
