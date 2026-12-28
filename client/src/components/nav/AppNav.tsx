@@ -180,7 +180,7 @@ function VerticalNav({ side, path, navStyle, wide }: { side: "left" | "right"; p
       data-app-nav={side}
       aria-label={t("nav.main")}
       className={cn(
-        "mx-safe fixed bottom-3 top-[calc(0.75rem+env(safe-area-inset-top))] z-40 flex w-24 flex-col items-center gap-2 overflow-y-auto rounded-card bg-surface p-2 scroll-hidden",
+        "mx-safe fixed bottom-3 top-[calc(0.75rem+env(safe-area-inset-top))] z-40 flex w-24 flex-col items-center gap-2 overflow-y-auto rounded-card bg-surface p-2 scrollbar-none",
         dense && "gap-1",
         wide && "xl:w-56",
         side === "left" ? "left-3" : "right-3"
@@ -192,7 +192,7 @@ function VerticalNav({ side, path, navStyle, wide }: { side: "left" | "right"; p
       </Link>
       <FeatureFinderButton />
       {/* Chỉ phần này cuộn: nhiều mục đến đâu thì chuông và tài khoản vẫn nằm trong màn hình. */}
-      <div data-nav-items="" className={cn("flex min-h-0 w-full flex-col items-center gap-2 overflow-y-auto scroll-hidden", dense && "gap-1")}>
+      <div data-nav-items="" className={cn("flex min-h-0 w-full flex-col items-center gap-2 overflow-y-auto scrollbar-none", dense && "gap-1")}>
         {groups.map(group => {
           const Icon = group.icon;
           if (group.items.length === 1) {
