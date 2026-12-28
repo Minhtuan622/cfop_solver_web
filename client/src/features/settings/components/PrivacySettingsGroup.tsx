@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { PROVINCES, PROVINCE_ABROAD } from "@shared/provinces";
 import { Select } from "@/components/ui/Select";
@@ -37,6 +37,12 @@ export function PrivacySettingsGroup() {
   const queryClient = useQueryClient();
   const privacy = useQuery(trpc.social.privacy.queryOptions(undefined, { staleTime: 60_000 }));
   const blocked = useQuery(trpc.social.blocked.queryOptions(undefined, { staleTime: 60_000 }));
+  // This endpoint writes the whole privacy snapshot. Keep the form locked
+  // until the mutation and its awaited refresh settle, including remounts
+  // against the same QueryClient, so an older snapshot cannot undo a new edit.
+  const mutationFilter = { mutationKey: trpc.social.updatePrivacy.mutationKey() };
+  const saving = useIsMutating(mutationFilter) > 0;
+  const disabled = saving || privacy.isFetching;
   const update = useMutation(trpc.social.updatePrivacy.mutationOptions({
     onMutate: next => {
       queryClient.setQueryData(trpc.social.privacy.queryKey(), previous => (previous ? { ...previous, ...next, autoPostAchievements: next.autoPostAchievements ?? previous.autoPostAchievements } : previous));
@@ -52,7 +58,8 @@ export function PrivacySettingsGroup() {
     return <StatusFeedback tone="danger" onRetry={() => void privacy.refetch()}>{errorMessage(privacy.error, t)}</StatusFeedback>;
   const current = privacy.data as PrivacyInput | undefined;
   const save = (patch: Partial<PrivacyInput>) => {
-    if (!current) return;
+    if (!current || queryClient.isMutating(mutationFilter) > 0 ||
+      queryClient.isFetching(trpc.social.privacy.queryFilter()) > 0) return;
     update.mutate({ ...current, ...patch });
   };
 
@@ -63,8 +70,10 @@ export function PrivacySettingsGroup() {
           <p className="m-0 text-sm text-muted">{t("community.loading")}</p>
         ) : (
           <div className="flex flex-col gap-4">
+            {disabled ? <p role="status" className="m-0 text-sm text-muted">{t(saving ? "settings.saving" : "community.loading")}</p> : null}
             <Switch
               id="privacy-private"
+              disabled={disabled}
               checked={current.isPrivate}
               onChange={next => save({ isPrivate: next })}
               label={t("community.privacy.private")}
@@ -73,6 +82,7 @@ export function PrivacySettingsGroup() {
             <SettingRow label={t("community.privacy.message")} htmlFor="privacy-message">
               <Select
                 id="privacy-message"
+                disabled={disabled}
                 value={current.messagePolicy}
                 onChange={event => save({ messagePolicy: event.target.value as Policy })}
               >
@@ -84,6 +94,7 @@ export function PrivacySettingsGroup() {
             <SettingRow label={t("community.privacy.activity")} htmlFor="privacy-activity">
               <Select
                 id="privacy-activity"
+                disabled={disabled}
                 value={current.activityVisibility}
                 onChange={event => save({ activityVisibility: event.target.value as Policy })}
               >
@@ -94,6 +105,7 @@ export function PrivacySettingsGroup() {
             </SettingRow>
             <Switch
               id="privacy-autopost"
+              disabled={disabled}
               checked={current.autoPostAchievements}
               onChange={next => save({ autoPostAchievements: next })}
               label={t("community.privacy.autoPost")}
@@ -102,6 +114,7 @@ export function PrivacySettingsGroup() {
             <SettingRow label={t("community.privacy.province")} help={t("community.privacy.provinceHelp")} htmlFor="privacy-province">
               <Select
                 id="privacy-province"
+                disabled={disabled}
                 value={current.province}
                 onChange={event => save({ province: event.target.value })}
               >

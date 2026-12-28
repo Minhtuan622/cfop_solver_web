@@ -1,6 +1,6 @@
 import { MAX_RECORDED_MOVES, type SolveHistoryEntry, type SplitPhase } from "@/lib/solveHistory";
 import { recordedPhaseBoundariesAgree } from "@/features/timer/lib/solveMarks";
-import { F2L_4WAY_CASES, OLL_CASES, PLL_CASES } from "@/features/cfop/lib/cfopCatalogData";
+import { F2L_4WAY_CASES, OLL_CASES, PLL_CASES, COLL_CASES, OLLCP_CASES } from "@/features/cfop/lib/cfopCatalogData";
 import { matchesGeneratedPracticeScramble } from "@/features/timer/lib/practiceScrambles";
 import type { SolveSession } from "@/lib/solveSessions";
 
@@ -62,12 +62,12 @@ export const isCoachPositiveTime = (value: number) =>
 
 export const isCoachCaseTag = (tag: unknown): boolean => typeof tag === "string" && PRACTICE_TAG.test(tag);
 
-// Coach's three exact-case drill catalogs are already used by the drill cycle.
+// The ordinary CFOP practice catalogs share the existing catalog module.
 // Match the same generated inverse+AUF sequence; do not treat an ordinary
 // scramble with a manually assigned case label as evidence of practice.
 // Keep the larger direct last-layer catalogs lazy as before.
 const COACH_PRACTICE_ALGORITHMS = new Map(
-  [...F2L_4WAY_CASES, ...OLL_CASES, ...PLL_CASES].map(item => [item.id, item.algorithm]),
+  [...F2L_4WAY_CASES, ...OLL_CASES, ...PLL_CASES, ...COLL_CASES, ...OLLCP_CASES].map(item => [item.id, item.algorithm]),
 );
 
 function isRecordedCoachPractice(entry: SolveHistoryEntry) {

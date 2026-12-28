@@ -15,7 +15,7 @@ const submit = vi.hoisted(() => ({
   isPaused: false,
   error: null as unknown,
   variables: undefined as { roundId: number } | undefined,
-  options: null as null | { onError: (error: unknown, variables: { roundId: number }) => void },
+  options: null as null | { onError: (error: unknown, variables: { roundId: number }) => void; onSuccess: (result: unknown, variables: { roundId: number }) => void | Promise<void> },
 }));
 
 vi.mock("@/features/rooms", async importOriginal => ({
@@ -48,13 +48,14 @@ const baseRoomState = {
   roundLimit: 5,
 };
 let roomState = { ...baseRoomState };
+let viewerId = 1;
 let stateError: Error | null = null;
 let stateUpdatedAt = 1;
 let hasRoomData = true;
 const idle = { mutate: vi.fn(), reset: vi.fn(), isPending: false };
 vi.mock("@/lib/trpc", async () =>
   (await import("@/test/trpcMock")).trpcModule({
-    cfopAccount: { me: { useQuery: () => ({ data: { id: 1 } }) } },
+    cfopAccount: { me: { useQuery: () => ({ data: { id: viewerId } }) } },
     competition: {
       preview: { useQuery: () => ({ data: undefined }) },
       state: { useQuery: () => ({ data: hasRoomData ? roomState : undefined, isLoading: false, isError: Boolean(stateError), error: stateError, dataUpdatedAt: stateUpdatedAt }) },
@@ -90,16 +91,23 @@ const open = () => {
   return { ...view, refresh: () => view.rerender(tree()) };
 };
 const props = () => panel.props as PanelProps;
+const submittedVars = (roundId: number) => {
+  const item = submit.mutate.mock.calls.find(([v]) => v.roundId === roundId)?.[0];
+  if (!item) throw new Error("fixture missing mutation");
+  return item;
+};
 const failWith = (code: string, roundId: number) =>
-  act(() => submit.options!.onError(Object.assign(new Error("x"), { data: { code } }), { roundId }));
+  act(() => submit.options!.onError(Object.assign(new Error("x"), { data: { code } }), submittedVars(roundId)));
 
 beforeEach(() => {
   localStorage.clear();
   submit.mutate.mockClear();
   submit.error = null;
+  submit.isPending = false;
+  submit.isPaused = false;
   submit.variables = undefined;
   roomState = { ...baseRoomState, activeRound: round(1) };
-  stateError = null; stateUpdatedAt = 1; hasRoomData = true;
+  viewerId = 1; stateError = null; stateUpdatedAt = 1; hasRoomData = true;
 });
 afterEach(cleanup);
 
@@ -114,9 +122,11 @@ describe("Phòng: rớt mạng và máy chủ lỗi không làm mất kết qu�
 
   it("máy chủ lỗi khi nộp: giữ kết quả và báo lỗi cạnh nút Nộp", () => {
     localStorage.setItem("cfop-room-pending:1:1", JSON.stringify(solve));
+    const view = open();
+    act(() => props().onSubmitDraft());
     submit.error = Object.assign(new Error("boom"), { data: { httpStatus: 500 } });
-    submit.variables = { roundId: 1 };
-    open();
+    submit.variables = submittedVars(1);
+    view.refresh();
     expect(props().submitError).not.toBe("");
     expect(props().draft).toMatchObject({ elapsedMs: 9_000 });
   });
@@ -193,5 +203,57 @@ describe("Phòng: rớt mạng và máy chủ lỗi không làm mất kết qu�
     open();
     expect(screen.getByRole("button", { name: /Tham gia thi|Join the competition/ })).toBeInTheDocument();
     expect(screen.queryByText("round-panel")).toBeNull();
+  });
+  it("a delayed success clears the submitting account draft, not the next account draft", async () => {
+    const other = { ...solve, elapsedMs: 18000 };
+    localStorage.setItem("cfop-room-pending:1:1", JSON.stringify(solve));
+    localStorage.setItem("cfop-room-pending:2:1", JSON.stringify(other));
+    const view = open();
+    act(() => props().onSubmitDraft());
+    const variables = submittedVars(1);
+    viewerId = 2; roomState = { ...baseRoomState, activeRound: round(1) }; stateUpdatedAt = 2;
+    view.refresh();
+    expect(props().draft).toMatchObject({ elapsedMs: 18000 });
+    await act(async () => { await submit.options!.onSuccess({ success: true }, variables); });
+    expect.soft(localStorage.getItem("cfop-room-pending:1:1")).toBeNull();
+    expect.soft(localStorage.getItem("cfop-room-pending:2:1")).toBe(JSON.stringify(other));
+    expect(props().draft).toMatchObject({ elapsedMs: 18000 });
+  });
+  it.each([["CONFLICT", true], ["INTERNAL_SERVER_ERROR", false]] as const)("a delayed late %s only affects the original account draft", (errorCode, clearsOriginal) => {
+    const other = { ...solve, elapsedMs: 18000 };
+    localStorage.setItem("cfop-room-round:1:ABCD", "1");
+    localStorage.setItem("cfop-room-pending:1:1", JSON.stringify(solve));
+    localStorage.setItem("cfop-room-pending:2:1", JSON.stringify(other));
+    roomState.activeRound = round(2);
+    const view = open();
+    expect(submit.mutate).toHaveBeenCalledWith(sent(1));
+    viewerId = 2; roomState = { ...baseRoomState, activeRound: round(2) }; stateUpdatedAt = 2;
+    view.refresh();
+    failWith(errorCode, 1);
+    expect.soft(localStorage.getItem("cfop-room-pending:1:1")).toBe(clearsOriginal ? null : JSON.stringify(solve));
+    expect(localStorage.getItem("cfop-room-pending:2:1")).toBe(JSON.stringify(other));
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+  it("does not show the previous account's pending or error status for the same round", () => {
+    localStorage.setItem("cfop-room-pending:1:1", JSON.stringify(solve));
+    localStorage.setItem("cfop-room-pending:2:1", JSON.stringify({ ...solve, elapsedMs: 18000 }));
+    const view = open();
+    act(() => props().onSubmitDraft());
+    submit.variables = submittedVars(1);
+    submit.isPending = true;
+    submit.isPaused = true;
+    view.refresh();
+    expect(props().submitPending).toBe(true);
+    expect(props().submitPaused).toBe(true);
+    viewerId = 2; roomState = { ...baseRoomState, activeRound: round(1) }; stateUpdatedAt = 2;
+    view.refresh();
+    expect.soft(props().submitPending).toBe(false);
+    expect.soft(props().submitPaused).toBe(false);
+    submit.isPending = false;
+    submit.isPaused = false;
+    submit.error = Object.assign(new Error("boom"), { data: { httpStatus: 500 } });
+    view.refresh();
+    expect(props().submitError).toBe("");
+    expect(props().draft).toMatchObject({ elapsedMs: 18000 });
   });
 });

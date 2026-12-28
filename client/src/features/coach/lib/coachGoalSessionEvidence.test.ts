@@ -88,6 +88,28 @@ describe("Coach evidence from restored session metadata", () => {
     expect(localStorage.getItem("cfop-solve-history-v1")).toBe(raw);
   });
 
+  it.each(["coll", "ollcp"] as const)("preserves ordinary evidence when a named %s practice session is merged", async kind => {
+    const named = "regular";
+    const practiceId = "practice:advanced";
+    const catalog = await loadPracticeCases(kind);
+    const draw = drawPractice(kind, catalog, { random: () => 0.25 });
+    const isolated = Array.from({ length: 5 }, (_, index) => solve(`isolated-${index}`, { sessionId: practiceId, elapsedMs: 2000, input: draw.scramble, tags: [practiceTag(draw)] }));
+    const ordinary = Array.from({ length: 5 }, (_, index) => solve(`ordinary-${index}`, { sessionId: named, tags: index === 0 ? [practiceTag(draw)] : ["Practice notes"] }));
+    const sessions = [session(named, "333"), session(practiceId, "333", { kind: "practice" })];
+    importSolveHistory({ entries:[...isolated,...ordinary], sessions });
+    restoreSessions(sessions);
+    const before = buildCoachGoalProgress(readSolveHistory(),readStoredSessions(),20000,NOW).recent;
+    expect(before).toMatchObject({ attemptCount: 5, validCount: 5, meanMs: 15000, met:false });
+    reassignSolveSession(practiceId,named);
+    removeSession(practiceId);
+    const saved=readSolveHistory();
+    expect(saved.filter(row=>row.id.startsWith("isolated")).every(row=>row.sessionId===named && row.input===draw.scramble && row.tags.includes(practiceTag(draw)))).toBe(true);
+    const raw=localStorage.getItem("cfop-solve-history-v1");
+    expect(buildCoachGoalProgress(saved,readStoredSessions(),20000,NOW).recent).toEqual(before);
+    expect(buildCoachAnalysis(saved,readStoredSessions(),NOW)).toMatchObject({solveCount:5,validCount:5,meanMs:15000});
+    expect(localStorage.getItem("cfop-solve-history-v1")).toBe(raw);
+  });
+
   it("keeps legacy and normal 3x3 evidence, but also excludes conflicting historical session tombstones", () => {
     const entries = [
       solve("known-good", { sessionId: "regular", tags: ["OLL-01"] }),
