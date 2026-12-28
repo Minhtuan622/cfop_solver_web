@@ -21,6 +21,28 @@ beforeEach(() => { localStorage.clear(); vi.spyOn(Date, "now").mockReturnValue(N
 afterEach(() => { localStorage.clear(); vi.restoreAllMocks(); });
 
 describe("Coach practice-cycle whole-attempt timing", () => {
+  it("keeps zero-time DNF attempts in scope without treating them as completed practice", () => {
+    const cycle = { phase: "f2l" as const, startedAt: START, remeasureAt: START + 30000 };
+    const entries = [
+      ...Array.from({ length: 9 }, (_, i) => practice(`valid-${i}`, START + 20000 + i, 2000)),
+      { ...practice("zero-dnf", START + 2000, 0), penalty: "DNF" as const },
+      { ...practice("at-start", START, 0), penalty: "DNF" as const },
+      { ...practice("after-end", START + 31000, 0), penalty: "DNF" as const },
+      { ...practice("zero-plus2", START + 2000, 0), penalty: "+2" as const },
+      practice("zero-none", START + 2000, 0),
+      { ...practice("negative", START + 2000, -1), penalty: "DNF" as const },
+      { ...practice("bad-tag", START + 2000, 0), penalty: "DNF" as const, tags: ["OLL-01"] },
+      { ...practice("wrong-session", START + 2000, 0), penalty: "DNF" as const, sessionId: undefined },
+      { ...practice("after-measurement", START + 50000, 10000), sessionId: undefined, input: "R U", tags: [] },
+    ];
+    expect(buildCoachDrillProgress(entries, [], cycle, NOW)).toMatchObject({
+      practiceAttempts: 10, practiceValid: 9, afterValid: 0, phaseComparison: null,
+    });
+    // Rolling exact-case history includes the at-start and post-cycle saved
+    // DNFs, but never treats any of them as a valid result.
+    expect(countCoachExactCasePractice(entries, [], "f2l", draw.caseId, NOW)).toEqual({ attempts: 12, valid: 9 });
+  });
+
   it("cannot unlock a new drill cycle from saved cases that began before or exactly when the cycle started", () => {
     const key = coachDrillStorageKey();
     expect(writeCoachDrill(key, { phase: "f2l", startedAt: START, remeasureAt: START + 30000 })).toBe(true);

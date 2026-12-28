@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { CrossColor, SolverResult } from "@/lib/solverRuntime";
-import { alternativeOpening, sameSolutionSequence, solutionMeasures, verifiedMultiSlotOutcomes } from "../lib/solutionComparison";
+import { alternativeOpening, rankDistinctCandidates, sameSolutionSequence, solutionMeasures, verifiedMultiSlotOutcomes } from "../lib/solutionComparison";
 
 import { heldMoveFamilyProfile } from "../lib/moveFamilyProfile";
 import { MoveFamilyDetails } from "./MoveFamilyDetails";
@@ -42,24 +42,31 @@ export function SolutionComparison({
   const searchRef = useRef<HTMLButtonElement>(null);
   const sameSearchRef = useRef<HTMLButtonElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
-  const restoreSearchFocus = useRef(false);
+  const restoreSearchFocus = useRef<"opening" | "sameOpening" | null>(null);
   // Search replaces an action with a new control. Keep keyboard focus in the panel
   // only if the user has not deliberately moved it elsewhere during the wait.
   useEffect(() => {
     if (!restoreSearchFocus.current) return;
     const focused = document.activeElement;
     if (focused !== document.body && focused !== searchRef.current && focused !== sameSearchRef.current && focused !== cancelRef.current) {
-      restoreSearchFocus.current = false;
+      restoreSearchFocus.current = null;
       return;
     }
     if (loading) cancelRef.current?.focus();
     else {
-      if (alternative || sameOpening) headingRef.current?.focus();
-      else (searchRef.current ?? sameSearchRef.current ?? headingRef.current)?.focus();
-      restoreSearchFocus.current = false;
+      // A cancelled or retryable search restores its own control. A
+      // completed search that removed its control moves focus to the heading.
+      const search = restoreSearchFocus.current === "sameOpening" ? sameSearchRef.current : searchRef.current;
+      (search ?? headingRef.current)?.focus();
+      restoreSearchFocus.current = null;
     }
   }, [loading, alternative, sameOpening]);
   const duplicate = alternative ? sameSolutionSequence(original, alternative) : false;
+  // Home only supplies request/phase-verified candidates. Compute relative
+  // ranks once per candidate set, not on every playback tick. Keep cards in
+  // source order and never switch the active solution based on rank.
+  const ranked = useMemo(() => rankDistinctCandidates(original, [alternative, sameOpening]), [original, alternative, sameOpening]);
+  const rankOf = (candidate: SolverResult) => ranked.length > 1 ? ranked.find(entry => entry.result === candidate)?.rank : undefined;
   // Candidate identities/hold change only on solve or selection, not playback ticks.
   const multiSlot = useMemo(() => ({
     original: verifiedMultiSlotOutcomes(original, original.initial_state, crossColor),
@@ -75,6 +82,8 @@ export function SolutionComparison({
           label={t("solverCompare.original")}
           result={original}
           active={current === original}
+          rank={rankOf(original)}
+          rankCount={ranked.length}
           follow={(!duplicate && alternative) || sameOpening ? () => { if (current !== original) onFollow(original); } : undefined}
         />
         {alternative ? (
@@ -82,11 +91,15 @@ export function SolutionComparison({
             label={t("solverCompare.alternative")}
             result={alternative}
             active={!duplicate && current === alternative}
+            rank={rankOf(alternative)}
+            rankCount={ranked.length}
+            duplicate={duplicate}
             follow={!duplicate ? () => { if (current !== alternative) onFollow(alternative); } : undefined}
           />
         ) : null}
         {sameOpening ? (
           <Candidate label={t("solverCompare.sameOpening")} result={sameOpening} active={current === sameOpening}
+            rank={rankOf(sameOpening)} rankCount={ranked.length}
             follow={() => { if (current !== sameOpening) onFollow(sameOpening); }} />
         ) : null}
       </div>
@@ -106,17 +119,18 @@ export function SolutionComparison({
             <Button ref={cancelRef} variant="soft" className="min-h-11 whitespace-normal leading-normal" onClick={onCancel}>{t("home.cancelSolver")}</Button>
           ) : <>
             {!alternative ? <Button ref={searchRef} variant="soft" className="min-h-11 w-full whitespace-normal leading-normal sm:w-auto" onClick={event => {
-              restoreSearchFocus.current = document.activeElement === event.currentTarget;
+              restoreSearchFocus.current = document.activeElement === event.currentTarget ? "opening" : null;
               onCompare();
             }}>{t("solverCompare.search", { opening: alternativeOpening(original).toUpperCase() })}</Button> : null}
             {canCompareSameOpening ? <Button ref={sameSearchRef} variant="soft" className="min-h-11 w-full whitespace-normal leading-normal sm:w-auto" onClick={event => {
-              restoreSearchFocus.current = document.activeElement === event.currentTarget;
+              restoreSearchFocus.current = document.activeElement === event.currentTarget ? "sameOpening" : null;
               onCompareSameOpening?.();
             }}>{t("solverCompare.sameOpeningSearch")}</Button> : null}
           </>}
         </div>
       ) : null}
       {error ? <p role="alert" className="mb-0 text-sm text-danger">{error}</p> : null}
+      {ranked.length > 1 ? <p className="mb-0 text-xs leading-relaxed text-muted">{t("solverCompare.rankHint")}</p> : null}
       <p className="mb-0 text-xs leading-relaxed text-muted">{t("solverCompare.metricsHint")}</p>
       {(sameOpening || (alternative && !duplicate)) ? <p className="mb-0 text-xs text-muted">{t("solverCompare.sharing")}</p> : null}
     </section>
@@ -127,11 +141,17 @@ function Candidate({
   label,
   result,
   active,
+  rank,
+  rankCount,
+  duplicate = false,
   follow,
 }: {
   label: string;
   result: SolverResult;
   active: boolean;
+  rank?: number;
+  rankCount: number;
+  duplicate?: boolean;
   follow?: () => void;
 }) {
   const { t } = useLanguage();
@@ -151,6 +171,8 @@ function Candidate({
         <dt>{t("solverCompare.openingTurns")}</dt><dd className="m-0">{metrics.openingTurns}</dd>
         <dt>{t("solverCompare.rotations")}</dt><dd className="m-0">{metrics.rotations}</dd>
       </dl>
+      {rank !== undefined ? <p className="mb-0 text-xs font-semibold text-ink">{t("solverCompare.rank", { rank, count: rankCount })}</p> : null}
+      {duplicate ? <p className="mb-0 text-xs text-muted">{t("solverCompare.duplicateRank")}</p> : null}
       {active ? <p className="mb-0 text-xs font-semibold text-primary">{t("solverCompare.following")}</p> : null}
       {follow ? (
         <Button variant={active ? "selected" : "soft"} aria-pressed={active} className="mt-auto min-h-11 whitespace-normal leading-normal" onClick={follow}>

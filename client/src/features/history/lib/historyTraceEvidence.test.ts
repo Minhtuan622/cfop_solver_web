@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { SolveHistoryEntry } from "@/lib/solveHistory";
+import { importSolveHistory, readSolveHistory, type SolveHistoryEntry } from "@/lib/solveHistory";
+import { applyFastMoves, isSolvedAnyOrientation, stateFromScramble } from "@/lib/fastCube";
 import { analyzeSolve } from "@/features/timer/lib/solveAnalysis";
 import { deriveMarks } from "@/features/timer/lib/solveMarks";
 import { phaseTrend } from "./phaseTrend";
@@ -31,6 +32,33 @@ describe("History phase trace evidence", () => {
     }
     // Timer's explicit manual split analysis remains supported independently.
     expect(analyzeSolve({ moves: ["R", "U"], moveTimes: [0, 1000], phaseSplits: splits })).not.toBeNull();
+  });
+
+  it("requires a solved end, not only a completed OLL, in restored phase traces", () => {
+    localStorage.clear();
+    try {
+      const unresolved = trace({ id: "unfinished-auf", input: "U R F", solution: "F' R' U" });
+      const solved = trace({ id: "finished-auf", input: "U R F", solution: "F' R' U'" });
+      const extra = trace({ id: "extra-turn", input: "U R F", solution: "F' R' U' R", moves: 4, moveTimes: [0, 300, 600, 1000] });
+      const rotated = trace({ id: "rotated-finish", input: "U R F", solution: "F' R' U' x", moves: 4, moveTimes: [0, 300, 600, 1000] });
+      expect(isSolvedAnyOrientation(applyFastMoves(stateFromScramble(unresolved.input), unresolved.solution))).toBe(false);
+      expect(isSolvedAnyOrientation(applyFastMoves(stateFromScramble(extra.input), extra.solution))).toBe(false);
+      expect(isSolvedAnyOrientation(applyFastMoves(stateFromScramble(rotated.input), rotated.solution))).toBe(true);
+      importSolveHistory({ entries: [unresolved, solved, extra, rotated] });
+      const restored = readSolveHistory();
+      expect(restored).toHaveLength(4);
+      const before = localStorage.getItem("cfop-solve-history-v1");
+      expect.soft(phaseTrend(restored)).toHaveLength(2);
+      for (const id of [unresolved.id, extra.id]) {
+        const entry = restored.find(row => row.id === id)!;
+        expect.soft(deriveMarks(entry.input, entry.solution.split(" "))).toBeNull();
+        expect.soft(recognitionOf(entry)).toBeNull();
+      }
+      expect(deriveMarks(rotated.input, rotated.solution.split(" "))).not.toBeNull();
+      expect(localStorage.getItem("cfop-solve-history-v1")).toBe(before);
+    } finally {
+      localStorage.clear();
+    }
   });
 
   it("keeps the positive completed replay in both trend and recognition peers", () => {

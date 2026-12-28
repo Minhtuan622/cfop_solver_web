@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { detectWeakCases, samplesFromSolve, type CaseSample } from "./weakCases";
+import { collectCaseSamples, detectWeakCases, samplesFromSolve, type CaseSample } from "./weakCases";
+import { CFOP_CATALOG } from "@/features/cfop/lib/cfopCatalog";
+import type { SolveHistoryEntry } from "@/lib/solveHistory";
+import { deriveMarks, marksToSplits } from "./solveMarks";
+import { applyFastMoves, invertAlgorithm, isSolvedAnyOrientation, parseFastMoves, stateFromScramble } from "@/lib/fastCube";
 import type { SolveAnalysis } from "./solveAnalysis";
 
 const sample = (family: "oll" | "pll", id: string, ms: number): CaseSample => ({ family, id, name: id, ms });
@@ -41,5 +45,40 @@ describe("phát hiện case yếu", () => {
     } as unknown as SolveAnalysis;
     expect(samplesFromSolve({ oll: { id: "OLL-21", name: "OLL 21", auf: 0 }, pll: { id: "PLL-Ua", name: "Ua", auf: 1 } }, analysis).map(item => item.ms)).toEqual([2000, 2500]);
     expect(samplesFromSolve({ oll: "skip", pll: null }, analysis)).toEqual([]);
+  });
+});
+
+describe("case sample replay evidence", () => {
+  it("does not recommend an unresolved PLL based on a trace that never completed", () => {
+    const catalog = {
+      oll: CFOP_CATALOG.filter(item => item.family === "oll"),
+      pll: CFOP_CATALOG.filter(item => item.family === "pll"),
+    };
+    const oll = catalog.oll.find(item => item.id === "OLL-26")!;
+    const pll = catalog.pll.find(item => item.id === "PLL-T")!;
+    const completeMoves = parseFastMoves(["F R D", "R U R'", oll.algorithm, pll.algorithm].join(" "));
+    const solution = completeMoves.join(" ");
+    const input = invertAlgorithm(solution);
+    const completeTimes = completeMoves.map((_, index) => index * 100);
+    const marks = deriveMarks(input, completeMoves)!;
+    const full: SolveHistoryEntry = {
+      id: "complete", createdAt: Date.now() - 1000, elapsedMs: completeTimes.at(-1)!, inspectionMs: 0,
+      input, inputKind: "scramble", moves: completeMoves.length, solution, penalty: "none", moveTimes: completeTimes,
+      note: "", tags: [], phaseSplits: marksToSplits(marks, completeTimes), eventId: "333", source: "smartcube",
+    };
+    const moves = full.solution.split(" ").slice(0, -1);
+    const moveTimes = full.moveTimes!.slice(0, -1);
+    const elapsedMs = moveTimes.at(-1)!;
+    const incomplete = { ...full, id: "incomplete", solution: moves.join(" "), moves: moves.length, moveTimes, elapsedMs,
+      phaseSplits: full.phaseSplits.map(split => split.phase === "PLL" ? {
+        ...split, markedAtMs: elapsedMs, elapsedMs: elapsedMs - full.phaseSplits[2].markedAtMs,
+      } : split) };
+    expect(isSolvedAnyOrientation(applyFastMoves(stateFromScramble(incomplete.input), incomplete.solution))).toBe(false);
+    const complete = collectCaseSamples([full], catalog);
+    expect(complete.some(sample => sample.family === "pll")).toBe(true);
+    expect(deriveMarks(incomplete.input, moves)).toBeNull();
+    expect(collectCaseSamples([incomplete], catalog)).toEqual([]);
+    expect(collectCaseSamples([{ ...incomplete, phaseSplits: [] }], catalog)).toEqual([]);
+    expect(collectCaseSamples([{ ...full, phaseSplits: [] }], catalog)).toEqual(complete);
   });
 });
