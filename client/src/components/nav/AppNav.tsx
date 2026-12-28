@@ -103,6 +103,7 @@ function HorizontalNav({ bottom, path, navStyle }: { bottom: boolean; path: stri
   const menuSide = bottom ? "top" : "bottom";
   const centered = navStyle === "center";
   const { groups, chat, menuActive } = useBarItems(navStyle, path);
+  const crowded = groups.some(group => group.pinned);
   return (
     <header
       data-focus-hide
@@ -129,7 +130,8 @@ function HorizontalNav({ bottom, path, navStyle }: { bottom: boolean; path: stri
         <nav
           className={cn(
             "flex min-w-0 flex-wrap items-center gap-1 max-xl:gap-0 max-2xl:[&>div>a]:px-2.5 max-2xl:[&_[aria-haspopup]]:px-2.5 max-xl:[&_[aria-haspopup]>svg]:hidden",
-            centered ? "mx-auto justify-center" : "ml-auto justify-end"
+            centered ? "mx-auto justify-center" : "ml-auto justify-end",
+            crowded && "max-lg:[&>div>a]:px-1.5 max-lg:[&>div>a]:text-xs max-lg:[&_[aria-haspopup]]:px-1.5 max-lg:[&_[aria-haspopup]]:text-xs"
           )}
           aria-label={t("nav.main")}
         >
@@ -150,11 +152,11 @@ function HorizontalNav({ bottom, path, navStyle }: { bottom: boolean; path: stri
   );
 }
 
-/** `dense`: kiểu "Cột bên trái" nhiều mục hơn nên ô thấp lại, để không phải cuộn trên màn cao 768px. */
+/** `dense`: nhiều mục thì ô thấp lại (màn thấp còn thấp thêm), để đỡ phải cuộn trên màn cao 768px. */
 const railItemClass = (active: boolean, wide: boolean, dense: boolean, highlight = false) =>
   cn(
     "flex h-[4.5rem] w-full shrink-0 flex-col items-center justify-center gap-1.5 rounded-2xl px-1 text-center text-xs font-semibold leading-tight transition-colors",
-    dense && "h-14 gap-1",
+    dense && "h-14 gap-1 max-xl:[@media(max-height:900px)]:h-12 max-xl:[@media(max-height:900px)]:gap-0.5",
     wide && "xl:h-11 xl:flex-row xl:justify-start xl:gap-3 xl:px-3 xl:text-left xl:text-sm",
     highlight
       ? "bg-primary text-on-primary"
@@ -179,6 +181,7 @@ function VerticalNav({ side, path, navStyle, wide }: { side: "left" | "right"; p
       aria-label={t("nav.main")}
       className={cn(
         "mx-safe fixed bottom-3 top-[calc(0.75rem+env(safe-area-inset-top))] z-40 flex w-24 flex-col items-center gap-2 overflow-y-auto rounded-card bg-surface p-2 scroll-hidden",
+        dense && "gap-1",
         wide && "xl:w-56",
         side === "left" ? "left-3" : "right-3"
       )}
@@ -188,55 +191,66 @@ function VerticalNav({ side, path, navStyle, wide }: { side: "left" | "right"; p
         <span className={labelClass}>{t(HOME.labelKey)}</span>
       </Link>
       <FeatureFinderButton />
-      {groups.map(group => {
-        const Icon = group.icon;
-        if (group.items.length === 1) {
-          const item = group.items[0];
-          const active = item.active(path);
-          return (
-            <Link
-              key={group.id}
-              href={item.href}
-              aria-current={active ? "page" : undefined}
-              className={railItemClass(active, wide, dense, group.highlight)}
-            >
-              <Icon aria-hidden="true" className="text-[1.375rem]" />
-              <span className={labelClass}>{t(group.labelKey)}</span>
-            </Link>
-          );
-        }
-        const active = menuActive(group);
-        return (
-          <NavOverflowMenu
-            key={group.id}
-            id={`cfop-${group.id}-menu`}
-            labelKey={group.labelKey}
-            menuLabelKey={group.menuLabelKey}
-            items={group.items}
-            sections={group.sections}
-            rich={navStyle === "center"}
-            path={path}
-            side={menuSide}
-            active={active}
-            align="start"
-            showChevron={false}
-            className="w-full shrink-0"
-            buttonClassName={cn(
-              railItemClass(active, wide, dense),
-              "!rounded-2xl !px-1 !py-0",
-              wide && "xl:!justify-start xl:!px-3",
-              active && "cfop-nav-active !bg-ink !text-canvas"
-            )}
-            button={
-              <span className={cn("flex max-w-full flex-col items-center gap-1.5", wide && "xl:flex-row xl:gap-3")}>
+      {/* Chỉ phần này cuộn: nhiều mục đến đâu thì chuông và tài khoản vẫn nằm trong màn hình. */}
+      <div data-nav-items="" className={cn("flex min-h-0 w-full flex-col items-center gap-2 overflow-y-auto scroll-hidden", dense && "gap-1")}>
+        {groups.map(group => {
+          const Icon = group.icon;
+          if (group.items.length === 1) {
+            const item = group.items[0];
+            const active = item.active(path);
+            return (
+              <Link
+                key={group.id}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={railItemClass(active, wide, dense, group.highlight)}
+              >
                 <Icon aria-hidden="true" className="text-[1.375rem]" />
-                <span className={labelClass}>{t(group.labelKey)}</span>
-              </span>
-            }
-          />
-        );
-      })}
-      <div className={cn("mt-auto flex shrink-0 flex-col items-center gap-2 pt-3", wide && "xl:flex-row")}>
+                {group.shortLabelKey ? (
+                  <>
+                    {/* Cột hẹp dùng tên ngắn để không bị cắt chữ; cột rộng đủ chỗ cho tên đầy đủ. */}
+                    <span className={cn(labelClass, wide && "xl:hidden")}>{t(group.shortLabelKey)}</span>
+                    {wide ? <span className={cn(labelClass, "hidden xl:block")}>{t(group.labelKey)}</span> : null}
+                  </>
+                ) : (
+                  <span className={labelClass}>{t(group.labelKey)}</span>
+                )}
+              </Link>
+            );
+          }
+          const active = menuActive(group);
+          return (
+            <NavOverflowMenu
+              key={group.id}
+              id={`cfop-${group.id}-menu`}
+              labelKey={group.labelKey}
+              menuLabelKey={group.menuLabelKey}
+              items={group.items}
+              sections={group.sections}
+              rich={navStyle === "center"}
+              path={path}
+              side={menuSide}
+              active={active}
+              align="start"
+              showChevron={false}
+              className="w-full shrink-0"
+              buttonClassName={cn(
+                railItemClass(active, wide, dense),
+                "!rounded-2xl !px-1 !py-0",
+                wide && "xl:!justify-start xl:!px-3",
+                active && "cfop-nav-active !bg-ink !text-canvas"
+              )}
+              button={
+                <span className={cn("flex max-w-full flex-col items-center gap-1.5", wide && "xl:flex-row xl:gap-3")}>
+                  <Icon aria-hidden="true" className="text-[1.375rem]" />
+                  <span className={labelClass}>{t(group.labelKey)}</span>
+                </span>
+              }
+            />
+          );
+        })}
+      </div>
+      <div className={cn("mt-auto flex shrink-0 flex-col items-center gap-2 pt-3", dense && "gap-1 pt-1", wide && "xl:flex-row")}>
         {chat ? <ChatMenuButton side={menuSide} align="end" /> : null}
         <AlertBell side={menuSide} align="end" />
         <NavUtilityMenu side={menuSide} align="end" />

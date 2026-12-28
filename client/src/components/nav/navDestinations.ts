@@ -128,6 +128,8 @@ export type NavGroup = {
   highlight?: boolean;
   /** Trang người dùng tự ghim: màn chưa đủ rộng thì thanh ngang chỉ hiện biểu tượng. */
   pinned?: boolean;
+  /** Tên ngắn của trang đã ghim, cho cột dọc hẹp. */
+  shortLabelKey?: string;
 };
 
 export function groupActive(group: NavGroup, path: string) {
