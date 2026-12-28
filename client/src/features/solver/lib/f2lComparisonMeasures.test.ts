@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { applyFastMoves, invertAlgorithm, SOLVED_FAST_STATE } from "@/lib/fastCube";
 import { CROSS_TO_D_ROTATION } from "@/lib/scrambleOrientation";
 import type { CrossColor, SolverResult } from "@/lib/solverRuntime";
-import { verifiedF2lTurnMeasures, isVerifiedOpeningCandidate } from "./solutionComparison";
+import { verifiedF2lTurnMeasures, isVerifiedOpeningCandidate, comparisonMeasures, comparisonDelta } from "./solutionComparison";
 
 const sune = "R U R' U R U2 R'";
 const fr = "R U R'";
@@ -40,6 +40,8 @@ describe("physical common F2L milestone measures", () => {
       expect(isVerifiedOpeningCandidate(result, result.initial_state, color, extended ? "xcross" : "cross")).toBe(true);
       expect(verifiedF2lTurnMeasures(result, result.initial_state, color)).toEqual({ throughF2l: 6, afterF2l: 7 });
     }
+    const original = fixture(color, false), alternative = fixture(color, true);
+    expect(comparisonDelta(comparisonMeasures(original, original.initial_state, color), comparisonMeasures(alternative, original.initial_state, color))).toEqual({ turns: 0, rotations: color === "D" ? 0 : -2, f2l: { throughF2l: 0, afterF2l: 0 } });
   });
   it("keeps a real zero when the opening ends with F2L already solved", () => {
     const result = fixture("D", false, true);
@@ -54,5 +56,9 @@ describe("physical common F2L milestone measures", () => {
     for (const phase of missing.phases) if (phase.name.startsWith("f2l_")) phase.name = "unknown";
     for (const step of missing.trace) if (step.phase.startsWith("f2l_")) step.phase = "unknown";
     expect(verifiedF2lTurnMeasures(missing, result.initial_state, "D")).toBeNull();
+    const known = comparisonMeasures(result, result.initial_state, "D"), unknown = comparisonMeasures(missing, result.initial_state, "D");
+    for (const [original, alternative] of [[known, unknown], [unknown, known], [unknown, unknown]] as const) {
+      expect(comparisonDelta(original, alternative)).toEqual({ turns: 0, rotations: 0, f2l: null });
+    }
   });
 });

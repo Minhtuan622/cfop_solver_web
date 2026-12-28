@@ -247,6 +247,24 @@ export function verifiedF2lTurnMeasures(result: SolverResult, initialState: stri
   return null;
 }
 
+export function comparisonMeasures(result: SolverResult, initialState: string, crossColor: CrossColor) {
+  return { ...solutionMeasures(result), f2l: verifiedF2lTurnMeasures(result, initialState, crossColor) };
+}
+export type ComparisonMeasures = ReturnType<typeof comparisonMeasures>;
+
+/** Candidate minus original. Do not compare opening-only counts across tiers,
+ * or invent phase deltas when either physical F2L milestone is absent. */
+export function comparisonDelta(original: ComparisonMeasures, candidate: ComparisonMeasures) {
+  return {
+    turns: candidate.turns - original.turns,
+    rotations: candidate.rotations - original.rotations,
+    f2l: original.f2l && candidate.f2l ? {
+      throughF2l: candidate.f2l.throughF2l - original.f2l.throughF2l,
+      afterF2l: candidate.f2l.afterF2l - original.f2l.afterF2l,
+    } : null,
+  };
+}
+
 /** Rank the comparison panel's already request/phase-verified candidates by
  * observable execution tokens, not by an estimate of speed or difficulty.
  * The original must be replayable; each other candidate must solve the same

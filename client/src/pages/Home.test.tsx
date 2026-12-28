@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Home from "./Home";
 import type { BldResult, SolverResult } from "@/lib/solverRuntime";
-import { applyFastMoves } from "@/lib/fastCube";
+import { applyFastMoves, invertAlgorithm } from "@/lib/fastCube";
 import { sameOpeningFixture } from "@/features/solver/lib/sameOpeningCandidate.fixture";
 import { isVerifiedOpeningCandidate } from "@/features/solver/lib/solutionComparison";
 import { scrambledState } from "@/lib/scrambleOrientation";
@@ -464,6 +464,60 @@ describe("the Rubik solver workspace", () => {
     expect(JSON.stringify(sessionStorage)).toBe(draftBefore);
   });
 
+  it("shows measured F2L tradeoffs against the original, without switching or another search", async () => {
+    const sune = "R U R' U R U2 R'", fr = "R U R'", fl = "L' U' L";
+    const scramble = `z2 ${sune} ${fr} ${fl} z2`;
+    const initial_state = scrambledState(scramble);
+    const make = (extended: boolean): SolverResult => {
+      const opening = extended ? "xcross" : "cross";
+      let state = initial_state;
+      const trace: SolverResult["trace"] = [];
+      const stages: [string, string][] = [
+        [extended ? "xcross_FL" : "cross", extended ? invertAlgorithm(fl) : "U U'"],
+        ...(!extended ? [["f2l_FL", invertAlgorithm(fl)] as [string, string]] : []),
+        ["f2l_FR", invertAlgorithm(fr)],
+        ["oll", extended ? `U U' U U' ${invertAlgorithm(sune)} x x'` : invertAlgorithm(sune)],
+        ["pll", ""],
+      ];
+      const phases = stages.map(([name, algorithm]) => {
+        const moves = algorithm.trim().split(/\s+/).filter(Boolean), start = trace.length;
+        for (const move of moves) trace.push({ phase: name, move, index: trace.length + 1, state: state = applyFastMoves(state, move) });
+        return { name, moves, algorithm, start, end: trace.length, state_after: state, predicate_after: true, valid_after: true, case_id: null };
+      });
+      const result: SolverResult = { initial_state, final_state: state, phases, trace, algorithm: trace.map(s => s.move).join(" "),
+        opening: { requested: opening, target: opening, achieved: opening, attempts: [opening], did_fallback: false, fallback_count: 0 },
+        last_layer: { requested: "auto", achieved: "oll_pll", attempts: ["oll_pll"], did_fallback: false, fallback_count: 0 } };
+      expect(isVerifiedOpeningCandidate(result, initial_state, "D", opening, { lastLayer: "auto" })).toBe(true);
+      return result;
+    };
+    const original = make(false), alternative = make(true);
+    mocks.solve.mockResolvedValueOnce(original).mockResolvedValueOnce(alternative);
+    render(<Home />);
+    goToInput();
+    pickView("Ký hiệu scramble");
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: scramble } });
+    fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
+    const panel = within(await screen.findByRole("region", { name: "So sánh lời giải CFOP" }));
+    const originalCard = within(panel.getByRole("heading", { name: "Phương án gốc" }).closest("article")!);
+    expect(originalCard.queryByText(/So với phương án gốc:/)).toBeNull();
+    fireEvent.click(within(screen.getByRole("region", { name: "Làm theo" })).getByRole("button", { name: "Tiếp" }));
+    const cursor = screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')?.textContent;
+    const storage = JSON.stringify(localStorage), drafts = JSON.stringify(sessionStorage);
+    fireEvent.click(panel.getByRole("button", { name: "Tìm thêm: XCROSS" }));
+    const follow = await panel.findByRole("button", { name: "Làm theo: Phương án khác" });
+    const card = within(panel.getByRole("heading", { name: "Phương án khác" }).closest("article")!);
+    const delta = /So với phương án gốc: \+2 nước · \+2 lượt xoay cả khối · Đến hết F2L: −2 · sau F2L: \+4/;
+    expect(card.getByText(delta)).toBeTruthy();
+    expect(follow).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')).toHaveTextContent(cursor!);
+    fireEvent.click(follow);
+    expect(card.getByText(delta)).toBeTruthy();
+    expect(follow).toHaveAttribute("aria-pressed", "true");
+    expect(mocks.solve).toHaveBeenCalledTimes(2);
+    expect(JSON.stringify(localStorage)).toBe(storage);
+    expect(JSON.stringify(sessionStorage)).toBe(drafts);
+  });
+
   it("requests a single same-opening slot order with original settings and only switches on explicit follow", async () => {
     const original = sameOpeningFixture("D"), alternate = sameOpeningFixture("D", true);
     original.last_layer.requested = alternate.last_layer.requested = "auto";
@@ -511,6 +565,8 @@ describe("the Rubik solver workspace", () => {
       expect(card.getByText("Nước đến hết F2L").nextElementSibling).toHaveTextContent(String(expected));
       expect(card.getByText("Nước sau F2L").nextElementSibling).toHaveTextContent("0");
     }
+    expect(within(panel.getByRole("heading", { name: "Phương án khác" }).closest("article")!).getByText(/So với phương án gốc: −6 nước · \+2 lượt xoay cả khối · Đến hết F2L: −6 · sau F2L: 0/)).toBeTruthy();
+    expect(within(panel.getByRole("heading", { name: "Cùng mở đầu, thứ tự F2L khác" }).closest("article")!).getByText(/So với phương án gốc: −6 nước · 0 lượt xoay cả khối · Đến hết F2L: −6 · sau F2L: 0/)).toBeTruthy();
     expect(panel.getAllByRole("article").map(card => within(card).getByRole("heading").textContent)).toEqual([
       "Phương án gốc", "Phương án khác", "Cùng mở đầu, thứ tự F2L khác",
     ]);
@@ -561,6 +617,7 @@ describe("the Rubik solver workspace", () => {
     expect(compare.getByText(/cùng chuỗi nước/)).toBeInTheDocument();
     expect(compare.queryByText(/^Hạng \d/)).not.toBeInTheDocument();
     expect(compare.getByText("Trùng phương án gốc (không xếp hạng riêng)")).toBeInTheDocument();
+    expect(compare.queryByText(/So với phương án gốc:/)).not.toBeInTheDocument();
     expect(compare.queryByRole("button", { name: "Làm theo: Phương án khác" })).not.toBeInTheDocument();
   });
 

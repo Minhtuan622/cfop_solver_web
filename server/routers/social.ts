@@ -389,7 +389,7 @@ export const socialRouter = router({
       messagePolicy: z.enum(["everyone", "friends", "nobody"]),
       activityVisibility: z.enum(["everyone", "friends", "nobody"]),
       autoPostAchievements: z.boolean().optional(),
-    }))
+    }).partial().refine(input => Object.values(input).some(value => value !== undefined)))
     .use(socialAction)
     .mutation(async ({ ctx, input }) => updateSocialPrivacy(ctx.cfopAccount.id, input)),
 });

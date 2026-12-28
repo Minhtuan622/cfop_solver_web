@@ -93,13 +93,14 @@ export async function getSocialPrivacy(accountId: number): Promise<SocialPrivacy
   };
 }
 
-/** Bản app cũ chưa gửi autoPostAchievements: bỏ trống thì giữ nguyên giá trị đang có. */
-export async function updateSocialPrivacy(accountId: number, patch: Omit<SocialPrivacy, "autoPostAchievements"> & { autoPostAchievements?: boolean }) {
+/** Update only supplied fields. Legacy complete snapshots (including those
+ * without autoPostAchievements) remain supported. */
+export async function updateSocialPrivacy(accountId: number, patch: Partial<SocialPrivacy>) {
   const db = await requireDb();
   await db.update(cfopAccounts).set({ ...patch, updatedAt: new Date() }).where(eq(cfopAccounts.id, accountId));
   sessionAccountCache.invalidateAccount(accountId);
   // Chuyển sang công khai thì không còn gì để duyệt: mọi yêu cầu theo dõi đang chờ được nhận luôn.
-  if (!patch.isPrivate) {
+  if (patch.isPrivate === false) {
     await db.update(cfopSocialFollows).set({ pending: false })
       .where(and(eq(cfopSocialFollows.followeeId, accountId), eq(cfopSocialFollows.pending, true)));
   }

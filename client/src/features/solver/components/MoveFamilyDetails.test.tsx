@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { heldMove } from "@/lib/scrambleOrientation";
 import { multiSlotOutcomeFixture } from "../lib/multiSlotOutcome.fixture";
 import { profileFixture } from "../lib/moveFamilyProfile.fixture";
+import { sameOpeningFixture } from "../lib/sameOpeningCandidate.fixture";
 import { SolutionComparison } from "./SolutionComparison";
 import { UserSolutionComparison } from "./UserSolutionComparison";
 
@@ -40,6 +41,19 @@ describe("Move family details inside existing comparisons", () => {
     expect(follow).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Follow: Same opening, different F2L order" }));
     expect(follow).toHaveBeenCalledWith(sameOpening);
+  });
+  it("states signed counts in English but withholds the phase difference if either milestone is missing", () => {
+    const original = sameOpeningFixture("D"), alternative = sameOpeningFixture("D", true);
+    const missing = structuredClone(alternative);
+    for (const phase of missing.phases) if (phase.name.startsWith("f2l_")) phase.name = "unknown";
+    for (const step of missing.trace) if (step.phase.startsWith("f2l_")) step.phase = "unknown";
+    const props = { original, current: original, crossColor: "D" as const, loading: false, slow: false, error: "", onCompare: vi.fn(), onCancel: vi.fn(), onFollow: vi.fn() };
+    const { rerender } = render(<SolutionComparison {...props} alternative={alternative} />);
+    const card = () => within(screen.getByRole("heading", { name: "Alternative" }).closest("article")!);
+    expect(card().getByText("Compared with original: −6 turns · 0 cube rotations · Through F2L: −6 · after F2L: 0")).toBeTruthy();
+    rerender(<SolutionComparison {...props} alternative={missing} />);
+    expect(card().getByText("Compared with original: −6 turns · 0 cube rotations")).toBeTruthy();
+    expect(card().queryByText(/Through F2L:/)).toBeNull();
   });
   it("shows only replay-verified multi-slot evidence in the existing comparison details", () => {
     const original = multiSlotOutcomeFixture("L", true);

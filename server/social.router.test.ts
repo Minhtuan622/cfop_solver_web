@@ -295,11 +295,37 @@ describe("block and report", () => {
 
 describe("privacy settings", () => {
   it("accepts a known province and rejects others", async () => {
-    mocked.updateSocialPrivacy.mockImplementation(async (_id, patch) => patch);
+    mocked.updateSocialPrivacy.mockImplementation(async (_id, patch) => ({ province: "", isPrivate: false, messagePolicy: "everyone", activityVisibility: "everyone", autoPostAchievements: true, ...patch }));
     const input = { province: "ho-chi-minh", isPrivate: true, messagePolicy: "friends" as const, activityVisibility: "everyone" as const };
-    expect(await caller(9).social.updatePrivacy(input)).toEqual(input);
+    expect(await caller(9).social.updatePrivacy(input)).toEqual({ ...input, autoPostAchievements: true });
     await expect(caller(9).social.updatePrivacy({ ...input, province: "atlantis" })).rejects.toMatchObject({ code: "BAD_REQUEST" });
   });
+  it("changes only requested privacy fields while keeping a later withdrawal in another caller",async()=>{
+    let current: db.SocialPrivacy = { province:"ha-noi", isPrivate:false, messagePolicy:"everyone", activityVisibility:"everyone", autoPostAchievements:false };
+    mocked.updateSocialPrivacy.mockImplementation(async(_account,patch)=>{
+      current={...current,...patch};
+      return current;
+    });
+    const first=caller(9), second=caller(9);
+    expect(await first.social.updatePrivacy({province:""})).toMatchObject({province:"",messagePolicy:"everyone"});
+    expect(await second.social.updatePrivacy({messagePolicy:"friends"})).toMatchObject({province:"",messagePolicy:"friends",autoPostAchievements:false});
+    expect(mocked.updateSocialPrivacy).toHaveBeenNthCalledWith(1,9,{province:""});
+    expect(mocked.updateSocialPrivacy).toHaveBeenNthCalledWith(2,9,{messagePolicy:"friends"});
+  });
+  it("keeps validation and authentication for partial privacy edits",async()=>{
+    const current={province:"",isPrivate:true,messagePolicy:"friends" as const,activityVisibility:"everyone" as const,autoPostAchievements:false};
+    mocked.updateSocialPrivacy.mockResolvedValue(current);
+    await expect(caller(9).social.updatePrivacy({})).rejects.toMatchObject({code:"BAD_REQUEST"});
+    await expect(caller(9).social.updatePrivacy({province:undefined})).rejects.toMatchObject({code:"BAD_REQUEST"});
+    await expect(caller(9).social.updatePrivacy({unknown:true} as never)).rejects.toMatchObject({code:"BAD_REQUEST"});
+    await expect(caller(9).social.updatePrivacy({province:"atlantis"})).rejects.toMatchObject({code:"BAD_REQUEST"});
+    await expect(caller(9).social.updatePrivacy({isPrivate:null} as never)).rejects.toMatchObject({code:"BAD_REQUEST"});
+    await expect(caller(null).social.updatePrivacy({messagePolicy:"friends"})).rejects.toMatchObject({code:"UNAUTHORIZED"});
+    expect(mocked.updateSocialPrivacy).not.toHaveBeenCalled();
+    expect(await caller(9).social.updatePrivacy({autoPostAchievements:false})).toEqual(current);
+    expect(mocked.updateSocialPrivacy).toHaveBeenCalledWith(9,{autoPostAchievements:false});
+  });
+
 });
 
 describe("lists carry the viewer's relation", () => {
