@@ -109,7 +109,8 @@ export function formatStepsText(
 export function formatSolutionText(result: SolverResult, language: "vi" | "en", setupRotation?: string) {
   const steps = result.phases.map(phase => ({
     title: simplePhase(phase.name, language),
-    moves: phase.algorithm ? phase.algorithm.split(/\s+/).filter(Boolean) : phase.moves,
+    // Copy the measured execution displayed in the report and Follow guide.
+    moves: phase.moves,
   }));
   return formatStepsText(steps, language, setupRotation);
 }

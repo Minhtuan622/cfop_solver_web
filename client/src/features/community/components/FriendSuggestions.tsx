@@ -4,7 +4,7 @@ import { Link } from "wouter";
 import { toast } from "sonner";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { X } from "@/components/ui/Icon";
-import { SectionCard, StatusFeedback } from "@/components/ui/StudioUI";
+import { OfflineNotice, SectionCard, StatusFeedback } from "@/components/ui/StudioUI";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
@@ -91,7 +91,10 @@ function ProvinceSuggestions({ accountId }: { accountId: number }) {
   return (
     <div>
       <p className="mb-3 mt-0 text-sm text-muted">{t("community.suggestion.provinceHelp")}</p>
-      {query.isError ? (
+      {/* A paused freshness check cannot confirm current province consent. */}
+      {query.isPaused ? (
+        <OfflineNotice />
+      ) : query.isError ? (
         <StatusFeedback tone="danger" onRetry={() => void query.refetch()}>{errorMessage(query.error, t)}</StatusFeedback>
       ) : query.isFetching || !query.data ? (
         <p role="status" className="m-0 text-sm text-muted">{t("community.loading")}</p>

@@ -24,7 +24,7 @@ export function alternativeOpening(result: SolverResult): ComparisonOpening {
  * The Rust engine validates its own phases. Before offering a second replay, independently
  * reproduce every trace state with the browser's sticker permutation model. This also proves
  * that the rendered phase-move list and the trace used by playback agree.
- * The simplified phase algorithms and full algorithm are copied/exported by
+ * The simplified phase algorithms and full algorithm are exported by
  * the report, so they must replay to the same states too.
  */
 export function isReplayableSolution(result: SolverResult, initialState: string): boolean {

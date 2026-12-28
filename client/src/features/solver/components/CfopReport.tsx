@@ -165,7 +165,7 @@ function CfopPhaseRow({
   onSelectMove: (moveIndex: number) => void;
 }) {
   const { t } = useLanguage();
-  const notation = phase.algorithm || phase.moves.join(" ") || "—";
+  const notation = phase.moves.join(" ") || "—";
   const studyNote = phaseStudyNote(phase.name, language);
   const lessonUrl = phaseLessonUrl(phase.name);
   const invariantOK = phase.valid_after && phase.predicate_after;

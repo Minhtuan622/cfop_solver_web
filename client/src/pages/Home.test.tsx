@@ -7,7 +7,7 @@ import type { BldResult, SolverResult } from "@/lib/solverRuntime";
 import { applyFastMoves, invertAlgorithm } from "@/lib/fastCube";
 import { sameOpeningFixture } from "@/features/solver/lib/sameOpeningCandidate.fixture";
 import { isVerifiedOpeningCandidate } from "@/features/solver/lib/solutionComparison";
-import { scrambledState } from "@/lib/scrambleOrientation";
+import { heldNotationResult, orientForCross, scrambledState, solutionSetupRotation } from "@/lib/scrambleOrientation";
 import { readStateDraft, writeStateDraft } from "@/features/solver/lib/stateDraft";
 
 const mocks = vi.hoisted(() => ({
@@ -16,9 +16,14 @@ const mocks = vi.hoisted(() => ({
   bld: vi.fn(),
   short: vi.fn(),
   copy: vi.fn(),
+  download: vi.fn(),
 }));
 
 vi.mock("@/lib/copyText", () => ({ copyText: mocks.copy }));
+vi.mock("@/lib/browserDownload", async importOriginal => ({
+  ...await importOriginal<typeof import("@/lib/browserDownload")>(),
+  downloadFile: mocks.download,
+}));
 
 vi.mock("@/features/puzzle-solver", async importOriginal => {
   const original = await importOriginal<typeof import("@/features/puzzle-solver")>();
@@ -150,6 +155,7 @@ beforeEach(() => {
   mocks.validate.mockReset().mockResolvedValue({ valid: true, message: "Trạng thái hợp lệ." });
   mocks.bld.mockReset();
   mocks.copy.mockReset().mockResolvedValue(true);
+  mocks.download.mockReset();
   mocks.short.mockReset().mockResolvedValue({
     scramble: "R U R'",
     solution: "R U' R'",
@@ -426,6 +432,70 @@ describe("the Rubik solver workspace", () => {
     expect(screen.getByTestId("follow-moves")).toHaveTextContent("L'");
     const url = document.querySelector("[data-share-url]")?.getAttribute("data-share-url");
     expect(new URL(url!).searchParams.get("s")).toBe("R3'");
+  });
+
+  it("copies the selected measured execution identically from both report actions in its held frame", async () => {
+    const color = "F" as const;
+    localStorage.setItem("cfop-app-solver-settings-v1", JSON.stringify({ crossColor: color, opening: "cross", lastLayer: "auto" }));
+    const original = comparisonFixture(["L'"]);
+    const alternate = comparisonFixture(["U", "U'", "L'"], "xcross");
+    // The solver keeps a simplified algorithm in addition to the raw execution
+    // trace. Cancelling U U' must not change the copied measured candidate.
+    alternate.phases[0]!.algorithm = alternate.algorithm = "L'";
+    expect(isVerifiedOpeningCandidate(original, original.initial_state, color, "cross", { lastLayer: "auto" })).toBe(true);
+    expect(isVerifiedOpeningCandidate(alternate, original.initial_state, color, "xcross", { lastLayer: "auto" })).toBe(true);
+    const compare = await solveForComparison();
+    expect(mocks.solve.mock.calls[0]?.[2]).toBe(color);
+    const share = document.querySelector("[data-share-url]")?.getAttribute("data-share-url");
+    expect(new URL(share!).searchParams.get("s")).toBe("R");
+    const storedBefore = JSON.stringify(localStorage), draftBefore = JSON.stringify(sessionStorage);
+    mocks.solve.mockResolvedValueOnce(alternate);
+    fireEvent.click(compare.getByRole("button", { name: "Tìm thêm: XCROSS" }));
+    const follow = await compare.findByRole("button", { name: "Làm theo: Phương án khác" });
+    expect(follow).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(follow);
+    const shown = heldNotationResult(alternate, color);
+    const heldRaw = shown.trace.map(step => step.move).join(" ");
+    const setup = solutionSetupRotation(color);
+    expect(setup).not.toBe("");
+    expect(applyFastMoves(orientForCross(original.initial_state, color), heldRaw)).toBe(orientForCross(alternate.final_state, color));
+    expect(within(screen.getByTestId("follow-moves")).getAllByRole("button").map(button => button.textContent?.trim())).toEqual(shown.trace.map(step => step.move));
+    const mainCopy = within(document.querySelector("[data-share-url]")!.parentElement!).getByRole("button", { name: "Sao chép lời giải" });
+    fireEvent.click(mainCopy);
+    const expected = mocks.copy.mock.lastCall?.[0];
+    expect(expected).toContain(`Xoay trước: ${setup}`);
+    expect(expected).toContain(`Toàn bộ (3): ${heldRaw}`);
+    const summary = screen.getByText("Xem cả lời giải");
+    fireEvent.click(summary);
+    const report = within(summary.closest("details")!);
+    expect(report.getByText(/3 nước · 1 bước/)).toBeInTheDocument();
+    fireEvent.click(report.getByRole("button", { name: "Sao chép lời giải" }));
+    expect.soft(mocks.copy).toHaveBeenLastCalledWith(expected);
+    fireEvent.click(report.getByRole("button", { name: "Sao chép các nước" }));
+    expect.soft(mocks.copy).toHaveBeenLastCalledWith(heldRaw);
+    fireEvent.click(report.getByRole("button", { name: "Tải các bước giải" }));
+    expect(mocks.download).toHaveBeenLastCalledWith("cfop-solution-report.json", "application/json", expect.any(String));
+    const exported = JSON.parse(mocks.download.mock.lastCall![2]);
+    expect(exported.format).toBe("cfop-solver-studio/report@1");
+    expect(exported.opening.requested).toBe("xcross");
+    expect(exported.totalMoves).toBe(3);
+    expect(exported.algorithm).toBe(shown.algorithm);
+    expect(exported.phases[0].algorithm).toBe(shown.phases[0]!.algorithm);
+    expect(exported.phases[0].moves).toEqual(shown.phases[0]!.moves);
+    expect(exported.coordinateFrame).toEqual({ notation: "held-cross-down", stickerStates: "held-cross-down", crossColor: color, setupRotation: setup });
+    let state = orientForCross(original.initial_state, color);
+    for (const step of exported.trace) {
+      state = applyFastMoves(state, step.move);
+      expect(step.state).toBe(state);
+    }
+    expect(state).toBe(orientForCross(alternate.final_state, color));
+    expect(document.querySelector("[data-share-url]")).toHaveAttribute("data-share-url", share);
+    fireEvent.click(compare.getByRole("button", { name: "Làm theo: Phương án gốc" }));
+    fireEvent.click(report.getByRole("button", { name: "Sao chép lời giải" }));
+    expect(mocks.copy).toHaveBeenLastCalledWith(expect.stringContaining(`Toàn bộ (1): ${heldNotationResult(original,color).trace[0]!.move}`));
+    expect(mocks.solve).toHaveBeenCalledTimes(2);
+    expect(JSON.stringify(localStorage)).toBe(storedBefore);
+    expect(JSON.stringify(sessionStorage)).toBe(draftBefore);
   });
 
   it("compares on demand without losing the original cursor and switches candidates only explicitly", async () => {

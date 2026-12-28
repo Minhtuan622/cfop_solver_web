@@ -166,8 +166,8 @@ describe("independent CFOP candidate verification", () => {
     expect(ranked).toHaveLength(2);
     expect(ranked.find(entry => entry.result === original)?.rank).toBe(difference > 0 ? 2 : 1);
     expect(ranked.find(entry => entry.result === alternative)?.rank).toBe(difference < 0 ? 2 : 1);
-    // Report copy uses simplified algorithms expressed in the held frame,
-    // not the raw trace. Verify this separately for both genuine candidates.
+    // The report exports simplified algorithms as well as the raw execution trace.
+    // Verify these separately for both genuine candidates.
     for (const candidate of [original, alternative]) {
       // The first stage and the contiguous named F2L stages end at
       // the actual Rust F2L checkpoint (named phase objectives verified above).
@@ -203,10 +203,10 @@ describe("independent CFOP candidate verification", () => {
     expect(isReplayableSolution(incomplete, initialState)).toBe(false);
   });
 
-  it("rejects a correct trace with incorrect report/copy algorithms or tolerated punctuation", () => {
+  it("rejects a correct trace with incorrect report algorithms or tolerated punctuation", () => {
     const original = wasm.solve(initialState, { crossColor: "D", opening: "cross" });
     // These payloads retain the genuine replay trace but have corrupt text
-    // used by copy and export; they must not be offered as verified candidates.
+    // used by export; they must not be offered as verified candidates.
     const corruptPhase = structuredClone(original);
     corruptPhase.phases[0]!.algorithm = "x";
     expect(isReplayableSolution(corruptPhase, initialState)).toBe(false);
