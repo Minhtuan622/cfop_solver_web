@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { CrossColor, SolverResult } from "@/lib/solverRuntime";
-import { alternativeOpening, rankDistinctCandidates, sameSolutionSequence, solutionMeasures, verifiedMultiSlotOutcomes } from "../lib/solutionComparison";
+import { alternativeOpening, rankDistinctCandidates, sameSolutionSequence, solutionMeasures, verifiedF2lTurnMeasures, verifiedMultiSlotOutcomes } from "../lib/solutionComparison";
 
 import { heldMoveFamilyProfile } from "../lib/moveFamilyProfile";
 import { MoveFamilyDetails } from "./MoveFamilyDetails";
@@ -81,6 +81,7 @@ export function SolutionComparison({
         <Candidate
           label={t("solverCompare.original")}
           result={original}
+          initialState={original.initial_state} crossColor={crossColor}
           active={current === original}
           rank={rankOf(original)}
           rankCount={ranked.length}
@@ -90,6 +91,7 @@ export function SolutionComparison({
           <Candidate
             label={t("solverCompare.alternative")}
             result={alternative}
+            initialState={original.initial_state} crossColor={crossColor}
             active={!duplicate && current === alternative}
             rank={rankOf(alternative)}
             rankCount={ranked.length}
@@ -98,7 +100,7 @@ export function SolutionComparison({
           />
         ) : null}
         {sameOpening ? (
-          <Candidate label={t("solverCompare.sameOpening")} result={sameOpening} active={current === sameOpening}
+          <Candidate label={t("solverCompare.sameOpening")} result={sameOpening} initialState={original.initial_state} crossColor={crossColor} active={current === sameOpening}
             rank={rankOf(sameOpening)} rankCount={ranked.length}
             follow={() => { if (current !== sameOpening) onFollow(sameOpening); }} />
         ) : null}
@@ -131,7 +133,7 @@ export function SolutionComparison({
       ) : null}
       {error ? <p role="alert" className="mb-0 text-sm text-danger">{error}</p> : null}
       {ranked.length > 1 ? <p className="mb-0 text-xs leading-relaxed text-muted">{t("solverCompare.rankHint")}</p> : null}
-      <p className="mb-0 text-xs leading-relaxed text-muted">{t("solverCompare.metricsHint")}</p>
+      <p className="mb-0 text-xs leading-relaxed text-muted">{t("solverCompare.metricsHint")} {t("solverCompare.f2lHint")}</p>
       {(sameOpening || (alternative && !duplicate)) ? <p className="mb-0 text-xs text-muted">{t("solverCompare.sharing")}</p> : null}
     </section>
   );
@@ -140,6 +142,8 @@ export function SolutionComparison({
 function Candidate({
   label,
   result,
+  initialState,
+  crossColor,
   active,
   rank,
   rankCount,
@@ -148,6 +152,8 @@ function Candidate({
 }: {
   label: string;
   result: SolverResult;
+  initialState: string;
+  crossColor: CrossColor;
   active: boolean;
   rank?: number;
   rankCount: number;
@@ -156,6 +162,7 @@ function Candidate({
 }) {
   const { t } = useLanguage();
   const metrics = solutionMeasures(result);
+  const f2lMeasures = useMemo(() => verifiedF2lTurnMeasures(result, initialState, crossColor), [result, initialState, crossColor]);
   return (
     <article aria-current={active ? "true" : undefined} className="flex min-w-0 flex-col gap-2 rounded-panel bg-surface-2 p-3">
       <h3 className="mb-0 text-sm font-semibold text-ink">{label}</h3>
@@ -170,6 +177,10 @@ function Candidate({
         <dt>{t("solverCompare.turns")}</dt><dd className="m-0 font-semibold">{metrics.turns}</dd>
         <dt>{t("solverCompare.openingTurns")}</dt><dd className="m-0">{metrics.openingTurns}</dd>
         <dt>{t("solverCompare.rotations")}</dt><dd className="m-0">{metrics.rotations}</dd>
+        {f2lMeasures ? <>
+          <dt>{t("solverCompare.throughF2l")}</dt><dd className="m-0">{f2lMeasures.throughF2l}</dd>
+          <dt>{t("solverCompare.afterF2l")}</dt><dd className="m-0">{f2lMeasures.afterF2l}</dd>
+        </> : null}
       </dl>
       {rank !== undefined ? <p className="mb-0 text-xs font-semibold text-ink">{t("solverCompare.rank", { rank, count: rankCount })}</p> : null}
       {duplicate ? <p className="mb-0 text-xs text-muted">{t("solverCompare.duplicateRank")}</p> : null}

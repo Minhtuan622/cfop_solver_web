@@ -36,6 +36,15 @@ test("compare two real WASM CFOP solutions, keep the original and switch only on
   const alternateCard = compare.locator("article").filter({ has: page.getByRole("heading", { name: "Phương án khác", exact: true }) });
   const [originalTurns, , originalRotations] = (await originalCard.locator("dd").allTextContents()).map(Number);
   const [alternateTurns, , alternateRotations] = (await alternateCard.locator("dd").allTextContents()).map(Number);
+  for (const [card, total] of [[originalCard, originalTurns], [alternateCard, alternateTurns]] as const) {
+    // Each verified candidate exposes the same physical phase milestone,
+    // even though their achieved opening tiers differ.
+    const through = Number(await card.getByText("Nước đến hết F2L", { exact: true }).locator("xpath=following-sibling::dd[1]").innerText());
+    const after = Number(await card.getByText("Nước sau F2L", { exact: true }).locator("xpath=following-sibling::dd[1]").innerText());
+    expect(through).toBeGreaterThan(0);
+    expect(after).toBeGreaterThanOrEqual(0);
+    expect(through + after).toBe(total);
+  }
   const difference = originalTurns! - alternateTurns! || originalRotations! - alternateRotations!;
   await expect(originalCard.getByText(`Hạng ${difference > 0 ? 2 : 1}/2`, { exact: true })).toBeVisible();
   await expect(alternateCard.getByText(`Hạng ${difference < 0 ? 2 : 1}/2`, { exact: true })).toBeVisible();

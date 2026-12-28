@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SolveHistoryEntry } from "@/lib/solveHistory";
+import { drawPractice, loadPracticeCases, practiceTag } from "@/features/timer/lib/practiceScrambles";
 import { DEFAULT_SESSION_ID, type SolveSession } from "@/lib/solveSessions";
 import { buildEventYearProgress, buildYearReport, isYearReportTimedEvent, yearReportCsv, yearReportPeriods, yearReportSessions, yearReportYears } from "./yearlyReport";
 
@@ -98,6 +99,14 @@ describe("year report scope and export", () => {
     expect(get(historical, sessions, "old-normal")).toBeNull();
     expect(get(historical, sessions, "practice:bad")).toBeNull();
     expect(buildYearReport(historical, sessions, 2024, "222", DEFAULT_SESSION_ID, NOW)?.current.attempts).toBe(1);
+  });
+
+  it("does not count actual OLLCP catalog practice as a regular timed solve when metadata is absent", async () => {
+    const draw = drawPractice("ollcp", await loadPracticeCases("ollcp"), { exactId: "OLLCP-01-1", random: () => 0 });
+    const ordinary = solve(NOW - 1000, { elapsedMs: 15000, tags: ["OLLCP notes"] });
+    const drill = solve(NOW - 2000, { elapsedMs: 1000, input: draw.scramble, tags: [practiceTag(draw)] });
+    expect(get([ordinary, drill]).current).toMatchObject({ attempts: 1, valid: 1, bestMs: 15000 });
+    expect(get([ordinary, { ...drill, tags: ["OLLCP-01-01"] }]).current).toMatchObject({ attempts: 1, valid: 1, bestMs: 15000 });
   });
 
   it("excludes move-count and points events, and all-DNF data does not invent times", () => {

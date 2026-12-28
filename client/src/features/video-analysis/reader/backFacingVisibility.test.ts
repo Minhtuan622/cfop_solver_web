@@ -7,7 +7,7 @@ import {
   type Rgb,
   sampleVisibleStickers,
 } from ".";
-import { SOLVED_FAST_STATE } from "@/lib/fastCube";
+import { SOLVED_FAST_STATE, stateFromScramble } from "@/lib/fastCube";
 
 const width = 340,
   height = 180,
@@ -48,6 +48,9 @@ const colors: Record<string, Rgb> = {
   U: [235, 235, 235],
   R: [200, 30, 40],
   F: [20, 150, 60],
+  D: [230, 200, 20],
+  L: [235, 120, 20],
+  B: [20, 70, 190],
 };
 const palette = new ColorPalette(
   Object.entries(colors).map(([letter, rgb]) => ({ letter, rgb }))
@@ -73,9 +76,14 @@ function cameraPlaneDots(p: CubePose): number[] {
 /** Draw only physically visible face planes. Near-edge controls use two
  * adjacent faces, with both other opposite planes cullable; no hidden plane
  * is painted atop a front face. Clean flat colors and seams, no teacher input. */
-function independentlyRender(pose: CubePose) {
+function independentlyRender(
+  pose: CubePose,
+  state = SOLVED_FAST_STATE,
+  background: Rgb = [200, 198, 192],
+  seams: Rgb = [20, 20, 20]
+) {
   const data = new Uint8ClampedArray(width * height * 4);
-  for (let i = 0; i < data.length; i += 4) data.set([200, 198, 192, 255], i);
+  for (let i = 0; i < data.length; i += 4) data.set([...background, 255], i);
   const dots = cameraPlaneDots(pose);
   for (const [faceIndex, face] of FACES.entries()) {
     if (dots[faceIndex] <= 0) continue;
@@ -93,11 +101,9 @@ function independentlyRender(pose: CubePose) {
           cellV < 0.07 ||
           cellV > 2.93;
         const rgb = gap
-          ? [20, 20, 20]
+          ? seams
           : colors[
-              SOLVED_FAST_STATE[
-                face.first + Math.floor(cellV) * 3 + Math.floor(cellU)
-              ]
+              state[face.first + Math.floor(cellV) * 3 + Math.floor(cellU)]
             ];
         const xyz = face.origin.map(
           (o, k) => o + face.a[k] * u + face.b[k] * v
@@ -179,4 +185,107 @@ describe("camera-facing sticker evidence", () => {
       ).toBe(true);
     }
   );
+});
+
+describe("reacquiring a stale non-visible pose", () => {
+  it.each([
+    {
+      pose: canonical,
+      state: SOLVED_FAST_STATE,
+      background: [200, 198, 192] as Rgb,
+      seams: [20, 20, 20] as Rgb,
+    },
+    {
+      pose: {
+        ...canonical,
+        u0: 119,
+        v0: 80,
+        yaw: -0.61,
+        pitch: 0.43,
+        roll: -0.07,
+        depth: 9.5,
+      },
+      state: stateFromScramble("R U F2 L D"),
+      background: [155, 160, 175] as Rgb,
+      seams: [35, 35, 35] as Rgb,
+    },
+    {
+      pose: {
+        ...canonical,
+        u0: 219,
+        v0: 96,
+        yaw: -1.49,
+        pitch: 0.58,
+        depth: 10,
+      },
+      state: stateFromScramble("R U F2 L D"),
+      background: [230, 225, 215] as Rgb,
+      seams: [45, 45, 45] as Rgb,
+    },
+  ])(
+    "never accepts an entirely hidden tracked pose for $pose",
+    ({ pose, state, background, seams }) => {
+      const frame = independentlyRender(pose, state, background, seams);
+      const previous = {
+        ...pose,
+        yaw: pose.yaw + Math.PI,
+        pitch: -pose.pitch,
+        roll: pose.roll + Math.PI,
+      };
+      expect(cameraPlaneDots(previous).every(dot => dot <= 0)).toBe(true);
+      const fit = fitCubePose(frame, { previous, quick: true });
+      expect(fit).not.toBeNull();
+      expect(cameraPlaneDots(fit!.pose).some(dot => dot > 0)).toBe(true);
+      // Reacquisition must agree with the unconstrained locator, not merely
+      // return a different pose around the stale, unsupported orientation.
+      expect(fit).toEqual(fitCubePose(frame));
+      expect(
+        Math.hypot(fit!.pose.u0 - pose.u0, fit!.pose.v0 - pose.v0)
+      ).toBeLessThan(12);
+    }
+  );
+  it.each([
+    { pose: { ...canonical, yaw: 0, pitch: 0, roll: 0 }, visible: 1 },
+    { pose: { ...canonical, yaw: -1.55 }, visible: 2 },
+    { pose: canonical, visible: 3 },
+  ])(
+    "preserves tracked poses with $visible visible faces",
+    ({ pose, visible }) => {
+      const frame = independentlyRender(pose);
+      expect(cameraPlaneDots(pose).filter(dot => dot > 0)).toHaveLength(
+        visible
+      );
+      const fit = fitCubePose(frame, { previous: pose, quick: true });
+      expect(fit).not.toBeNull();
+      expect(cameraPlaneDots(fit!.pose).filter(dot => dot > 0)).toHaveLength(
+        visible
+      );
+      expect(
+        Math.hypot(fit!.pose.u0 - pose.u0, fit!.pose.v0 - pose.v0)
+      ).toBeLessThan(3);
+      const samples = sampleVisibleStickers(frame, fit!.pose).filter(
+        sample => !sample.occluded
+      );
+      expect(samples).toHaveLength(visible * 9);
+      expect(
+        samples.every(
+          sample =>
+            palette.classify(sample.rgb).letter ===
+            SOLVED_FAST_STATE[sample.facelet]
+        )
+      ).toBe(true);
+    }
+  );
+  it("does not reacquire a blank frame from a hidden tracked pose", () => {
+    const data = new Uint8ClampedArray(width * height * 4).fill(200);
+    const previous = {
+      ...canonical,
+      yaw: canonical.yaw + Math.PI,
+      pitch: -canonical.pitch,
+      roll: canonical.roll + Math.PI,
+    };
+    expect(
+      fitCubePose({ width, height, data }, { previous, quick: true })
+    ).toBeNull();
+  });
 });

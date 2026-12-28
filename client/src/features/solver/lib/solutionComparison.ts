@@ -222,6 +222,31 @@ export function solutionMeasures(result: SolverResult) {
   };
 }
 
+/** Compare the common physical milestone, not the named opening tier.
+ * Count execution tokens through the first reported opening/F2L boundary
+ * at which Cross and all four pairs are solved. Never infer that boundary
+ * from last-layer moves or an unfinished/mislabeled trace. */
+export function verifiedF2lTurnMeasures(result: SolverResult, initialState: string, crossColor: CrossColor): {
+  throughF2l: number; afterF2l: number;
+} | null {
+  if (!isReplayableSolution(result, initialState)) return null;
+  const first = result.phases[0];
+  if (!first || !OPENING_PAIRS.has(first.name.split("_")[0]!)) return null;
+  try {
+    if (!f2lCheckpoint(first.state_after, crossColor)?.cross ||
+      !hasValidNamedPhaseObjectives(result, crossColor)) return null;
+    for (const [index, phase] of result.phases.entries()) {
+      if (index > 0 && !phase.name.startsWith("f2l_")) break;
+      if (!f2lCheckpoint(phase.state_after, crossColor)?.f2l) continue;
+      const throughF2l = result.trace.slice(0, phase.end).filter(step => !/^[xyz]/.test(step.move)).length;
+      return { throughF2l, afterF2l: solutionMeasures(result).turns - throughF2l };
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 /** Rank the comparison panel's already request/phase-verified candidates by
  * observable execution tokens, not by an estimate of speed or difficulty.
  * The original must be replayable; each other candidate must solve the same
