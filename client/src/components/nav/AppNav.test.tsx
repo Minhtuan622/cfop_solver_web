@@ -42,6 +42,7 @@ import { AppNav } from "./AppNav";
 import { BottomTabBar } from "./BottomTabBar";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { NAV_STYLE_KEY, type TabletNavPosition } from "@/lib/navLayout";
+import { NAV_CUSTOM_KEY } from "@/lib/navCustom";
 
 function renderNav(placement?: TabletNavPosition) {
   return render(
@@ -55,6 +56,7 @@ describe("AppNav", () => {
   afterEach(() => {
     cleanup();
     window.localStorage.removeItem(NAV_STYLE_KEY);
+    window.localStorage.removeItem(NAV_CUSTOM_KEY);
     window.history.pushState({}, "", "/");
   });
 
@@ -113,6 +115,29 @@ describe("AppNav", () => {
     for (const group of ["Học", "Thi đấu", "Cộng đồng", "WCA", "Công cụ", "Góc vui"]) {
       expect(screen.getByRole("button", { name: group })).toBeTruthy();
     }
+  });
+
+  it("ẩn menu và ghim trang theo lựa chọn của người dùng", () => {
+    window.localStorage.setItem(NAV_CUSTOM_KEY, JSON.stringify({ hidden: ["fun", "community"], pinned: ["/history", "/play"], tabs: null }));
+    renderNav();
+
+    expect(screen.queryByRole("button", { name: "Góc vui" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Cộng đồng" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Kết quả" }).getAttribute("href")).toBe("/history");
+    expect(screen.getByRole("link", { name: "Rubik ảo" }).getAttribute("href")).toBe("/play");
+    expect(screen.getByRole("button", { name: "Tìm tính năng" })).toBeTruthy();
+  });
+
+  it("điện thoại: thanh dưới theo đúng mục và thứ tự đã chọn", () => {
+    window.history.pushState({}, "", "/learn/solve");
+    window.localStorage.setItem(NAV_CUSTOM_KEY, JSON.stringify({ tabs: ["/daily", "/learn/solve", "/learn"] }));
+    render(<ThemeProvider><BottomTabBar /></ThemeProvider>);
+
+    const bar = screen.getByRole("navigation", { name: "Điều hướng chính" });
+    expect([...bar.querySelectorAll("a, button")].map(node => node.textContent?.trim())).toEqual(["Hằng ngày", "Giải khối", "Học", "Thêm"]);
+    // Chỉ tab trùng đúng trang sáng, tab Học phủ cả nhóm thì không.
+    expect(within(bar).getByRole("link", { name: "Giải khối" }).getAttribute("aria-current")).toBe("page");
+    expect(within(bar).getByRole("link", { name: "Học" }).getAttribute("aria-current")).toBeNull();
   });
 
   it.each(["top", "bottom", "left", "right"] as const)("global search is one tap away on %s", async placement => {
