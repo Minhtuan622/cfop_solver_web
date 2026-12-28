@@ -69,7 +69,7 @@ export function yearReportPeriods(year: number, now = Date.now()) {
 
 // Same legacy case-tag safety rule used by the full-solve coaching and Ao5
 // estimates; old drills without practice metadata are not full timed solves.
-const CASE_TAG = /^(?:F2L-\d{2}(?:-(?:FL|BR|BL))?|OLL-\d{2}|PLL-(?:Aa|Ab|[EFHYTVZ]|Ga|Gb|Gc|Gd|Ja|Jb|Na|Nb|Ra|Rb|Ua|Ub)|COLL-(?:AS|Sune|Pi|[LUTH])-\d+|OLLCP-\d{2}-\d{2}|ZBLL[A-Z]+-\d+|1LLL-\d{2}-\d+)$/i;
+const CASE_TAG = /^(?:F2L-\d{2}(?:-(?:FL|BR|BL))?|OLL-\d{2}|PLL-(?:Aa|Ab|[EFHYTVZ]|Ga|Gb|Gc|Gd|Ja|Jb|Na|Nb|Ra|Rb|Ua|Ub)|COLL-(?:AS|Sune|Pi|[LUTH])-\d+|OLLCP-\d{2}-\d+|ZBLL[A-Z]+-\d+|1LLL-\d{2}-\d+)$/i;
 
 function scopeEntry(entry: SolveHistoryEntry, eventId: TimerEventId, sessionId: string) {
   return (entry.eventId ?? "333") === eventId &&

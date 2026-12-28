@@ -426,6 +426,13 @@ describe("the Rubik solver workspace", () => {
     expect(within(panel.getByRole("heading", { name: "Phương án gốc" }).closest("article")!).getByText("Hạng 3/3")).toBeInTheDocument();
     expect(within(panel.getByRole("heading", { name: "Phương án khác" }).closest("article")!).getByText("Hạng 2/3")).toBeInTheDocument();
     expect(within(panel.getByRole("heading", { name: "Cùng mở đầu, thứ tự F2L khác" }).closest("article")!).getByText("Hạng 1/3")).toBeInTheDocument();
+    // Same-opening and XCross costs compare through the same physical F2L
+    // checkpoint rather than comparing different opening tiers.
+    for (const [label, expected] of [["Phương án gốc", 12], ["Phương án khác", 6], ["Cùng mở đầu, thứ tự F2L khác", 6]] as const) {
+      const card = within(panel.getByRole("heading", { name: label }).closest("article")!);
+      expect(card.getByText("Nước đến hết F2L").nextElementSibling).toHaveTextContent(String(expected));
+      expect(card.getByText("Nước sau F2L").nextElementSibling).toHaveTextContent("0");
+    }
     expect(panel.getAllByRole("article").map(card => within(card).getByRole("heading").textContent)).toEqual([
       "Phương án gốc", "Phương án khác", "Cùng mở đầu, thứ tự F2L khác",
     ]);

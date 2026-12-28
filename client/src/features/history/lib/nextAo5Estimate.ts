@@ -28,7 +28,7 @@ export function ao5EstimateSessions(sessions: readonly SolveSession[]) {
 
 // Old unassigned drills may carry their case tag even without a practice session.
 // Conservatively leave them out rather than mixing partial solves with full solves.
-const CASE_TAG = /^(?:F2L-\d{2}(?:-(?:FL|BR|BL))?|OLL-\d{2}|PLL-(?:Aa|Ab|[EFHYTVZ]|Ga|Gb|Gc|Gd|Ja|Jb|Na|Nb|Ra|Rb|Ua|Ub)|COLL-(?:AS|Sune|Pi|[LUTH])-\d+|OLLCP-\d{2}-\d{2}|ZBLL[A-Z]+-\d+|1LLL-\d{2}-\d+)$/i;
+const CASE_TAG = /^(?:F2L-\d{2}(?:-(?:FL|BR|BL))?|OLL-\d{2}|PLL-(?:Aa|Ab|[EFHYTVZ]|Ga|Gb|Gc|Gd|Ja|Jb|Na|Nb|Ra|Rb|Ua|Ub)|COLL-(?:AS|Sune|Pi|[LUTH])-\d+|OLLCP-\d{2}-\d+|ZBLL[A-Z]+-\d+|1LLL-\d{2}-\d+)$/i;
 
 function eligible(entry: SolveHistoryEntry, sessionId: string, now: number) {
   const selectedSession = entry.sessionId ?? DEFAULT_SESSION_ID;

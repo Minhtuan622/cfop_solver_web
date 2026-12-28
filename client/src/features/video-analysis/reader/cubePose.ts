@@ -274,6 +274,11 @@ function runFit(
   }
   if (!best || !Number.isFinite(best.score) || best.score < 0.15) return null;
   const pose = toPose(best.params, focal);
+  // A tracked pose can drift until all modeled faces point away from the
+  // camera, yet still score against unrelated projected lines. The sticker
+  // reader cannot obtain any observations from it. Reject it so tracking
+  // falls back to fresh localization, without changing the optimizer.
+  if (!cameraFacingFaces(pose).some(Boolean)) return null;
   if (!Number.isFinite(poseScore(evidence[evidence.length - 1], pose, true))) return null;
   return { pose, score: best.score };
 }

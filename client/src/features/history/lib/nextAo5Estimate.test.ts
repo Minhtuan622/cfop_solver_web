@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SolveHistoryEntry } from "@/lib/solveHistory";
+import { loadPracticeCases, PRACTICE_KINDS, practiceTag } from "@/features/timer/lib/practiceScrambles";
 import { DEFAULT_SESSION_ID, type SolveSession } from "@/lib/solveSessions";
 import { ao5EstimateSessions, nextAo5Estimate } from "./nextAo5Estimate";
 
@@ -95,6 +96,17 @@ describe("conditional next Ao5 sample replay", () => {
     const result = estimate(entries, [session()]);
     expect(result.sampleCount).toBe(20);
     expect(result.recent).toEqual([14_000, 14_000, 14_000, 14_000]);
+  });
+
+  it("excludes every actual Timer practice catalog tag from full-solve sample evidence", async () => {
+    const cases = (await Promise.all(PRACTICE_KINDS.map(loadPracticeCases))).flat();
+    expect(cases.length).toBeGreaterThan(1000);
+    const drills = cases.map(item => solve({ tags: [practiceTag({ caseId: item.id })], elapsedMs: 1000 }));
+    const entries = [...drills, ...attempts(23, { tags: ["OLLCP notes"] })];
+    const result = estimate(entries);
+    expect(result.recent).toEqual([15000, 15000, 15000, 15000]);
+    expect(result.sampleCount).toBe(19);
+    expect(result.targets).toBeNull();
   });
 
   it("requires an existing normal session for any explicit named session; legacy default is supported", () => {
