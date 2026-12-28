@@ -1,5 +1,24 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { Alg } from "cubing/alg";
+import { randomScrambleForEvent } from "cubing/scramble";
+import { SOLVED_FAST_STATE, stateFromScramble } from "./fastCube";
 import { DEFAULT_TIMER_EVENT, fallbackTimerScramble, filterTimerEventEntries, generateTimerScramble, isThreeByThreeEvent, isTimerEventId, normalizeTimerEventId, timerEventLabel, timerPreviewPuzzleId } from "./timerEvents";
+
+vi.mock("cubing/scramble", async importOriginal => {
+  const actual = await importOriginal<typeof import("cubing/scramble")>();
+  return { ...actual, randomScrambleForEvent: vi.fn(actual.randomScrambleForEvent) };
+});
+
+// 3×3 random-state scrambles must use legal face turns and require at least
+// two moves to solve. A long word may still describe a trivial physical state.
+const single333Turns = [..."URFDLB"].flatMap(face => ["", "2", "'"].map(suffix => face + suffix));
+const trivial333States = new Set([SOLVED_FAST_STATE, ...single333Turns.map(stateFromScramble)]);
+
+function isUsable333Scramble(text: string) {
+  const moves = text.trim().split(/\s+/);
+  return moves.every(move => /^[URFDLB]['2]?$/.test(move))
+    && !trivial333States.has(stateFromScramble(text));
+}
 
 describe("timer events", () => {
   it("recognizes supported event IDs and defaults missing legacy history to 3×3", () => {
@@ -57,10 +76,31 @@ describe("timer events", () => {
     expect(timerPreviewPuzzleId("777")).toBe("7x7x7");
   });
 
-  it("always returns a usable scramble for 3×3 modes", async () => {
+  it("returns a legal nontrivial scramble from the 3×3 generator", async () => {
     const scramble = await generateTimerScramble("333");
-    expect(scramble.trim()).not.toBe("");
-    expect(scramble.split(/\s+/).length).toBeGreaterThanOrEqual(17);
+    expect(isUsable333Scramble(scramble)).toBe(true);
+  });
+
+  it("accepts a short legitimate random-state 3×3 scramble without falling back", async () => {
+    // Observed output of cubing.js 0.66.1 (15 moves). Written move count is
+    // not a measure of the minimum number of moves required to solve a state.
+    const short = "L2 D2 R' F2 R F2 L U' F' L U2 B L' F R'";
+    const generator = vi.mocked(randomScrambleForEvent);
+    generator.mockClear();
+    generator.mockResolvedValueOnce(new Alg(short));
+    const scramble = await generateTimerScramble("333");
+    expect(generator).toHaveBeenCalledExactlyOnceWith("333");
+    expect(scramble).toBe(short);
+    expect(isUsable333Scramble(scramble)).toBe(true);
+  });
+
+  it("rejects malformed notation and solved or one-turn states regardless of written length", () => {
+    const padding = Array(10).fill("R R'").join(" ");
+    expect(trivial333States.size).toBe(19);
+    for (const text of ["", "R U invalid", "R R'", padding, ...single333Turns, ...single333Turns.map(turn => `${padding} ${turn}`)]) {
+      expect(isUsable333Scramble(text), text).toBe(false);
+    }
+    expect(isUsable333Scramble("R U")).toBe(true);
   });
 
   it("tự sinh 2×2, 6×6 và Clock theo định dạng TNoodle (WCA)", async () => {
