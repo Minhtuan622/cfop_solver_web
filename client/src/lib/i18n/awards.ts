@@ -110,8 +110,8 @@ export const awardsWords: Dictionary = {
   "awards.cubePyraminx.rule": ["Pyraminx đáng dùng nhất trong năm", "Best pyraminx to use this year"],
 
   "awards.vote.notOpen": [
-    "Bầu chọn mở từ 1/1 tới 15/1, mỗi hạng mục một phiếu, số phiếu giữ kín. Muốn bầu cần liên kết Google, Facebook, WCA hoặc chơi Thử thách ngày từ 3 ngày.",
-    "Voting runs from 1 to 15 January, one vote per category, counts stay hidden. To vote, link Google, Facebook or WCA, or play the Daily challenge on 3 days.",
+    "Bầu chọn mở từ 1/1 tới 15/1, mỗi hạng mục một phiếu, số phiếu giữ kín. Tài khoản xác minh WCA được bầu ngay khi mở. Tài khoản khác cần đủ 3 ngày tuổi và liên kết Google/Facebook hoặc chơi Thử thách ngày đủ 3 ngày.",
+    "Voting runs from 1 to 15 January, one vote per category, counts stay hidden. WCA-verified accounts can vote as soon as voting opens. Other accounts must be at least 3 days old and linked to Google/Facebook or have played the Daily challenge on 3 days.",
   ],
   "awards.vote.note": [
     "Mỗi hạng mục một phiếu, đổi được tới khi đóng bầu chọn. Số phiếu giữ kín, ai thắng cần ít nhất 2 phiếu. Đi bầu được huy hiệu, bầu trúng thêm một huy hiệu nữa.",
@@ -121,10 +121,10 @@ export const awardsWords: Dictionary = {
   "awards.vote.picked": ["Đã bầu", "Voted"],
   "awards.vote.noNominee": ["Chưa có đề cử", "No nominees yet"],
   "awards.vote.signIn": ["Đăng nhập để bỏ phiếu", "Sign in to vote"],
-  "awards.vote.tooNew": ["Tài khoản mới tạo cần đợi 3 ngày mới bỏ phiếu được.", "New accounts can vote after 3 days."],
+  "awards.vote.tooNew": ["Tài khoản chưa xác minh WCA cần đủ 3 ngày tuổi mới bỏ phiếu được. Xác minh WCA để bỏ phiếu ngay.", "Accounts without WCA verification must be at least 3 days old. Verify WCA to vote immediately."],
   "awards.vote.unverified": [
-    "Để bỏ phiếu, hãy liên kết Google, Facebook hoặc WCA, hoặc chơi Thử thách ngày đủ 3 ngày.",
-    "To vote, link Google, Facebook or WCA, or play the Daily challenge on 3 days.",
+    "Để bỏ phiếu, hãy liên kết Google, Facebook, xác minh WCA hoặc chơi Thử thách ngày đủ 3 ngày.",
+    "To vote, link Google or Facebook, verify WCA, or play the Daily challenge on 3 days.",
   ],
   "awards.vote.link.account": ["Liên kết đăng nhập", "Link a sign-in"],
   "awards.vote.link.daily": ["Chơi Thử thách ngày", "Play the Daily challenge"],
@@ -161,10 +161,10 @@ export const awardsWords: Dictionary = {
   "awards.cert.alt": ["{heading} {name}: {award}", "{heading} {name}: {award}"],
   "awards.badge": ["{name} · {year}", "{name} · {year}"],
 
-  "awards.error.tooNew": ["Tài khoản cần tạo được vài ngày mới bỏ phiếu được.", "Your account needs to be a few days old to vote."],
+  "awards.error.tooNew": ["Tài khoản cần tạo được vài ngày mới bỏ phiếu được.", "Accounts without WCA verification need to be a few days old to vote."],
   "awards.error.unverified": [
-    "Liên kết Google, Facebook, WCA hoặc chơi Thử thách ngày đủ 3 ngày để bỏ phiếu.",
-    "Link Google, Facebook or WCA, or play the Daily challenge on 3 days to vote.",
+    "Liên kết Google, Facebook, xác minh WCA hoặc chơi Thử thách ngày đủ 3 ngày để bỏ phiếu.",
+    "Link Google or Facebook, verify WCA, or play the Daily challenge on 3 days to vote.",
   ],
   "awards.error.notOpen": ["Chưa tới đợt bầu chọn.", "Voting is not open."],
   "awards.error.noNominee": ["Đề cử này không còn nữa.", "That nominee is gone."],

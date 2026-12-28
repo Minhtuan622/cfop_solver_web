@@ -1,84 +1,51 @@
-import { chromium, devices } from "@playwright/test";
+import { chromium } from "@playwright/test";
 
 const browser = await chromium.launch();
 const BASE = "http://127.0.0.1:4173";
-const phone = width => ({ ...devices["Pixel 7"], viewport: { width, height: 844 } });
-const desk = width => ({ viewport: { width, height: 768 } });
+const desk = (width, height = 768) => ({ viewport: { width, height } });
+const tablet = (width, height) => ({ viewport: { width, height }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
 
-async function open(style, custom, options) {
+async function step(name, style, position, custom, options, path) {
   const context = await browser.newContext({ serviceWorkers: "block", locale: "vi-VN", timezoneId: "Asia/Ho_Chi_Minh", ...options });
-  await context.addInitScript(([value, items]) => {
+  await context.addInitScript(([value, side, items]) => {
     localStorage.setItem("cfop-language", "vi");
     localStorage.setItem("cfop-nav-style", value);
+    if (side) localStorage.setItem("cfop-tablet-nav-position", side);
     if (items) localStorage.setItem("cfop-nav-custom", items);
-  }, [style, custom ? JSON.stringify(custom) : null]);
+  }, [style, position, custom ? JSON.stringify(custom) : null]);
   const page = await context.newPage();
-  page.on("pageerror", error => console.log(`${style}: ${error.message}`));
-  return { context, page };
-}
-
-async function step(name, style, custom, options, path, run) {
-  const { context, page } = await open(style, custom, options);
+  page.on("pageerror", error => console.log(`${name}: ${error.message}`));
   try {
     await page.goto(`${BASE}${path}`);
-    await page.getByRole("navigation", { name: "Điều hướng chính" }).first().waitFor({ timeout: 90000 });
-    await page.waitForTimeout(2500);
-    await run(page);
-    await shot(page, name);
-    // Đo tràn ngang, để biết khi nhìn ảnh.
-    const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    const header = await page.evaluate(() => document.querySelector("header[data-app-nav]")?.getBoundingClientRect().height ?? null);
-    console.log(`${name}: tran ${over}, header ${header}`);
+    const nav = page.locator("[data-app-nav]").first();
+    await nav.waitFor({ timeout: 90000 });
+    await page.waitForTimeout(3000);
+    await page.screenshot({ path: `shots/${name}.png` });
+    // Cột dọc có phải cuộn không, nút tài khoản có nằm trong màn không, nhãn nào bị cắt.
+    const info = await nav.evaluate(el => {
+      const account = [...el.querySelectorAll("button")].at(-1)?.getBoundingClientRect();
+      const cut = [...el.querySelectorAll("span")].filter(s => (s.scrollWidth > s.clientWidth + 1 || s.scrollHeight > s.clientHeight + 1) && s.clientWidth > 1).map(s => s.textContent);
+      const scrollers = [el, ...el.querySelectorAll("div")].filter(n => getComputedStyle(n).overflowY === "auto").map(n => n.scrollHeight - n.clientHeight);
+      return { height: Math.round(el.getBoundingClientRect().height), hidden: scrollers, accountBottom: Math.round(account?.bottom ?? -1), view: window.innerHeight, cut };
+    });
+    console.log(`${name}: ${JSON.stringify(info)}`);
   } catch (error) {
     console.log(`${name}: LOI ${error.message.split("\n")[0]}`);
-    await shot(page, `loi-${name}`);
+    await page.screenshot({ path: `shots/loi-${name}.png` });
   }
   await context.close();
 }
 
-const shot = async (page, name) => {
-  await page.waitForTimeout(900);
-  await page.screenshot({ path: `shots/${name}.png` });
-};
+const SOME = { hidden: ["fun", "community"], pinned: ["/history", "/play"], tabs: null };
+const LONG = { hidden: [], pinned: ["/learn/catalog", "/rooms", "/video"], tabs: null };
 
-const none = async () => {};
-const editor = async page => {
-  await page.getByRole("button", { name: "Tùy chỉnh", exact: true }).click();
-  await page.getByRole("dialog", { name: "Mục trên thanh điều hướng" }).waitFor();
-};
-const phoneEditor = async page => {
-  await page.getByRole("button", { name: /^Mục trên thanh điều hướng/ }).tap();
-  await page.getByRole("dialog", { name: "Mục trên thanh điều hướng" }).waitFor();
-};
-
-const WIDE = { hidden: ["fun", "community"], pinned: ["/history", "/play"], tabs: null };
-const MOST = { hidden: [], pinned: ["/learn/catalog", "/history", "/rooms"], tabs: null };
-const PHONE = { hidden: [], pinned: [], tabs: ["/", "/daily", "/timer", "/learn/solve"] };
-const LONG = { hidden: [], pinned: [], tabs: ["/rooms", "/learn/catalog", "/competition", "/recap"] };
-
-await step("may-tinh-mac-dinh", "classic", null, desk(1366), "/", none);
-await step("may-tinh-cai-dat", "classic", null, desk(1366), "/settings?group=appearance", async page => {
-  await page.getByText("Mục trên thanh điều hướng").first().scrollIntoViewIfNeeded();
-});
-await step("may-tinh-bang-chon", "classic", WIDE, desk(1366), "/settings?group=appearance", editor);
-await step("may-tinh-da-chinh", "classic", WIDE, desk(1366), "/history", none);
-await step("may-tinh-hep-ghim-3", "classic", MOST, desk(1024), "/history", none);
-await step("may-tinh-hep-ghim-3-giua", "center", MOST, desk(1024), "/timer", none);
-await step("may-tinh-cot-trai", "side", WIDE, desk(1366), "/play", none);
-await step("dien-thoai-cai-dat", "classic", null, phone(390), "/settings?group=appearance", async page => {
-  await page.getByRole("button", { name: /^Mục trên thanh điều hướng/ }).scrollIntoViewIfNeeded();
-});
-await step("dien-thoai-bang-chon", "classic", null, phone(390), "/settings?group=appearance", phoneEditor);
-await step("dien-thoai-bang-chon-cuoi", "classic", PHONE, phone(390), "/settings?group=appearance", async page => {
-  await phoneEditor(page);
-  await page.getByRole("button", { name: "Về mặc định" }).scrollIntoViewIfNeeded();
-});
-await step("dien-thoai-da-chinh", "center", PHONE, phone(390), "/timer", none);
-await step("dien-thoai-da-chinh-gon", "classic", PHONE, phone(390), "/daily", none);
-await step("dien-thoai-hep-ten-dai", "classic", LONG, phone(320), "/", none);
-await step("dien-thoai-them", "classic", PHONE, phone(390), "/", async page => {
-  await page.getByRole("button", { name: /^Thêm/ }).tap();
-  await page.getByRole("dialog", { name: "Các mục khác" }).waitFor();
-});
+await step("pc-cot-trai-mac-dinh", "side", null, null, desk(1366), "/history");
+await step("pc-cot-trai-ghim-3", "side", null, LONG, desk(1366), "/history");
+await step("pc-cot-trai-hep-ghim-3", "side", null, LONG, desk(1024), "/history");
+await step("tab-trai-chinh", "classic", "left", SOME, tablet(1180, 820), "/history");
+await step("tab-phai-ghim-3", "classic", "right", LONG, tablet(820, 1180), "/history");
+await step("tab-trai-ngang-ghim-3", "classic", "left", LONG, tablet(1024, 768), "/history");
+await step("tab-tren-doc-ghim-3", "classic", "top", LONG, tablet(820, 1180), "/history");
+await step("tab-duoi-doc-ghim-3", "center", "bottom", LONG, tablet(820, 1180), "/history");
 
 await browser.close();

@@ -141,6 +141,56 @@ describe("awards router", () => {
     expect(mocked.saveAwardVote).toHaveBeenCalledTimes(2);
   });
 
+  it("cho tài khoản WCA đã xác minh bỏ phiếu ngay khi tạo, không cần liên kết khác hay chơi thử thách", async () => {
+    mocked.hasLinkedSignIn.mockResolvedValue(false);
+    mocked.accountDailyDays.mockResolvedValue(0);
+    // The freshly read server row, not the session's account claims, is authoritative.
+    mocked.awardAccount.mockResolvedValue({ ...old, createdAt: VOTING, wcaVerifiedAt: VOTING });
+    const voter = caller(1);
+    expect((await voter.awards.current()).canVote).toBe("yes");
+    await expect(voter.awards.vote({ category: "cuber", nomineeId: 7 })).resolves.toEqual({ ok: true });
+    expect(mocked.hasLinkedSignIn).not.toHaveBeenCalled();
+    expect(mocked.accountDailyDays).not.toHaveBeenCalled();
+    expect(mocked.saveAwardVote).toHaveBeenCalledWith({ year: 2026, category: "cuber", voterId: 1, nomineeId: 7 });
+    // A subsequent unlink clears verification; the old session cannot exempt the account.
+    mocked.awardAccount.mockResolvedValue({ ...old, createdAt: VOTING });
+    expect((await voter.awards.current()).canVote).toBe("tooNew");
+    await expect(voter.awards.vote({ category: "cuber", nomineeId: 7 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(mocked.saveAwardVote).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(["Google/Facebook", "Daily challenge", "legacy WCA ID"])("giữ giới hạn tuổi tài khoản không xác minh WCA: %s", async provider => {
+    mocked.hasLinkedSignIn.mockResolvedValue(provider === "Google/Facebook");
+    mocked.accountDailyDays.mockResolvedValue(provider === "Daily challenge" ? 3 : 0);
+    const account = { ...old, createdAt: VOTING, wcaId: provider === "legacy WCA ID" ? "2026TEST01" : null };
+    mocked.awardAccount.mockResolvedValue(account);
+    const voter = caller(1);
+    expect((await voter.awards.current()).canVote).toBe("tooNew");
+    await expect(voter.awards.vote({ category: "cuber", nomineeId: 7 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(mocked.saveAwardVote).not.toHaveBeenCalled();
+    mocked.awardAccount.mockResolvedValue({ ...account, createdAt: old.createdAt });
+    const canVote = provider === "legacy WCA ID" ? "unverified" : "yes";
+    expect((await voter.awards.current()).canVote).toBe(canVote);
+    if (canVote === "yes") await expect(voter.awards.vote({ category: "cuber", nomineeId: 7 })).resolves.toEqual({ ok: true });
+    else await expect(voter.awards.vote({ category: "cuber", nomineeId: 7 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
+  it("WCA không bỏ qua kiểm duyệt, đề cử hợp lệ hay thời gian bỏ phiếu", async () => {
+    mocked.awardAccount.mockResolvedValue({ ...old, createdAt: VOTING, wcaVerifiedAt: VOTING, lockedAt: VOTING });
+    const voter = caller(1);
+    expect((await voter.awards.current()).canVote).not.toBe("yes");
+    await expect(voter.awards.vote({ category: "cuber", nomineeId: 7 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    mocked.awardAccount.mockResolvedValue({ ...old, createdAt: VOTING, wcaVerifiedAt: VOTING });
+    await expect(voter.awards.vote({ category: "creator", nomineeId: 7 })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    vi.setSystemTime(new Date("2026-12-31T16:59:59Z"));
+    expect((await voter.awards.current()).canVote).toBe("notOpen");
+    await expect(voter.awards.vote({ category: "cuber", nomineeId: 7 })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    vi.setSystemTime(new Date("2027-01-15T17:00:00Z"));
+    expect((await voter.awards.current()).canVote).toBe("notOpen");
+    await expect(voter.awards.vote({ category: "cuber", nomineeId: 7 })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(mocked.saveAwardVote).not.toHaveBeenCalled();
+  });
+
   it("ghi phiếu cho mùa đang bầu", async () => {
     await caller(1).awards.vote({ category: "cuber", nomineeId: 7 });
     expect(mocked.saveAwardVote).toHaveBeenCalledWith({ year: 2026, category: "cuber", voterId: 1, nomineeId: 7 });
