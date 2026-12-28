@@ -5,10 +5,12 @@ import { importSolveHistory,readSolveHistory,type SolveHistoryEntry } from "@/li
 import { restoreSessions,type SolveSession } from "@/lib/solveSessions";
 import { averagesAt } from "@/features/history/lib/averagesAt";
 import History from "./History";
+import type { HistoryTrendPoint } from "@/features/history/lib/historyView";
+const trend = vi.hoisted(() => ({ points: [] as HistoryTrendPoint[] }));
 
 // Plot pixels are unrelated to this evidence; keep the real rows, detail
 // average and RecordJourney summary, while avoiding chart geometry in jsdom.
-vi.mock("@/features/history/components/lazyPlots",()=>({RecordPlot:()=>null,TrendPlot:()=>null,PhasePlot:()=>null}));
+vi.mock("@/features/history/components/lazyPlots",()=>({RecordPlot:()=>null,TrendPlot:({chart}:{chart:HistoryTrendPoint[]})=>{trend.points=chart;return null;},PhasePlot:()=>null}));
 const NOW=Date.UTC(2026,11,28,12);
 const sessions:SolveSession[]=["a","b"].map(id=>({id,name:id,kind:"normal",eventId:"333",createdAt:NOW-1000000}));
 const solve=(id:string,index:number,elapsedMs:number,patch:Partial<SolveHistoryEntry>={}):SolveHistoryEntry=>({
@@ -30,6 +32,7 @@ describe("History record UI agrees with the stored-session detail averages",()=>
     expect(saved.every(row=>averagesAt(saved,row)?.ao5===undefined)).toBe(true);
     const raw=localStorage.getItem("cfop-solve-history-v1");
     render(<LanguageProvider><History/></LanguageProvider>);
+    expect.soft(trend.points.map(point=>point.ao5)).toEqual([null,null,null,null,null,null]);
     const list=within(screen.getByRole("region",{name:/Solve list/}));
     expect.soft(list.queryAllByText("PB ao5")).toHaveLength(0);
     const row=list.getByRole("button",{name:/15\.00/});fireEvent.click(row);
@@ -39,6 +42,28 @@ describe("History record UI agrees with the stored-session detail averages",()=>
     fireEvent.click(screen.getByRole("button",{name:/Record journey/}));
     const journey=within(screen.getByRole("region",{name:"Record journey"}));
     expect.soft(journey.getByText(/Broke your single record/).textContent).toBe("Broke your single record 5 times and ao5 0 times");
+    expect(localStorage.getItem("cfop-solve-history-v1")).toBe(raw);
+  });
+
+  it("keeps the exact historical session Ao5 when search hides its predecessors",()=>{
+    const rows=Array.from({length:6},(_,i)=>solve("a"+i,i,10000+i*1000,{
+      sessionId:"a", penalty:i===2?"+2":i===3?"DNF":"none", note:i===4||i===5?"picked":"",
+    }));
+    rows.push(solve("other",7,2000,{sessionId:"b"}),solve("other-event",8,2000,{eventId:"222"}));
+    importSolveHistory({entries:rows,sessions});restoreSessions(sessions);
+    const saved=readSolveHistory();
+    const raw=localStorage.getItem("cfop-solve-history-v1");
+    render(<LanguageProvider><History/></LanguageProvider>);
+    const expected=["a4","a5"].map(id=>{
+      const value=averagesAt(saved,saved.find(e=>e.id===id)!)?.ao5;
+      return value==null?null:Number((value/1000).toFixed(2));
+    });
+    expect(expected).toEqual([13,14.33]);
+    fireEvent.change(document.getElementById("history-search")!,{target:{value:"picked"}});
+    expect(trend.points).toEqual([
+      {solve:1,seconds:14,ao5:expected[0]},
+      {solve:2,seconds:15,ao5:expected[1]},
+    ]);
     expect(localStorage.getItem("cfop-solve-history-v1")).toBe(raw);
   });
 });

@@ -6,8 +6,7 @@ import {
   formatSolveTime,
   type SolveHistoryEntry,
 } from "@/lib/solveHistory";
-import { averagesByEntry } from "./averagesAt";
-import { rollingAverage } from "@/lib/timerRecords";
+import { averagesByEntry, type AveragesAt } from "./averagesAt";
 import { normalizeTimerEventId, type TimerEventId } from "@/lib/timerEvents";
 
 export const CHART_SOLVES = 30;
@@ -127,20 +126,20 @@ export type HistoryTrendPoint = {
   ao5: number | null;
 };
 
-export function historyTrend(entries: SolveHistoryEntry[]): HistoryTrendPoint[] {
-  const chronological = entries.slice(0, CHART_SOLVES + 4).reverse();
-  const toSeconds = (ms: number | null) =>
-    ms === null ? null : Number((ms / 1000).toFixed(2));
-  return chronological
-    .map((item, index) => ({
-      seconds: toSeconds(effectiveTime(item)),
-      ao5:
-        index >= 4
-          ? toSeconds(rollingAverage(chronological.slice(index - 4, index + 1)))
-          : null,
-    }))
-    .slice(-CHART_SOLVES)
-    .map((point, index) => ({ solve: index + 1, ...point }));
+/** Show the latest matching solves, but each Ao5 is the actual historical
+ * event/session average at that solve (including predecessors hidden by filters).
+ */
+export function historyTrend(
+  entries: SolveHistoryEntry[],
+  historicalAverages: ReadonlyMap<string, AveragesAt> = averagesByEntry(entries)
+): HistoryTrendPoint[] {
+  const toSeconds = (ms: number | null | undefined) =>
+    ms == null ? null : Number((ms / 1000).toFixed(2));
+  return entries.slice(0, CHART_SOLVES).reverse().map((item, index) => ({
+    solve: index + 1,
+    seconds: toSeconds(effectiveTime(item)),
+    ao5: toSeconds(historicalAverages.get(item.id)?.ao5),
+  }));
 }
 
 /** Full history: historical Ao5/Ao12 in each stored session do not change with export filters. */
