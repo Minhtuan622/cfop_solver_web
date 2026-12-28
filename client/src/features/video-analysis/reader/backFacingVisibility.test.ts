@@ -7,6 +7,7 @@ import {
   type Rgb,
   sampleVisibleStickers,
 } from ".";
+import { hasCameraFacingFaceInFrame } from "./cubePose";
 import { SOLVED_FAST_STATE, stateFromScramble } from "@/lib/fastCube";
 
 const width = 340,
@@ -80,8 +81,10 @@ function independentlyRender(
   pose: CubePose,
   state = SOLVED_FAST_STATE,
   background: Rgb = [200, 198, 192],
-  seams: Rgb = [20, 20, 20]
+  seams: Rgb = [20, 20, 20],
+  size = { width, height }
 ) {
+  const { width, height } = size;
   const data = new Uint8ClampedArray(width * height * 4);
   for (let i = 0; i < data.length; i += 4) data.set([...background, 255], i);
   const dots = cameraPlaneDots(pose);
@@ -287,5 +290,167 @@ describe("reacquiring a stale non-visible pose", () => {
     expect(
       fitCubePose({ width, height, data }, { previous, quick: true })
     ).toBeNull();
+  });
+});
+
+describe("reacquiring a tracked pose with no modeled face in frame", () => {
+  const size = { width: 220, height: 140 };
+  const focal = size.height / 2 / Math.tan((26 * Math.PI) / 180);
+  const edgePose = {
+    ...canonical,
+    yaw: -2.2,
+    pitch: -0.5,
+    roll: 0.05,
+    u0: -12,
+    v0: 70,
+    depth: 10,
+    focal,
+  };
+  const rightPose = { ...edgePose, yaw: 0.5, u0: 232 };
+  const bg: Rgb = [205, 208, 210];
+  /** Texture only on the edge, not generated from a cube projection. */
+  function withBorder(
+    frame: ReturnType<typeof independentlyRender>,
+    pattern: number
+  ) {
+    for (let y = 0; y < size.height; y++)
+      for (let x = 0; x < size.width; x++) {
+        const dark =
+          (x < 20 || x > size.width - 20) &&
+          (pattern === 0
+            ? y % 14 < 4
+            : pattern === 1
+              ? x % 10 < 3 || y % 18 < 3
+              : (x + y) % 16 < 4);
+        if (dark) frame.data.set([10, 10, 10, 255], (y * size.width + x) * 4);
+      }
+    return frame;
+  }
+  function blankFrame() {
+    const data = new Uint8ClampedArray(size.width * size.height * 4);
+    for (let i = 0; i < data.length; i += 4) data.set([...bg, 255], i);
+    return { ...size, data };
+  }
+
+  it.each([
+    { pattern: 0, previous: edgePose },
+    { pattern: 1, previous: rightPose },
+    { pattern: 2, previous: rightPose },
+  ])(
+    "rejects stale tracking of an empty scene with border pattern $pattern",
+    ({ pattern, previous }) => {
+      const frame = withBorder(blankFrame(), pattern);
+      expect(fitCubePose(frame)).toBeNull();
+      const tracked = fitCubePose(frame, { previous, quick: true });
+      expect(tracked).toBeNull();
+    }
+  );
+  it.each([
+    {
+      pattern: 0,
+      state: SOLVED_FAST_STATE,
+      pose: { ...canonical, u0: 108, v0: 67, depth: 9.8, focal },
+    },
+    {
+      pattern: 2,
+      state: stateFromScramble("R U F2 L D"),
+      pose: {
+        ...canonical,
+        u0: 130,
+        v0: 75,
+        yaw: -0.62,
+        pitch: 0.47,
+        roll: -0.06,
+        depth: 9.2,
+        focal,
+      },
+    },
+  ])(
+    "reacquires a moved cube instead of its old border pose, pattern $pattern",
+    ({ pattern, state, pose }) => {
+      const frame = withBorder(
+        independentlyRender(pose, state, bg, [35, 35, 35], size),
+        pattern
+      );
+      const fresh = fitCubePose(frame);
+      expect(fresh).not.toBeNull();
+      expect(
+        Math.hypot(fresh!.pose.u0 - pose.u0, fresh!.pose.v0 - pose.v0)
+      ).toBeLessThan(7);
+      const tracked = fitCubePose(frame, { previous: edgePose, quick: true });
+      expect(tracked).toEqual(fresh);
+    }
+  );
+  it.each([
+    {
+      name: "clipped three-face",
+      pose: { ...canonical, u0: 12, v0: 65, depth: 9.8, focal },
+      state: SOLVED_FAST_STATE,
+      occluded: false,
+    },
+    {
+      name: "clipped two-face",
+      pose: { ...canonical, yaw: -1.55, u0: 12, v0: 75, depth: 9.2, focal },
+      state: stateFromScramble("R U F2 L D"),
+      occluded: false,
+    },
+    {
+      name: "partly hand-occluded cube",
+      pose: { ...canonical, u0: 121, v0: 65, depth: 9.8, focal },
+      state: stateFromScramble("L2 D U F R"),
+      occluded: true,
+    },
+  ])(
+    "retains a legitimate $name despite imperfect evidence",
+    ({ pose, state, occluded }) => {
+      const frame = independentlyRender(pose, state, bg, [35, 35, 35], size);
+      if (occluded) {
+        for (let y = 59; y < 81; y++)
+          for (let x = 118; x < 138; x++)
+            frame.data.set([220, 165, 128, 255], (y * size.width + x) * 4);
+      }
+      const previous = { ...pose, u0: pose.u0 + 1, v0: pose.v0 - 1 };
+      const fit = fitCubePose(frame, { previous, quick: true });
+      expect(fit).not.toBeNull();
+      expect(
+        Math.hypot(fit!.pose.u0 - pose.u0, fit!.pose.v0 - pose.v0)
+      ).toBeLessThan(8);
+      const samples = sampleVisibleStickers(frame, fit!.pose);
+      expect(samples.some(s => s.occluded)).toBe(true);
+      expect(samples.some(s => !s.occluded)).toBe(true);
+    }
+  );
+});
+
+describe("conservative bounds of a camera-facing plane", () => {
+  const face = {
+    ...canonical,
+    yaw: 0,
+    pitch: 0,
+    roll: 0,
+    depth: 11.5,
+    focal: 100,
+    u0: 50,
+    v0: 50,
+  };
+  it.each([
+    { u0: -15.51, v0: 50, expected: false },
+    { u0: -15.5, v0: 50, expected: true },
+    { u0: -15.49, v0: 50, expected: true },
+    { u0: 114.49, v0: 50, expected: true },
+    { u0: 114.5, v0: 50, expected: false },
+    { u0: 50, v0: -15.51, expected: false },
+    { u0: 50, v0: -15.5, expected: true },
+    { u0: 50, v0: 114.49, expected: true },
+    { u0: 50, v0: 114.5, expected: false },
+  ])("uses the rounded pixel domain at ($u0,$v0)", ({ u0, v0, expected }) => {
+    expect(hasCameraFacingFaceInFrame({ ...face, u0, v0 }, 100, 100)).toBe(
+      expected
+    );
+  });
+  it("retains prior facing acceptance near the projection depth clamp", () => {
+    expect(
+      hasCameraFacingFaceInFrame({ ...face, depth: 2, u0: -100 }, 100, 100)
+    ).toBe(true);
   });
 });
