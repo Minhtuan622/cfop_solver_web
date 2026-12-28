@@ -34,8 +34,8 @@ test("compare two real WASM CFOP solutions, keep the original and switch only on
   // not by a speed estimate or by which candidate is currently active.
   const originalCard = compare.locator("article").filter({ has: page.getByRole("heading", { name: "Phương án gốc", exact: true }) });
   const alternateCard = compare.locator("article").filter({ has: page.getByRole("heading", { name: "Phương án khác", exact: true }) });
-  const [originalTurns, , originalRotations] = (await originalCard.locator("dd").allTextContents()).map(Number);
-  const [alternateTurns, , alternateRotations] = (await alternateCard.locator("dd").allTextContents()).map(Number);
+  const [originalTurns, , originalRotations, originalThrough, originalAfter] = (await originalCard.locator("dd").allTextContents()).map(Number);
+  const [alternateTurns, , alternateRotations, alternateThrough, alternateAfter] = (await alternateCard.locator("dd").allTextContents()).map(Number);
   for (const [card, total] of [[originalCard, originalTurns], [alternateCard, alternateTurns]] as const) {
     // Each verified candidate exposes the same physical phase milestone,
     // even though their achieved opening tiers differ.
@@ -45,6 +45,10 @@ test("compare two real WASM CFOP solutions, keep the original and switch only on
     expect(after).toBeGreaterThanOrEqual(0);
     expect(through + after).toBe(total);
   }
+  const signed = (value: number) => value === 0 ? "0" : value > 0 ? `+${value}` : `−${Math.abs(value)}`;
+  const delta = `So với phương án gốc: ${signed(alternateTurns! - originalTurns!)} nước · ${signed(alternateRotations! - originalRotations!)} lượt xoay cả khối · Đến hết F2L: ${signed(alternateThrough! - originalThrough!)} · sau F2L: ${signed(alternateAfter! - originalAfter!)}`;
+  await expect(alternateCard.getByText(delta, { exact: true })).toBeVisible();
+  await expect(originalCard.getByText(/So với phương án gốc:/)).toHaveCount(0);
   const difference = originalTurns! - alternateTurns! || originalRotations! - alternateRotations!;
   await expect(originalCard.getByText(`Hạng ${difference > 0 ? 2 : 1}/2`, { exact: true })).toBeVisible();
   await expect(alternateCard.getByText(`Hạng ${difference < 0 ? 2 : 1}/2`, { exact: true })).toBeVisible();
@@ -54,6 +58,7 @@ test("compare two real WASM CFOP solutions, keep the original and switch only on
 
   await followAlternative.tap();
   await expect(followAlternative).toHaveAttribute("aria-pressed", "true");
+  await expect(alternateCard.getByText(delta, { exact: true })).toBeVisible();
   await expect(compare.getByRole("button", { name: "Làm theo: Phương án gốc" })).toHaveAttribute("aria-pressed", "false");
   await expect(moves.locator('[aria-current="step"]')).toHaveCount(0);
   expect(await moveTokens()).not.toEqual(initialMoves);

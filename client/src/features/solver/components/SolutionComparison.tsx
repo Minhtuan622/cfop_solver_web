@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { CrossColor, SolverResult } from "@/lib/solverRuntime";
-import { alternativeOpening, rankDistinctCandidates, sameSolutionSequence, solutionMeasures, verifiedF2lTurnMeasures, verifiedMultiSlotOutcomes } from "../lib/solutionComparison";
+import { alternativeOpening, rankDistinctCandidates, sameSolutionSequence, comparisonMeasures, comparisonDelta, type ComparisonMeasures, verifiedMultiSlotOutcomes } from "../lib/solutionComparison";
 
 import { heldMoveFamilyProfile } from "../lib/moveFamilyProfile";
 import { MoveFamilyDetails } from "./MoveFamilyDetails";
@@ -67,6 +67,11 @@ export function SolutionComparison({
   // source order and never switch the active solution based on rank.
   const ranked = useMemo(() => rankDistinctCandidates(original, [alternative, sameOpening]), [original, alternative, sameOpening]);
   const rankOf = (candidate: SolverResult) => ranked.length > 1 ? ranked.find(entry => entry.result === candidate)?.rank : undefined;
+  const measured = useMemo(() => ({
+    original: comparisonMeasures(original, original.initial_state, crossColor),
+    alternative: alternative ? comparisonMeasures(alternative, original.initial_state, crossColor) : null,
+    sameOpening: sameOpening ? comparisonMeasures(sameOpening, original.initial_state, crossColor) : null,
+  }), [original, alternative, sameOpening, crossColor]);
   // Candidate identities/hold change only on solve or selection, not playback ticks.
   const multiSlot = useMemo(() => ({
     original: verifiedMultiSlotOutcomes(original, original.initial_state, crossColor),
@@ -81,7 +86,7 @@ export function SolutionComparison({
         <Candidate
           label={t("solverCompare.original")}
           result={original}
-          initialState={original.initial_state} crossColor={crossColor}
+          measures={measured.original}
           active={current === original}
           rank={rankOf(original)}
           rankCount={ranked.length}
@@ -91,7 +96,8 @@ export function SolutionComparison({
           <Candidate
             label={t("solverCompare.alternative")}
             result={alternative}
-            initialState={original.initial_state} crossColor={crossColor}
+            measures={measured.alternative!}
+            delta={rankOf(alternative) !== undefined ? comparisonDelta(measured.original, measured.alternative!) : undefined}
             active={!duplicate && current === alternative}
             rank={rankOf(alternative)}
             rankCount={ranked.length}
@@ -100,7 +106,8 @@ export function SolutionComparison({
           />
         ) : null}
         {sameOpening ? (
-          <Candidate label={t("solverCompare.sameOpening")} result={sameOpening} initialState={original.initial_state} crossColor={crossColor} active={current === sameOpening}
+          <Candidate label={t("solverCompare.sameOpening")} result={sameOpening} measures={measured.sameOpening!}
+            delta={rankOf(sameOpening) !== undefined ? comparisonDelta(measured.original, measured.sameOpening!) : undefined} active={current === sameOpening}
             rank={rankOf(sameOpening)} rankCount={ranked.length}
             follow={() => { if (current !== sameOpening) onFollow(sameOpening); }} />
         ) : null}
@@ -132,18 +139,20 @@ export function SolutionComparison({
         </div>
       ) : null}
       {error ? <p role="alert" className="mb-0 text-sm text-danger">{error}</p> : null}
-      {ranked.length > 1 ? <p className="mb-0 text-xs leading-relaxed text-muted">{t("solverCompare.rankHint")}</p> : null}
+      {ranked.length > 1 ? <p className="mb-0 text-xs leading-relaxed text-muted">{t("solverCompare.rankHint")} {t("solverCompare.deltaHint")}</p> : null}
       <p className="mb-0 text-xs leading-relaxed text-muted">{t("solverCompare.metricsHint")} {t("solverCompare.f2lHint")}</p>
       {(sameOpening || (alternative && !duplicate)) ? <p className="mb-0 text-xs text-muted">{t("solverCompare.sharing")}</p> : null}
     </section>
   );
 }
 
+const signedCount = (value: number) => value === 0 ? "0" : value > 0 ? `+${value}` : `−${Math.abs(value)}`;
+
 function Candidate({
   label,
   result,
-  initialState,
-  crossColor,
+  measures,
+  delta,
   active,
   rank,
   rankCount,
@@ -152,8 +161,8 @@ function Candidate({
 }: {
   label: string;
   result: SolverResult;
-  initialState: string;
-  crossColor: CrossColor;
+  measures: ComparisonMeasures;
+  delta?: ReturnType<typeof comparisonDelta>;
   active: boolean;
   rank?: number;
   rankCount: number;
@@ -161,8 +170,8 @@ function Candidate({
   follow?: () => void;
 }) {
   const { t } = useLanguage();
-  const metrics = solutionMeasures(result);
-  const f2lMeasures = useMemo(() => verifiedF2lTurnMeasures(result, initialState, crossColor), [result, initialState, crossColor]);
+  const metrics = measures;
+  const f2lMeasures = measures.f2l;
   return (
     <article aria-current={active ? "true" : undefined} className="flex min-w-0 flex-col gap-2 rounded-panel bg-surface-2 p-3">
       <h3 className="mb-0 text-sm font-semibold text-ink">{label}</h3>
@@ -182,6 +191,10 @@ function Candidate({
           <dt>{t("solverCompare.afterF2l")}</dt><dd className="m-0">{f2lMeasures.afterF2l}</dd>
         </> : null}
       </dl>
+      {delta ? <p className="mb-0 break-words text-xs leading-relaxed text-muted">
+        {t("solverCompare.delta", { turns: signedCount(delta.turns), rotations: signedCount(delta.rotations) })}
+        {delta.f2l ? <> · {t("solverCompare.deltaF2l", { through: signedCount(delta.f2l.throughF2l), after: signedCount(delta.f2l.afterF2l) })}</> : null}
+      </p> : null}
       {rank !== undefined ? <p className="mb-0 text-xs font-semibold text-ink">{t("solverCompare.rank", { rank, count: rankCount })}</p> : null}
       {duplicate ? <p className="mb-0 text-xs text-muted">{t("solverCompare.duplicateRank")}</p> : null}
       {active ? <p className="mb-0 text-xs font-semibold text-primary">{t("solverCompare.following")}</p> : null}

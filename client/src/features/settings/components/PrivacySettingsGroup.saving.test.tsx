@@ -16,7 +16,7 @@ const fake = vi.hoisted(() => {
   };
   type State = typeof initial;
   type Pending = {
-    input: State;
+    input: Partial<State>;
     resolve: (value: State) => void;
     reject: (error: Error) => void;
   };
@@ -66,7 +66,7 @@ vi.mock("@/lib/trpc", () => {
           mutationOptions: (options: Record<string, unknown>) => ({
             ...options,
             mutationKey: updateKey,
-            mutationFn: (input: typeof fake.initial) =>
+            mutationFn: (input: Partial<typeof fake.initial>) =>
               new Promise((resolve, reject) => {
                 fake.inFlight++;
                 fake.maxInFlight = Math.max(fake.maxInFlight, fake.inFlight);
@@ -131,7 +131,7 @@ async function settle(index: number, fail = false) {
     if (fail) pending.reject(new Error("temporary failure"));
     else {
       // The artificial database commits at completion, not request start.
-      fake.current = { ...pending.input };
+      fake.current = { ...fake.current, ...pending.input };
       pending.resolve({ ...fake.current });
     }
   });
@@ -143,7 +143,7 @@ it("keeps a later withdrawal even when an earlier full privacy snapshot would fi
   await screen.findByRole("combobox", { name: "Province" });
   await choose(user, message(), "Friends only");
   await waitFor(() => expect(fake.pending).toHaveLength(1));
-  expect(fake.pending[0].input.province).toBe("ha-noi");
+  expect(fake.pending[0].input).toEqual({ messagePolicy: "friends" });
 
   if ((province() as HTMLButtonElement).disabled) {
     // A pending save must finish and refresh before the next consent edit.
@@ -193,11 +193,7 @@ it("keeps all privacy settings locked across a remount until the pending write i
   expect(message()).toHaveTextContent("Friends only");
   await user.click(screen.getByRole("switch", { name: /^Private account/ }));
   await waitFor(() => expect(fake.pending).toHaveLength(2));
-  expect(fake.pending[1].input).toMatchObject({
-    isPrivate: true,
-    messagePolicy: "friends",
-    province: "ha-noi",
-  });
+  expect(fake.pending[1].input).toEqual({ isPrivate: true });
   await settle(1);
   await waitFor(() =>
     expect(
@@ -247,4 +243,51 @@ it("shows the Vietnamese saving status through the awaited privacy refetch", asy
   await waitFor(() => expect(privateSwitch).not.toBeDisabled());
   expect(privateSwitch).toBeChecked();
   expect(screen.queryByText("Đang lưu…")).toBeNull();
+});
+
+it("does not restore an opted-out province when an independent stale cache edits only message policy", async () => {
+  const user = userEvent.setup();
+  const staleClient = client;
+  const oldPage = mount();
+  await screen.findByRole("combobox", { name: "Province" });
+  expect(province()).toHaveTextContent("Hà Nội");
+  oldPage.unmount();
+
+  // A second browser loads its own client cache and withdraws publication.
+  const freshClient = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  try {
+    client = freshClient;
+    const freshPage = mount();
+    await screen.findByRole("combobox", { name: "Province" });
+    await choose(user, province(), "Not set");
+    await waitFor(() => expect(fake.pending).toHaveLength(1));
+    await settle(0);
+    await waitFor(() => expect(province()).not.toBeDisabled());
+    expect(fake.current.province).toBe("");
+    freshPage.unmount();
+
+    // The older browser's cache still legitimately shows the last value
+    // that device read. Its unrelated message change must not publish it.
+    client = staleClient;
+    mount();
+    expect(province()).toHaveTextContent("Hà Nội");
+    await choose(user, message(), "Friends only");
+    await waitFor(() => expect(fake.pending).toHaveLength(2));
+    await settle(1);
+    await waitFor(() => expect(message()).not.toBeDisabled());
+    expect(fake.current).toMatchObject({
+      province: "",
+      messagePolicy: "friends",
+    });
+    expect(province()).toHaveTextContent("Not set");
+    expect(fake.pending.map(p => p.input)).toEqual([
+      { province: "" },
+      { messagePolicy: "friends" },
+    ]);
+  } finally {
+    freshClient.clear();
+    client = staleClient;
+  }
 });

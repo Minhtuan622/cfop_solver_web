@@ -729,4 +729,64 @@ describe.skipIf(!url)("ghi đồng thời trên MySQL", () => {
     expect(signed.map(row=>row.id)).not.toContain(hidden);
   });
 
+  it("disjoint privacy edits from independent callers preserve province withdrawal and other fields", async () => {
+    // Uses this suite's guarded disposable MySQL service only. Each account
+    // and follow record below is a fresh synthetic fixture.
+    const handle = await db.requireDb();
+    const [owner] = await handle.insert(cfopAccounts).values({
+      email: `privacy-owner-${run}@example.test`, displayName: "Privacy fixture", passwordHash: "x",
+      province: "ha-noi", isPrivate: true, messagePolicy: "everyone", activityVisibility: "nobody",
+      autoPostAchievements: false,
+    });
+    const [follower] = await handle.insert(cfopAccounts).values({
+      email: `privacy-follower-${run}@example.test`, displayName: "Pending follower", passwordHash: "x",
+    });
+    const id = Number(owner.insertId), followerId = Number(follower.insertId);
+    await db.saveFollow(followerId, id, true);
+    const { appRouter } = await import("./routers");
+    const caller = (remoteAddress: string) => appRouter.createCaller({
+      cfopAccount: { id },
+      req: { headers: {}, socket: { remoteAddress } },
+      res: { setHeader: () => {} },
+    } as unknown as import("./_core/context").TrpcContext).social;
+    const first = caller("10.2.1.1");
+    const second = caller("10.2.1.2");
+    try {
+      expect(await first.privacy()).toMatchObject({ province: "ha-noi", messagePolicy: "everyone" });
+      expect(await second.privacy()).toMatchObject({ province: "ha-noi", messagePolicy: "everyone" });
+      // The second caller had read the old province. Its unrelated edit
+      // arriving after the withdrawal must not write that older column.
+      await first.updatePrivacy({ province: "" });
+      expect(await second.updatePrivacy({ messagePolicy: "friends" })).toMatchObject({
+        province: "", messagePolicy: "friends", isPrivate: true,
+        activityVisibility: "nobody", autoPostAchievements: false,
+      });
+      for (let round = 0; round < ROUNDS; round += 1) {
+        await first.updatePrivacy({ province: "ha-noi", messagePolicy: "everyone" });
+        await Promise.all([
+          first.updatePrivacy({ province: "" }),
+          second.updatePrivacy({ messagePolicy: "friends" }),
+        ]);
+        expect(await first.privacy()).toMatchObject({
+          province: "", messagePolicy: "friends", isPrivate: true,
+          activityVisibility: "nobody", autoPostAchievements: false,
+        });
+        expect((await db.findFollow(followerId, id))?.pending).toBe(true);
+      }
+      // Older complete requests remain accepted and can omit auto-post.
+      // They are still whole snapshots; disjoint-field safety is only for
+      // callers using the partial contract.
+      await first.updatePrivacy({ province: "", isPrivate: true, messagePolicy: "friends", activityVisibility: "nobody" });
+      expect((await first.privacy()).autoPostAchievements).toBe(false);
+      expect((await db.findFollow(followerId, id))?.pending).toBe(true);
+      // The prior explicit switch-to-public behavior is unchanged.
+      await second.updatePrivacy({ isPrivate: false });
+      expect((await first.privacy()).isPrivate).toBe(false);
+      expect((await db.findFollow(followerId, id))?.pending).toBe(false);
+    } finally {
+      await handle.delete(cfopAccounts).where(eq(cfopAccounts.id, followerId));
+      await handle.delete(cfopAccounts).where(eq(cfopAccounts.id, id));
+    }
+  });
+
 });

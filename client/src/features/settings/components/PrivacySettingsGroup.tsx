@@ -37,9 +37,9 @@ export function PrivacySettingsGroup() {
   const queryClient = useQueryClient();
   const privacy = useQuery(trpc.social.privacy.queryOptions(undefined, { staleTime: 60_000 }));
   const blocked = useQuery(trpc.social.blocked.queryOptions(undefined, { staleTime: 60_000 }));
-  // This endpoint writes the whole privacy snapshot. Keep the form locked
-  // until the mutation and its awaited refresh settle, including remounts
-  // against the same QueryClient, so an older snapshot cannot undo a new edit.
+  // Keep same-field edits serialized until the mutation and its awaited
+  // refresh settle (including remounts against the same QueryClient).
+  // Send only the selected field, not potentially stale unrelated settings.
   const mutationFilter = { mutationKey: trpc.social.updatePrivacy.mutationKey() };
   const saving = useIsMutating(mutationFilter) > 0;
   const disabled = saving || privacy.isFetching;
@@ -60,7 +60,7 @@ export function PrivacySettingsGroup() {
   const save = (patch: Partial<PrivacyInput>) => {
     if (!current || queryClient.isMutating(mutationFilter) > 0 ||
       queryClient.isFetching(trpc.social.privacy.queryFilter()) > 0) return;
-    update.mutate({ ...current, ...patch });
+    update.mutate(patch);
   };
 
   return (
