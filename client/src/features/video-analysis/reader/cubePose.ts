@@ -146,14 +146,20 @@ function poseScore(evidence: Evidence, pose: CubePose, requireContrast = false):
   const cy = Math.cos(pose.yaw), sy = Math.sin(pose.yaw);
   const cp = Math.cos(pose.pitch), sp = Math.sin(pose.pitch);
   const cr = Math.cos(pose.roll), sr = Math.sin(pose.roll);
+  // Bilinear sampling clamps at the image edge, but a projection outside
+  // the image is not evidence. Ignore those grid and centre samples so an
+  // earlier pose cannot acquire contrast from a striped background border.
+  const width = evidence.dark.width, height = evidence.dark.height;
   for (const [x, y, z] of GRID_POINTS) {
     const point = projectWithRotation(pose, x, y, z, cy, sy, cp, sp, cr, sr);
+    if (!(point.x >= 0 && point.x < width && point.y >= 0 && point.y < height)) continue;
     const visible = 1 - evidence.skin.at(point.x, point.y);
     lines += visible * evidence.dark.at(point.x, point.y);
     lineWeight += visible;
   }
   for (const [x, y, z] of CENTRE_POINTS) {
     const point = projectWithRotation(pose, x, y, z, cy, sy, cp, sp, cr, sr);
+    if (!(point.x >= 0 && point.x < width && point.y >= 0 && point.y < height)) continue;
     const visible = 1 - evidence.skin.at(point.x, point.y);
     centres += visible * evidence.dark.at(point.x, point.y);
     centreWeight += visible;
