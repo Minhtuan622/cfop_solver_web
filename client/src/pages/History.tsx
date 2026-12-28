@@ -19,7 +19,7 @@ import { useDeskLayout, type DeskColumn, type DeskPanelDef } from "@/lib/deskLay
 import { DeskLayout, type DeskPanel } from "@/components/common/DeskLayout";
 import { recordMarks } from "@/features/history/lib/recordMarks";
 import { statsScope } from "@/features/history/lib/statsScope";
-import { averagesAt, behindBest } from "@/features/history/lib/averagesAt";
+import { averagesAt, averagesByEntry, behindBest } from "@/features/history/lib/averagesAt";
 import { deleteSolveHistoryMany, tagSolveHistoryMany, setSolvePenalties, setSolveSessions, restoreSolveHistory, exportSolveHistory, exportCstimerSolveHistory, importSolveHistory, importCstimerSolveHistory, isFmcEntry, readSolveHistory, type SolveHistoryEntry, type SolvePenalty, updateSolveHistory, SolveHistoryStorageError } from "@/lib/solveHistory";
 import { formatShortSolveTime } from "@/lib/formatShortSolveTime";
 import { EmptyState, IconButton, Switch, pageContainerClass } from "@/components/ui/StudioUI";
@@ -151,7 +151,8 @@ function HistoryDashboard() {
   const tags = useMemo(() => historyTags(entries), [entries]);
   // Nhãn PB tính trên cả lịch sử (không theo bộ lọc), để lọc không làm đổi lượt nào là kỷ lục.
   const [sessions, setSessions] = useState(() => readSessions());
-  const marks = useMemo(() => recordMarks(entries), [entries]);
+  const historicalAverages = useMemo(() => averagesByEntry(entries), [entries]);
+  const marks = useMemo(() => recordMarks(entries, historicalAverages), [entries, historicalAverages]);
   const filtered = useMemo(
     () => filterHistory(entries, filter, sessions, Date.now(), id => marks.has(id)),
     [entries, filter, sessions, marks]
@@ -167,7 +168,7 @@ function HistoryDashboard() {
   const scope = useMemo(() => statsScope(filtered), [filtered]);
   const statsEntries = scope?.entries ?? filtered;
   const valid = useMemo(() => validTimes(statsEntries), [statsEntries]);
-  const chart = useMemo(() => historyTrend(statsEntries), [statsEntries]);
+  const chart = useMemo(() => historyTrend(statsEntries, historicalAverages), [statsEntries, historicalAverages]);
   const phaseChart = useMemo(() => phaseTrend(statsEntries), [statsEntries]);
   const [visibleCount, setVisibleCount] = useState(restored.visibleCount ?? HISTORY_PAGE_SIZE);
   const desktop = useMediaQuery("(min-width: 1024px)");

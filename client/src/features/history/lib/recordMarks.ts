@@ -1,6 +1,6 @@
 import { effectiveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { normalizeTimerEventId } from "@/lib/timerEvents";
-import { averagesByEntry } from "./averagesAt";
+import { averagesByEntry, type AveragesAt } from "./averagesAt";
 
 export type RecordMark = "single" | "ao5" | "ao12";
 
@@ -14,7 +14,10 @@ export const RECORD_MARK_LABEL: Record<RecordMark, "history.mark.single" | "hist
  * Lượt nào từng là kỷ lục lúc giải: single nhanh nhất tới lúc đó, hoặc lượt cuối của một ao5 hay ao12 nhanh nhất tới lúc đó.
  * Tính riêng từng loại Rubik và trên cả lịch sử, để lọc danh sách không làm đổi nhãn. Bỏ qua FMC và nhiều khối bịt mắt.
  */
-export function recordMarks(entries: readonly SolveHistoryEntry[]): Map<string, RecordMark[]> {
+export function recordMarks(
+  entries: readonly SolveHistoryEntry[],
+  historicalAverages: ReadonlyMap<string, AveragesAt> = averagesByEntry(entries)
+): Map<string, RecordMark[]> {
   const byEvent = new Map<string, SolveHistoryEntry[]>();
   for (const entry of entries) {
     if (entry.multiBlind || entry.fmc) continue;
@@ -25,7 +28,6 @@ export function recordMarks(entries: readonly SolveHistoryEntry[]): Map<string, 
   }
   // Use the same stored-session windows as solve detail and CSV. A record
   // can improve across sessions, but it must be an actual average from one.
-  const historicalAverages = averagesByEntry(entries);
   const marks = new Map<string, RecordMark[]>();
   const add = (id: string, mark: RecordMark) => marks.set(id, [...(marks.get(id) ?? []), mark]);
   for (const list of byEvent.values()) {

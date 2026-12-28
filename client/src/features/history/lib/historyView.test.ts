@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SolveHistoryEntry } from "@/lib/solveHistory";
+import { averagesByEntry } from "./averagesAt";
 import {
   average,
   filterHistory,
@@ -61,7 +62,7 @@ describe("historyView", () => {
   });
 
   it("vẽ tối đa 30 lượt theo thứ tự thời gian, ao5 từ lượt thứ năm, DNF đứt đường", () => {
-    const entries = Array.from({ length: 40 }, (_, index) => solve(`s${index}`, (40 - index) * 1000));
+    const entries = Array.from({ length: 40 }, (_, index) => solve(`s${index}`, (40 - index) * 1000, { createdAt: 1_700_000_000_000 - index }));
     const chart = historyTrend(entries);
     expect(chart).toHaveLength(30);
     expect(chart[0]).toMatchObject({ solve: 1, seconds: 11, ao5: 9 });
@@ -72,6 +73,22 @@ describe("historyView", () => {
       { solve: 1, seconds: 1, ao5: null },
       { solve: 2, seconds: null, ao5: null },
     ]);
+  });
+
+  it("keeps separate stored event/session cohorts, including legacy default and unknown sessions", () => {
+    const history = Array.from({ length: 5 }, (_, i) => [
+      solve(`default-${i}`, 10000, { createdAt: 100 + 10*i, sessionId: i%2 ? "default" : undefined }),
+      solve(`unknown-${i}`, 20000, { createdAt: 101 + 10*i, sessionId: "unknown" }),
+      solve(`other-${i}`, 4000, { createdAt: 102 + 10*i, eventId: "222", penalty: i===0 || i===1 ? "DNF" : "none" }),
+    ]).flat().sort((a,b)=>b.createdAt-a.createdAt);
+    const values = historyTrend(history.slice(0,3), averagesByEntry(history));
+    expect(values).toEqual([
+      { solve: 1, seconds: 10, ao5: 10 },
+      { solve: 2, seconds: 20, ao5: 20 },
+      { solve: 3, seconds: 4, ao5: null },
+    ]);
+    const fmc = Array.from({length:5},(_,i)=>solve(`fmc-${i}`,20000,{eventId:"333fm",createdAt:200-i}));
+    expect(historyTrend(fmc).every(point=>point.ao5===null)).toBe(true);
   });
 
   it("giữ nguyên cột và định dạng file CSV", () => {
