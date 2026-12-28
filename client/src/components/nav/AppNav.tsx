@@ -1,6 +1,8 @@
 import { Link, useLocation } from "wouter";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { HOME, NAV_GROUPS, groupActive, type NavGroup } from "@/components/nav/navDestinations";
+import { HOME, groupActive, type NavGroup } from "@/components/nav/navDestinations";
+import { resolveNavGroups } from "@/components/nav/navCustomize";
+import { CHAT_NAV_ID, useNavCustom } from "@/lib/navCustom";
 import { FeatureFinderButton } from "./FeatureFinder";
 import { NavUtilityMenu } from "@/components/nav/NavUtilityMenu";
 import { AlertBell } from "@/features/alerts";
@@ -42,7 +44,19 @@ const linkClass = (active: boolean) =>
     active ? "cfop-nav-active bg-ink text-canvas" : "text-muted hover:bg-surface-2 hover:text-ink"
   );
 
-function GroupEntry({ group, path, side, rich }: { group: NavGroup; path: string; side: "top" | "bottom"; rich: boolean }) {
+function useBarItems(navStyle: NavStyle, path: string) {
+  const custom = useNavCustom();
+  const { groups, pinned } = resolveNavGroups(navStyle, custom);
+  // Đang ở trang đã ghim thì chỉ mục ghim sáng, menu chứa trang đó không sáng theo.
+  const onPinned = pinned.some(page => page.active(path));
+  return {
+    groups,
+    chat: !custom.hidden.includes(CHAT_NAV_ID),
+    menuActive: (group: NavGroup) => !onPinned && groupActive(group, path),
+  };
+}
+
+function GroupEntry({ group, path, side, rich, menuActive }: { group: NavGroup; path: string; side: "top" | "bottom"; rich: boolean; menuActive: boolean }) {
   const { t } = useLanguage();
   if (group.items.length === 1) {
     const item = group.items[0];
@@ -76,7 +90,7 @@ function GroupEntry({ group, path, side, rich }: { group: NavGroup; path: string
       rich={rich}
       path={path}
       side={side}
-      active={groupActive(group, path)}
+      active={menuActive}
     />
   );
 }
@@ -85,6 +99,7 @@ function HorizontalNav({ bottom, path, navStyle }: { bottom: boolean; path: stri
   const { t } = useLanguage();
   const menuSide = bottom ? "top" : "bottom";
   const centered = navStyle === "center";
+  const { groups, chat, menuActive } = useBarItems(navStyle, path);
   return (
     <header
       data-focus-hide
@@ -115,15 +130,15 @@ function HorizontalNav({ bottom, path, navStyle }: { bottom: boolean; path: stri
           )}
           aria-label={t("nav.main")}
         >
-          {NAV_GROUPS[navStyle].map(group => (
+          {groups.map(group => (
             <div key={group.id} className="contents">
-              <GroupEntry group={group} path={path} side={menuSide} rich={centered} />
+              <GroupEntry group={group} path={path} side={menuSide} rich={centered} menuActive={menuActive(group)} />
             </div>
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-1 lg:ml-2">
           <FeatureFinderButton />
-          <ChatMenuButton side={menuSide} />
+          {chat ? <ChatMenuButton side={menuSide} /> : null}
           <AlertBell side={menuSide} />
           <NavUtilityMenu side={menuSide} />
         </div>
@@ -152,7 +167,8 @@ function VerticalNav({ side, path, navStyle, wide }: { side: "left" | "right"; p
   const homeActive = HOME.active(path);
   const HomeIcon = HOME.icon;
   const labelClass = "max-w-full truncate";
-  const dense = navStyle === "side";
+  const { groups, chat, menuActive } = useBarItems(navStyle, path);
+  const dense = navStyle === "side" || groups.length > 7;
   return (
     <nav
       data-focus-hide
@@ -169,7 +185,7 @@ function VerticalNav({ side, path, navStyle, wide }: { side: "left" | "right"; p
         <span className={labelClass}>{t(HOME.labelKey)}</span>
       </Link>
       <FeatureFinderButton />
-      {NAV_GROUPS[navStyle].map(group => {
+      {groups.map(group => {
         const Icon = group.icon;
         if (group.items.length === 1) {
           const item = group.items[0];
@@ -186,7 +202,7 @@ function VerticalNav({ side, path, navStyle, wide }: { side: "left" | "right"; p
             </Link>
           );
         }
-        const active = groupActive(group, path);
+        const active = menuActive(group);
         return (
           <NavOverflowMenu
             key={group.id}
@@ -218,7 +234,7 @@ function VerticalNav({ side, path, navStyle, wide }: { side: "left" | "right"; p
         );
       })}
       <div className={cn("mt-auto flex shrink-0 flex-col items-center gap-2 pt-3", wide && "xl:flex-row")}>
-        <ChatMenuButton side={menuSide} align="end" />
+        {chat ? <ChatMenuButton side={menuSide} align="end" /> : null}
         <AlertBell side={menuSide} align="end" />
         <NavUtilityMenu side={menuSide} align="end" />
       </div>

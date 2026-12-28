@@ -25,6 +25,9 @@ import { SectionCard } from "@/components/ui/StudioUI";
 import { Button } from "@/components/ui/Button";
 import { readExperience, writeExperience, type Experience } from "@/lib/experience";
 import { useState } from "react";
+import { Sheet } from "@/components/ui/Sheet";
+import { useNavCustom } from "@/lib/navCustom";
+import { NavItemsEditor } from "./NavItemsEditor";
 import { NAV_STYLES, TABLET_NAV_POSITIONS, tabletPlacement, useNavMode, useNavStyle, useTabletNavPosition, type TabletNavPosition } from "@/lib/navLayout";
 
 /** Chỗ đặt navbar; chỉ hiện trên máy tính bảng (máy tính luôn ở trên, điện thoại dùng thanh dưới). */
@@ -68,6 +71,33 @@ function NavStyleSwitch() {
         </Button>
       ))}
     </div>
+  );
+}
+
+/** "Mặc định" hay "Đã tùy chỉnh", tính riêng cho thanh của máy đang dùng. */
+function useNavItemsState() {
+  const { t } = useLanguage();
+  const custom = useNavCustom();
+  const phone = useNavMode() === "phone";
+  const changed = phone ? Boolean(custom.tabs) : custom.hidden.length > 0 || custom.pinned.length > 0;
+  return t(changed ? "nav.custom.changed" : "nav.custom.default");
+}
+
+/** Máy tính, máy tính bảng: nút mở bảng chọn mục, để trang Cài đặt không phải bày cả danh sách. */
+function NavItemsButton() {
+  const { t } = useLanguage();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button size="sm" variant="secondary" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        {t("nav.custom.edit")}
+      </Button>
+      <Sheet open={open} onOpenChange={setOpen} title={t("nav.custom.label")} closeLabel={t("common.close")}>
+        <div className="px-2 pt-1">
+          <NavItemsEditor />
+        </div>
+      </Sheet>
+    </>
   );
 }
 
@@ -135,6 +165,7 @@ export function AppearanceSettingsGroup() {
   const decor = useDecorChoice();
   const region = useRegionChoice();
   const regionOptions = useRegionOptions();
+  const navItemsState = useNavItemsState();
 
   // Điện thoại: ngôn ngữ và giao diện sáng/tối nằm ở thẻ tài khoản trong tab "Thêm".
   if (phone)
@@ -152,6 +183,9 @@ export function AppearanceSettingsGroup() {
               options={NAV_STYLES.map(id => ({ value: id, label: t(`nav.style.${id}`) }))}
               onChange={setNavStyle}
             />
+            <SettingSheetRow label={t("nav.custom.label")} help={t("nav.custom.help")} value={navItemsState}>
+              {() => <NavItemsEditor />}
+            </SettingSheetRow>
             <SettingChoiceRow
               label={t("settings.season")}
               help={t("settings.seasonHelp")}
@@ -213,6 +247,9 @@ export function AppearanceSettingsGroup() {
         ) : null}
         <SettingRow label={t("nav.style.label")} help={t("nav.style.hint")}>
           <NavStyleSwitch />
+        </SettingRow>
+        <SettingRow label={t("nav.custom.label")} help={t("nav.custom.help")}>
+          <NavItemsButton />
         </SettingRow>
         {tablet ? (
           <SettingRow label={t("nav.position.label")} help={t("nav.position.hint")}>

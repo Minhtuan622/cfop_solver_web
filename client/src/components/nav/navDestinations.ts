@@ -137,7 +137,7 @@ const sectioned = (
   sections: readonly NavSection[]
 ): NavGroup => ({ ...group, sections, items: sections.flatMap(part => part.items) });
 
-const single = (id: string, destination: NavDestination): NavGroup => ({
+export const singleGroup = (id: string, destination: NavDestination): NavGroup => ({
   id,
   labelKey: destination.labelKey,
   menuLabelKey: destination.labelKey,
@@ -167,7 +167,7 @@ const contestWithWca = sectioned(
  */
 export const NAV_GROUPS: Record<NavStyle, readonly NavGroup[]> = {
   classic: [
-    single("timer", TIMER),
+    singleGroup("timer", TIMER),
     learnGroup("nav.learn"),
     { id: "practice", labelKey: "nav.group.practice", menuLabelKey: "nav.group.practiceLabel", icon: Timer, items: [COACH, HISTORY, CUBES, VIDEO, PLAY] },
     contestWithWca,
@@ -177,7 +177,7 @@ export const NAV_GROUPS: Record<NavStyle, readonly NavGroup[]> = {
   center: [
     learnGroup("nav.group.learnShort"),
     contestWithWca,
-    { ...single("timer", TIMER), highlight: true },
+    { ...singleGroup("timer", TIMER), highlight: true },
     communityGroup,
     sectioned({ id: "other", labelKey: "nav.group.other", menuLabelKey: "nav.group.otherLabel", icon: Sparkles }, [
       { labelKey: "nav.group.tools", items: [COACH, HISTORY, CUBES, PLAY, VIDEO] },
@@ -185,8 +185,8 @@ export const NAV_GROUPS: Record<NavStyle, readonly NavGroup[]> = {
     ]),
   ],
   side: [
-    single("timer", TIMER),
-    single("history", HISTORY),
+    singleGroup("timer", TIMER),
+    singleGroup("history", HISTORY),
     learnGroup("nav.group.learnShort"),
     { id: "compete", labelKey: "nav.group.contest", menuLabelKey: "nav.group.competeLabel", icon: Trophy, items: CONTEST_ITEMS },
     communityGroup,
