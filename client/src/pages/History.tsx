@@ -515,6 +515,7 @@ function HistoryDashboard() {
     );
   };
 
+  const storedSessions = readStoredSessions();
   const detail = activeItem ? (
     <HistorySolveDetail
       item={activeItem}
@@ -528,9 +529,10 @@ function HistoryDashboard() {
       onReplay={item => void openReplay(item)}
       onAnalyze={openAnalysis}
       peers={filtered}
+      sessions={storedSessions}
       averages={activeAverages}
       behindPb={activeBehindPb}
-      videoPreviewHref={videoSolvePreviewHref(activeItem, readStoredSessions())}
+      videoPreviewHref={videoSolvePreviewHref(activeItem, storedSessions)}
     />
   ) : (
     <EmptyState compact title={t("history.detail.empty")} />
@@ -546,7 +548,7 @@ function HistoryDashboard() {
       <HistoryBento
         filtered={statsEntries}
         calendarEntries={filtered}
-        phaseSessions={readStoredSessions()}
+        phaseSessions={storedSessions}
         valid={valid}
         chart={chart}
         narrow={desk}

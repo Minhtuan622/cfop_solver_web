@@ -259,6 +259,10 @@ export const historyWords: Dictionary = {
   "history.detail.replay": ["Xem lại 3D", "Replay in 3D"],
   "history.detail.phases": ["Thời gian từng giai đoạn", "Time per phase"],
   "history.detail.pauses": ["Thời gian ngừng trước mỗi giai đoạn", "Pause before each phase"],
+  "history.detail.pauseComparisonScope": [
+    "Chỉ so sánh với lượt giải đầy đủ phù hợp; loại lượt luyện và tag ZBLL/1LLL chưa xác minh.",
+    "Compared only with eligible full solves; excludes practice and unverified ZBLL/1LLL tags.",
+  ],
   "history.detail.pauseAverage": ["TB gần đây {value}s", "recent avg {value}s"],
   "history.detail.pauseSlow": ["lâu hơn thường lệ", "slower than usual"],
   "history.detail.close": ["Đóng chi tiết", "Close details"],

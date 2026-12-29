@@ -2,13 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import type { SolveHistoryEntry } from "@/lib/solveHistory";
 import type { SolveSession } from "@/lib/solveSessions";
 import { coachFullSolveAttempts, completePhaseDurations } from "./coachAnalysis";
-import { loadPracticeCases, matchesGeneratedPracticeScramble } from "@/features/timer/lib/practiceScrambles";
+import { directPracticeKind, loadPracticeCases, matchesGeneratedPracticeScramble, type DirectPracticeKind } from "@/features/timer/lib/practiceScrambles";
 
-type DirectKind = "zbll" | "1lll";
-const directKind = (tag: string): DirectKind | null =>
-  /^ZBLL[A-Z]+-\d+$/i.test(tag) ? "zbll" : /^1LLL-\d{2}-\d+$/i.test(tag) ? "1lll" : null;
-
-type Suspect = { entry: SolveHistoryEntry; tags: { id: string; kind: DirectKind }[] };
+type Suspect = { entry: SolveHistoryEntry; tags: { id: string; kind: DirectPracticeKind }[] };
 
 function directSuspects(
   entries: readonly SolveHistoryEntry[], sessions: readonly SolveSession[],
@@ -18,11 +14,11 @@ function directSuspects(
   // practice sessions, invalid attempts and the aggregate's time window.
   const normal = new Set(sessions.filter(s => s.kind === "normal" && s.eventId === "333").map(s => s.id));
   if (!entries.some(entry => !!entry.sessionId && normal.has(entry.sessionId) &&
-    Array.isArray(entry.tags) && entry.tags.some(tag => directKind(tag)))) return [];
+    Array.isArray(entry.tags) && entry.tags.some(tag => directPracticeKind(tag)))) return [];
   return [...coachFullSolveAttempts(entries, sessions, now, since)].flatMap(entry => {
     if (!entry.sessionId || !normal.has(entry.sessionId) || !Array.isArray(entry.tags)) return [];
     const tags = entry.tags.flatMap(id => {
-      const kind = directKind(id);
+      const kind = directPracticeKind(id);
       return kind ? [{ id, kind }] : [];
     });
     return tags.length && (!onlyMeasuredPhases || completePhaseDurations(entry) !== null)
@@ -37,7 +33,7 @@ function evidenceKey(suspects: readonly Suspect[]) {
 }
 
 async function resolve(suspects: readonly Suspect[]) {
-  const kinds = new Set<DirectKind>();
+  const kinds = new Set<DirectPracticeKind>();
   for (const { tags } of suspects) for (const { kind } of tags) kinds.add(kind);
   const catalogs = new Map(await Promise.all([...kinds].map(async kind => [
     kind, new Map((await loadPracticeCases(kind)).map(item => [item.id, item.algorithm])),
