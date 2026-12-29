@@ -8,7 +8,7 @@ const press = (code: string) => fireEvent.keyDown(window, { code });
 const release = (code: string) => fireEvent.keyUp(window, { code });
 const wait = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
 
-function mount() {
+function mount(fillOnPhone = false) {
   const onComplete = vi.fn();
   const view = render(
     <LanguageProvider>
@@ -16,7 +16,7 @@ function mount() {
         <button type="button">Cộng đồng</button>
       </nav>
       <div>
-        <SolveTimer inspectionEnabled={false} onComplete={onComplete} />
+        <SolveTimer inspectionEnabled={false} fillOnPhone={fillOnPhone} onComplete={onComplete} />
       </div>
     </LanguageProvider>,
   );
@@ -63,5 +63,29 @@ describe("SolveTimer khi đang giải", () => {
     press("Space");
     expect(status.textContent).toMatch(/01\.\d\d/);
     expect(getByRole("timer").textContent).toMatch(/01\.\d\d/);
+  });
+
+  it("trình đọc màn hình bật và dừng đồng hồ bằng một nút thật, mỗi lượt ghi một lần", () => {
+    const { container, getByRole, onComplete } = mount(true);
+    const button = container.querySelector<HTMLButtonElement>("[data-timer-assist]")!;
+    expect(button.textContent).toBe("Bắt đầu giải");
+    button.focus();
+    fireEvent.click(button);
+    expect(button.textContent).toBe("Dừng đồng hồ");
+    expect(document.activeElement).toBe(button);
+    expect(button.closest("[inert]")).toBeNull();
+    wait(2_000);
+    // Phím dừng xong, Firefox vẫn sinh cú bấm khi nhả phím: không được chạy lượt thứ hai.
+    fireEvent.keyDown(button, { code: "Space", key: " " });
+    fireEvent.click(button);
+    wait(500);
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(getByRole("timer").textContent).toMatch(/02\.\d\d/);
+    expect(button.textContent).toBe("Bắt đầu giải");
+    fireEvent.click(button);
+    wait(1_000);
+    fireEvent.click(button);
+    wait(200);
+    expect(onComplete).toHaveBeenCalledTimes(2);
   });
 });
