@@ -1,0 +1,1 @@
+{ "extends": "./tsconfig.json", "include": ["qa/**/*.ts", "client/src/vite-env.d.ts"], "compilerOptions": { "noEmit": true, "noUnusedLocals": false } }

@@ -1,0 +1,12 @@
+[
+  {"mode":"matrix","shards":2,"only":"home|solve-cfop|solve-paint|wcacomp-schedule|timer-777|room-active|admin:open|chat|chooser|comp-manage"},
+  {"mode":"alt","shards":1,"only":"home|wca:top","browsers":"webkit firefox"},
+  {"mode":"timer","shards":8},
+  {"mode":"zoom","shards":1,"only":"home|room-active"},
+  {"mode":"edges","shards":1,"only":"home:first|wca:top"},
+  {"mode":"axe","shards":1,"only":"home|admin:open"},
+  {"mode":"safe","shards":1,"only":"home|room-active|timer-333$"},
+  {"mode":"nav","shards":1,"only":"home:first"},
+  {"mode":"prefs","shards":1,"only":"home|timer-333$"},
+  {"mode":"tab","shards":1}
+]

@@ -1,0 +1,97 @@
+name: QA ma tran
+on:
+  push:
+    branches: [tmp/qa-ma-tran]
+permissions:
+  contents: read
+concurrency:
+  group: qa-matran-${{ github.sha }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      include: ${{ steps.plan.outputs.include }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: plan
+        run: |
+          include=$(jq -c '[.[] | . as $r | range(1; $r.shards + 1) | {mode: $r.mode, shard: "\(.)/\($r.shards)", n: ., only: ($r.only // ""), workers: ($r.workers // 3), browsers: ($r.browsers // "chromium")}]' qa/run.json)
+          echo "include=$include" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: wasm
+        with:
+          path: packages/solver/solver-wasm/pkg
+          key: qa-wasm-${{ hashFiles('packages/solver/**/*.rs', 'packages/solver/**/Cargo.*', 'scripts/build-solver.mjs') }}
+      - uses: dtolnay/rust-toolchain@1.97
+        if: steps.wasm.outputs.cache-hit != 'true'
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: taiki-e/install-action@v2
+        if: steps.wasm.outputs.cache-hit != 'true'
+        with:
+          tool: wasm-pack@0.15.1
+      - name: Binaryen
+        if: steps.wasm.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/b.tar.gz" https://github.com/WebAssembly/binaryen/releases/download/version_133/binaryen-version_133-x86_64-linux.tar.gz
+          echo "2dc9c7813f5375db93d96ead4b78222fcc3e2677bbb832297af4797782a37489  $RUNNER_TEMP/b.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/b.tar.gz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/binaryen-version_133/bin" >> "$GITHUB_PATH"
+      - if: steps.wasm.outputs.cache-hit != 'true'
+        run: node scripts/build-solver.mjs
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build
+          retention-days: 3
+          path: |
+            dist
+            packages/solver/solver-wasm/pkg
+  scan:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.build.outputs.include) }}
+    name: ${{ matrix.mode }} ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with:
+          name: build
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          deps=""; case "${{ matrix.browsers }}" in *webkit*) deps="--with-deps";; esac
+          pnpm exec playwright install $deps ${{ matrix.browsers }}
+      - name: Quét
+        env:
+          MODE: ${{ matrix.mode }}
+          SHARD: ${{ matrix.shard }}
+          ONLY: ${{ matrix.only }}
+          WORKERS: ${{ matrix.workers }}
+        run: |
+          PORT=3105 pnpm start > server.log 2>&1 &
+          for i in $(seq 60); do curl -fs http://127.0.0.1:3105/ > /dev/null && break; sleep 1; done
+          node_modules/.bin/tsx qa/scan.ts
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-${{ matrix.mode }}-${{ matrix.n }}
+          retention-days: 7
+          path: |
+            qa-out
+            server.log
