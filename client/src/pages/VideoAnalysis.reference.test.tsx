@@ -124,3 +124,18 @@ it("does not cancel a reviewed reference when focusing and leaving unchanged mov
   expect(localStorage.getItem("cfop-solve-history-v1")).toBe(history);
   expect(localStorage.getItem("cfop-video-draft-v1")).toBe(draft);
 });
+
+
+it("requires fresh reference review after an unsuccessful video reread, even when the prior moves survive", async () => {
+  await mountReady(); confirm();
+  expect(screen.getByRole("button", {name:"Generate reference solution"})).toBeTruthy();
+  vi.mocked(autoReadVideo).mockRejectedValueOnce(new Error("failed reread"));
+  fireEvent.click(screen.getByTestId("known-video-read"));
+  await screen.findByRole("alert");
+  expect(screen.getByLabelText("Edit move 1")).toBeTruthy();
+  expect(screen.getByRole("button", {name:"I reviewed the correct clip, starting grip and every move"})).toBeTruthy();
+  expect(screen.queryByRole("button", {name:"Generate reference solution"})).toBeNull();
+  expect(solveVideoReference).not.toHaveBeenCalled();
+  expect(localStorage.getItem("cfop-solve-history-v1")).toBe(history);
+  expect(localStorage.getItem("cfop-video-draft-v1")).toBe(draft);
+});

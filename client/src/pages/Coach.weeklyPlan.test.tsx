@@ -29,6 +29,22 @@ const history=(entries:SolveHistoryEntry[])=>{
 beforeEach(()=>{now=NOW;localStorage.clear();localStorage.setItem("cfop-language","vi");vi.spyOn(Date,"now").mockImplementation(()=>now);});
 afterEach(()=>{cleanup();vi.restoreAllMocks();});
 describe("weekly plan through Coach",()=>{
+  it("uses a single goal evidence clock and refreshes both views at the seven-day boundary",()=>{
+    history(Array.from({length:10},(_,i)=>solve("edge"+i,NOW-7*86400000)));
+    mount();
+    now+=1;
+    fireEvent.click(screen.getByRole("button",{name:"Sub-15"}));
+    expect(screen.getByText("Đạt mục tiêu luyện tuần theo tiêu chí bên dưới.")).toBeTruthy();
+    expect(section().getByText(/Mục tiêu Sub-15: đã đạt/)).toBeTruthy();
+    act(()=>window.dispatchEvent(new Event("focus")));
+    expect(screen.getByText("Chưa có lượt giải 3×3 đầy đủ hợp lệ để phân tích trong 7 ngày gần nhất.")).toBeTruthy();
+    expect(section().getByText(/Mục tiêu Sub-15: còn 10 lượt/)).toBeTruthy();
+    expect(section().queryByText(/Mục tiêu Sub-15: đã đạt/)).toBeNull();
+    const fresh=Array.from({length:10},(_,i)=>solve("new"+i,now-1000));
+    act(()=>history(fresh));
+    expect(screen.getByText("Đạt mục tiêu luyện tuần theo tiêu chí bên dưới.")).toBeTruthy();
+    expect(section().getByText(/Mục tiêu Sub-15: đã đạt/)).toBeTruthy();
+  });
   it("tracks selected goal, actual cycle evidence and same-method recovery, then clears old owner state",()=>{
     const before=Array.from({length:5},(_,i)=>solve("before"+i,NOW-86400000-i*1000));
     history(before);

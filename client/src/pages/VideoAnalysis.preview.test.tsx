@@ -130,3 +130,76 @@ it("does not overwrite the final move of a full known-solve reconstruction while
   expect(localStorage.getItem("cfop-solve-history-v1")).toBe(history);
   expect(localStorage.getItem("cfop-video-draft-v1")).toBe(draft);
 });
+
+async function openCorrectedKnownPreview() {
+  vi.mocked(autoReadVideo).mockResolvedValueOnce(result(["U'", "F'"]));
+  mount();
+  file();
+  fireEvent.click(screen.getByRole("button", { name: "White top, green front" }));
+  fireEvent.click(screen.getByTestId("known-video-read"));
+  await waitFor(() => expect(screen.getByText(/The current sequence does not solve/)).toBeTruthy());
+  const second = screen.getByLabelText("Edit move 2") as HTMLInputElement;
+  fireEvent.change(second, {target:{value:"R'"}});
+  fireEvent.blur(second);
+  expect(screen.getByText(/This sequence solves the recorded scramble/)).toBeTruthy();
+}
+function expectCorrectedKnownPreview() {
+  expect((screen.getByLabelText("Edit move 1") as HTMLInputElement).value).toBe("U'");
+  expect((screen.getByLabelText("Edit move 2") as HTMLInputElement).value).toBe("R'");
+  expect(screen.queryByLabelText("Edit move 3")).toBeNull();
+  expect(screen.getByText(/This sequence solves the recorded scramble/)).toBeTruthy();
+  expect(screen.getByText(/Next uncertain move \(2\)/)).toBeTruthy();
+  expect(screen.getByRole("button", {name:"U' · Seek to 00:00.30"})).toBeTruthy();
+  expect(screen.getByRole("button", {name:"R' · Seek to 00:00.70"})).toBeTruthy();
+  expect(screen.getByText(/Estimated first-to-last move duration: 00:00.60/)).toBeTruthy();
+  expect(localStorage.getItem("cfop-solve-history-v1")).toBe(history);
+  expect(localStorage.getItem("cfop-video-draft-v1")).toBe(draft);
+}
+
+it.each(["empty", "failure", "over-capacity", "error"])("keeps manual corrections when a same-source reread ends with %s", async outcome => {
+  await openCorrectedKnownPreview();
+  if (outcome === "empty") vi.mocked(autoReadVideo).mockResolvedValueOnce(result([]));
+  else if (outcome === "failure") vi.mocked(autoReadVideo).mockResolvedValueOnce({ ...result(["F'"]), failure: "no-cube" });
+  else if (outcome === "over-capacity") vi.mocked(autoReadVideo).mockResolvedValueOnce(result(Array.from({length:401},()=>"U")));
+  else vi.mocked(autoReadVideo).mockRejectedValueOnce(new Error("fixture error"));
+  fireEvent.click(screen.getByTestId("known-video-read"));
+  await screen.findByRole("alert");
+  expectCorrectedKnownPreview();
+});
+
+it("retains manual corrections on cancellation and replaces them only after a successful new read", async () => {
+  await openCorrectedKnownPreview();
+  let finish: (value: ReturnType<typeof result>) => void = () => {};
+  vi.mocked(autoReadVideo).mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  fireEvent.click(screen.getByTestId("known-video-read"));
+  await waitFor(() => expect(autoReadVideo).toHaveBeenCalledTimes(2));
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  expectCorrectedKnownPreview();
+  await act(async () => finish(result(["F'", "B'", "D'"])));
+  expectCorrectedKnownPreview();
+  vi.mocked(autoReadVideo).mockResolvedValueOnce(result(["U'", "R'", "F", "F'"]));
+  fireEvent.click(screen.getByTestId("known-video-read"));
+  await waitFor(() => expect((screen.getByLabelText("Edit move 4") as HTMLInputElement).value).toBe("F'"));
+  expect(screen.getByText(/This sequence solves the recorded scramble/)).toBeTruthy();
+  expect(localStorage.getItem("cfop-solve-history-v1")).toBe(history);
+  expect(localStorage.getItem("cfop-video-draft-v1")).toBe(draft);
+});
+
+it.each(["file", "orientation"])("ignores a late cancelled reread after a %s change", async change => {
+  await openCorrectedKnownPreview();
+  let finish: (value: ReturnType<typeof result>) => void = () => {};
+  let signal: AbortSignal | undefined;
+  vi.mocked(autoReadVideo).mockImplementationOnce(options => new Promise(resolve => { finish = resolve; signal = options.signal; }));
+  fireEvent.click(screen.getByTestId("known-video-read"));
+  await waitFor(() => expect(autoReadVideo).toHaveBeenCalledTimes(2));
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(signal?.aborted).toBe(true);
+  if (change === "file") file();
+  else fireEvent.click(screen.getByRole("button", {name:"White bottom, green front (z2)"}));
+  expect(screen.queryByLabelText("Edit move 1")).toBeNull();
+  await act(async () => finish(result(["U'", "R'"])));
+  expect(screen.queryByLabelText("Edit move 1")).toBeNull();
+  expect(screen.queryByText(/This sequence solves the recorded scramble/)).toBeNull();
+  expect(localStorage.getItem("cfop-solve-history-v1")).toBe(history);
+  expect(localStorage.getItem("cfop-video-draft-v1")).toBe(draft);
+});

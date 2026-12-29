@@ -18,10 +18,11 @@ import { buildWeeklyPlan, type WeeklyCycle } from "../lib/coachWeeklyPlan";
 
 const phaseNames = { cross:"Cross", f2l:"F2L", oll:"OLL", pll:"PLL" } as const;
 
-export function CoachWeeklyPlan({ analysis, entries, sessions, owner, drillKey, crossKey, caseInsights, goalSelection }: {
+export function CoachWeeklyPlan({ analysis, entries, sessions, now, owner, drillKey, crossKey, caseInsights, goalSelection }: {
   analysis: CoachAnalysis;
   entries: readonly SolveHistoryEntry[];
   sessions: readonly SolveSession[];
+  now: number;
   owner: string;
   drillKey: string;
   crossKey: string;
@@ -43,13 +44,14 @@ export function CoachWeeklyPlan({ analysis, entries, sessions, owner, drillKey, 
       <p className="m-0 text-sm text-muted" role="status">{t("coach.weekly.refresh")}</p>
     </section>
   );
-  const now=Date.now();
+  // Goal evidence shares the parent history clock; same-tab cycle actions remain live.
+  const cycleNow=Date.now();
   const cycles:WeeklyCycle[]=[];
   const drill=readCoachDrill(drillKey);
-  if(drill)cycles.push({...drill,progress:buildCoachDrillProgress(entries,sessions,drill,now)});
+  if(drill)cycles.push({...drill,progress:buildCoachDrillProgress(entries,sessions,drill,cycleNow)});
   const cross=readCrossCycle(crossKey);
   if(cross){
-    const progress=buildCrossCycleProgress(readCrossPractice(crossKey),entries,sessions,cross,now);
+    const progress=buildCrossCycleProgress(readCrossPractice(crossKey),entries,sessions,cross,cycleNow);
     if(progress)cycles.push({...cross,phase:"cross",progress});
   }
   const target=goalSelection.target;
