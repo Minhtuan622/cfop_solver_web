@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Router } from "wouter";
@@ -488,6 +488,67 @@ describe("Phòng: mở lượt mới khi còn người chưa nộp", () => {
     open();
     act(() => screen.getByRole("button", { name: /Lượt tiếp|Next round/i }).click());
     expect(screen.getByRole("dialog")).toHaveTextContent("Fixture two");
+    expect(start).not.toHaveBeenCalled();
+  });
+
+  const hostPendingRoom = () => ({
+    ...baseRoomState, isHost: true, canStartRound: true,
+    members: [{ accountId: 1, displayName: "Fixture one", role: "player" }, { accountId: 2, displayName: "Fixture two", role: "player" }],
+    players: [
+      { accountId: 1, displayName: "Fixture one", currentResult: { elapsedMs: 10_000, penalty: "none" as const } },
+      { accountId: 2, displayName: "Fixture two", currentResult: null },
+    ],
+  });
+  const next = () => screen.getByRole("button", { name: /Lượt tiếp|Next round/i });
+  const confirm = (dialog: HTMLElement) => within(dialog).getByRole("button", { name: /Lượt tiếp|Next round/i });
+  it("confirms exactly once while the same round remains current", () => {
+    const start = idle.mutate; start.mockClear();
+    roomState = hostPendingRoom(); open();
+    act(() => next().click());
+    expect(screen.getByRole("dialog")).toHaveTextContent("Fixture two");
+    expect(start).not.toHaveBeenCalled();
+    act(() => confirm(screen.getByRole("dialog")).click());
+    expect(start).toHaveBeenCalledExactlyOnceWith({ code: "ABCD" });
+  });
+  it("does not allow a warning from the previous round to start another round", () => {
+    const start = idle.mutate; start.mockClear();
+    roomState = hostPendingRoom(); const view = open();
+    act(() => next().click());
+    expect(screen.getByRole("dialog")).toHaveTextContent("Fixture two");
+    expect(start).not.toHaveBeenCalled();
+    roomState = { ...hostPendingRoom(), activeRound: round(2), room: { ...baseRoomState.room, currentRound: 2 } };
+    stateUpdatedAt = 2; view.refresh();
+    const old = screen.queryByRole("dialog");
+    if (old) act(() => within(old).queryByRole("button", { name: /Lượt tiếp|Next round/i })?.click());
+    expect(start).not.toHaveBeenCalled();
+    act(() => next().click());
+    act(() => confirm(screen.getByRole("dialog")).click());
+    expect(start).toHaveBeenCalledExactlyOnceWith({ code: "ABCD" });
+  });
+
+  it("invalidates the warning when permission is lost then restored", () => {
+    const start = idle.mutate; start.mockClear();
+    roomState = hostPendingRoom(); const view = open();
+    act(() => next().click());
+    expect(screen.getByRole("dialog")).toHaveTextContent("Fixture two");
+    roomState = { ...hostPendingRoom(), canStartRound: false }; stateUpdatedAt = 2; view.refresh();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    roomState = hostPendingRoom(); stateUpdatedAt = 3; view.refresh();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(start).not.toHaveBeenCalled();
+    act(() => next().click());
+    act(() => confirm(screen.getByRole("dialog")).click());
+    expect(start).toHaveBeenCalledExactlyOnceWith({ code: "ABCD" });
+  });
+  it("does not re-use the old warning after an account switch", () => {
+    const start = idle.mutate; start.mockClear();
+    roomState = hostPendingRoom(); const view = open();
+    act(() => next().click());
+    expect(screen.getByRole("dialog")).toHaveTextContent("Fixture two");
+    viewerId = 2; stateUpdatedAt = 2; view.refresh();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    viewerId = 1; stateUpdatedAt = 3; view.refresh();
+    expect(screen.queryByRole("dialog")).toBeNull();
     expect(start).not.toHaveBeenCalled();
   });
 });

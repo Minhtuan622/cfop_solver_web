@@ -101,8 +101,7 @@ export default function Rooms() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
   /** Đang hỏi lại trước khi mở lượt mới vì còn người chưa nộp. */
-  const [confirmNext, setConfirmNext] = useState(false);
-  useEffect(() => setConfirmNext(false), [code]);
+  const [confirmNext, setConfirmNext] = useState<string | null>(null);
   const [inviting, setInviting] = useState(false);
   // Chỗ trên hàng tiêu đề cho nút bảng điểm khi điện thoại xoay ngang.
   const [sheetSlot, setSheetSlot] = useState<HTMLDivElement | null>(null);
@@ -161,6 +160,15 @@ export default function Rooms() {
     retry: false,
   }));
   const activeRoundId = room?.activeRound?.id;
+  // A warning authorizes only the round and viewer that opened it.
+  const confirmNextScope = viewerId !== undefined && room?.room.code === code &&
+    room.room.status === "active" && room.canStartRound && activeRoundId !== undefined &&
+    room.players.some(player => !player.currentResult)
+    ? JSON.stringify([viewerId, room.room.id, code, activeRoundId])
+    : null;
+  useLayoutEffect(() => {
+    setConfirmNext(previous => previous === confirmNextScope ? previous : null);
+  }, [confirmNextScope]);
   // Chủ phòng bấm "Đấu lại" thì những người khác vẫn đứng ở phòng cũ: chỉ cho họ lối sang phòng mới.
   const rematchRoom =
     room?.room.status === "finished"
@@ -513,7 +521,7 @@ export default function Rooms() {
   // Người còn chưa nộp lượt đang mở: mở lượt mới lúc này là bỏ họ lại, nên hỏi trước.
   const unsubmitted = active ? room.players.filter(player => !player.currentResult) : [];
   const startRound = () => {
-    if (unsubmitted.length) setConfirmNext(true);
+    if (unsubmitted.length) setConfirmNext(confirmNextScope);
     else start.mutate({ code });
   };
   const sidebar = (
@@ -819,16 +827,16 @@ export default function Rooms() {
         onClose={() => setConfirmLeave(false)}
       />
       <ConfirmDialog
-        open={confirmNext && unsubmitted.length > 0}
+        open={confirmNext !== null && confirmNext === confirmNextScope && unsubmitted.length > 0}
         title={t("rooms.nextConfirmTitle")}
         description={t("rooms.nextConfirmDetail", { count: unsubmitted.length, names: unsubmitted.map(player => player.displayName).join(", ") })}
         confirmLabel={room.roundLimit === null ? t("rooms.round.newScramble") : t("rooms.round.next")}
         pending={start.isPending}
         onConfirm={() => {
-          setConfirmNext(false);
-          start.mutate({ code });
+          setConfirmNext(null);
+          if (confirmNext !== null && confirmNext === confirmNextScope && unsubmitted.length > 0) start.mutate({ code });
         }}
-        onClose={() => setConfirmNext(false)}
+        onClose={() => setConfirmNext(null)}
       />
       <ConfirmDialog
         open={confirmDelete}
