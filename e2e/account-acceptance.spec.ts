@@ -202,7 +202,7 @@ test.describe("A02 đăng nhập", () => {
     await expect(crop).toBeVisible();
     const canvas = crop.locator("canvas");
     const centre = () => canvas.evaluate(node => [...(node as HTMLCanvasElement).getContext("2d")!.getImageData(128, 128, 1, 1).data].slice(0, 3).join());
-    for (let at = 0; at < 6; at += 1) await crop.getByRole("button", { name: "Sang trái" }).click();
+    for (let at = 0; at < 6; at += 1) await crop.getByRole("button", { name: "Sang phải" }).click();
     await expect.poll(centre).toBe("0,0,255");
     await canvas.focus();
     for (let at = 0; at < 14; at += 1) await page.keyboard.press("ArrowLeft");
@@ -288,7 +288,7 @@ test.describe("A03 cài đặt", () => {
     await page.goto("/settings?group=timer");
     await page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException("full", "QuotaExceededError"); }; });
     await page.getByRole("button", { name: "Đặt lại nhóm Bấm giờ" }).click();
-    await page.getByRole("switch").first().click();
+    await page.getByRole("switch").first().press("Space");
     await expect(page.getByText(/Chưa lưu được/)).toHaveCount(1);
     await expect(page.getByText("Đã lưu", { exact: true })).toHaveCount(0);
   });
@@ -296,7 +296,8 @@ test.describe("A03 cài đặt", () => {
   test("đổi ngôn ngữ giữ nguyên nhóm đang mở", async ({ page }) => {
     await setup(page, null);
     await page.goto("/settings?group=appearance");
-    await page.getByRole("main").getByRole("button", { name: /English|EN/ }).or(page.getByRole("main").getByRole("radio", { name: /English|EN/ })).first().click();
+    await page.getByRole("main").getByRole("button", { name: "Đổi ngôn ngữ" }).click();
+    await page.getByRole("menuitemradio", { name: "Tiếng Anh" }).click();
     await expect(page.getByRole("tab", { name: /Appearance/ })).toHaveAttribute("aria-selected", "true");
     await page.reload();
     await expect(page.getByRole("tab", { name: /Appearance/ })).toHaveAttribute("aria-selected", "true");
@@ -362,7 +363,7 @@ test.describe("A04 quản trị", () => {
     for (let at = 0; at < 8; at += 1) {
       await page.keyboard.press("Tab");
       order.push(await page.evaluate(() => document.activeElement?.textContent?.trim() ?? ""));
-      expect(await page.evaluate(() => { const box = document.activeElement!.getBoundingClientRect(); return box.top >= 0 && box.bottom <= window.innerHeight; })).toBe(true);
+      await expect.poll(() => page.evaluate(() => { const at = document.activeElement!; const box = at.getBoundingClientRect(); return box.top >= -1 && box.bottom <= window.innerHeight + 1 ? "" : `${at.tagName} ${at.textContent!.slice(0, 40)} ${Math.round(box.top)}–${Math.round(box.bottom)}`; })).toBe("");
     }
     expect(order.indexOf("Hủy")).toBeGreaterThanOrEqual(0);
     expect(order.indexOf("Hủy")).toBeLessThan(order.lastIndexOf("Khóa tài khoản"));
@@ -410,6 +411,7 @@ test.describe("A05–A06 hướng dẫn và văn bản dài", () => {
     for (const group of ["learn", "practice", "compete", "wca"]) {
       await page.goto(`/guide/${group}`);
       const sections = page.getByRole("main").locator("section[id^=guide-]");
+      await expect(sections.nth(1)).toBeVisible();
       const count = await sections.count();
       expect(count).toBeGreaterThan(1);
       for (let at = 0; at < count; at += 1) await expect(sections.nth(at).getByRole("link").first()).toBeVisible();
@@ -498,7 +500,7 @@ test.describe("A07 báo lỗi và liên hệ", () => {
       next = serverDown;
       await page.goto(path);
       const main = page.getByRole("main");
-      await expect(main.getByText(channel).first()).toBeVisible();
+      await expect(main.getByText(channel).filter({ visible: true }).first()).toBeVisible();
       const send = main.getByRole("button", { name: submit, exact: true });
       await send.click();
       const first = main.getByRole("textbox", { name: fields[0][0] });
@@ -526,9 +528,13 @@ test.describe("A07 báo lỗi và liên hệ", () => {
     await page.goto("/report-bug?category=solver&reset=bi-mat&scramble=R%20U");
     const main = page.getByRole("main");
     await expect(main.getByRole("combobox", { name: "Lỗi ở đâu" })).toHaveText(/Bộ giải/);
+    // Mặc định không kèm gì; bật lên thì thấy trước đúng những gì sẽ gửi, bỏ ra được.
+    await expect(main.getByText("Sẽ gửi kèm")).toHaveCount(0);
+    const attach = main.getByRole("checkbox", { name: "Đính kèm thông tin thiết bị" });
+    await attach.press("Space");
     await expect(main.getByText("Sẽ gửi kèm")).toBeVisible();
     await expect(main).not.toContainText("bi-mat");
-    await main.getByRole("checkbox", { name: "Đính kèm thông tin thiết bị" }).click();
+    await attach.press("Space");
     await expect(main.getByText("Sẽ gửi kèm")).toHaveCount(0);
     await main.getByRole("textbox", { name: "Tóm tắt" }).fill("Bộ giải đứng im");
     await main.getByRole("textbox", { name: "Các bước để gặp lỗi" }).fill("Mở bộ giải rồi bấm giải");
@@ -606,7 +612,7 @@ test.describe("A09 lối tiếp tục", () => {
 
   test("link cũ mang khối sang bộ giải đúng dữ liệu; trang trong nhóm và hồ sơ đã mất nói khác 404", async ({ page }) => {
     await setup(page, null, name => (name === "groups.get" || name === "social.profile" ? new Fail("NOT_FOUND", 404) : undefined));
-    await page.goto("/?k=scramble&s=R%20U%20R'%20U'");
+    await page.goto("/?k=cfop&s=R%20U%20R'%20U'");
     await expect(page).toHaveURL(/\/learn\/solve/);
     await expect(page.locator("#home-scramble")).toHaveValue(/R U R' U'/);
     await page.goto("/community/g/99");

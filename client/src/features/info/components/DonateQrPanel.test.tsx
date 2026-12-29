@@ -59,7 +59,8 @@ describe("DonateQrPanel", () => {
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
     await user.click(screen.getByRole("button", { name: "Chép số tài khoản" }));
     expect(writeText).toHaveBeenCalledWith("0123456789");
-    expect(await screen.findByText("Đã chép số tài khoản")).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Đã chép số tài khoản" })).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toBe("Đã chép số tài khoản");
   });
 
   it("trình duyệt từ chối chép thì chỉ cách chọn tay, không báo đã chép", async () => {
