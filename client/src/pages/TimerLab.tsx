@@ -723,6 +723,29 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
       return null;
     }
   };
+  // Lượt vừa đo mà bộ nhớ không nhận: giữ trong trang, thông báo ở lại tới khi lưu lại được.
+  const unsavedSolves = useRef<Parameters<typeof addSolveHistory>[0][]>([]);
+  const retryUnsaved = () => {
+    while (unsavedSolves.current.length) {
+      try {
+        addSolveHistory(unsavedSolves.current[0]!);
+      } catch (error) {
+        if (!(error instanceof SolveHistoryStorageError)) throw error;
+        warnUnsaved();
+        return;
+      }
+      unsavedSolves.current.shift();
+    }
+    setEntries(readSolveHistory());
+    toast.success(t("timer.retrySaveDone"));
+  };
+  const warnUnsaved = () => {
+    toast.error(t("timer.historySaveFailed"), {
+      id: "solve-unsaved",
+      duration: Number.POSITIVE_INFINITY,
+      action: { label: t("timer.retrySave"), onClick: retryUnsaved },
+    });
+  };
   const recordSolve = (
     completion: TimerCompletion & {
       moves?: number;
@@ -739,7 +762,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
       return;
     }
     const attempt = (source === "manual" && captured) || { scramble, draw: practiceDraw };
-    const item = persistNewSolve({
+    const solve: Parameters<typeof addSolveHistory>[0] = {
       elapsedMs: completion.elapsedMs,
       inspectionMs: completion.inspectionMs,
       penalty: completion.automaticPenalty,
@@ -756,8 +779,16 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
       // Đề luyện case ngắn hơn đề thường nên không tính cho ao của con khối.
       ...(activeCubeId && !attempt.draw ? { cubeId: activeCubeId } : {}),
       ...(attempt.draw ? { sessionId: practiceSessionIdForSave(activeSessionId, allSessions) } : activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
-    });
-    if (!item) return;
+    };
+    let item: SolveHistoryEntry;
+    try {
+      item = addSolveHistory(solve);
+    } catch (error) {
+      if (!(error instanceof SolveHistoryStorageError)) throw error;
+      unsavedSolves.current.push(solve);
+      warnUnsaved();
+      return;
+    }
     // Nếu phiên luyện vừa biến mất, lượt vẫn được giữ trong Lịch sử nhưng không báo PB của phiên mặc định.
     const records = attempt.draw && item.sessionId !== activeSessionId ? [] : detectPersonalRecords(statEntries, item);
     announceRecords(records);
