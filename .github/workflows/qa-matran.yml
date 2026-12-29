@@ -87,11 +87,12 @@ jobs:
           PORT=3105 pnpm start > server.log 2>&1 &
           for i in $(seq 60); do curl -fs http://127.0.0.1:3105/ > /dev/null && break; sleep 1; done
           node_modules/.bin/tsx qa/scan.ts
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: qa-${{ matrix.mode }}-${{ matrix.n }}
-          retention-days: 7
-          path: |
-            qa-out
-            server.log
+      # Máy đọc kết quả chỉ xem được log của job, nên gói số đo và ảnh vào log.
+      - name: Ket qua
+        if: always()
+        run: |
+          echo "ERRLOG"; grep -iE "error" server.log | tail -5 || true
+          tar -czf out.tgz qa-out
+          echo "QA-BEGIN"
+          base64 -w 7000 out.tgz | sed 's/^/QA:/'
+          echo "QA-END"
