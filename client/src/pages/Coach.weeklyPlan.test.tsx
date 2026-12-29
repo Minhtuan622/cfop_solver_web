@@ -29,6 +29,41 @@ const history=(entries:SolveHistoryEntry[])=>{
 beforeEach(()=>{now=NOW;localStorage.clear();localStorage.setItem("cfop-language","vi");vi.spyOn(Date,"now").mockImplementation(()=>now);});
 afterEach(()=>{cleanup();vi.restoreAllMocks();});
 describe("weekly plan through Coach",()=>{
+  it("shows both independently qualified phase remeasurements without hiding disagreement", () => {
+    const start = NOW - 60000, remeasureAt = start + 30000;
+    const timed = (id: string, at: number, f2l: number, source: SolveHistoryEntry["source"] = "manual"): SolveHistoryEntry => ({
+      ...solve(id, at, source), elapsedMs: f2l + 3000,
+      phaseSplits: [1000, f2l, 1000, 1000].map((elapsedMs, i, all) => ({
+        phase: (["Cross", "F2L", "OLL", "PLL"] as const)[i], elapsedMs,
+        markedAtMs: all.slice(0, i + 1).reduce((sum, value) => sum + value, 0),
+      })),
+    });
+    const before = [
+      ...Array.from({ length: 5 }, (_, i) => timed("manualBefore" + i, start - 86400000, 7000)),
+      ...Array.from({ length: 5 }, (_, i) => timed("smartBefore" + i, start - 86400000, 4000, "smartcube")),
+    ];
+    const draw = drawPractice("f2l", F2L_4WAY_CASES, { exactId: "F2L-01", random: () => 0 });
+    const practice = Array.from({ length: 10 }, (_, i) => ({
+      ...solve("drill" + i, start + 4000 + i), elapsedMs: 2000, phaseSplits: [],
+      input: draw.scramble, sessionId: "practice:f2l", tags: [draw.caseId],
+    }));
+    const after = [
+      ...Array.from({ length: 5 }, (_, i) => timed("manualAfter" + i, NOW - 1000, 5000)),
+      ...Array.from({ length: 5 }, (_, i) => timed("smartAfter" + i, NOW - 1000, 6000, "smartcube")),
+    ];
+    history([...before, ...practice, ...after]);
+    expect(writeCoachDrill(coachDrillStorageKey(), { phase: "f2l", startedAt: start, remeasureAt })).toBe(true);
+    mount();
+    expect(screen.getByText(/F2L \(ghi mốc thủ công\): trước 00:07.00 \(5 lượt\), sau 00:05.00 \(5 lượt\)/)).toBeTruthy();
+    expect(screen.getByText(/F2L \(Smart Cube\): trước 00:04.00 \(5 lượt\), sau 00:06.00 \(5 lượt\)/)).toBeTruthy();
+    expect(section().getByText(/Vòng F2L đủ dữ liệu đối chiếu/)).toBeTruthy();
+    expect(screen.getByText(/không chứng minh bài luyện gây cải thiện/)).toBeTruthy();
+    act(() => history([...before, ...practice, ...after.slice(0, 9), { ...after[9], penalty: "+2" }]));
+    expect(screen.queryByText(/F2L \(Smart Cube\): trước/)).toBeNull();
+    expect(screen.getByText(/F2L \(ghi mốc thủ công\)/)).toBeTruthy();
+    expect(section().getByText(/Vòng F2L đủ dữ liệu đối chiếu/)).toBeTruthy();
+  });
+
   it("prepares a comparable baseline before recommending a new cycle", () => {
     const old = Array.from({length:5},(_,i)=>solve("older"+i,NOW-8*86400000-i));
     const recent = [

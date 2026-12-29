@@ -58,11 +58,31 @@ test("gắn và gỡ video tham chiếu cục bộ cho bản nháp đã nhập",
   await expect(page.getByTestId("video-reading")).toHaveCount(0);
   await expect(page.getByTestId("video-move-list").locator("button")).toHaveCount(2);
   expect(await page.evaluate(() => localStorage.getItem("cfop-video-draft-v1"))).toBe(draftBefore);
+  const metrics = page.getByTestId("video-metrics");
+  const rate = page.getByTestId("video-metrics-rate");
+  await metrics.getByRole("button", { name: "Tôi đã đối chiếu các nước và mốc với video gốc" }).click();
+  await expect(rate).not.toContainText("—");
+  await page.getByRole("button", { name: "Tùy chọn", exact: true }).click();
+  await page.getByRole("button", { name: "Sửa từng nước" }).click();
+  // Use the real attached local media clock, not a mocked time or the recognizer.
+  const video = page.locator("video");
+  await video.evaluate((el: HTMLVideoElement) => {
+    el.pause();
+    el.currentTime = 0.25;
+  });
+  await expect.poll(() => video.evaluate((el: HTMLVideoElement) => !el.seeking && Math.round(el.currentTime * 1000))).toBe(250);
+  await page.getByTestId("video-editor").getByRole("button", { name: "Đặt mốc nước 1 theo khung hình hiện tại" }).click();
+  const correctedSession = { ...solvedSession, moves: [{ ...solvedSession.moves[0], startMs: 250, endMs: 250 }, solvedSession.moves[1]] };
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("cfop-video-draft-v1") ?? "{}").session)).toEqual(correctedSession);
+  await expect(rate).toContainText("—");
+  await expect(page.getByTestId("video-move-list").locator("button")).toHaveCount(2);
+  const correctedDraft = await page.evaluate(() => localStorage.getItem("cfop-video-draft-v1"));
   await page.getByRole("button", { name: "Tùy chọn", exact: true }).click();
   await page.getByRole("button", { name: "Gỡ video tham chiếu" }).click();
   await expect(page.locator("video")).toHaveCount(0);
   await expect(page.getByTestId("video-move-list").locator("button")).toHaveCount(2);
-  expect(await page.evaluate(() => localStorage.getItem("cfop-video-draft-v1"))).toBe(draftBefore);
+  expect(await page.evaluate(() => localStorage.getItem("cfop-video-draft-v1"))).toBe(correctedDraft);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("cfop-solve-history-v1") ?? "[]"))).toEqual([]);
 });
 
 test("chỉ số ETM/STM theo ký hiệu, TPS và khoảng trống cần xác nhận lại sau khi sửa", async ({ page }) => {

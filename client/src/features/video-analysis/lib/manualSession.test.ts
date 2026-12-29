@@ -60,6 +60,25 @@ describe("sessionReducer", () => {
     expect(run(SOLVED_BY, { type: "editMove", index: 0, move: "U2" })).not.toBe(SOLVED_BY);
   });
 
+  it("changes only a reviewed point while preserving the sequence and stated solve marks", () => {
+    const withIntervals = {...SOLVED_BY,moves:[
+      {move:"U'",startMs:1300,endMs:1500,confidence:0.3},
+      {move:"R'",startMs:2000,endMs:2300,confidence:0.9},
+    ]};
+    const next=run(withIntervals,{type:"markMovePoint",index:0,ms:1650.4});
+    expect(next).toEqual({...withIntervals,moves:[{move:"U'",startMs:1650,endMs:1650,confidence:0.3},withIntervals.moves[1]]});
+    expect(next.moves[1]).toBe(withIntervals.moves[1]);
+    expect(viewSession(next).states).toEqual(viewSession(withIntervals).states);
+    expect(run(next,{type:"markMovePoint",index:0,ms:1650})).toBe(next);
+  });
+
+  it("rejects a point outside neighboring marks, tied points, bounds, invalid indices and nonfinite values", () => {
+    for (const [index,ms] of [[0,2000],[1,1500],[0,999],[1,3001],[99,1500],[0,-0.2],[0,NaN],[0,Infinity]]) {
+      expect(run(SOLVED_BY,{type:"markMovePoint",index,ms})).toBe(SOLVED_BY);
+    }
+    expect(run(SOLVED_BY,{type:"markMovePoint",index:0,ms:1500})).toBe(SOLVED_BY);
+  });
+
   it("sets scramble, orientation and marks, and loads a whole session", () => {
     const state = run(EMPTY_SESSION, { type: "setScramble", scramble: "R U" }, { type: "setInspection", inspection: "" }, { type: "markStart", ms: 10.6 }, { type: "markEnd", ms: -5 });
     expect(state).toMatchObject({ scramble: "R U", inspection: "", startMs: 11, endMs: 0 });

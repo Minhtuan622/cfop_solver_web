@@ -256,3 +256,93 @@ it("releases a reference whose last logged move is removed, leaving the editable
   page.unmount();
   expect(URL.revokeObjectURL).toHaveBeenCalledTimes(1);
 });
+
+const pointButton = (index:number) => screen.getByRole("button", {name:`Set move ${index} timestamp to current video frame`});
+const editMoves = () => {
+  fireEvent.click(screen.getByRole("button", {name:"Options"}));
+  fireEvent.click(screen.getByRole("button", {name:"Edit moves"}));
+};
+it("corrects only one timestamp in restored reference footage while retaining notation and confidence", async () => {
+  vi.mocked(probeDurationMs).mockResolvedValueOnce(1000);
+  const page=openRestoredReview();
+  file("video-review-file");
+  expect(await screen.findByLabelText("Solve video")).toBeTruthy();
+  editMoves();
+  expect(screen.queryByRole("button", {name:/Set move 1 timestamp/})).toBeNull();
+  clock(250);
+  fireEvent.click(screen.getByRole("button", {name:"I reviewed the moves and timestamps against the footage"}));
+  expect(screen.getByTestId("video-metrics-rate").textContent).not.toContain("—");
+  fireEvent.click(pointButton(1));
+  const corrected={...session,moves:[{...session.moves[0],startMs:250,endMs:250},session.moves[1]]};
+  expect(readVideoDraft()?.session).toEqual(corrected);
+  expect(screen.getByTestId("video-metrics-rate").textContent).toContain("—");
+  expect(screen.getByRole("button", {name:/Move U', seek to 00:00.25/})).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", {name:"I reviewed the moves and timestamps against the footage"}));
+  expect(screen.getByText(/Point timestamps do not measure move duration/)).toBeTruthy();
+  const rawCorrected=localStorage.getItem("cfop-video-draft-v1");
+  fireEvent.click(pointButton(1)); // exactly the already-corrected point: no edit
+  expect(screen.getByTestId("video-metrics-rate").textContent).not.toContain("—");
+  expect(localStorage.getItem("cfop-video-draft-v1")).toBe(rawCorrected);
+  expect(autoReadVideo).not.toHaveBeenCalled();
+  expect(localStorage.getItem("cfop-solve-history-v1")).toBe(history);
+  page.unmount(); mount();
+  expect(readVideoDraft()?.session).toEqual(corrected);
+  expect(screen.getByText(/No attached video/)).toBeTruthy();
+});
+
+it("refuses a marker that would reorder moves, overlap another point or exceed the declared solve marks", async () => {
+  vi.mocked(probeDurationMs).mockResolvedValueOnce(1000);
+  openRestoredReview(); file("video-review-file");
+  expect(await screen.findByLabelText("Solve video")).toBeTruthy();
+  editMoves();
+  const raw=localStorage.getItem("cfop-video-draft-v1");
+  for (const [index,ms] of [[1,301],[2,200],[1,99],[2,501]]) {
+    clock(ms); fireEvent.click(pointButton(index));
+    expect(screen.getByText(/Timestamp must stay between neighboring moves and the solve marks/)).toBeTruthy();
+    expect(localStorage.getItem("cfop-video-draft-v1")).toBe(raw);
+  }
+  expect(readVideoDraft()?.session).toEqual(session);
+  expect(localStorage.getItem("cfop-solve-history-v1")).toBe(history);
+});
+
+it("supports correcting a linked comparison's timestamp while leaving Timer history and standalone draft unchanged", async () => {
+  mount("#solve=right");
+  file("known-video-file");
+  fireEvent.click(screen.getByRole("button", {name:"White top, green front"}));
+  fireEvent.click(screen.getByTestId("known-video-read"));
+  await screen.findByText(/This sequence solves the recorded scramble/);
+  expect(screen.queryByRole("button", {name:/Set move 1 timestamp/})).toBeNull();
+  clock(250);
+  fireEvent.click(screen.getByRole("button", {name:"I reviewed the correct clip, starting grip and every move"}));
+  expect(screen.getByRole("button", {name:"Generate reference solution"})).toBeTruthy();
+  fireEvent.click(pointButton(1));
+  expect(screen.getByRole("button", {name:"U' · Seek to 00:00.25"})).toBeTruthy();
+  expect(screen.getByRole("button", {name:"R' · Seek to 00:00.50"})).toBeTruthy();
+  expect(screen.getByText(/This sequence solves the recorded scramble/)).toBeTruthy();
+  expect(screen.getByRole("button", {name:"I reviewed the correct clip, starting grip and every move"})).toBeTruthy();
+  expect(screen.queryByRole("button", {name:"Generate reference solution"})).toBeNull();
+  expect(localStorage.getItem("cfop-solve-history-v1")).toBe(history);
+  expect(readVideoDraft()).toBeNull();
+});
+
+
+it("does not offer timestamp correction without a ready local clock or after detachment/playback error", async () => {
+  writeVideoDraft({session});
+  mount(); editMoves();
+  expect(screen.queryByRole("button", {name:/Set move 1 timestamp/})).toBeNull();
+  const raw=localStorage.getItem("cfop-video-draft-v1");
+  vi.mocked(probeDurationMs).mockResolvedValueOnce(1000);
+  fireEvent.click(screen.getByRole("button", {name:"Options"}));
+  fireEvent.click(screen.getByRole("button", {name:/Attach reference video for review/}));
+  file("video-review-file");
+  const video=await screen.findByLabelText("Solve video");
+  expect(screen.queryByRole("button", {name:/Set move 1 timestamp/})).toBeNull();
+  clock(250); expect(pointButton(1)).toBeTruthy();
+  fireEvent.error(video);
+  expect(screen.queryByRole("button", {name:/Set move 1 timestamp/})).toBeNull();
+  fireEvent.click(screen.getByRole("button", {name:"Options"}));
+  fireEvent.click(screen.getByRole("button", {name:"Detach reference video"}));
+  expect(screen.queryByRole("button", {name:/Set move 1 timestamp/})).toBeNull();
+  expect(localStorage.getItem("cfop-video-draft-v1")).toBe(raw);
+  expect(localStorage.getItem("cfop-solve-history-v1")).toBe(history);
+});
