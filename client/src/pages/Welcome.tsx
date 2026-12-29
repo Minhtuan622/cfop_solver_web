@@ -305,6 +305,7 @@ export default function Welcome() {
             <Button variant="ghost" size="sm" className="min-h-11" onClick={skipExperience}>
               {t("welcome.path.skip")}
             </Button>
+            {options}
           </div>
         ) : null}
         </div>
@@ -351,7 +352,7 @@ export default function Welcome() {
           </div>
         )}
 
-        {optionsInStats ? null : (
+        {optionsInStats || askExperience ? null : (
         <div className="mt-8 flex flex-wrap items-center gap-2 sm:portrait:mt-4 short:mt-4 max-sm:mt-3">
           {options}
         </div>
