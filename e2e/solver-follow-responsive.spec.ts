@@ -125,19 +125,33 @@ test("Follow keeps the cube beside the wider guide in short landscape and offers
 /** Tâm của đích phải thuộc chính nó: không bị thanh dính hay thanh điều hướng phủ lên. */
 async function expectHittable(locator: import("@playwright/test").Locator, label: string) {
   await expect(async () => {
-    const hit = await locator.evaluate(element => {
+    const obs = await locator.evaluate(element => {
       const box = element.getBoundingClientRect();
       const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-      return Boolean(top && (element === top || element.contains(top)));
+      return {
+        hit: Boolean(top && (element === top || element.contains(top))),
+        element: [element.tagName, element.getAttribute("class"), element.getAttribute("aria-label")],
+        rect: { x: box.x, y: box.y, width: box.width, height: box.height },
+        atPoint: top && [top.tagName, top.getAttribute("class"), Boolean(top.closest("[data-bottom-tabbar]"))],
+        scrollY: window.scrollY,
+        active: document.activeElement === element,
+        viewport: [innerWidth, innerHeight],
+        focusVisible: element.matches(":focus-visible"),
+      };
     });
-    expect(hit, label).toBe(true);
+    expect(obs.hit, label + " " + JSON.stringify(obs)).toBe(true);
   }).toPass({ timeout: 10_000 });
 }
 
-for (const viewport of [{ width: 320, height: 568 }, { width: 568, height: 320 }, { width: 640, height: 360 }]) {
-  test(`Follow controls stay reachable at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+// Diagnostic branch only: repeat the exact 640x360 user entry with the same assertions.
+const probes: Array<{ width: number; height: number; diagnostic?: number }> = [
+  { width: 320, height: 568 }, { width: 568, height: 320 }, { width: 640, height: 360 },
+  ...Array.from({ length: 3 }, (_, i) => ({ width: 640, height: 360, diagnostic: i + 1 })),
+];
+for (const viewport of probes) {
+  test(`Follow controls stay reachable at ${viewport.width}x${viewport.height}${viewport.diagnostic ? " diagnostic " + viewport.diagnostic : ""}`, async ({ page }) => {
     test.setTimeout(180_000);
-    await page.setViewportSize(viewport);
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await page.goto("/learn/solve?k=cfop&s=R+U+R%27+U%27+L2+D+F2+U+R2+B%27+L+F%27");
     await expect(page.getByTestId("follow-moves")).toBeVisible({ timeout: 120_000 });
     const guide = page.locator("[data-follow-guide]");
