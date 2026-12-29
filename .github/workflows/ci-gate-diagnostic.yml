@@ -1,0 +1,133 @@
+name: CI aggregate diagnostic
+on:
+  push:
+    branches: [diag/ci-aggregate-gate-261229]
+permissions: {}
+jobs:
+  good_a:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: "true"
+  good_b:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: "true"
+  bad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: "exit 19"
+  skipped:
+    if: ${{ false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: "true"
+  cancel_a:
+    concurrency:
+      group: cfop-aggregate-diag-${{ github.run_id }}-${{ github.run_attempt }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: "sleep 45"
+  cancel_b:
+    concurrency:
+      group: cfop-aggregate-diag-${{ github.run_id }}-${{ github.run_attempt }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: "sleep 45"
+  gate_success:
+    if: ${{ always() }}
+    needs: [good_a, good_b]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      UNIT_RESULT: '${{ needs.good_a.result }}'
+      BROWSER_RESULT: '${{ needs.good_b.result }}'
+    steps:
+      - name: Require both test lanes to succeed
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'CI_GATE_RESULT unit=[%s] browser=[%s]\n' "$UNIT_RESULT" "$BROWSER_RESULT"
+          [[ "$UNIT_RESULT" == success && "$BROWSER_RESULT" == success ]]
+  gate_failure:
+    if: ${{ always() }}
+    needs: [good_a, bad]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      UNIT_RESULT: '${{ needs.good_a.result }}'
+      BROWSER_RESULT: '${{ needs.bad.result }}'
+    steps:
+      - name: Require both test lanes to succeed
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'CI_GATE_RESULT unit=[%s] browser=[%s]\n' "$UNIT_RESULT" "$BROWSER_RESULT"
+          [[ "$UNIT_RESULT" == success && "$BROWSER_RESULT" == success ]]
+  gate_skip:
+    if: ${{ always() }}
+    needs: [good_a, skipped]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      UNIT_RESULT: '${{ needs.good_a.result }}'
+      BROWSER_RESULT: '${{ needs.skipped.result }}'
+    steps:
+      - name: Require both test lanes to succeed
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'CI_GATE_RESULT unit=[%s] browser=[%s]\n' "$UNIT_RESULT" "$BROWSER_RESULT"
+          [[ "$UNIT_RESULT" == success && "$BROWSER_RESULT" == success ]]
+  gate_cancellation:
+    if: ${{ always() }}
+    needs: [cancel_a, cancel_b]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      UNIT_RESULT: '${{ needs.cancel_a.result }}'
+      BROWSER_RESULT: '${{ needs.cancel_b.result }}'
+    steps:
+      - name: Require both test lanes to succeed
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'CI_GATE_RESULT unit=[%s] browser=[%s]\n' "$UNIT_RESULT" "$BROWSER_RESULT"
+          [[ "$UNIT_RESULT" == success && "$BROWSER_RESULT" == success ]]
+  gate_empty:
+    if: ${{ always() }}
+    needs: [good_a, good_b]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      UNIT_RESULT: '${{ needs.good_a.result }}'
+      BROWSER_RESULT: ''
+    steps:
+      - name: Require both test lanes to succeed
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'CI_GATE_RESULT unit=[%s] browser=[%s]\n' "$UNIT_RESULT" "$BROWSER_RESULT"
+          [[ "$UNIT_RESULT" == success && "$BROWSER_RESULT" == success ]]
+  gate_unknown:
+    if: ${{ always() }}
+    needs: [good_a, good_b]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      UNIT_RESULT: 'unexpected'
+      BROWSER_RESULT: '${{ needs.good_b.result }}'
+    steps:
+      - name: Require both test lanes to succeed
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'CI_GATE_RESULT unit=[%s] browser=[%s]\n' "$UNIT_RESULT" "$BROWSER_RESULT"
+          [[ "$UNIT_RESULT" == success && "$BROWSER_RESULT" == success ]]
