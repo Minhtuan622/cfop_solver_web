@@ -480,6 +480,11 @@
   padding-right: max(3rem, env(safe-area-inset-right));
   padding-top: max(2.5rem, env(safe-area-inset-top));
 }
+/* Bảng và hộp thoại fixed không hưởng đệm của body nên tự chừa tai thỏ hai bên. */
+@utility px-safe {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -502,6 +507,15 @@
 }
 html[data-kb="open"] [data-kb-hide] {
   display: none !important;
+}
+/* Ô được focus hay cuộn tới không nằm sau thanh đang cố định (trang dưới mốc máy tính cuộn bằng cả cửa sổ). */
+@media (max-width: 63.999rem) {
+  html:has([data-bottom-tabbar]) {
+    scroll-padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+  }
+  html:has(header[data-app-nav="top"]) {
+    scroll-padding-top: calc(4.5rem + env(safe-area-inset-top));
+  }
 }
 /* Thanh thao tác dính đáy trên điện thoại, nằm ngay trên thanh tab. */
 @utility bottom-tabbar {

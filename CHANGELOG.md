@@ -1568,7 +1568,12 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Trang đã ghim hiện tên ngắn ở cột hẹp nên không bị cắt chữ. Thanh trên của máy tính bảng dọc thu chữ để đỡ xuống hàng.
 - Cột dọc không còn hiện thanh cuộn chen vào làm cắt chữ trên Windows.
 
-## Đợt 240: Kết quả, xem lại, video và ghép tranh dễ dùng hơn (29/12)
+## Đợt 31: Điều hướng, Cài đặt và hộp thoại (#660, 29/12)
+- Link tới nhóm Cài đặt cần đăng nhập vẫn mở đúng nhóm, kèm lời mời đăng nhập; bấm lại tiêu đề nhóm để thu gọn.
+- Đóng bảng tìm tính năng sau khi chuyển trang thì con trỏ bàn phím ở trang mới; tên tab trình duyệt và tiêu đề trang đúng với từng trang.
+- Bảng và hộp thoại chừa tai thỏ, bàn phím ảo; màn thấp vẫn cuộn tới được nút cuối, cả thanh điều hướng dọc.
+
+## Đợt 32: Kết quả, xem lại, video và ghép tranh dễ dùng hơn (29/12)
 - Kết quả: chưa có lượt thì lời mời bấm giờ và nhập dữ liệu đứng đầu; chọn tất cả ghi rõ số lượt khớp bộ lọc, báo khi có lượt đang chọn bị ẩn; mỗi hàng có tên riêng cho trình đọc màn hình; liên kết sao lưu đưa thẳng tới vùng Nhập / Xuất; khôi phục và tệp chia sẻ báo rõ hơn.
 - Biểu đồ có câu tóm tắt, bảng giá trị và nét phân biệt; so sánh tuần ghi nhanh hơn/chậm hơn.
 - Coach đưa việc chính lên ngay dưới lý do, gấp bài chuyên sâu khi chưa đủ dữ liệu. Tổng kết tách báo cáo theo bộ lọc với ảnh tổng kết năm. Sổ khối hiện loại và lần bảo dưỡng.

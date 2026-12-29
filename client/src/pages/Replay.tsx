@@ -120,6 +120,7 @@ export default function Replay() {
   if (!link || checked.status === "invalid") {
     return (
       <div className={pageContainerClass("narrow", "py-10")}>
+        <h1 className="sr-only">{t("replay.title")}</h1>
         <div className="mx-auto w-full max-w-xl">
           <EmptyState
             icon={<AlertCircle className="text-danger" aria-hidden="true" />}
