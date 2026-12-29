@@ -14,6 +14,7 @@ import type { AveragesAt } from "../lib/averagesAt";
 import { normalizeTimerEventId, timerEventLabel } from "@/lib/timerEvents";
 import { cn } from "@/lib/utils";
 import { recognitionOf, recognitionPeers, summarizeRecognition } from "../lib/recognitionSummary";
+import { videoEndpointEvidence } from "@/features/timer/lib/videoEndpointEvidence";
 import { Badge } from "@/components/ui/Badge";
 
 const PHASE_COLOR: Record<string, string> = {
@@ -62,7 +63,9 @@ export function HistorySolveDetail({
     minute: "2-digit",
   });
   const bundle = item.multiBlindScrambles;
-  const phases = item.phaseSplits.filter(split => split.elapsedMs > 0);
+  const isVideo = item.source === "video";
+  const videoEvidence = useMemo(() => isVideo ? videoEndpointEvidence(item) : null, [item, isVideo]);
+  const phases = (isVideo ? videoEvidence?.splits ?? [] : item.phaseSplits).filter(split => split.elapsedMs > 0);
   const phaseTotal = phases.reduce((sum, split) => sum + split.elapsedMs, 0);
   const pauseRows = useMemo(() => {
     const own = recognitionOf(item);
@@ -70,7 +73,7 @@ export function HistorySolveDetail({
   }, [item, peers, sessions]);
   const meta = [
     item.inspectionMs ? `Inspection ${(item.inspectionMs / 1000).toFixed(1)}s` : null,
-    item.moves ? t("history.moveCount", { count: item.moves }) : null,
+    item.moves ? t(isVideo ? "analysis.videoTurns" : "history.moveCount", { count: item.moves }) : null,
     item.note || null,
   ].filter(Boolean);
   const penaltyButton = (penalty: Exclude<SolvePenalty, "none">, activeClass: string) => (
@@ -86,6 +89,7 @@ export function HistorySolveDetail({
       {penalty}
     </button>
   );
+  const phaseLabel = t(isVideo ? "analysis.videoPhaseTitle" : "history.detail.phases");
   return (
     <article aria-label={t("history.detail.title")}>
       <p className="mb-0 text-xs text-muted">
@@ -100,6 +104,7 @@ export function HistorySolveDetail({
         {formatShortSolveResult(item)}
       </strong>
       {meta.length ? <p className="mb-0 mt-1 text-xs text-muted">{meta.join(" · ")}</p> : null}
+      {isVideo ? <p className="mb-0 mt-1 text-xs text-muted">{t("analysis.videoMarkedDuration")}: {formatSeconds(item.elapsedMs)}s · {t("analysis.videoEndpointNote")}</p> : null}
       {behindPb === null ? null : (
         <p className="mb-0 mt-1 text-xs text-muted">
           {behindPb === 0 ? t("history.detail.isPb") : t("history.detail.behindPb", { time: formatShortSolveTime(behindPb) })}
@@ -167,8 +172,8 @@ export function HistorySolveDetail({
 
       {phases.length && phaseTotal > 0 ? (
         <div className="mt-5">
-          <h3 className="mb-2 text-xs font-semibold text-muted">{t("history.detail.phases")}</h3>
-          <div className="flex h-3 overflow-hidden rounded-full bg-surface-2" role="img" aria-label={t("history.detail.phases")}>
+          <h3 className="mb-2 text-xs font-semibold text-muted">{phaseLabel}</h3>
+          <div className="flex h-3 overflow-hidden rounded-full bg-surface-2" role="img" aria-label={phaseLabel}>
             {phases.map(split => (
               <span key={split.phase} style={{ width: `${(split.elapsedMs / phaseTotal) * 100}%`, background: phaseColor(split.phase) }} />
             ))}

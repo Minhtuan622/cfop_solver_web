@@ -52,7 +52,7 @@ export function recognitionPeers(
   // Direct ZBLL/1LLL provenance requires lazy catalog resolution. Do not
   // imply that an unresolved tagged trace is a comparable full solve; its
   // recorded pause remains visible, and the general phase trend is unchanged.
-  const comparable = (entry: SolveHistoryEntry) => ordinarySession(entry) &&
+  const comparable = (entry: SolveHistoryEntry) => entry.source !== "video" && ordinarySession(entry) &&
     !(Array.isArray(entry.tags) && entry.tags.some(tag => directPracticeKind(tag)));
   if (!comparable(current)) return [];
   const peers: PhaseRecognition[] = [];

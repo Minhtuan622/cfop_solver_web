@@ -33,7 +33,7 @@ function isThreeByThree(entry: SolveHistoryEntry) {
  * for other views, but cannot establish measured history phase attribution.
  */
 export function analyzeHistoryTrace(entry: SolveHistoryEntry) {
-  if (!isThreeByThree(entry) || entry.inputKind !== "scramble" ||
+  if (entry.source === "video" || !isThreeByThree(entry) || entry.inputKind !== "scramble" ||
       !entry.solution.trim() || !entry.moveTimes?.length) return null;
   const moves = entry.solution.trim().split(/\s+/);
   const moveTimes = entry.moveTimes;
@@ -53,6 +53,7 @@ export function phaseTrend(entries: readonly SolveHistoryEntry[]): PhaseTrendRow
   const usable = entries
     .filter(
       entry =>
+        entry.source !== "video" &&
         isThreeByThree(entry) &&
         entry.inputKind === "scramble" &&
         Boolean(entry.solution.trim()) &&

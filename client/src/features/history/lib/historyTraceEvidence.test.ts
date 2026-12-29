@@ -108,15 +108,31 @@ describe("History phase trace evidence", () => {
     }
   });
 
-  it("withholds comparison for unresolved direct-family annotations without changing replay or legacy video peers", () => {
+  it("withholds comparison for unresolved direct-family annotations without changing replay or legacy unknown-source peers", () => {
     const current = trace({ id: "own" });
     const sessions: SolveSession[] = [{ id: "normal", name: "Normal", kind: "normal", eventId: "333", createdAt: 1 }];
     const unresolved = [trace({ id: "zbll", tags: ["ZBLLU-1"], sessionId: "normal" }), trace({ id: "1lll", tags: ["1LLL-01-1"], sessionId: "normal" })];
-    const video = trace({ id: "video", source: "video" });
+    const video = trace({ id: "legacy", source: undefined });
     expect(unresolved.map(recognitionOf)).toEqual([{ PLL: 500 }, { PLL: 500 }]);
     expect(recognitionPeers([...unresolved, video], current, sessions)).toEqual([{ PLL: 500 }]);
     expect(recognitionPeers([video], unresolved[0], sessions)).toEqual([]);
     expect(phaseTrend([...unresolved, video])).toHaveLength(3);
+  });
+
+  it("excludes saved video endpoints from pause comparisons and the trend before the cap, retaining ordinary and unknown traces", () => {
+    const ordinary = trace({ id: "ordinary", input: "R U", solution: "U' R'", moves: 2, moveTimes: [100, 900] });
+    const video = trace({ ...ordinary, id: "video", source: "video" });
+    const fullIntervalVideo = trace({ ...video, id: "full-video", moveTimes: [200, 900] });
+    expect(recognitionOf(ordinary)).toEqual({ PLL: 800 });
+    expect(recognitionOf({ ...ordinary, source: undefined })).toEqual({ PLL: 800 });
+    expect(recognitionOf(video)).toBeNull();
+    expect(recognitionOf(fullIntervalVideo)).toBeNull();
+    expect(recognitionPeers([video, fullIntervalVideo], ordinary)).toEqual([]);
+    expect(recognitionPeers([ordinary], video)).toEqual([]);
+    expect(phaseTrend([...Array.from({ length: 30 }, (_, i) => ({ ...video, id: "v" + i })), ordinary])).toHaveLength(1);
+    expect(phaseTrend([video, fullIntervalVideo])).toEqual([]);
+    expect(video.moveTimes).toEqual([100, 900]);
+    expect(video.elapsedMs).toBe(1000);
   });
 
   it("fails closed for malformed or missing trace, legacy compressed records and unverifiable state input", () => {

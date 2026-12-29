@@ -106,7 +106,7 @@ export function collectCaseSamples(
   catalog: { oll: readonly LastLayerCase[]; pll: readonly LastLayerCase[] }
 ): CaseSample[] {
   const recent = [...entries]
-    .filter(entry => entry.inputKind === "scramble" && entry.penalty !== "DNF" && entry.moveTimes?.length && entry.solution.trim())
+    .filter(entry => entry.source !== "video" && entry.inputKind === "scramble" && entry.penalty !== "DNF" && entry.moveTimes?.length && entry.solution.trim())
     .sort((left, right) => right.createdAt - left.createdAt)
     .slice(0, WEAK_CASE_WINDOW);
   const samples: CaseSample[] = [];
