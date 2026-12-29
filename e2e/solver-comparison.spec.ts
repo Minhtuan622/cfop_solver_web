@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 
 test.use({ viewport: { width: 320, height: 700 }, hasTouch: true, isMobile: true });
 
-test("compare two real WASM CFOP solutions, keep the original and switch only on demand", async ({ page }) => {
+test("compare two real WASM CFOP solutions, keep the original and switch only on demand", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   test.setTimeout(180_000);
   await page.addInitScript(() => {
     localStorage.setItem("cfop-language", "vi");
@@ -63,6 +64,22 @@ test("compare two real WASM CFOP solutions, keep the original and switch only on
   await expect(detail.getByText(/Thứ tự trên là mục tiêu mỗi giai đoạn/)).toBeVisible();
   await expect(moves.locator('[aria-current="step"]')).toHaveText(originalStep);
   expect(await moveTokens()).toEqual(initialMoves);
+
+  // Export both real WASM variants without changing the active one or its cursor.
+  const copy = compare.getByRole("button", { name: "Sao chép bảng so sánh" });
+  await expect(copy).toBeVisible();
+  expect((await copy.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await copy.tap();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain("So sánh lời giải đã kiểm chứng");
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain("Phương án gốc");
+  expect(copied).toContain("Phương án khác");
+  expect(copied).toContain(`Nước: ${originalTurns} · Xoay cả khối: ${originalRotations}`);
+  expect(copied).toContain(`Nước: ${alternateTurns} · Xoay cả khối: ${alternateRotations}`);
+  expect(copied.match(/Toàn bộ \(/g)).toHaveLength(2);
+  await expect(moves.locator('[aria-current="step"]')).toHaveText(originalStep);
+  expect(await moveTokens()).toEqual(initialMoves);
+  await expect(followAlternative).toHaveAttribute("aria-pressed", "false");
 
   await followAlternative.tap();
   await expect(followAlternative).toHaveAttribute("aria-pressed", "true");

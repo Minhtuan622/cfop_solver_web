@@ -1,4 +1,7 @@
 import { useEffect, useId, useMemo, useRef } from "react";
+import { toast } from "sonner";
+import { copyText } from "@/lib/copyText";
+import { comparisonClipboardText } from "../lib/comparisonClipboard";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { CrossColor, SolverResult } from "@/lib/solverRuntime";
@@ -36,7 +39,7 @@ export function SolutionComparison({
   onCancel: () => void;
   onFollow: (result: SolverResult) => void;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const titleId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const searchRef = useRef<HTMLButtonElement>(null);
@@ -151,6 +154,18 @@ export function SolutionComparison({
       {error ? <p role="alert" className="mb-0 text-sm text-danger">{error}</p> : null}
       {ranked.length > 1 ? <p className="mb-0 text-xs leading-relaxed text-muted">{t("solverCompare.rankHint")} {t("solverCompare.deltaHint")}</p> : null}
       <p className="mb-0 text-xs leading-relaxed text-muted">{t("solverCompare.metricsHint")} {t("solverCompare.f2lHint")}</p>
+      {ranked.length > 1 ? (
+        <Button type="button" variant="soft" className="min-h-11 whitespace-normal leading-normal sm:w-fit" onClick={async () => {
+          const report = comparisonClipboardText([
+            { label: t("solverCompare.original"), result: original },
+            { label: t("solverCompare.alternative"), result: alternative },
+            { label: t("solverCompare.sameOpening"), result: sameOpening },
+          ], crossColor, language);
+          if (!report) { toast.error(t("solverCompare.copyComparisonUnavailable")); return; }
+          if (await copyText(report)) toast.success(t("solverCompare.copyComparisonDone"));
+          else toast.error(t("home.solutionCopyFailed"));
+        }}>{t("solverCompare.copyComparison")}</Button>
+      ) : null}
       {(sameOpening || (alternative && !duplicate)) ? <p className="mb-0 text-xs text-muted">{t("solverCompare.sharing")}</p> : null}
     </section>
   );

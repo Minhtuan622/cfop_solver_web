@@ -66,6 +66,13 @@ describe("deliverNotification", () => {
     expect(publishChatEvent).toHaveBeenCalledWith([5], "notify", 0);
   });
 
+  it.each(["group_event", "event_reminder", "event_update"] as const)("uses the actual event reference in a %s push", async kind => {
+    mocked.listAccountAlertSubscriptions.mockResolvedValue([device(5)] as never);
+    const send = vi.fn<DevicePushSender>().mockResolvedValue(undefined);
+    await deliverNotification({ kind, actorId: 9, recipients: [5], refId: 40, ref: { groupId: 10, eventId: 99 } }, send, MIDDAY);
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ accountId: 5 }), expect.objectContaining({ url: "/community/g/10?event=40" }));
+  });
+
   it("rechecks event audience before storing, dropping a removed RSVP recipient", async () => {
     mocked.groupEventNotificationRecipients.mockResolvedValue(new Set([5]));
     const result = await deliverNotification({ kind: "event_update", actorId: 9, recipients: [3, 5], refId: 40, snippet: "Private location" }, null);
@@ -311,6 +318,18 @@ describe("notification text", () => {
     expect(toggleOf("event_reminder")).toBe("group_event");
     expect(toggleOf("post_mention")).toBe("mention");
     expect(notificationGroupKey("group_event", 9, 40)).toBe("group_event:40");
+  });
+
+  it("opens only valid exact session notifications, preserving group fallbacks and invites", () => {
+    for (const kind of ["group_event", "event_reminder", "event_update"] as const) {
+      const ref = { ...emptyRef, groupId: 10, eventId: 40 };
+      expect(notificationHref(item({ kind, ref }), 5)).toBe("/community/g/10?event=40");
+      for (const invalid of [null, 0, -1, 1.5, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
+        expect(notificationHref(item({ kind, ref: { ...ref, eventId: invalid } }), 5)).toBe("/community/g/10");
+      }
+      expect(notificationHref(item({ kind, ref: { ...ref, groupId: null } }), 5)).toBe("/community/groups");
+    }
+    expect(notificationHref(item({ kind: "group_invite", ref: { ...emptyRef, groupId: 10, eventId: 40 } }), 5)).toBe("/community/g/10");
   });
 
   it("opens the right page", () => {

@@ -1,0 +1,36 @@
+import { expect, it } from "vitest";
+import { applyFastMoves, SOLVED_FAST_STATE } from "@/lib/fastCube";
+import { orientForCross, solutionSetupRotation } from "@/lib/scrambleOrientation";
+import type { SolverResult } from "@/lib/solverRuntime";
+import { comparisonClipboardText } from "./comparisonClipboard";
+import { sameOpeningFixture } from "./sameOpeningCandidate.fixture";
+
+const entries = (...results: (SolverResult|null)[]) => results.map((result,i)=>({label:"Candidate "+i,result}));
+it.each(["U","R","F","D","L","B"] as const)("exports only replay-verified distinct candidates in hold %s", color=>{
+  const a=sameOpeningFixture(color),b=sameOpeningFixture(color,true);
+  const corrupt=structuredClone(b);corrupt.trace[0]!.state=SOLVED_FAST_STATE;
+  const text=comparisonClipboardText(entries(a,b,structuredClone(a),corrupt),color,"en")!;
+  expect(text).toContain(a.initial_state);
+  expect(text).toContain("Cross colour: "+color);
+  expect(text).toContain("Setup rotation: "+(solutionSetupRotation(color)||"None"));
+  expect(text).toContain("Turns: 12 · Cube rotations:");
+  expect(text).toContain("Turns: 6 · Cube rotations:");
+  const notation=text.split("\n").filter(line=>line.startsWith("Full solution (")).map(line=>line.slice(line.indexOf(": ")+2));
+  expect(notation).toHaveLength(2);
+  expect(notation.map(alg=>applyFastMoves(orientForCross(a.initial_state,color),alg))).toEqual([a,b].map(x=>orientForCross(x.final_state,color)));
+  expect(text).toContain("F2L FR:");
+  expect(text).toContain("F2L FL:");
+  expect(comparisonClipboardText(entries(a,structuredClone(a)),color,"en")).toBeNull();
+  expect(comparisonClipboardText(entries(a,corrupt),color,"en")).toBeNull();
+  expect(comparisonClipboardText(entries(a,sameOpeningFixture(color,true,true)),color,"en")).toBeNull();
+  expect(comparisonClipboardText(entries(corrupt,b),color,"en")).toBeNull();
+  expect(comparisonClipboardText(entries(a,null),color,"en")).toBeNull();
+  const different=structuredClone(b);different.last_layer.requested="auto";
+  expect(comparisonClipboardText(entries(a,different),color,"en")).toBeNull();
+  const opposite={U:"D",D:"U",R:"L",L:"R",F:"B",B:"F"} as const;
+  expect(comparisonClipboardText(entries(a,b),opposite[color],"en")).toBeNull();
+  const vi=comparisonClipboardText(entries(a,b),color,"vi")!;
+  expect(vi).toContain("Trạng thái đầu");
+  expect(vi.match(/Toàn bộ \(/g)).toHaveLength(2);
+  expect(vi).toContain("không phải số đo tốc độ");
+});

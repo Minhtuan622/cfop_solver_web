@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type BrowserContext, type Locator, type Page } from "@playwright/test";
 
@@ -53,10 +54,10 @@ const conversation = (id: number) => ({
 
 const group = { id: 5, name: LONG_NAME, description: "Giới thiệu rất dài của nhóm. ".repeat(12), joinPolicy: "open", memberCount: 12, myRole: "member", canRead: true, invited: false };
 
-type Options = { signedIn?: boolean; competition?: "error" | "ok" };
+type Options = { signedIn?: boolean; competition?: "error" | "ok"; sessions?: boolean; privateGroup?: boolean };
 
-async function fixture(context: BrowserContext, { signedIn = true, competition = "error" }: Options = {}) {
-  const state = { sent: [] as unknown[], competition, saved: [1, 2, 3] };
+async function fixture(context: BrowserContext, { signedIn = true, competition = "error", sessions = false, privateGroup = false }: Options = {}) {
+  const state = { sent: [] as unknown[], competition, saved: [1, 2, 3], eventReads: 0 };
   await context.route("**/api/trpc/**", async route => {
     const request = route.request();
     const url = new URL(request.url());
@@ -77,7 +78,7 @@ async function fixture(context: BrowserContext, { signedIn = true, competition =
       if (name === "feed.top") json = { posts: [] };
       if (name === "feed.trendingTags") json = { tags: [] };
       if (name === "social.privacy") json = { province: "", isPrivate: true, messagePolicy: "everyone", activityVisibility: "everyone", autoPostAchievements: true };
-      if (name === "groups.get") json = group;
+      if (name === "groups.get") json = privateGroup ? { ...group, joinPolicy: "invite", myRole: null, canRead: false } : group;
       if (name === "chat.group") json = { conversationId: 30 };
       if (name === "chat.thread") json = conversation(input.conversationId);
       if (name === "chat.messages") json = { messages: [message(50, "Chào bạn")], nextCursor: null };
@@ -87,6 +88,11 @@ async function fixture(context: BrowserContext, { signedIn = true, competition =
       if (name === "push.config") json = { enabled: false, publicKey: null, native: { android: false, ios: false } };
       if (name === "notifications.unreadCount" || name === "chat.unreadCount") json = 0;
       if (["notifications.list", "chat.conversations", "alerts.feed", "groups.mine", "groups.events"].includes(name)) json = [];
+      if (name === "groups.events") {
+        state.eventReads++;
+        if (sessions) json = [11,12].map(id => ({ id, title: "Practice " + id, place: "Club", startsAt: "2027-01-01T12:00:00.000Z",
+          going: false, goingCount: 1, canEdit: false, canDelete: false, creator: { id: 731, displayName: "Fixture" } }));
+      }
       if (name === "social.profile") return error("NOT_FOUND", 404);
       if (name === "wca.competitionInfo") {
         if (state.competition === "error") return error("SERVICE_UNAVAILABLE", 503);
@@ -115,6 +121,36 @@ const nameViolations = async (page: Page) => {
   const { violations } = await new AxeBuilder({ page }).include("#main-content").withRules(["link-name", "label"]).analyze();
   return violations.flatMap(violation => violation.nodes.map(node => `${violation.id}: ${node.html.slice(0, 120)}`));
 };
+
+test("mở đúng buổi tập được liên kết và giữ đường dẫn trong tệp lịch", async ({ page, context }) => {
+  await fixture(context, { sessions: true });
+  await page.goto("/community/g/5?event=12");
+  await expect(page.locator("#group-event-row-5-12")).toBeFocused();
+  await expect(page.locator("#group-event-row-5-11")).not.toBeFocused();
+  await page.getByRole("button", { name: "Tuỳ chọn cho buổi tập Practice 12", exact: true }).click();
+  const pending = page.waitForEvent("download");
+  await page.getByRole("menuitem", { name: "Thêm vào lịch", exact: true }).click();
+  const download = await pending;
+  expect(download.suggestedFilename()).toBe("buoi-tap-12.ics");
+  const content = await readFile((await download.path())!, "utf8");
+  expect(content).toContain(`URL:${new URL(page.url()).origin}/community/g/5?event=12\r\n`);
+  expect(content).toContain("UID:group-event-12@cfopsolver");
+  expect(content).toContain("DTSTART:20270101T120000Z\r\nDTEND:20270101T140000Z");
+  expect(content).toContain("TRIGGER:-PT1H");
+  for (const href of ["/community/g/5?event=999", "/community/g/5?event=12.0", "/community/g/5?event=11&event=12", "/community/g/5"]) {
+    await page.goto(href);
+    await expect(page.getByText("Practice 12", { exact: true })).toBeVisible();
+    await expect(page.locator("#group-event-row-5-12")).not.toBeFocused();
+    await expect(page.locator("#group-event-row-5-11")).not.toBeFocused();
+  }
+});
+test("liên kết buổi tập không mở danh sách nhóm nếu khách không có quyền đọc", async ({ page, context }) => {
+  const state = await fixture(context, { sessions: true, privateGroup: true, signedIn: false });
+  await page.goto("/community/g/5?event=12");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(LONG_NAME);
+  await expect(page.getByText("Practice 12", { exact: true })).toHaveCount(0);
+  expect(state.eventReads).toBe(0);
+});
 
 test.describe("điện thoại", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });

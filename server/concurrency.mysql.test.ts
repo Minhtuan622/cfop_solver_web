@@ -299,6 +299,27 @@ describe.skipIf(!url)("ghi đồng thời trên MySQL", () => {
   });
 
 
+  it("round trips precise event references for all three notices and keeps group invites generic", async () => {
+    const [owner, member] = accounts;
+    const groupId = await db.createGroup({ ownerId: owner!, name: `event-notice-${run}`, description: "", joinPolicy: "open" });
+    const eventId = await db.insertGroupEvent({ groupId, creatorId: owner!, title: "Fixture", place: "Club", startsAt: new Date("2027-01-01T12:00:00Z") });
+    await db.addGroupMember(groupId, member!);
+    const kinds = ["group_event", "event_update", "event_reminder"] as const;
+    try {
+      for (const kind of kinds) await db.upsertNotifications({ kind, groupKey: `${kind}:${eventId}`, actorId: owner!, refId: eventId, snippet: "fixture" }, [member!]);
+      await db.upsertNotifications({ kind: "group_invite", groupKey: `group_invite:${groupId}`, actorId: owner!, refId: groupId, snippet: "fixture" }, [member!]);
+      const notices = await db.listNotifications(member!, 100);
+      for (const kind of kinds) expect(notices.find(n => n.kind === kind && n.ref.groupId === groupId)?.ref.eventId).toBe(eventId);
+      expect(notices.find(n => n.kind === "group_invite" && n.ref.groupId === groupId)?.ref.eventId).toBeUndefined();
+      await db.deleteGroupEvent(eventId, { groupId, accountId: owner! });
+      expect((await db.listNotifications(member!, 100)).some(n => kinds.some(k => k === n.kind) && n.ref.groupId === groupId)).toBe(false);
+    } finally {
+      for (const kind of kinds) await db.deleteNotificationGroup(member!, `${kind}:${eventId}`);
+      await db.deleteNotificationGroup(member!, `group_invite:${groupId}`);
+      await db.deleteGroup(groupId);
+    }
+  });
+
   it("account deletion keeps surviving group event RSVP counters consistent", async () => {
     const handle = await db.requireDb();
     const [owner, active] = accounts;
