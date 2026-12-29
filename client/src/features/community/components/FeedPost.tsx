@@ -25,6 +25,7 @@ import { FeedImageGallery, FeedImagePicker, draftFromExisting, draftPayload, typ
 import { FeedPollBlock, type FeedPollView } from "./FeedPoll";
 import { ReactionButton, ReactionSummary } from "./FeedReactions";
 import { FeedSolveCard } from "./FeedSolve";
+import { isImeKey } from "@/lib/imeKey";
 import { PersonAvatar } from "./PersonAvatar";
 import { ReportDialog, type ReportTargetType } from "./ReportDialog";
 import { ChatTargetDialog, type ChatTarget } from "./Chat";
@@ -302,7 +303,7 @@ function CommentEditor({ commentId, initial, mentions, onDone }: { commentId: nu
         onFocus={event => event.currentTarget.setSelectionRange(event.currentTarget.value.length, event.currentTarget.value.length)}
         onKeyDown={event => {
           if (draft.handleKey(event)) return;
-          if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+          if (event.key === "Enter" && !event.shiftKey && !isImeKey(event)) {
             event.preventDefault();
             event.currentTarget.form?.requestSubmit();
           }
@@ -482,7 +483,7 @@ function PostComments({ postId, signedIn }: { postId: number; signedIn: boolean 
         <ul className="m-0 flex list-none flex-col gap-3 p-0">
           {orderComments(rows).map(({ comment, reply }) => (
             <li key={comment.id} className={cn("flex items-start gap-2.5", reply && "pl-10")}>
-              <Link href={`/community/u/${comment.author.id}`} className="shrink-0 rounded-full">
+              <Link href={`/community/u/${comment.author.id}`} aria-label={t("feed.author.profile", { name: comment.author.displayName })} className="shrink-0 rounded-full">
                 <PersonAvatar name={comment.author.displayName} url={comment.author.avatarUrl} className={reply ? "size-7 text-[0.65rem]" : "size-8 text-xs"} />
               </Link>
               <div className="min-w-0 flex-1">
@@ -612,7 +613,7 @@ export function SharedPostCard({ post, signedIn }: { post: FeedPostView | null; 
   return (
     <div className="flex flex-col gap-2.5 rounded-xl bg-surface-2 p-3 sm:p-4">
       <div className="flex min-w-0 items-center gap-2">
-        <Link href={`/community/u/${post.author.id}`} className="flex shrink-0 rounded-full">
+        <Link href={`/community/u/${post.author.id}`} aria-label={t("feed.author.profile", { name: post.author.displayName })} className="flex shrink-0 rounded-full">
           <PersonAvatar name={post.author.displayName} url={post.author.avatarUrl} size="xs" />
         </Link>
         <Link href={`/community/u/${post.author.id}`} className="min-w-0 truncate text-sm font-semibold text-ink hover:underline">
@@ -657,6 +658,7 @@ function RepostDialog({ post, onClose }: { post: FeedPostView; onClose: () => vo
           className="flex min-h-0 flex-1 flex-col"
           onSubmit={event => {
             event.preventDefault();
+            if (share.isPending) return;
             share.mutate({ postId: post.id, text: draft.text.trim(), mentions: draft.mention.mentionIds() });
           }}
         >
@@ -709,6 +711,7 @@ export function FeedPost({
     counts: post.reactions ?? { like: post.likeCount, haha: 0, wow: 0 },
   }));
   const [showComments, setShowComments] = useState(openComments);
+  const [commentsOpened, setCommentsOpened] = useState(openComments);
   const [saved, setSaved] = useState(post.saved ?? false);
   const [sharing, setSharing] = useState(false);
   const [reposting, setReposting] = useState(false);
@@ -791,9 +794,9 @@ export function FeedPost({
   }
 
   return (
-    <article className="rounded-card bg-surface px-4 pb-2 pt-4 sm:px-5" aria-labelledby={`feed-post-${post.id}-author`}>
+    <article data-feed-post={post.id} className="rounded-card bg-surface px-4 pb-2 pt-4 sm:px-5" aria-labelledby={`feed-post-${post.id}-author`}>
       <div className="flex gap-3">
-        <Link href={`/community/u/${post.author.id}`} className="shrink-0 self-start rounded-full">
+        <Link href={`/community/u/${post.author.id}`} aria-label={t("feed.author.profile", { name })} className="shrink-0 self-start rounded-full">
           <PersonAvatar name={name} url={post.author.avatarUrl} />
         </Link>
         <div className="min-w-0 flex-1">
@@ -863,45 +866,50 @@ export function FeedPost({
               </>
             )}
           </div>
-
-          <div className="-ml-2.5 mt-1.5 flex items-center gap-0.5">
-            <ReactionButton
-              postId={post.id}
-              signedIn={signedIn}
-              myReaction={reaction.myReaction}
-              counts={reaction.counts}
-              onChange={setReaction}
-            />
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="px-2.5"
-              aria-expanded={showComments}
-              onClick={() => setShowComments(open => !open)}
-            >
-              <MessageCircle className="text-base" aria-hidden="true" />
-              <span className="sr-only">{t("feed.action.comment")}</span>
-              {post.commentCount ? <span className="tabular-nums">{post.commentCount}</span> : null}
-            </Button>
-            {signedIn && post.canShare ? (
-              <Button type="button" variant="ghost" size="sm" className="px-2.5" onClick={() => setReposting(true)}>
-                <Repost className="text-base" aria-hidden="true" />
-                <span className="sr-only">{t("feed.action.repost")}</span>
-              </Button>
-            ) : null}
-            {signedIn ? (
-              <Button type="button" variant="ghost" size="sm" className="px-2.5" onClick={() => setSharing(true)}>
-                <Send className="text-base" aria-hidden="true" />
-                <span className="sr-only">{t("feed.action.shareToChat")}</span>
-              </Button>
-            ) : null}
-            <ReactionSummary postId={post.id} counts={reaction.counts} />
-          </div>
         </div>
       </div>
 
-      {showComments ? <PostComments postId={post.id} signedIn={signedIn} /> : null}
+      {/* Hàng lệnh nằm dưới ảnh đại diện để dùng trọn bề ngang thẻ; hết chỗ thì xuống hàng, không tràn khỏi thẻ. */}
+      <div data-post-actions className="mt-1.5 flex flex-wrap items-center gap-0.5 sm:pl-10.5">
+        <ReactionButton
+          postId={post.id}
+          signedIn={signedIn}
+          myReaction={reaction.myReaction}
+          counts={reaction.counts}
+          onChange={setReaction}
+        />
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="px-2.5"
+          aria-expanded={showComments}
+          onClick={() => {
+            setCommentsOpened(true);
+            setShowComments(open => !open);
+          }}
+        >
+          <MessageCircle className="text-base" aria-hidden="true" />
+          <span className="sr-only">{t("feed.action.comment")}</span>
+          {post.commentCount ? <span className="tabular-nums">{post.commentCount}</span> : null}
+        </Button>
+        {signedIn && post.canShare ? (
+          <Button type="button" variant="ghost" size="sm" className="px-2.5" onClick={() => setReposting(true)}>
+            <Repost className="text-base" aria-hidden="true" />
+            <span className="sr-only">{t("feed.action.repost")}</span>
+          </Button>
+        ) : null}
+        {signedIn ? (
+          <Button type="button" variant="ghost" size="sm" className="px-2.5" onClick={() => setSharing(true)}>
+            <Send className="text-base" aria-hidden="true" />
+            <span className="sr-only">{t("feed.action.shareToChat")}</span>
+          </Button>
+        ) : null}
+        <ReactionSummary postId={post.id} counts={reaction.counts} />
+      </div>
+
+      {/* Thu bình luận lại vẫn giữ câu đang gõ dở. */}
+      {commentsOpened ? <div hidden={!showComments}><PostComments postId={post.id} signedIn={signedIn} /></div> : null}
       {reposting ? <RepostDialog post={post} onClose={() => setReposting(false)} /> : null}
 
       <ConfirmDialog

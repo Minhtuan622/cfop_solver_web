@@ -68,6 +68,7 @@ export function CommunityLayoutDialog({
           <DialogDescription>{t("community.layout.detail")}</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-5 px-4 pb-2 sm:px-6">
+          <p className="m-0 rounded-xl bg-surface-2 px-3 py-2 text-sm text-muted lg:hidden">{t("community.layout.narrowNote")}</p>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="text-sm font-medium text-ink">{t("community.layout.columns")}</span>
             <Choice

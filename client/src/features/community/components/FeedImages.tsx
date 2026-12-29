@@ -99,7 +99,8 @@ export function FeedImagePicker({
         type="file"
         accept="image/*"
         multiple
-        className="sr-only"
+        aria-label={t("feed.images.add")}
+        className="hidden"
         tabIndex={-1}
         onChange={event => {
           const files = Array.from(event.target.files ?? []);
@@ -107,8 +108,8 @@ export function FeedImagePicker({
           void addFiles(files);
         }}
       />
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-0.5 sm:gap-1">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-0.5 sm:gap-1">
         {room > 0 ? (
           <Button
             type="button"

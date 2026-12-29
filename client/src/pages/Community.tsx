@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Redirect, useLocation, useRoute, useSearch } from "wouter";
-import { Button } from "@/components/ui/Button";
-import { Users } from "@/components/ui/Icon";
-import { EmptyState, pageContainerClass } from "@/components/ui/StudioUI";
+import { EmptyState, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   CommunityColumns,
@@ -17,6 +15,7 @@ import {
   GroupsPanel,
   HomeFeed,
   RoomInvites,
+  SignInPrompt,
   railContent,
   railWidgets,
   type CommunityLayout,
@@ -27,24 +26,8 @@ import {
   useChatEvents,
   useCommunityLayout,
 } from "@/features/community";
-import { requestSignIn } from "@/lib/signInRequest";
+import { errorMessage } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
-
-function SignInPrompt() {
-  const { t } = useLanguage();
-  return (
-    <EmptyState
-      icon={<Users />}
-      title={t("community.signIn.title")}
-      description={t("community.signIn.detail")}
-      action={
-        <Button type="button" variant="primary" onClick={requestSignIn}>
-          {t("community.signIn.action")}
-        </Button>
-      }
-    />
-  );
-}
 
 /**
  * Một mục của Cộng đồng, chọn bằng đường dẫn (/community, /community/explore, …). Các mục mở từ menu
@@ -75,7 +58,7 @@ function CommunitySection({ tab, signedIn, accountId, layout }: { tab: Community
               <FeedComposer />
               <HomeFeed />
             </CommunityColumns>
-          ) : <SignInPrompt />
+          ) : null
         ) : null}
         {tab === "explore" ? (
           <CommunityColumns left={exploreLeft} right={exploreRight} width={layout.width}>
@@ -88,16 +71,16 @@ function CommunitySection({ tab, signedIn, accountId, layout }: { tab: Community
               <RoomInvites />
               <FriendsPanel key={accountId} accountId={accountId} leaderboard={<FriendsLeaderboard />} />
             </div>
-          ) : <SignInPrompt />
+          ) : <SignInPrompt purpose="friends" />
         ) : null}
-        {tab === "groups" ? (signedIn ? <GroupsPanel /> : <SignInPrompt />) : null}
-        {tab === "messages" ? (signedIn ? <ConversationList live={live} /> : <SignInPrompt />) : null}
+        {tab === "groups" ? (signedIn ? <GroupsPanel /> : <SignInPrompt purpose="groups" />) : null}
+        {tab === "messages" ? (signedIn ? <ConversationList live={live} /> : <SignInPrompt purpose="messages" />) : null}
         {tab === "saved" ? (
           signedIn ? (
             <CommunityColumns left={left} right={right} width={layout.width}>
               <FeedList source={{ kind: "saved" }} signedIn />
             </CommunityColumns>
-          ) : <SignInPrompt />
+          ) : <SignInPrompt purpose="saved" />
         ) : null}
       </div>
     </section>
@@ -136,6 +119,9 @@ export default function Community() {
       <h1 className="sr-only">{t(`community.tab.${tab ?? "feed"}`)}</h1>
       {account.isPending ? (
         <EmptyState flat title={t("community.loading")} />
+      ) : account.isError && !account.data && tab !== "explore" ? (
+        // Chưa biết đã đăng nhập hay chưa thì mời thử lại, không mời đăng nhập nhầm.
+        <StatusFeedback tone="danger" onRetry={() => void account.refetch()}>{errorMessage(account.error, t)}</StatusFeedback>
       ) : (
         <CommunitySection tab={tab ?? "feed"} signedIn={signedIn} accountId={account.data?.id ?? null} layout={layout} />
       )}

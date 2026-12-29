@@ -1,4 +1,3 @@
-import { ViewPicker, viewGroup } from "@/components/common/ViewPicker";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -24,7 +23,9 @@ import {
   GroupMembers,
   GroupDailyBoard,
   GroupOhChallenge,
+  GroupSectionPicker,
   ReportDialog,
+  SignInPrompt,
   useChatEvents,
 } from "@/features/community";
 import { GroupComps } from "@/features/groupComp";
@@ -52,10 +53,9 @@ export default function CommunityGroup() {
   const valid = Number.isInteger(groupId) && groupId > 0;
   // ?tab=: danh sách nhóm mở thẳng xếp hạng hoặc thành viên.
   const linkedTab = new URLSearchParams(useSearch()).get("tab");
-  const [tab, setTabState] = useState<GroupTab>(() => GROUP_TABS.find(id => id === linkedTab) ?? "posts");
+  const tab: GroupTab = GROUP_TABS.find(id => id === linkedTab) ?? "posts";
   // Ghi mục đang xem vào địa chỉ, để mở một giải rồi bấm quay lại vẫn ở đúng mục.
   const setTab = (next: GroupTab) => {
-    setTabState(next);
     setLocation(next === "posts" ? `/community/g/${groupId}` : `/community/g/${groupId}?tab=${next}`, { replace: true });
   };
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -106,6 +106,7 @@ export default function CommunityGroup() {
   const canInvite = canInviteToGroup(role, data.joinPolicy);
   const canJoin = signedIn && !role && (data.joinPolicy === "open" || data.invited);
   const menu = signedIn;
+  const compact = data.canRead && tab !== "posts";
 
   const doLeave = async () => {
     try {
@@ -132,10 +133,24 @@ export default function CommunityGroup() {
 
   return (
     <div className={pageContainerClass("default")}>
-      <section className="flex flex-col items-center gap-3 pt-4 text-center sm:gap-4 sm:pt-8">
-        <GroupAvatar name={data.name} size="lg" />
-        <div className="min-w-0">
-          <h1 className="m-0 break-words font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">{data.name}</h1>
+      {/* Giới thiệu đầy đủ chỉ ở mục Bài viết; các mục khác thu đầu nhóm lại để nội dung chính lên trên. */}
+      <section
+        data-group-header={compact ? "compact" : "full"}
+        className={compact ? "mx-auto flex w-full max-w-xl flex-wrap items-center gap-3" : "flex flex-col items-center gap-3 pt-4 text-center sm:gap-4 sm:pt-8"}
+      >
+        <GroupAvatar name={data.name} size={compact ? "sm" : "lg"} />
+        <div className={compact ? "min-w-0 flex-1" : "min-w-0"}>
+          <h1
+            title={compact ? data.name : undefined}
+            className={cn("m-0 break-words font-display font-bold tracking-tight text-ink", compact ? "line-clamp-2 text-lg leading-snug" : "text-3xl sm:text-4xl")}
+          >
+            {data.name}
+          </h1>
+          {compact ? (
+            <p className="m-0 text-xs text-muted">
+              {[t(data.joinPolicy === "open" ? "groups.policy.open" : "groups.policy.invite"), t("groups.members", { count: data.memberCount }), role ? t(`groups.role.${role}`) : null].filter(Boolean).join(" · ")}
+            </p>
+          ) : (
           <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
             <Badge>{t(data.joinPolicy === "open" ? "groups.policy.open" : "groups.policy.invite")}</Badge>
             {data.canRead ? (
@@ -150,7 +165,8 @@ export default function CommunityGroup() {
             )}
             {role ? <Badge tone="primary">{t(`groups.role.${role}`)}</Badge> : null}
           </div>
-          {data.description ? <p className="m-0 mx-auto mt-3 max-w-xl whitespace-pre-line text-sm text-muted">{data.description}</p> : null}
+          )}
+          {data.description && !compact ? <p className="m-0 mx-auto mt-3 max-w-xl whitespace-pre-line text-sm text-muted">{data.description}</p> : null}
           {data.invited && !role ? <p className="m-0 mt-3 text-sm font-medium text-ink">{t("groups.page.invitedDetail")}</p> : null}
         </div>
         <div className="flex flex-wrap items-center justify-center gap-2">
@@ -161,7 +177,7 @@ export default function CommunityGroup() {
               {t("groups.page.join")}
             </PendingButton>
           ) : null}
-          {canInvite ? (
+          {canInvite && (!compact || tab === "members") ? (
             <Button type="button" variant="soft" onClick={() => setDialog("invite")}>
               <UserPlus aria-hidden="true" />
               {t("groups.page.invite")}
@@ -177,6 +193,12 @@ export default function CommunityGroup() {
               buttonClassName="size-10 shrink-0 px-0 py-0 coarse:size-11"
               button={<MoreHorizontal className="text-base" aria-hidden="true" />}
             >
+              {canInvite && compact && tab !== "members" ? (
+                <DropdownItem className={MENU_ITEM_CLASS} onSelect={() => setDialog("invite")}>
+                  <UserPlus className="text-base" aria-hidden="true" />
+                  {t("groups.page.invite")}
+                </DropdownItem>
+              ) : null}
               {canEdit ? (
                 <DropdownItem className={MENU_ITEM_CLASS} onSelect={() => setDialog("edit")}>
                   <Pencil className="text-base" aria-hidden="true" />
@@ -210,16 +232,15 @@ export default function CommunityGroup() {
           <GroupEmpty kind="membersOnly" />
         </div>
       ) : (
-        <section className="mt-6 sm:mt-8">
-          <ViewPicker
-            className="mx-auto mb-4 max-w-xl"
-            groups={[viewGroup(t("groups.page.tabs"), tab, GROUP_TABS.map(id => ({ value: id, label: t(`groups.page.tab.${id}`) })), setTab)]}
-          />
+        <section className={compact ? "mt-2" : "mt-6 sm:mt-8"}>
+          <div className={cn("mx-auto flex max-w-xl", compact ? "mb-2" : "mb-4")}>
+            <GroupSectionPicker value={tab} options={GROUP_TABS.map(id => ({ value: id, label: t(`groups.page.tab.${id}`) }))} onChange={setTab} />
+          </div>
           <div className="flex flex-col gap-3 sm:gap-4">
             {tab === "posts" ? (
               <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
                 {/* Ô viết bài đứng trước: nhóm mới chưa có buổi tập nào thì thẻ buổi tập không đẩy nó xuống. */}
-                {role ? <FeedComposer groupId={groupId} /> : null}
+                {role ? <FeedComposer groupId={groupId} group={data} /> : null}
                 <GroupEvents groupId={groupId} groupName={data.name} member={role !== null} />
                 <FeedList source={{ kind: "group", groupId }} signedIn={signedIn} />
               </div>
@@ -232,10 +253,10 @@ export default function CommunityGroup() {
                   <GroupOhChallenge groupId={groupId} />
                   <GroupLeaderboard groupId={groupId} />
                 </>
-              ) : <EmptyState flat title={t("groups.board.signIn")} />
+              ) : <SignInPrompt purpose="ranking" />
             ) : null}
             {tab === "chat" ? (
-              role ? <GroupChat groupId={groupId} live={chatLive} /> : <EmptyState flat icon={<MessageCircle />} title={t("chat.group.joinTitle")} description={t("chat.group.joinDetail")} />
+              role ? <GroupChat groupId={groupId} live={chatLive} /> : !signedIn ? <SignInPrompt purpose="groupChat" /> : <EmptyState flat icon={<MessageCircle />} title={t("chat.group.joinTitle")} description={t("chat.group.joinDetail")} />
             ) : null}
             {tab === "members" ? <GroupMembers groupId={groupId} myRole={role} meId={account.data?.id ?? null} /> : null}
           </div>

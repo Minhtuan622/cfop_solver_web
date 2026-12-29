@@ -15,8 +15,9 @@ export function ScrollToTop() {
     const onPop = () => {
       poppedRef.current = true;
     };
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
+    // Pha capture: phải biết là bấm Quay lại trước khi trang mới được dựng, kẻo vẫn bị đưa lên đầu trang.
+    window.addEventListener("popstate", onPop, true);
+    return () => window.removeEventListener("popstate", onPop, true);
   }, []);
 
   useEffect(() => {

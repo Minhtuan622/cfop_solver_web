@@ -1,10 +1,11 @@
 import { wcaDiscussionTag } from "@shared/wcaDiscussion";
 import { caseDiscussionByTag } from "@/features/cfop/lib/caseDiscussion";
-import { Fragment, useEffect, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import type { FeedSolveDetails } from "@shared/feed";
+import type { FeedMention, FeedSolveDetails } from "@shared/feed";
 import { FEED_TEXT_MAX } from "@shared/feed";
+import type { GroupJoinPolicy } from "@shared/groups";
 import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/FormControls";
 import { Flame, Heart, MessageCircle, Newspaper } from "@/components/ui/Icon";
@@ -12,6 +13,8 @@ import { EmptyState, PendingButton, StatusFeedback } from "@/components/ui/Studi
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import { requestSignIn } from "@/lib/signInRequest";
+import { focusDestination } from "@/lib/focusDestination";
+import { useReadingPosition } from "@/lib/readingPosition";
 import { useTRPC } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 import { communityPostHref, FeedPost } from "./FeedPost";
@@ -37,32 +40,36 @@ export type FeedSource =
   | { kind: "search"; query: string };
 
 /** Ô viết bài (lời nhắn và tối đa 4 ảnh), đặt trên đầu bảng tin; có groupId thì đăng vào nhóm đó. */
-export function FeedComposer({ groupId, topicTag, competitionId }: { groupId?: number; topicTag?: string; competitionId?: string } = {}) {
+export function FeedComposer({ groupId, group, topicTag, competitionId }: { groupId?: number; group?: ComposerGroup; topicTag?: string; competitionId?: string } = {}) {
   const trpc = useTRPC();
   const me = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { staleTime: 30_000, retry: false }));
   const topic = !groupId && topicTag ? caseDiscussionByTag(topicTag) ?? (competitionId && wcaDiscussionTag(competitionId) === topicTag ? { tag: topicTag } : undefined) : undefined;
   if (topicTag && !topic) return null;
   const draftKey = me.data ? `${me.data.id}:${topic ? `topic:${topic.tag}` : groupId ?? "home"}` : null;
-  return draftKey && me.data ? <ComposerForm key={draftKey} groupId={groupId} draftKey={draftKey} me={me.data} topicTag={topic?.tag} competitionTopic={Boolean(competitionId)} /> : null;
+  return draftKey && me.data ? <ComposerForm key={draftKey} groupId={groupId} group={group} draftKey={draftKey} me={me.data} topicTag={topic?.tag} competitionTopic={Boolean(competitionId)} /> : null;
 }
 
 /**
  * Ô viết bài thu gọn một dòng (ảnh mình và lời mời viết) như Threads; bấm vào mới mở rộng ra cùng các công cụ
  * thêm ảnh, gắn lần giải và bình chọn, để đầu bảng tin không bị chiếm chỗ.
  */
-function ComposerForm({ groupId, draftKey, me, topicTag, competitionTopic }: { competitionTopic?: boolean; groupId?: number; topicTag?: string; draftKey: string; me: { displayName: string; avatarUrl?: string | null } }) {
+function ComposerForm({ groupId, group, draftKey, me, topicTag, competitionTopic }: { competitionTopic?: boolean; groupId?: number; group?: ComposerGroup; topicTag?: string; draftKey: string; me: { displayName: string; avatarUrl?: string | null } }) {
   const { t } = useLanguage();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [saved] = useState(() => readPostDraft(draftKey));
   const draft = usePostDraft(saved.text, saved.mentions);
   const text = draft.text;
+  const latest = useRef<{ text: string; mentions: FeedMention[] }>(saved);
   // Giữ bài đang viết dở trong máy, lỡ tắt trang hay chuyển tab vẫn còn.
   useEffect(() => {
+    latest.current = { text, mentions: draft.mention.mentionList() };
     const timer = window.setTimeout(() => writePostDraft(draftKey, text, draft.mention.mentionList()), 400);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draftKey, text]);
+  // Rời trang ngay sau khi gõ thì mấy chữ cuối cũng được giữ.
+  useEffect(() => () => writePostDraft(draftKey, latest.current.text, latest.current.mentions), [draftKey]);
   const maxLength = FEED_TEXT_MAX - (topicTag ? topicTag.length + 2 : 0);
   const composerId = topicTag ? `feed-composer-${topicTag}` : groupId ? `feed-composer-${groupId}` : "feed-composer";
   const [images, setImages] = useState<DraftImage[]>([]);
@@ -74,6 +81,9 @@ function ComposerForm({ groupId, draftKey, me, topicTag, competitionTopic }: { c
   const create = useMutation(trpc.feed.create.mutationOptions({
     onSuccess: () => {
       setOpened(false);
+      // Bài gửi xong lúc đã sang trang khác thì nháp cũng phải mất, kẻo quay lại đăng trùng.
+      latest.current = { text: "", mentions: [] };
+      writePostDraft(draftKey, "", []);
       draft.reset();
       setImages([]);
       setPoll(null);
@@ -91,7 +101,7 @@ function ComposerForm({ groupId, draftKey, me, topicTag, competitionTopic }: { c
       onSubmit={event => {
         event.preventDefault();
         const value = topicTag ? `#${topicTag} ${text.trim()}` : text.trim();
-        if (canPost) create.mutate({ text: value, images: draftPayload(images).images, poll: pollPayload(poll), solve: solve ?? null, groupId: groupId ?? null, mentions: draft.mention.mentionIds() });
+        if (canPost && !create.isPending) create.mutate({ text: value, images: draftPayload(images).images, poll: pollPayload(poll), solve: solve ?? null, groupId: groupId ?? null, mentions: draft.mention.mentionIds() });
       }}
     >
       {topicTag ? <p id={`${composerId}-hint`} className="m-0 break-words text-sm text-muted">{t("feed.case.postHint", { tag: topicTag })}</p> : null}
@@ -114,12 +124,13 @@ function ComposerForm({ groupId, draftKey, me, topicTag, competitionTopic }: { c
           <MentionSuggestions draft={draft.mention} id={`${composerId}-mentions`} />
         </div>
       </div>
+      {expanded ? <ComposerAudience group={group} /> : null}
       {expanded && topicTag ? <div className="flex flex-wrap items-center justify-end gap-2"><span className="text-xs text-muted">{text.length}/{maxLength}</span><PendingButton type="submit" variant="primary" size="md" pending={create.isPending} disabled={!canPost}>{t("feed.composer.submit")}</PendingButton></div> : null}
       {expanded && !topicTag ? (
       <>
       {solve !== undefined ? <SolveDraftPicker value={solve} onChange={setSolve} disabled={create.isPending} /> : null}
       {poll ? (
-        <PollDraftEditor id={groupId ? `feed-composer-poll-${groupId}` : "feed-composer-poll"} options={poll} onChange={setPoll} disabled={create.isPending} />
+        <PollDraftEditor id={groupId ? `feed-composer-poll-${groupId}` : "feed-composer-poll"} options={poll} onChange={setPoll} onRemove={() => setPoll(null)} disabled={create.isPending} />
       ) : null}
       <FeedImagePicker
         id={groupId ? `feed-composer-images-${groupId}` : "feed-composer-images"}
@@ -144,6 +155,25 @@ function ComposerForm({ groupId, draftKey, me, topicTag, competitionTopic }: { c
       </>
       ) : null}
     </form>
+  );
+}
+
+type ComposerGroup = { name: string; joinPolicy: GroupJoinPolicy };
+
+/** Bài sắp đăng đi đâu và ai xem được, ghi ngay trên nút Đăng. */
+function ComposerAudience({ group }: { group?: ComposerGroup }) {
+  const { t } = useLanguage();
+  const trpc = useTRPC();
+  const privacy = useQuery(trpc.social.privacy.queryOptions(undefined, { staleTime: 60_000, retry: false, enabled: !group }));
+  if (group) return <p data-composer-audience className="m-0 break-words text-xs text-muted">{t(`feed.audience.group.${group.joinPolicy}`, { name: group.name })}</p>;
+  const audience = !privacy.data ? "unknown"
+    : privacy.data.activityVisibility !== "everyone" ? privacy.data.activityVisibility
+      : privacy.data.isPrivate ? "followers" : "everyone";
+  return (
+    <p data-composer-audience className="m-0 text-xs text-muted">
+      {t(`feed.audience.profile.${audience}`)}{" "}
+      <Link href="/settings?group=privacy" aria-label={t("feed.audience.changeLabel")} className="font-semibold text-primary hover:underline">{t("feed.audience.change")}</Link>
+    </p>
   );
 }
 
@@ -199,6 +229,28 @@ export function FeedList({
   // Bài ghim đứng đầu trang cá nhân rồi nên bỏ lần nó xuất hiện lại ở trang sau.
   const seen = new Set<number>(excludeIds);
   const posts = (feed.data?.pages.flatMap(page => page?.posts ?? []) ?? []).filter(post => !seen.has(post.id) && seen.add(post.id));
+  useReadingPosition(window.location.pathname, posts.length > 0);
+  // Bài đang thao tác vừa rời danh sách (bỏ lưu, xoá) thì focus về bài kế bên, không rơi ra ngoài trang.
+  const listRef = useRef<HTMLDivElement>(null);
+  const touched = useRef<{ id: number; index: number } | null>(null);
+  const ids = posts.map(post => post.id).join(",");
+  useLayoutEffect(() => {
+    const last = touched.current;
+    if (!last || !feed.isSuccess || posts.some(post => post.id === last.id)) return;
+    touched.current = null;
+    // Hộp xác nhận hay menu vừa đóng còn trả focus của nó, nên đợi một nhịp rồi mới xem focus có bị rơi không.
+    const timer = window.setTimeout(() => {
+      if (document.activeElement && document.activeElement !== document.body) return;
+      const cards = listRef.current?.querySelectorAll<HTMLElement>("[data-feed-post]");
+      const next = cards?.[Math.min(last.index, cards.length - 1)];
+      if (next) {
+        next.tabIndex = -1;
+        next.focus({ preventScroll: true });
+      } else focusDestination();
+    }, 50);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ids, feed.isSuccess]);
 
   if (feed.isPending) return <EmptyState flat title={t("community.loading")} />;
   if (feed.isError)
@@ -219,7 +271,15 @@ export function FeedList({
     );
   }
   return (
-    <div className="flex flex-col gap-3 sm:gap-4">
+    <div
+      ref={listRef}
+      className="flex flex-col gap-3 sm:gap-4"
+      onFocusCapture={event => {
+        const id = Number((event.target as HTMLElement).closest<HTMLElement>("[data-feed-post]")?.dataset.feedPost);
+        const index = posts.findIndex(post => post.id === id);
+        if (index >= 0) touched.current = { id, index };
+      }}
+    >
       {posts.map((post, index) => (
         <Fragment key={post.id}>
           <FeedPost post={post} signedIn={signedIn} hideGroup={source.kind === "group"} />

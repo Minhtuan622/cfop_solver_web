@@ -4,6 +4,7 @@ import { Link } from "wouter";
 import { Hash } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useTRPC } from "@/lib/trpc";
+import { isImeKey } from "@/lib/imeKey";
 import { cn } from "@/lib/utils";
 import { communityTagHref } from "./FeedPost";
 import type { FeedMention } from "@shared/feed";
@@ -69,7 +70,7 @@ export function useTagDraft(value: string, setValue: (next: string) => void) {
       onClick: (event: { currentTarget: Field }) => track(event.currentTarget),
       onBlur: () => window.setTimeout(() => setActive(null), 150),
       onKeyDown: (event: KeyboardEvent<Field>) => {
-        if (!active || !tags.length || event.nativeEvent.isComposing) return;
+        if (!active || !tags.length || isImeKey(event)) return;
         if (event.key === "ArrowDown" || event.key === "ArrowUp") {
           event.preventDefault();
           setHighlight(index => (index + (event.key === "ArrowDown" ? 1 : tags.length - 1)) % tags.length);
