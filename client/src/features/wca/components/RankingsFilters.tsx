@@ -170,6 +170,7 @@ export function RankingsFilters({
         activeCount={activeCount}
         onReset={onReset}
         resetLabel={t("wca.resetFilters")}
+        summary={t("wcax.view.showing", { view: t(`wcax.view.${state.view}`) })}
         sheetContent={
           <>
             <OptionsGroup title={t("wcax.view.label")}>

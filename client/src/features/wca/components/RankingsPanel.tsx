@@ -1,5 +1,5 @@
 import { WcaLoadError } from "@/features/wca/components/WcaLoadError";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearch } from "wouter";
 import { Button } from "@/components/ui/Button";
 import { PersonCircle } from "@/components/ui/Icon";
@@ -13,6 +13,7 @@ import { EXPORT_EVENT_IDS, type ExportRankType } from "../../../../../shared/wca
 import { flagEmoji } from "../lib/wcaCalendar";
 import { formatWcaRecordValue } from "../lib/wcaRecords";
 import { holdDays, holdDuration, holdLabel } from "../lib/exportView";
+import { readRankingsMemory, restoreScroll, writeRankingsMemory } from "../lib/rankingsMemory";
 import { foldText, matchesPerson } from "../lib/textSearch";
 import { RankingsFilters, RANKING_VIEWS, controlsFor, type RankingsFilterState } from "./RankingsFilters";
 import { RecordsPanel } from "./RecordsPanel";
@@ -47,12 +48,10 @@ function Pending({ error, onRetry, query }: { error?: unknown; onRetry?: () => v
   return <EmptyState title={t("wcax.rank.pending")} description={t("wcax.rank.pendingHint")} />;
 }
 
-function TopList({ scope, eventId, type, query }: { scope: string; eventId: string; type: ExportRankType; query: string }) {
+function TopList({ scope, eventId, type, query, limit, onMore }: { scope: string; eventId: string; type: ExportRankType; query: string; limit: number; onMore: () => void }) {
   const { t } = useLanguage();
   const trpc = useTRPC();
-  const [limit, setLimit] = useState(PAGE);
   const [detail, setDetail] = useState<RecordTarget | null>(null);
-  useEffect(() => setLimit(PAGE), [scope, eventId, type, query]);
   const rankScope = scope;
   const result = useQuery(trpc.wca.exportRanking.queryOptions({ scope: rankScope, eventId: eventId as (typeof EXPORT_EVENT_IDS)[number], type }, { staleTime: 60 * 60 * 1000, retry: false }));
   const needle = foldText(query);
@@ -70,7 +69,7 @@ function TopList({ scope, eventId, type, query }: { scope: string; eventId: stri
               className={cn("grid grid-cols-[2.75rem_1fr_auto] items-center gap-3 rounded-lg px-3 py-2", MEDAL_ROW[entry.rank] ?? "odd:bg-surface-2/60")}
             >
               <RankMark rank={entry.rank} />
-              <span className="min-w-0 break-words text-sm font-medium">
+              <span className="min-w-0 [overflow-wrap:anywhere] text-sm font-medium">
                 {rankScope === "world" || rankScope.startsWith("_") ? <span className="mr-1.5" aria-hidden="true">{flagEmoji(entry.countryIso2)}</span> : null}
                 <Person id={entry.personId} name={entry.name} />
               </span>
@@ -90,7 +89,7 @@ function TopList({ scope, eventId, type, query }: { scope: string; eventId: stri
       </ol>
       <RecordDetailDialog target={detail} onClose={() => setDetail(null)} />
       {entries.length > limit ? (
-        <Button type="button" variant="soft" size="sm" className="w-full" onClick={() => setLimit(limit + PAGE)}>
+        <Button type="button" variant="soft" size="sm" className="w-full" onClick={onMore}>
           {t("wcax.showMoreRows", { count: entries.length - limit })}
         </Button>
       ) : null}
@@ -123,11 +122,11 @@ function WrHistory({ eventId, type, query: search }: { eventId: string; type: Ex
                 <span className="font-display text-xl tabular-nums text-ink">{formatWcaRecordValue(eventId, type, step.value)}</span>
                 <span className="text-xs text-muted">
                   {current ? t("wcax.rank.current") : t("wcax.rank.held", { time: label })}
-                  {current ? ` · ${label}` : ""}
+                  {current && label ? ` · ${t("wcax.rank.heldSoFar", { time: label })}` : ""}
                 </span>
               </div>
               <div className="mt-0.5 flex items-center justify-between gap-3 text-xs text-muted">
-                <span className="min-w-0 truncate">
+                <span className="min-w-0 [overflow-wrap:anywhere]">
                   <Person id={step.personId} name={step.name} /> · {step.date}
                 </span>
                 {days > 0 && days === longest ? <span className="shrink-0 font-semibold text-primary">{t("wcax.rank.longest")}</span> : null}
@@ -156,7 +155,7 @@ function CountList({ rows, unit }: { rows: Array<{ personId: string; name: strin
       {rows.map((row, index) => (
         <li key={row.personId} className="grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-2">
           <span className="tabular-nums text-muted">{index + 1}</span>
-          <span className="min-w-0 truncate"><Person id={row.personId} name={row.name} /></span>
+          <span className="min-w-0 [overflow-wrap:anywhere]"><Person id={row.personId} name={row.name} /></span>
           <span className="tabular-nums font-semibold">{row.count} <span className="font-normal text-muted">{unit}</span></span>
         </li>
       ))}
@@ -198,7 +197,7 @@ function VnStats({ query: search }: { query: string }) {
           {stats.podiums.map((row, index) => (
             <li key={row.personId} className="grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-2">
               <span className="tabular-nums text-muted">{index + 1}</span>
-              <span className="min-w-0 truncate"><Person id={row.personId} name={row.name} /></span>
+              <span className="min-w-0 [overflow-wrap:anywhere]"><Person id={row.personId} name={row.name} /></span>
               <span className="tabular-nums text-xs text-muted">🥇{row.gold} 🥈{row.silver} 🥉{row.bronze}</span>
             </li>
           ))}
@@ -209,7 +208,7 @@ function VnStats({ query: search }: { query: string }) {
           {stats.biggestCompetitions.map((row, index) => (
             <li key={row.competitionId} className="grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-2">
               <span className="tabular-nums text-muted">{index + 1}</span>
-              <span className="min-w-0 truncate"><Link href={`/wca/competitions/${row.competitionId}`} className="text-ink hover:text-primary hover:underline">{row.competitionId}</Link></span>
+              <span className="min-w-0 [overflow-wrap:anywhere]"><Link href={`/wca/competitions/${row.competitionId}`} className="text-ink hover:text-primary hover:underline">{row.competitionId}</Link></span>
               <span className="tabular-nums font-semibold">{row.count} <span className="font-normal text-muted">{t("wcax.stats.unitPeople")}</span></span>
             </li>
           ))}
@@ -219,7 +218,7 @@ function VnStats({ query: search }: { query: string }) {
         <ol className="m-0 flex list-none flex-col gap-1 p-0 text-sm">
           {stats.oldestNationalRecords.map(row => (
             <li key={`${row.eventId}-${row.type}`} className="flex items-baseline justify-between gap-3">
-              <span className="min-w-0 truncate">
+              <span className="min-w-0 [overflow-wrap:anywhere]">
                 <span className="font-medium">{wcaEventName(row.eventId, language)}</span>{" "}
                 <span className="text-xs text-muted">{t(row.type === "single" ? "wca.mine.pr.single" : "wca.mine.pr.average")} · <Person id={row.personId} name={row.name} /></span>
               </span>
@@ -294,7 +293,7 @@ function GlobalPeopleSearch({ query }: { query: string }) {
                   <PersonCircle className="text-4xl text-muted" aria-hidden="true" />
                 )}
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold text-ink">{person.name}</span>
+                  <span className="block [overflow-wrap:anywhere] text-sm font-semibold text-ink">{person.name}</span>
                   <span className="block text-xs text-muted">
                     {person.wcaId} · {flagEmoji(person.countryIso2)} {person.countryName}
                   </span>
@@ -314,17 +313,53 @@ export function rankingViewFromSearch(search: string): RankingsFilterState["view
   return RANKING_VIEWS.find(view => view === requested) ?? "top";
 }
 
+/** Dòng ngay trên bảng: đang xem loại kết quả nào, môn nào, phạm vi nào và số liệu của ngày nào. */
+function RankingsCaption({ filters, countries, date }: { filters: RankingsFilterState; countries: ReadonlyArray<{ iso2: string; name: string }>; date?: string }) {
+  const { language, t } = useLanguage();
+  const { view, scope, eventId, recordsEventId, type } = filters;
+  if (view === "recent") return null;
+  const scopeName =
+    view === "stats"
+      ? (countries.find(item => item.iso2 === "VN")?.name ?? t("wcax.rank.vn"))
+      : view === "history" || scope === "world"
+        ? t("wcax.rank.world")
+        : scope.startsWith("_")
+          ? t(`records.continent.${scope}`)
+          : (countries.find(item => item.iso2 === scope)?.name ?? scope);
+  const parts = [
+    view === "top" || view === "history" ? `${wcaEventName(eventId, language)} ${t(type === "single" ? "wca.mine.pr.single" : "wca.mine.pr.average")}` : null,
+    view === "records" ? (recordsEventId ? wcaEventName(recordsEventId, language) : t("wcax.filter.allEvents")) : null,
+    scopeName,
+    view === "records" ? t("wcax.rank.liveSource") : date ? t("wcax.rank.asOf", { date }) : null,
+  ];
+  return <p className="m-0 px-1 text-xs text-muted">{parts.filter(Boolean).join(" · ")}</p>;
+}
+
 export function RankingsPanel() {
   const { t } = useLanguage();
   const trpc = useTRPC();
   const search = useSearch();
   const requestedView = rankingViewFromSearch(search);
-  const [filters, setFilters] = useState<RankingsFilterState>(() => ({ ...DEFAULT_FILTERS, view: requestedView }));
+  const [remembered] = useState(readRankingsMemory);
+  const [filters, setFilters] = useState<RankingsFilterState>(() => ({ ...DEFAULT_FILTERS, ...remembered?.filters, view: requestedView }));
+  const [limit, setLimit] = useState(remembered?.limit ?? PAGE);
+  const scroller = useRef<HTMLDivElement>(null);
+  const applyFilters = (next: RankingsFilterState) => {
+    setFilters(next);
+    setLimit(PAGE);
+    writeRankingsMemory({ filters: next, limit: PAGE, scroll: { page: 0, panel: 0 } });
+  };
+  useEffect(() => (remembered ? restoreScroll(remembered.scroll, () => scroller.current) : undefined), [remembered]);
+  // Sắp mở một người hay một giải: ghi lại chỗ đang đứng. Liên kết trong hộp chi tiết cũng đi qua đây.
+  const rememberPlace = (event: React.MouseEvent) => {
+    if (!(event.target as Element).closest?.("a[href^='/']")) return;
+    writeRankingsMemory({ filters, limit, scroll: { page: window.scrollY, panel: scroller.current?.scrollTop ?? 0 } });
+  };
   useEffect(() => {
     setFilters(current => current.view === requestedView ? current : { ...current, view: requestedView });
   }, [requestedView]);
   const changeFilters = (patch: Partial<RankingsFilterState>) => {
-    setFilters(current => ({ ...current, ...patch }));
+    applyFilters({ ...filters, ...patch });
     if (patch.view) {
       const url = new URL(window.location.href);
       if (patch.view === "top") url.searchParams.delete("view");
@@ -344,19 +379,20 @@ export function RankingsPanel() {
   const show = controlsFor(view);
   const activeCount = (Object.keys(DEFAULT_FILTERS) as Array<keyof RankingsFilterState>).filter(key => key !== "view" && filters[key] !== DEFAULT_FILTERS[key]).length;
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 sm:gap-5 desk:h-full desk:min-h-0">
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 sm:gap-5 desk:h-full desk:min-h-0" onClickCapture={rememberPlace}>
       <RankingsFilters
         state={filters}
         scopeOptions={scopeOptions}
         activeCount={activeCount}
         onChange={changeFilters}
-        onReset={() => setFilters(current => ({ ...DEFAULT_FILTERS, view: current.view }))}
+        onReset={() => applyFilters({ ...DEFAULT_FILTERS, view: filters.view })}
       />
       {/* Máy tính: bảng xếp hạng cuộn trong khung riêng, bộ lọc và nguồn dữ liệu đứng yên, trang vừa một màn hình. */}
-      <div className="flex flex-col gap-4 sm:gap-5 desk:-mx-1 desk:min-h-0 desk:flex-1 desk:overflow-y-auto desk:px-1 desk:scroll-hidden">
+      <RankingsCaption filters={filters} countries={scopeOptions.countries} date={date} />
+      <div ref={scroller} className="flex flex-col gap-4 sm:gap-5 desk:-mx-1 desk:min-h-0 desk:flex-1 desk:overflow-y-auto desk:px-1 desk:scroll-hidden">
       <div role="region" aria-label={t(`wcax.view.${view}`)}>
         {view === "top" ? (
-          <TopList scope={show.scope ? scope : "world"} eventId={eventId} type={type} query={query} />
+          <TopList scope={show.scope ? scope : "world"} eventId={eventId} type={type} query={query} limit={limit} onMore={() => setLimit(value => value + PAGE)} />
         ) : view === "records" ? (
           <RecordsPanel scope={scope} eventId={recordsEventId} query={query} />
         ) : view === "recent" ? (

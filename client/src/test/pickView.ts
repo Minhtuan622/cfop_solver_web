@@ -1,14 +1,17 @@
 import { fireEvent, screen } from "@testing-library/react";
 
-/** Đổi mục xem qua nút Tùy chọn (nút cuối cùng nếu trang có nhiều). */
+/** Nút đổi mục xem: "Tùy chọn", hoặc tên mục kèm nhãn "Đổi mục…" ở các trang WCA. */
+const VIEW_BUTTON = /^(Tùy chọn|Options)$|^(Đổi mục|Change (WCA|competition) section)/;
+
+/** Đổi mục xem qua nút Tùy chọn (nút đầu tiên nếu trang có nhiều). */
 export function pickView(name: string | RegExp) {
-  const buttons = screen.getAllByRole("button", { name: /^(Tùy chọn|Options)$/ });
+  const buttons = screen.getAllByRole("button", { name: VIEW_BUTTON });
   fireEvent.click(buttons[0]!);
   fireEvent.click(screen.getByRole("radio", { name }));
 }
 
 export function viewOptions() {
-  fireEvent.click(screen.getAllByRole("button", { name: /^(Tùy chọn|Options)$/ })[0]!);
+  fireEvent.click(screen.getAllByRole("button", { name: VIEW_BUTTON })[0]!);
   return screen.getAllByRole("radio");
 }
 

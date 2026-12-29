@@ -17,11 +17,14 @@ export type PageLayoutOptions = Omit<LayoutSheetProps, "open" | "onOpenChange"> 
 /** Nút mở bảng tùy chọn: cùng biểu tượng, cỡ và nhãn ở mọi màn hình. */
 export function OptionsButton({
   label,
+  icon,
   expanded,
   onClick,
   className,
 }: {
   label?: string;
+  /** Biểu tượng riêng khi nút chỉ làm một việc (ví dụ bố cục); mặc định là thanh trượt. */
+  icon?: ReactNode;
   expanded?: boolean;
   onClick: () => void;
   className?: string;
@@ -30,7 +33,7 @@ export function OptionsButton({
   return (
     <RoundButton
       label={label ?? t("options.title")}
-      icon={<SlidersHorizontal aria-hidden="true" />}
+      icon={icon ?? <SlidersHorizontal aria-hidden="true" />}
       size="sm"
       aria-haspopup="dialog"
       aria-expanded={expanded}
@@ -54,6 +57,7 @@ export function OptionsButton({
 export function PageOptions({
   title,
   label,
+  icon,
   layout,
   children,
   open: openProp,
@@ -64,6 +68,7 @@ export function PageOptions({
   title?: string;
   /** Nhãn đọc màn hình và chú thích của nút; mặc định "Tùy chọn". */
   label?: string;
+  icon?: ReactNode;
   layout?: PageLayoutOptions;
   children?: ReactNode | ((close: () => void) => ReactNode);
   /** Điều khiển từ ngoài khi trang cần tự mở bảng (ví dụ phím tắt). */
@@ -86,7 +91,7 @@ export function PageOptions({
 
   return (
     <>
-      <OptionsButton label={text} expanded={open} className={className} onClick={() => setOpen(true)} />
+      <OptionsButton label={text} icon={icon} expanded={open} className={className} onClick={() => setOpen(true)} />
       <OptionsSheet open={open} onOpenChange={setOpen} title={title ?? text}>
         {typeof children === "function" ? children(close) : children}
         {layout ? (
