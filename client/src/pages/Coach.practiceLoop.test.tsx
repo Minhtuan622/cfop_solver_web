@@ -32,10 +32,11 @@ vi.mock("@/lib/trpc", async () => (await import("@/test/trpcMock")).trpcModule({
 vi.mock("@tanstack/react-query", async importOriginal => (await import("@/test/trpcMock")).reactQueryModule(await importOriginal<typeof import("@tanstack/react-query")>()));;
 
 import Coach from "./Coach";
+import { f2lEntries } from "@/features/coach/lib/coachF2LInsights.fixtures";
 import TimerLab from "./TimerLab";
 import { coachDrillStorageKey, readCoachDrill, writeCoachDrill } from "@/features/coach/lib/coachDrillPreference";
 import { buildCoachDrillProgress, countCoachExactCasePractice } from "@/features/coach/lib/coachDrillCycle";
-import { createCoachTimerPath } from "@/lib/coachTimerLink";
+import { createCoachTimerPath, readCoachTimerCase } from "@/lib/coachTimerLink";
 import { competitiveEntries, readStoredSessions } from "@/lib/solveSessions";
 import { readSolveHistory, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { ACCOUNT_OWNER_KEY } from "@/lib/accountData";
@@ -82,6 +83,25 @@ async function complete(expected: number, splits = false) {
 }
 
 describe("Coach → actual Timer history → Coach", () => {
+  it("starts the tracked phase cycle with the evidenced exact case, then credits a real Timer save",async()=>{
+    const before=[...f2lEntries(now),...Array.from({length:12},(_,i)=>({...baseline()[0]!,id:"phase-"+i}))];
+    localStorage.setItem("cfop-solve-history-v1",JSON.stringify(before));
+    mount();
+    const weekly=within(screen.getByRole("region",{name:"Việc ưu tiên tuần này"}));
+    fireEvent.click(await weekly.findByRole("button",{name:"Bắt đầu vòng luyện với F2L-04-BL"}));
+    expect(readCoachTimerCase(window.location.search)).toBe("F2L-04-BL");
+    await screen.findByRole("dialog",{name:"Thiết lập luyện từ Coach"});
+    expect(readCoachDrill()?.phase).toBe("f2l");
+    expect(readSolveHistory()).toHaveLength(before.length);
+    expect(buildCoachDrillProgress(readSolveHistory(),readStoredSessions(),readCoachDrill()!,now).practiceValid).toBe(0);
+    apply();
+    await screen.findByTestId("practice-case");
+    await complete(before.length+1);
+    expect(readSolveHistory()[0].tags).toContain("F2L-04-BL");
+    expect(countCoachExactCasePractice(readSolveHistory(),readStoredSessions(),"f2l","F2L-04-BL",now)).toEqual({valid:1,attempts:1});
+    go("/coach");
+    expect(await screen.findByText(/Case hợp lệ: 1\/10/)).toBeVisible();
+  });
   it("records no progress from opening a link, then records real matching case solves and remeasures separate full solves, across reload", async () => {
     localStorage.setItem("cfop-solve-history-v1", JSON.stringify(baseline()));
     localStorage.setItem("cfop-timer-event", "222");

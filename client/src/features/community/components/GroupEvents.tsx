@@ -208,7 +208,12 @@ export function GroupEvents({ groupId, groupName, member }: { groupId: number; g
   const [deleting, setDeleting] = useState<number | null>(null);
   const refresh = () => queryClient.invalidateQueries(trpc.groups.events.queryFilter({ groupId }));
   const rsvp = useMutation(trpc.groups.rsvp.mutationOptions({
-    onSuccess: () => void refresh(),
+    onSuccess: async (_result, { eventId }) => {
+      await Promise.all([
+        refresh(),
+        queryClient.invalidateQueries(trpc.groups.eventGoing.queryFilter({ eventId })),
+      ]);
+    },
     onError: error => toast.error(errorMessage(error, t)),
   }));
   const remove = useMutation(trpc.groups.deleteEvent.mutationOptions({
