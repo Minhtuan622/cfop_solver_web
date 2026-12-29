@@ -1609,3 +1609,14 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Xếp hạng: bảng trống có nút Xem tháng này / Bỏ lọc; quay lại từ hồ sơ giữ đúng kỳ, nội dung và dòng vừa mở; hồ sơ không bị cắt ở màn hẹp.
 - Cubing Awards: hiện giờ đóng bầu, người đang bầu, lỗi gửi ngay trong thẻ; nhảy nhanh giữa hai nhóm giải.
 - Đoán podium: xem thêm được hơn 8 người trùng tên, hiện WCA ID.
+
+## Đợt 38: Tài khoản, cài đặt, trợ giúp và trang lỗi, mã A01–A09 (29/12)
+- Hồ sơ: thẻ liên kết WCA xếp theo bề rộng của chính nó nên chữ không còn bị ép thành cột hẹp trên máy tính. Đăng nhập WCA hỏng thì lý do và cách đi tiếp nằm ngay dưới tiêu đề.
+- Ô mật khẩu có nút hiện chữ đang gõ; gửi thư đặt lại mật khẩu xong thì chờ 60 giây mới gửi tiếp; cắt ảnh đại diện dời được bằng nút; hộp xóa tài khoản có đường tới bản sao lưu.
+- Cài đặt: mỗi nhóm ghi rõ lưu trên máy hay theo tài khoản và có nút đặt lại riêng; bộ nhớ đầy thì báo chưa lưu được; chỉnh màu có mẫu thời gian, scramble và chữ Việt.
+- Quản trị: ghi rõ Bỏ qua, Ẩn và Khóa khác nhau thế nào; xử lý xong một báo cáo thì con trỏ tới báo cáo kế tiếp.
+- Hướng dẫn: cuối mỗi mục có liên kết mở đúng công cụ, quay lại vẫn ở mục đang đọc.
+- Chọn và chép được chữ ở các trang hướng dẫn, pháp lý, giấy phép, liên hệ; trang Giấy phép lọc được theo từng loại; mã xóa dữ liệu dài không còn tràn màn hẹp.
+- Báo lỗi và Liên hệ: nói trước nội dung đi qua email hay GitHub công khai, xem được thông tin thiết bị sẽ gửi kèm, gửi hỏng thì giữ nguyên nội dung.
+- Ủng hộ: trình duyệt chặn chép hay ảnh QR không tải được thì có cách làm thay.
+- Mở nhầm đường dẫn thì có nút Về trang chủ. Một trang không tải được thì thanh điều hướng vẫn dùng được, và web không tự tải lại khi đang bấm giờ.
