@@ -1610,7 +1610,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Cubing Awards: hiện giờ đóng bầu, người đang bầu, lỗi gửi ngay trong thẻ; nhảy nhanh giữa hai nhóm giải.
 - Đoán podium: xem thêm được hơn 8 người trùng tên, hiện WCA ID.
 
-## Đợt 36: Cộng đồng, bài viết, trò chuyện và nhóm (29/12)
+## Đợt 36: Cộng đồng, bài viết, trò chuyện và nhóm (#669, 29/12)
 - Chưa đăng nhập: từng mục Bạn bè, Nhóm, Tin nhắn, Đã lưu mời đăng nhập đúng việc bạn định làm, đăng nhập bằng email xong vẫn ở nguyên trang đó.
 - Các nút dưới bài nằm gọn trong thẻ trên máy hẹp và khi phóng to chữ; ảnh đại diện có tên cho trình đọc màn hình.
 - Ô viết bài ghi rõ bài đăng lên đâu, ai xem được; chữ gõ dở và bình luận dở không mất khi rời trang hay thu bình luận lại.
