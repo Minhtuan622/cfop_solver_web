@@ -9,6 +9,8 @@ test("Coach weekly priority follows actual goal samples without counting an open
   await expect(plan.getByText(/Mục tiêu Sub-15: còn 10 lượt/)).toBeVisible();
   await page.reload();
   await expect(plan.getByText(/Mục tiêu Sub-15: còn 10 lượt/)).toBeVisible();
+  // Chưa có dữ liệu nên bài chuyên sâu đang gấp: mở ra trước.
+  await page.getByText("Bài luyện chuyên sâu (tùy chọn)").click();
   await page.getByRole("button",{name:"Bắt đầu theo dõi Cross"}).click();
   await expect(plan.getByText(/Vòng Cross thiếu mốc nền cùng phương pháp/)).toBeVisible();
   const before=await page.evaluate(()=>localStorage.getItem("cfop-solve-history-v1"));

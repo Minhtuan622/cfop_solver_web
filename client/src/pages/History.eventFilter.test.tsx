@@ -56,7 +56,7 @@ describe("History theo loại khối", () => {
     fireEvent.click(screen.getByRole("option", { name: "Mọi loại khối" }));
 
     const openEditor = (index: number) => {
-      fireEvent.keyDown(screen.getAllByLabelText("Tùy chọn lượt giải")[index], { key: "Enter" });
+      fireEvent.keyDown(screen.getAllByLabelText(/^Tùy chọn lượt /)[index], { key: "Enter" });
       fireEvent.click(screen.getByRole("menuitem", { name: "Chỉnh sửa lượt" }));
     };
     openEditor(0);
@@ -71,7 +71,7 @@ describe("History theo loại khối", () => {
     render(<History />);
     // Ngày có nhiều loại Rubik chỉ hiện số lượt, không so lượt tốt nhất giữa các loại.
     expect(screen.getAllByText(/^\d+ lượt( · tốt nhất .+)?$/).length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole("button", { name: /^(?!Hành).*12\.34s/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^(?!Hành|Tùy).*12\.34s/ }));
     const detail = screen.getByRole("article", { name: "Chi tiết lượt giải" });
     expect(detail).toBeTruthy();
     expect(within(detail).getByText("R U R' U'")).toBeTruthy();

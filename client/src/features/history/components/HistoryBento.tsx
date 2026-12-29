@@ -13,6 +13,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { effectiveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { formatShortSolveTime, formatSeconds } from "@/lib/formatShortSolveTime";
 import { cn } from "@/lib/utils";
+import { normalizeTimerEventId, timerEventLabel } from "@/lib/timerEvents";
 import { average, isSameDay, type HistoryTrendPoint } from "../lib/historyView";
 import { HistoryTrendChart } from "./HistoryTrendChart";
 import { PracticeCalendarTile } from "./PracticeCalendarTile";
@@ -87,7 +88,9 @@ export function HistoryBento({
   /** Bấm "Xem các lượt" ở một ngày trên lịch luyện tập: lọc danh sách theo ngày đó. */
   onShowDay?: (dayKey: string) => void;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const events = new Set(filtered.map(entry => normalizeTimerEventId(entry.eventId)));
+  const scopeLabel = events.size === 1 ? timerEventLabel(Array.from(events)[0], language) : undefined;
   const best = valid.length ? valid.reduce((low, value) => (value < low ? value : low)) : null;
   const mean = valid.length ? average(valid) : null;
   const times = filtered.map(effectiveTime);
@@ -133,6 +136,7 @@ export function HistoryBento({
     <section aria-label={t("history.metricsLabel")} className={cn("grid grid-cols-2 gap-3 lg:gap-4", narrow ? "lg:grid-cols-6" : "lg:grid-cols-12")}>
       <HistoryTrendChart
         chart={chart}
+        scope={scopeLabel}
         className={cn("col-span-2", span.chart)}
         chartClassName="sm:h-64 lg:h-auto lg:min-h-64 lg:flex-1"
       />

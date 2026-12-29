@@ -16,7 +16,7 @@ test("History links directly to an exact local timed solve on mobile, leaving hi
   await page.goto("/history");
   const historyBefore = await page.evaluate(() => localStorage.getItem("cfop-solve-history-v1"));
   const draftBefore = await page.evaluate(() => localStorage.getItem("cfop-video-draft-v1"));
-  await page.getByRole("region", { name: /Danh sách lượt giải/ }).getByRole("button", { name: /12\.34/ }).click();
+  await page.getByRole("region", { name: /Danh sách lượt giải/ }).getByRole("button", { name: /^12\.34/ }).click();
   const preview = page.locator('[data-testid="history-video-preview"]:visible');
   await expect(preview).toBeVisible();
   await expect(preview).toHaveAttribute("href", "/video#solve=target");

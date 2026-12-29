@@ -36,6 +36,9 @@ import { timerEventLabel } from "@/lib/timerEvents";
 import { buildTimerPath } from "@/lib/timerLink";
 import { cn } from "@/lib/utils";
 
+const statValueClass =
+  "m-0 whitespace-nowrap font-display text-2xl font-bold leading-none tabular-nums tracking-tight text-ink @[30rem]:text-4xl";
+
 type Checked =
   | { status: "checking" }
   | { status: "ok"; normalized: string; moves: number }
@@ -215,14 +218,15 @@ export default function Replay() {
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
         {/* Left: sticky interactive 3D replay stage */}
         <section
           aria-label={t("replay.cube")}
           className="flex flex-col gap-4 rounded-card bg-surface p-4 sm:p-6 lg:sticky lg:top-24 lg:col-span-5"
         >
           <h2 className="sr-only">{t("replay.cube")}</h2>
-          <div className="grid h-72 w-full place-items-center overflow-hidden rounded-panel sm:h-80 lg:h-96">
+          {/* Hàng/cột minmax(0,1fr) để khung 3D co lại được sau khi phóng to rồi thu nhỏ (canvas không được đẩy giãn lưới). */}
+          <div className="grid h-72 w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden rounded-panel sm:h-80 lg:h-96">
             {checked.status === "ok" ? (
               <PuzzleScramblePreview
                 eventId={link.eventId}
@@ -264,22 +268,21 @@ export default function Replay() {
 
         {/* Right: metrics, scramble, and phase-split solution */}
         <div className="flex min-w-0 flex-col gap-5 lg:col-span-7">
-          <section aria-label={t("replay.stats")}>
+          <section aria-label={t("replay.stats")} className="@container">
             <h2 className="sr-only">{t("replay.stats")}</h2>
-            <dl className="m-0 grid grid-cols-3 gap-2 sm:gap-3">
-              <div className={cn("flex flex-col-reverse rounded-card p-4 sm:p-5", resultTone)}>
+            {/* Khung hẹp: thời gian chiếm một hàng, số nước và TPS chia đôi hàng sau. */}
+            <dl className="m-0 grid grid-cols-2 gap-2 @[22rem]:grid-cols-[repeat(3,minmax(max-content,1fr))] sm:gap-3">
+              <div className={cn("col-span-2 flex flex-col-reverse rounded-card p-4 @[22rem]:col-span-1 sm:p-5", resultTone)}>
                 <dt className="mt-1 text-xs font-semibold text-muted">
                   {t("replay.result")}
                 </dt>
-                <dd className="m-0 font-display text-2xl font-bold leading-none tabular-nums tracking-tight text-ink sm:text-4xl">
-                  {result}
-                </dd>
+                <dd className={statValueClass}>{result}</dd>
               </div>
               <div className="flex flex-col-reverse rounded-card bg-surface p-4 sm:p-5">
                 <dt className="mt-1 text-xs font-semibold text-muted">
                   {t("timer.moves")}
                 </dt>
-                <dd className="m-0 font-display text-2xl font-bold leading-none tabular-nums tracking-tight text-ink sm:text-4xl">
+                <dd className={statValueClass}>
                   {checked.status === "ok" ? String(checked.moves) : "—"}
                 </dd>
               </div>
@@ -287,9 +290,7 @@ export default function Replay() {
                 <dt className="mt-1 text-xs font-semibold text-muted">
                   {t("timer.tps")}
                 </dt>
-                <dd className="m-0 font-display text-2xl font-bold leading-none tabular-nums tracking-tight text-ink sm:text-4xl">
-                  {tps ?? "—"}
-                </dd>
+                <dd className={statValueClass}>{tps ?? "—"}</dd>
               </div>
             </dl>
           </section>

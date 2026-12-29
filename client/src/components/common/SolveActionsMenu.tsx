@@ -10,7 +10,10 @@ export function SolveActionsMenu({
   onPenalty,
   onEdit,
   onDelete,
+  label,
 }: {
+  /** Tên riêng cho nút ⋯ khi danh sách cần phân biệt từng lượt. */
+  label?: string;
   entry: SolveHistoryEntry;
   onPenalty: (entry: SolveHistoryEntry, penalty: Exclude<SolvePenalty, "none">) => void;
   onEdit: (entry: SolveHistoryEntry) => void;
@@ -26,7 +29,7 @@ export function SolveActionsMenu({
   return (
     <Dropdown
       id={`solve-actions-${entry.id}`}
-      label={t("timer.recent.menu")}
+      label={label ?? t("timer.recent.menu")}
       variant="nav"
       showChevron={false}
       openOnHover={false}

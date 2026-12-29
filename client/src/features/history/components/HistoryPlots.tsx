@@ -44,8 +44,9 @@ export function TrendPlot({ chart }: { chart: HistoryTrendPoint[] }) {
           type="monotone"
           dataKey="seconds"
           stroke="var(--primary)"
-          strokeOpacity={0.4}
+          strokeOpacity={0.55}
           strokeWidth={1.5}
+          strokeDasharray="4 3"
           dot={{ r: 2.5, fill: "var(--primary)", fillOpacity: 0.45, strokeWidth: 0 }}
           activeDot={{ r: 4, strokeWidth: 0 }}
           connectNulls={false}

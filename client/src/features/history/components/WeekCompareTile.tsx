@@ -35,7 +35,7 @@ export function WeekCompareTile({ entries, className }: { entries: SolveHistoryE
       before: lastWeek.mean === null ? "—" : formatShortSolveTime(lastWeek.mean),
       delta: thisWeek.mean !== null && lastWeek.mean !== null ? thisWeek.mean - lastWeek.mean : null,
       better: (delta: number) => delta < 0,
-      deltaText: (delta: number) => `${delta > 0 ? "+" : "−"}${formatSeconds(Math.abs(delta))}s`,
+      deltaText: (delta: number) => t(delta < 0 ? "history.delta.faster" : "history.delta.slower", { value: formatSeconds(Math.abs(delta)) }),
     },
     {
       id: "best",
@@ -45,7 +45,7 @@ export function WeekCompareTile({ entries, className }: { entries: SolveHistoryE
       before: lastWeek.best === null ? "—" : formatShortSolveTime(lastWeek.best),
       delta: thisWeek.best !== null && lastWeek.best !== null ? thisWeek.best - lastWeek.best : null,
       better: (delta: number) => delta < 0,
-      deltaText: (delta: number) => `${delta > 0 ? "+" : "−"}${formatSeconds(Math.abs(delta))}s`,
+      deltaText: (delta: number) => t(delta < 0 ? "history.delta.faster" : "history.delta.slower", { value: formatSeconds(Math.abs(delta)) }),
     },
   ];
   return (

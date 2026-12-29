@@ -28,7 +28,7 @@ function setMedia(device: "phone" | "tablet" | "desktop") {
 function openHistory(layout?: unknown) {
   if (layout) localStorage.setItem("cfop-layout-v1", JSON.stringify({ history: layout }));
   render(<LanguageProvider><History /></LanguageProvider>);
-  return within(screen.getByRole("region", { name: /Solve list/ })).getByRole("button", { name: /12\.34/ });
+  return within(screen.getByRole("region", { name: /Solve list/ })).getByRole("button", { name: /^12\.34/ });
 }
 
 beforeEach(() => {
