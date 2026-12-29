@@ -1,0 +1,3894 @@
+{
+  "config": {
+    "argv": [
+      "/opt/hostedtoolcache/node/22.24.0/x64/bin/node",
+      "/home/runner/work/cfop_solver_web/cfop_solver_web/node_modules/@playwright/test/cli.js",
+      "test",
+      "--config=playwright.qa.config.ts",
+      "account-acceptance",
+      "account-session",
+      "qa-social",
+      "account-and-help"
+    ],
+    "configFile": "/home/runner/work/cfop_solver_web/cfop_solver_web/playwright.qa.config.ts",
+    "rootDir": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "ci": {
+        "commitHref": "https://github.com/Minhtuan622/cfop_solver_web/commit/dc253d725b9a4fe71536ce5df401b1b13c395a58",
+        "commitHash": "dc253d725b9a4fe71536ce5df401b1b13c395a58",
+        "buildHref": "https://github.com/Minhtuan622/cfop_solver_web/actions/runs/52471014022"
+      },
+      "gitCommit": {
+        "shortHash": "dc253d7",
+        "hash": "dc253d725b9a4fe71536ce5df401b1b13c395a58",
+        "subject": "Merge branch 'claude/qa-wsa' into tmp/qa-wsa",
+        "body": "Merge branch 'claude/qa-wsa' into tmp/qa-wsa\n",
+        "author": {
+          "name": "Claude",
+          "email": "noreply@anthropic.com",
+          "time": 1798528453000
+        },
+        "committer": {
+          "name": "Claude",
+          "email": "noreply@anthropic.com",
+          "time": 1798528453000
+        },
+        "branch": "tmp/qa-wsa"
+      },
+      "actualWorkers": 2
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/runner/work/cfop_solver_web/cfop_solver_web/qa-out/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/Minhtuan622/cfop_solver_web/commit/dc253d725b9a4fe71536ce5df401b1b13c395a58",
+            "commitHash": "dc253d725b9a4fe71536ce5df401b1b13c395a58",
+            "buildHref": "https://github.com/Minhtuan622/cfop_solver_web/actions/runs/52471014022"
+          },
+          "gitCommit": {
+            "shortHash": "dc253d7",
+            "hash": "dc253d725b9a4fe71536ce5df401b1b13c395a58",
+            "subject": "Merge branch 'claude/qa-wsa' into tmp/qa-wsa",
+            "body": "Merge branch 'claude/qa-wsa' into tmp/qa-wsa\n",
+            "author": {
+              "name": "Claude",
+              "email": "noreply@anthropic.com",
+              "time": 1798528453000
+            },
+            "committer": {
+              "name": "Claude",
+              "email": "noreply@anthropic.com",
+              "time": 1798528453000
+            },
+            "branch": "tmp/qa-wsa"
+          },
+          "actualWorkers": 2
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/runner/work/cfop_solver_web/cfop_solver_web/qa-out/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/Minhtuan622/cfop_solver_web/commit/dc253d725b9a4fe71536ce5df401b1b13c395a58",
+            "commitHash": "dc253d725b9a4fe71536ce5df401b1b13c395a58",
+            "buildHref": "https://github.com/Minhtuan622/cfop_solver_web/actions/runs/52471014022"
+          },
+          "gitCommit": {
+            "shortHash": "dc253d7",
+            "hash": "dc253d725b9a4fe71536ce5df401b1b13c395a58",
+            "subject": "Merge branch 'claude/qa-wsa' into tmp/qa-wsa",
+            "body": "Merge branch 'claude/qa-wsa' into tmp/qa-wsa\n",
+            "author": {
+              "name": "Claude",
+              "email": "noreply@anthropic.com",
+              "time": 1798528453000
+            },
+            "committer": {
+              "name": "Claude",
+              "email": "noreply@anthropic.com",
+              "time": 1798528453000
+            },
+            "branch": "tmp/qa-wsa"
+          },
+          "actualWorkers": 2
+        },
+        "name": "",
+        "testDir": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e",
+        "snapshotDir": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 120000,
+        "use": {
+          "baseURL": "http://127.0.0.1:3000",
+          "locale": "vi-VN",
+          "browserName": "chromium",
+          "headless": true,
+          "screenshot": "only-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "qa-out/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.0",
+    "workers": 2,
+    "webServer": {
+      "command": "pnpm dev",
+      "url": "http://127.0.0.1:3000",
+      "reuseExistingServer": false,
+      "timeout": 120000
+    }
+  },
+  "suites": [
+    {
+      "title": "account-acceptance.spec.ts",
+      "file": "account-acceptance.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "A01 thẻ liên kết WCA",
+          "file": "account-acceptance.spec.ts",
+          "line": 33,
+          "column": 6,
+          "specs": [
+            {
+              "title": "dịch vụ tắt, tên dài, 1440",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5667,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:32:23.701Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-2c0c36e0b277d7aec418",
+              "file": "account-acceptance.spec.ts",
+              "line": 42,
+              "column": 5
+            },
+            {
+              "title": "tiếng Anh, chữ 200%, 1440",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3694,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:32:29.819Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-252d4e75c8aaa958cdd2",
+              "file": "account-acceptance.spec.ts",
+              "line": 42,
+              "column": 5
+            },
+            {
+              "title": "320 px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3474,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:32:33.521Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-655dae69005ef2e0aa9d",
+              "file": "account-acceptance.spec.ts",
+              "line": 42,
+              "column": 5
+            },
+            {
+              "title": "2560 px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3222,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:32:37.004Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-bcc90f0e70a543cd7536",
+              "file": "account-acceptance.spec.ts",
+              "line": 42,
+              "column": 5
+            },
+            {
+              "title": "đã liên kết",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3418,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:32:40.237Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-77a280db62bd84e793ad",
+              "file": "account-acceptance.spec.ts",
+              "line": 42,
+              "column": 5
+            }
+          ]
+        },
+        {
+          "title": "A02 đăng nhập",
+          "file": "account-acceptance.spec.ts",
+          "line": 73,
+          "column": 6,
+          "specs": [
+            {
+              "title": "khách quay về với loginError: một lời báo, một cách đi tiếp, còn cuộn tới phần dưới",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3261,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:32:43.666Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-a96cccd5be2aeae3e763",
+              "file": "account-acceptance.spec.ts",
+              "line": 77,
+              "column": 5
+            },
+            {
+              "title": "khách quay về với loginEmail: một lời báo, một cách đi tiếp, còn cuộn tới phần dưới",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4133,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:32:46.933Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-3f6741108a31ff8186e3",
+              "file": "account-acceptance.spec.ts",
+              "line": 77,
+              "column": 5
+            },
+            {
+              "title": "khách quay về với loginNoId: một lời báo, một cách đi tiếp, còn cuộn tới phần dưới",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4020,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:32:51.074Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-b6dafc447ad9372a9757",
+              "file": "account-acceptance.spec.ts",
+              "line": 77,
+              "column": 5
+            },
+            {
+              "title": "khách quay về với loginUnverified: một lời báo, một cách đi tiếp, còn cuộn tới phần dưới",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4038,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:32:55.103Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-e0795309800011d6a52e",
+              "file": "account-acceptance.spec.ts",
+              "line": 77,
+              "column": 5
+            },
+            {
+              "title": "khách quay về với loginLocked: một lời báo, một cách đi tiếp, còn cuộn tới phần dưới",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3524,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:32:59.153Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-a2bd5b10a1639dd23c9e",
+              "file": "account-acceptance.spec.ts",
+              "line": 77,
+              "column": 5
+            },
+            {
+              "title": "đã đăng nhập: liên kết WCA lỗi và thành công báo khác nhau",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6367,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:33:02.687Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-54ec623dc602e394494a",
+              "file": "account-acceptance.spec.ts",
+              "line": 95,
+              "column": 3
+            },
+            {
+              "title": "sai mật khẩu giữ email và lỗi nối với ô; hiện chữ giữ con trỏ; đăng nhập xong mở đúng việc đang chờ",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4396,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:33:09.064Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-ebffa38c2ae89e849fec",
+              "file": "account-acceptance.spec.ts",
+              "line": 104,
+              "column": 3
+            },
+            {
+              "title": "quên mật khẩu: gửi xong phải chờ mới gửi lại; đặt lại bằng liên kết hết hạn báo lỗi và không lộ mã",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6906,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:33:13.467Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-bc656055faa9898312df",
+              "file": "account-acceptance.spec.ts",
+              "line": 141,
+              "column": 3
+            },
+            {
+              "title": "máy chủ lỗi khi hỏi tài khoản thì mời thử lại, không mời đăng nhập nhầm",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3424,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:33:20.382Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-581ea254f26c07325390",
+              "file": "account-acceptance.spec.ts",
+              "line": 174,
+              "column": 3
+            },
+            {
+              "title": "cắt ảnh đại diện bằng nút, bàn phím và thanh phóng; lưu lỗi vẫn ở lại hộp",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4971,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:33:23.810Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-942500219f77e320c1e3",
+              "file": "account-acceptance.spec.ts",
+              "line": 185,
+              "column": 3
+            },
+            {
+              "title": "xóa tài khoản: có đường tới sao lưu, hủy bằng bàn phím, không gửi gì khi chỉ đóng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3955,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:33:28.790Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-e594197b097f189cb521",
+              "file": "account-acceptance.spec.ts",
+              "line": 218,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "A03 cài đặt",
+          "file": "account-acceptance.spec.ts",
+          "line": 233,
+          "column": 6,
+          "specs": [
+            {
+              "title": "paper light: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6971,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:33:32.749Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-be2fa9378a7595c76679",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "paper dark: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5457,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:33:39.725Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-c0f3dd9ab612f4f1c2f3",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "clean light: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4747,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:33:45.186Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-f4eccb3207d745c06add",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "clean dark: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4790,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:33:49.938Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-6af350a6b5439f8d8dd4",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "neon light: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6492,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:33:54.736Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-ecfd6a1e3a6aec04f424",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "neon dark: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6401,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:34:01.232Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-501e04072e1dc84ace5f",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "candy light: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6723,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:34:07.637Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-947bde85e766c94d1ccf",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "candy dark: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5482,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:34:14.368Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-4a9e426a636f5df463c9",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "stackmat light: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4789,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:34:19.854Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-2a9eb7574f0cfa8f57ad",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "stackmat dark: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4833,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:34:24.647Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-2d7c8b978be2302b57f0",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "brutal light: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4795,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:34:29.483Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-9d463a1cabdc8383e2f5",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "brutal dark: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4761,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:34:34.282Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-99d59621f3b0f3adce7b",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "sketch light: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4912,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:34:39.047Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-c0a12ebd47eafb990c54",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "sketch dark: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4899,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:34:43.966Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-349bff3f1d2951a97d9d",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "pixel light: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4926,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:34:48.869Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-ea284e361104f69b0a4c",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "pixel dark: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4914,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:34:53.798Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-4fc746f383141d47a9bd",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "blueprint light: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4683,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:34:58.717Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-8e822fcc834fb800cce1",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "blueprint dark: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4807,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:35:03.405Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-c63edcda507f2575e675",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "editorial light: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4830,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:35:08.216Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-e208f29f26f076af37c8",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "editorial dark: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4929,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:35:13.051Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-16d4839410de457487c2",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "clay light: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5238,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:35:17.983Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-b004420e74236e6d4fad",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "clay dark: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5027,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:35:23.225Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-40c1518eb3fa6a13b688",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "glass light: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5236,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:35:28.257Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-b0613ac8620b6b225c0b",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "glass dark: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5185,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:35:33.497Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-0aae57629c3abda81f36",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "ios light: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4991,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:35:38.686Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-eacae3ce04b0b74bdb25",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "ios dark: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4866,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:35:43.682Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-30b3e5ec8f7814b157d5",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "android light: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4757,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:35:48.552Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-57c30b340f36a4116834",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "android dark: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4855,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:35:53.313Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-c2815d1dc9fc646fd87d",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "win11 light: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4909,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:35:58.171Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-c3aa982365fc0bde1ca0",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "win11 dark: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4798,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:36:03.084Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-b818cc7b8835dceb7013",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "macos light: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5006,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:36:07.887Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-a09d009895dff3cd3746",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "macos dark: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5117,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:36:12.897Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-c4801f08dc73ace1fe68",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "winxp light: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5059,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:36:18.019Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-548da6edbfbc89a497b8",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "winxp dark: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4879,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:36:23.082Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-35dad110a5248fb8b62d",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "win95 light: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4759,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:36:27.964Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-7bb815e8dbdb5ae4677a",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "win95 dark: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4582,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:36:32.730Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-633122deb27fe447c176",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "ubuntu light: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5028,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:36:37.315Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-5a1aee190ff44ad0145b",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "ubuntu dark: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5049,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:36:42.351Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-8c68d415db38e309574f",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "kde light: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4665,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:36:47.403Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-a9975dff2058ebd39f23",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "kde dark: mẫu chữ đọc trọn, nhóm Giao diện không tràn, chữ đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4800,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:36:52.072Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-4d310716240fbe28dd4f",
+              "file": "account-acceptance.spec.ts",
+              "line": 236,
+              "column": 7
+            },
+            {
+              "title": "đặt lại riêng Bấm giờ có hoàn tác, không đụng nhóm khác hay lịch sử; tải lại giữ đúng nhóm",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3967,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:36:56.876Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-7029d1be7cc8af4c26c4",
+              "file": "account-acceptance.spec.ts",
+              "line": 263,
+              "column": 3
+            },
+            {
+              "title": "bộ nhớ đầy: báo chưa lưu được, không báo đã lưu",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2036,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:37:00.846Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-7db6a22e126d30f3d72a",
+              "file": "account-acceptance.spec.ts",
+              "line": 286,
+              "column": 3
+            },
+            {
+              "title": "đổi ngôn ngữ giữ nguyên nhóm đang mở",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3205,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:37:02.886Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-756f9962723c889b1232",
+              "file": "account-acceptance.spec.ts",
+              "line": 296,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "A04 quản trị",
+          "file": "account-acceptance.spec.ts",
+          "line": 307,
+          "column": 6,
+          "specs": [
+            {
+              "title": "số đọc cùng nghĩa; bài dài, ảnh lỗi, nội dung đã xóa; xử lý xong focus sang báo cáo kế rồi trạng thái rỗng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1677,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:37:06.098Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-9159d2de6ca5f5c20c47",
+              "file": "account-acceptance.spec.ts",
+              "line": 329,
+              "column": 3
+            },
+            {
+              "title": "khóa: nêu tên, tác động, hủy đứng trước lệnh; đóng hộp ở 568×320 không khóa ai",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2055,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:37:07.778Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-047898268af00d0bd973",
+              "file": "account-acceptance.spec.ts",
+              "line": 354,
+              "column": 3
+            },
+            {
+              "title": "đang kiểm tra quyền không lộ gì; mất quyền giữa chừng thì ẩn dữ liệu; đổi mục có tên riêng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 10335,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:37:09.837Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-6c951f9c02ae71125334",
+              "file": "account-acceptance.spec.ts",
+              "line": 376,
+              "column": 3
+            },
+            {
+              "title": "sao lưu chưa cấu hình nói rõ, không có nút gửi",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1766,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:37:20.175Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-81af518f7e2e1f7211d0",
+              "file": "account-acceptance.spec.ts",
+              "line": 397,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "A05–A06 hướng dẫn và văn bản dài",
+          "file": "account-acceptance.spec.ts",
+          "line": 406,
+          "column": 6,
+          "specs": [
+            {
+              "title": "mọi nhóm hướng dẫn có liên kết mở công cụ dùng được; FAQ mở bằng Enter và Space",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8199,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:37:21.946Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-9c5240a4935c83125966",
+              "file": "account-acceptance.spec.ts",
+              "line": 409,
+              "column": 3
+            },
+            {
+              "title": "bôi chọn chữ thật và chép được nguyên vẹn; nút và đồng hồ thì không bị bôi",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 9802,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:37:30.149Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-efa1fae8005d2b1ba4dd",
+              "file": "account-acceptance.spec.ts",
+              "line": 431,
+              "column": 3
+            },
+            {
+              "title": "giấy phép: tìm gói, lọc theo nhóm, không khớp; 280 px không cắt ký tự",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2890,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:37:39.958Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-a7c5362c146404f6ef72",
+              "file": "account-acceptance.spec.ts",
+              "line": 454,
+              "column": 3
+            },
+            {
+              "title": "mã xóa dữ liệu: không mã, 12 ký tự, 40 ký tự; diễn đạt trung tính, chép được trọn mã",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 10468,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:37:42.856Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-5b01204efac1b0bd1fe0",
+              "file": "account-acceptance.spec.ts",
+              "line": 470,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "A07 báo lỗi và liên hệ",
+          "file": "account-acceptance.spec.ts",
+          "line": 489,
+          "column": 6,
+          "specs": [
+            {
+              "title": "kênh hiện trước ô nhập; thiếu ô thì focus ô đầu và lỗi nối với ô; gửi lỗi, bị giới hạn vẫn giữ nháp rồi gửi lại được",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 360000,
+                  "annotations": [
+                    {
+                      "type": "slow",
+                      "location": {
+                        "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/account-acceptance.spec.ts",
+                        "line": 493,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3781,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:37:53.327Z",
+                      "annotations": [
+                        {
+                          "type": "slow",
+                          "location": {
+                            "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/account-acceptance.spec.ts",
+                            "line": 493,
+                            "column": 10
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-f87df6425cdfdda4766f",
+              "file": "account-acceptance.spec.ts",
+              "line": 492,
+              "column": 3
+            },
+            {
+              "title": "bỏ được thông tin thiết bị; từ bộ giải sang không mang theo địa chỉ hay scramble",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1697,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:37:57.114Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-b7a0e9e7af5b18e822d8",
+              "file": "account-acceptance.spec.ts",
+              "line": 526,
+              "column": 3
+            },
+            {
+              "title": "email tắt: nói GitHub công khai trước; mở nháp bị chặn vẫn có link; chép hỏng có ô chép tay; liên hệ nói cách khác",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3776,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:37:58.814Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-b1e4a6d459215056a95a",
+              "file": "account-acceptance.spec.ts",
+              "line": 546,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "A08 ủng hộ",
+          "file": "account-acceptance.spec.ts",
+          "line": 570,
+          "column": 6,
+          "specs": [
+            {
+              "title": "QR đúng tỷ lệ, chép bị chặn, ảnh hỏng, tối ở 280",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2708,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:38:02.593Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-54ca262aff018d4b2ee2",
+              "file": "account-acceptance.spec.ts",
+              "line": 572,
+              "column": 5
+            },
+            {
+              "title": "QR đúng tỷ lệ, chép bị chặn, ảnh hỏng, tối ở 390",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2638,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:38:05.304Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-359af62711323e41dc0e",
+              "file": "account-acceptance.spec.ts",
+              "line": 572,
+              "column": 5
+            },
+            {
+              "title": "QR đúng tỷ lệ, chép bị chặn, ảnh hỏng, tối ở 1440",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2756,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:38:07.947Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-beecd0b9a64da4ec9ac5",
+              "file": "account-acceptance.spec.ts",
+              "line": 572,
+              "column": 5
+            }
+          ]
+        },
+        {
+          "title": "A09 lối tiếp tục",
+          "file": "account-acceptance.spec.ts",
+          "line": 599,
+          "column": 6,
+          "specs": [
+            {
+              "title": "404: tải lại, Back và Forward không lặp chuyển hướng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4386,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:38:10.707Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-5e83dc514e5a1e6656ac",
+              "file": "account-acceptance.spec.ts",
+              "line": 600,
+              "column": 3
+            },
+            {
+              "title": "link cũ mang khối sang bộ giải đúng dữ liệu; trang trong nhóm và hồ sơ đã mất nói khác 404",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 16083,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#home-scramble')\nExpected pattern: \u001b[32m/R U R' U'/\u001b[39m\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveValue\" locator('#home-scramble') with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for locator('#home-scramble')\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#home-scramble')\nExpected pattern: \u001b[32m/R U R' U'/\u001b[39m\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveValue\" locator('#home-scramble') with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for locator('#home-scramble')\u001b[22m\n\n    at /home/runner/work/cfop_solver_web/cfop_solver_web/e2e/account-acceptance.spec.ts:617:50",
+                        "location": {
+                          "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/account-acceptance.spec.ts",
+                          "column": 50,
+                          "line": 617
+                        },
+                        "snippet": "  615 |     await page.goto(\"/?k=cfop&s=R%20U%20R'%20U'\");\n  616 |     await expect(page).toHaveURL(/\\/learn\\/solve/);\n> 617 |     await expect(page.locator(\"#home-scramble\")).toHaveValue(/R U R' U'/);\n      |                                                  ^\n  618 |     await page.goto(\"/community/g/99\");\n  619 |     await expect(page.getByText(\"Không tìm thấy nhóm\")).toBeVisible();\n  620 |     await page.goto(\"/community/u/99\");"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/account-acceptance.spec.ts",
+                            "column": 50,
+                            "line": 617
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#home-scramble')\nExpected pattern: \u001b[32m/R U R' U'/\u001b[39m\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveValue\" locator('#home-scramble') with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for locator('#home-scramble')\u001b[22m\n\n\n  615 |     await page.goto(\"/?k=cfop&s=R%20U%20R'%20U'\");\n  616 |     await expect(page).toHaveURL(/\\/learn\\/solve/);\n> 617 |     await expect(page.locator(\"#home-scramble\")).toHaveValue(/R U R' U'/);\n      |                                                  ^\n  618 |     await page.goto(\"/community/g/99\");\n  619 |     await expect(page.getByText(\"Không tìm thấy nhóm\")).toBeVisible();\n  620 |     await page.goto(\"/community/u/99\");\n    at /home/runner/work/cfop_solver_web/cfop_solver_web/e2e/account-acceptance.spec.ts:617:50"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:38:15.098Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/runner/work/cfop_solver_web/cfop_solver_web/qa-out/artifacts/account-acceptance-A09-lối-6768b-à-hồ-sơ-đã-mất-nói-khác-404/test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/runner/work/cfop_solver_web/cfop_solver_web/qa-out/artifacts/account-acceptance-A09-lối-6768b-à-hồ-sơ-đã-mất-nói-khác-404/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/account-acceptance.spec.ts",
+                        "column": 50,
+                        "line": 617
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "166df0c4e1ad9ee611b4-2e20c3afe069e17a8416",
+              "file": "account-acceptance.spec.ts",
+              "line": 613,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "account-and-help.spec.ts",
+      "file": "account-and-help.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "năm đường dẫn cũ và link chia sẻ cũ vẫn tới đúng chỗ",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 6014,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:32:30.144Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "67e4376e051bb9aa5702-999d810d5d55bc1952ad",
+          "file": "account-and-help.spec.ts",
+          "line": 52,
+          "column": 1
+        },
+        {
+          "title": "một trang không tải được thì thanh điều hướng còn nguyên và trang khác vẫn mở",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2239,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:32:36.165Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "67e4376e051bb9aa5702-dbfded5b0b5012c96ca8",
+          "file": "account-and-help.spec.ts",
+          "line": 66,
+          "column": 1
+        }
+      ],
+      "suites": [
+        {
+          "title": "404 ở 390×844",
+          "file": "account-and-help.spec.ts",
+          "line": 39,
+          "column": 8,
+          "specs": [
+            {
+              "title": "nói rõ sự cố và về được trang chủ mà không phải cuộn",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 3510,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:32:23.483Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "67e4376e051bb9aa5702-6abb26e204ea55abd461",
+              "file": "account-and-help.spec.ts",
+              "line": 41,
+              "column": 5
+            }
+          ]
+        },
+        {
+          "title": "404 ở 568×320",
+          "file": "account-and-help.spec.ts",
+          "line": 39,
+          "column": 8,
+          "specs": [
+            {
+              "title": "nói rõ sự cố và về được trang chủ mà không phải cuộn",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 2490,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:32:27.644Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "67e4376e051bb9aa5702-651eccd068d3134fcd8b",
+              "file": "account-and-help.spec.ts",
+              "line": 41,
+              "column": 5
+            }
+          ]
+        },
+        {
+          "title": "văn bản dài trên máy hẹp",
+          "file": "account-and-help.spec.ts",
+          "line": 77,
+          "column": 6,
+          "specs": [
+            {
+              "title": "chọn được chữ ở trang đọc, còn nút và đồng hồ thì không",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 18871,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:32:38.411Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "67e4376e051bb9aa5702-124e3127aed9c87659ba",
+              "file": "account-and-help.spec.ts",
+              "line": 80,
+              "column": 3
+            },
+            {
+              "title": "mã xóa dữ liệu 40 ký tự nằm gọn trong cột",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 2163,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:32:57.296Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "67e4376e051bb9aa5702-9193191e1c1b074b09b0",
+              "file": "account-and-help.spec.ts",
+              "line": 103,
+              "column": 3
+            },
+            {
+              "title": "giấy phép: tên gói và giấy phép dài không tràn cột",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 2300,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:32:59.469Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "67e4376e051bb9aa5702-285f2ac748b3aa3f223e",
+              "file": "account-and-help.spec.ts",
+              "line": 111,
+              "column": 3
+            },
+            {
+              "title": "đăng nhập WCA hỏng: lý do và cách đi tiếp hiện ngay khi vừa mở",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 2743,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:33:01.774Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "67e4376e051bb9aa5702-b030c6d739ad90f72647",
+              "file": "account-and-help.spec.ts",
+              "line": 119,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "hướng dẫn nối với công cụ",
+          "file": "account-and-help.spec.ts",
+          "line": 129,
+          "column": 6,
+          "specs": [
+            {
+              "title": "mở công cụ rồi quay lại vẫn ở đúng mục",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 1959,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:33:04.525Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "67e4376e051bb9aa5702-50874c6275085aa6b4f2",
+              "file": "account-and-help.spec.ts",
+              "line": 132,
+              "column": 3
+            },
+            {
+              "title": "câu hỏi đang mở vẫn mở sau khi quay lại",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 2360,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:33:06.494Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "67e4376e051bb9aa5702-ba8183d96825b87c9c72",
+              "file": "account-and-help.spec.ts",
+              "line": 141,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "thẻ liên kết WCA ở 1366×768",
+          "file": "account-and-help.spec.ts",
+          "line": 154,
+          "column": 8,
+          "specs": [
+            {
+              "title": "chữ hướng dẫn đủ rộng để đọc",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 2963,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:33:08.863Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "67e4376e051bb9aa5702-4bf7c7049bb5df73132c",
+              "file": "account-and-help.spec.ts",
+              "line": 156,
+              "column": 5
+            }
+          ]
+        },
+        {
+          "title": "thẻ liên kết WCA ở 1440×900",
+          "file": "account-and-help.spec.ts",
+          "line": 154,
+          "column": 8,
+          "specs": [
+            {
+              "title": "chữ hướng dẫn đủ rộng để đọc",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 2591,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:33:11.830Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "67e4376e051bb9aa5702-208260dfa5fd237b2a68",
+              "file": "account-and-help.spec.ts",
+              "line": 156,
+              "column": 5
+            }
+          ]
+        },
+        {
+          "title": "thẻ liên kết WCA ở 1920×1080",
+          "file": "account-and-help.spec.ts",
+          "line": 154,
+          "column": 8,
+          "specs": [
+            {
+              "title": "chữ hướng dẫn đủ rộng để đọc",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 2764,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:33:14.426Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "67e4376e051bb9aa5702-0b53040f5a2d8e7eda59",
+              "file": "account-and-help.spec.ts",
+              "line": 156,
+              "column": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "account-session.spec.ts",
+      "file": "account-session.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "A01: đổi cách chia cột ở desktop thì thẻ liên kết WCA vẫn đủ chỗ cho chữ",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 4194,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:33:17.213Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0eacca8da853c0c4e270-e07f1445f30d6f0e1022",
+          "file": "account-session.spec.ts",
+          "line": 36,
+          "column": 1
+        },
+        {
+          "title": "A02: phiên hết hạn giữa chừng thì trang mời đăng nhập lại, bài đang viết còn nguyên",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 5487,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:33:21.419Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0eacca8da853c0c4e270-61c59c48e1279deeeee1",
+          "file": "account-session.spec.ts",
+          "line": 56,
+          "column": 1
+        },
+        {
+          "title": "A02: đổi người dùng trên cùng máy: dữ liệu người trước được cất riêng và lấy lại được",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "failed",
+                  "duration": 3650,
+                  "error": {
+                    "message": "Error: page.evaluate: Execution context was destroyed, most likely because of a navigation",
+                    "stack": "Error: page.evaluate: Execution context was destroyed, most likely because of a navigation\n    at owner (/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/account-session.spec.ts:82:28)\n    at /home/runner/work/cfop_solver_web/cfop_solver_web/e2e/account-session.spec.ts:87:3",
+                    "location": {
+                      "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/account-session.spec.ts",
+                      "column": 28,
+                      "line": 82
+                    },
+                    "snippet": "  80 |   }, [solve(\"a1\"), solve(\"a2\")]);\n  81 |   const count = () => page.evaluate(() => JSON.parse(localStorage.getItem(\"cfop-solve-history-v1\") ?? \"[]\").length as number);\n> 82 |   const owner = () => page.evaluate(() => localStorage.getItem(\"cfop-account-owner-v1\"));\n     |                            ^\n  83 |   await page.goto(\"/profile\");\n  84 |   await expect.poll(count).toBe(2);\n  85 |   session.account = { ...base, id: 902, displayName: \"Người B\", email: \"nguoi-b@example.test\" };"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/account-session.spec.ts",
+                        "column": 28,
+                        "line": 82
+                      },
+                      "message": "Error: page.evaluate: Execution context was destroyed, most likely because of a navigation\n\n  80 |   }, [solve(\"a1\"), solve(\"a2\")]);\n  81 |   const count = () => page.evaluate(() => JSON.parse(localStorage.getItem(\"cfop-solve-history-v1\") ?? \"[]\").length as number);\n> 82 |   const owner = () => page.evaluate(() => localStorage.getItem(\"cfop-account-owner-v1\"));\n     |                            ^\n  83 |   await page.goto(\"/profile\");\n  84 |   await expect.poll(count).toBe(2);\n  85 |   session.account = { ...base, id: 902, displayName: \"Người B\", email: \"nguoi-b@example.test\" };\n    at owner (/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/account-session.spec.ts:82:28)\n    at /home/runner/work/cfop_solver_web/cfop_solver_web/e2e/account-session.spec.ts:87:3"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:33:26.910Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/cfop_solver_web/cfop_solver_web/qa-out/artifacts/account-session-A02-đổi-ng-f04c2-c-cất-riêng-và-lấy-lại-được/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/runner/work/cfop_solver_web/cfop_solver_web/qa-out/artifacts/account-session-A02-đổi-ng-f04c2-c-cất-riêng-và-lấy-lại-được/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/account-session.spec.ts",
+                    "column": 28,
+                    "line": 82
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "0eacca8da853c0c4e270-024a220dd2d22bb140a9",
+          "file": "account-session.spec.ts",
+          "line": 74,
+          "column": 1
+        },
+        {
+          "title": "A02: gỡ liên kết nói rõ hệ quả, hủy bằng Esc không gửi gì, lỗi thì báo, còn một cách thì không gỡ được",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 4241,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:33:31.446Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0eacca8da853c0c4e270-f8ff9e6cabffa7ab885d",
+          "file": "account-session.spec.ts",
+          "line": 96,
+          "column": 1
+        },
+        {
+          "title": "A02: đăng xuất nói dữ liệu trên máy còn, và còn thật",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2974,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:33:35.785Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0eacca8da853c0c4e270-9f2a598663f4390b9941",
+          "file": "account-session.spec.ts",
+          "line": 128,
+          "column": 1
+        },
+        {
+          "title": "S02: Bạn bè tách lời mời, yêu cầu theo dõi, lời mời đã gửi; đồng ý, từ chối đúng người; lỗi nói rõ",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "failed",
+                  "duration": 16583,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Lời mời kết bạn (1)' })\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: 'Lời mời kết bạn (1)' }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Lời mời kết bạn (1)' })\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Lời mời kết bạn (1)' })\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: 'Lời mời kết bạn (1)' }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Lời mời kết bạn (1)' })\u001b[22m\n\n    at /home/runner/work/cfop_solver_web/cfop_solver_web/e2e/account-session.spec.ts:165:62",
+                    "location": {
+                      "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/account-session.spec.ts",
+                      "column": 62,
+                      "line": 165
+                    },
+                    "snippet": "  163 |   await page.goto(\"/community/friends\");\n  164 |   for (const title of [\"Lời mời kết bạn (1)\", \"Yêu cầu theo dõi (1)\", \"Lời mời đã gửi (1)\", \"Bạn bè (1)\"])\n> 165 |     await expect(page.getByRole(\"heading\", { name: title })).toBeVisible();\n      |                                                              ^\n  166 |   const incoming = page.getByRole(\"listitem\").filter({ hasText: \"số 2\" });\n  167 |   await incoming.getByRole(\"button\", { name: \"Đồng ý\" }).click();\n  168 |   await expect(page.locator(\"[data-sonner-toast]\").first()).toBeVisible();"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/account-session.spec.ts",
+                        "column": 62,
+                        "line": 165
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Lời mời kết bạn (1)' })\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: 'Lời mời kết bạn (1)' }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Lời mời kết bạn (1)' })\u001b[22m\n\n\n  163 |   await page.goto(\"/community/friends\");\n  164 |   for (const title of [\"Lời mời kết bạn (1)\", \"Yêu cầu theo dõi (1)\", \"Lời mời đã gửi (1)\", \"Bạn bè (1)\"])\n> 165 |     await expect(page.getByRole(\"heading\", { name: title })).toBeVisible();\n      |                                                              ^\n  166 |   const incoming = page.getByRole(\"listitem\").filter({ hasText: \"số 2\" });\n  167 |   await incoming.getByRole(\"button\", { name: \"Đồng ý\" }).click();\n  168 |   await expect(page.locator(\"[data-sonner-toast]\").first()).toBeVisible();\n    at /home/runner/work/cfop_solver_web/cfop_solver_web/e2e/account-session.spec.ts:165:62"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:33:38.764Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/cfop_solver_web/cfop_solver_web/qa-out/artifacts/account-session-S02-Bạn-bè-cf6e0--chối-đúng-người-lỗi-nói-rõ/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/runner/work/cfop_solver_web/cfop_solver_web/qa-out/artifacts/account-session-S02-Bạn-bè-cf6e0--chối-đúng-người-lỗi-nói-rõ/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/account-session.spec.ts",
+                    "column": 62,
+                    "line": 165
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "0eacca8da853c0c4e270-de6e7964739d8ef6108b",
+          "file": "account-session.spec.ts",
+          "line": 148,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "qa-social.spec.ts",
+      "file": "qa-social.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Google: script bị chặn thì nói rõ, bấm lại tải được",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3213,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:33:56.059Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "83fdd8f8c24f5c8a4fa8-51516a32a5015be8036e",
+          "file": "qa-social.spec.ts",
+          "line": 33,
+          "column": 3
+        },
+        {
+          "title": "Google: người dùng hủy thì nút dùng lại được",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2939,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:33:59.391Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "83fdd8f8c24f5c8a4fa8-d551802b0d843bce9c2a",
+          "file": "qa-social.spec.ts",
+          "line": 47,
+          "column": 3
+        },
+        {
+          "title": "Google: máy chủ từ chối thì báo lỗi và bấm lại được",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3025,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:34:02.338Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "83fdd8f8c24f5c8a4fa8-d4490cfa522b3313fcb0",
+          "file": "qa-social.spec.ts",
+          "line": 56,
+          "column": 3
+        },
+        {
+          "title": "Facebook: script bị chặn thì nói rõ, bấm lại tải được",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3177,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:34:05.368Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "83fdd8f8c24f5c8a4fa8-084bda32a375f3692601",
+          "file": "qa-social.spec.ts",
+          "line": 33,
+          "column": 3
+        },
+        {
+          "title": "Facebook: người dùng hủy thì nút dùng lại được",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2144,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:34:08.557Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "83fdd8f8c24f5c8a4fa8-53cb945c58b9b0c7cea8",
+          "file": "qa-social.spec.ts",
+          "line": 47,
+          "column": 3
+        },
+        {
+          "title": "Facebook: máy chủ từ chối thì báo lỗi và bấm lại được",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3309,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:34:10.711Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "83fdd8f8c24f5c8a4fa8-f2e5d99b435a1c37970b",
+          "file": "qa-social.spec.ts",
+          "line": 56,
+          "column": 3
+        },
+        {
+          "title": "WCA: máy chủ lỗi thì báo trong hộp; thành công quay về đúng mục đang mở",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 8044,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:34:14.026Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "83fdd8f8c24f5c8a4fa8-b3851a2707b100c8cba4",
+          "file": "qa-social.spec.ts",
+          "line": 69,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-29T07:32:17.582Z",
+    "duration": 373731.089,
+    "expected": 98,
+    "skipped": 0,
+    "unexpected": 3,
+    "flaky": 0
+  }
+}

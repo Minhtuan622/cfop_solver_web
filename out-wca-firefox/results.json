@@ -1,0 +1,1811 @@
+{
+  "config": {
+    "argv": [
+      "/opt/hostedtoolcache/node/22.24.0/x64/bin/node",
+      "/home/runner/work/cfop_solver_web/cfop_solver_web/node_modules/@playwright/test/cli.js",
+      "test",
+      "--config=playwright.qa.config.ts",
+      "wca-acceptance",
+      "wca-responsive"
+    ],
+    "configFile": "/home/runner/work/cfop_solver_web/cfop_solver_web/playwright.qa.config.ts",
+    "rootDir": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "ci": {
+        "commitHref": "https://github.com/Minhtuan622/cfop_solver_web/commit/dc253d725b9a4fe71536ce5df401b1b13c395a58",
+        "commitHash": "dc253d725b9a4fe71536ce5df401b1b13c395a58",
+        "buildHref": "https://github.com/Minhtuan622/cfop_solver_web/actions/runs/52471014022"
+      },
+      "gitCommit": {
+        "shortHash": "dc253d7",
+        "hash": "dc253d725b9a4fe71536ce5df401b1b13c395a58",
+        "subject": "Merge branch 'claude/qa-wsa' into tmp/qa-wsa",
+        "body": "Merge branch 'claude/qa-wsa' into tmp/qa-wsa\n",
+        "author": {
+          "name": "Claude",
+          "email": "noreply@anthropic.com",
+          "time": 1798528453000
+        },
+        "committer": {
+          "name": "Claude",
+          "email": "noreply@anthropic.com",
+          "time": 1798528453000
+        },
+        "branch": "tmp/qa-wsa"
+      },
+      "actualWorkers": 2
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/runner/work/cfop_solver_web/cfop_solver_web/qa-out/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/Minhtuan622/cfop_solver_web/commit/dc253d725b9a4fe71536ce5df401b1b13c395a58",
+            "commitHash": "dc253d725b9a4fe71536ce5df401b1b13c395a58",
+            "buildHref": "https://github.com/Minhtuan622/cfop_solver_web/actions/runs/52471014022"
+          },
+          "gitCommit": {
+            "shortHash": "dc253d7",
+            "hash": "dc253d725b9a4fe71536ce5df401b1b13c395a58",
+            "subject": "Merge branch 'claude/qa-wsa' into tmp/qa-wsa",
+            "body": "Merge branch 'claude/qa-wsa' into tmp/qa-wsa\n",
+            "author": {
+              "name": "Claude",
+              "email": "noreply@anthropic.com",
+              "time": 1798528453000
+            },
+            "committer": {
+              "name": "Claude",
+              "email": "noreply@anthropic.com",
+              "time": 1798528453000
+            },
+            "branch": "tmp/qa-wsa"
+          },
+          "actualWorkers": 2
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/runner/work/cfop_solver_web/cfop_solver_web/qa-out/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/Minhtuan622/cfop_solver_web/commit/dc253d725b9a4fe71536ce5df401b1b13c395a58",
+            "commitHash": "dc253d725b9a4fe71536ce5df401b1b13c395a58",
+            "buildHref": "https://github.com/Minhtuan622/cfop_solver_web/actions/runs/52471014022"
+          },
+          "gitCommit": {
+            "shortHash": "dc253d7",
+            "hash": "dc253d725b9a4fe71536ce5df401b1b13c395a58",
+            "subject": "Merge branch 'claude/qa-wsa' into tmp/qa-wsa",
+            "body": "Merge branch 'claude/qa-wsa' into tmp/qa-wsa\n",
+            "author": {
+              "name": "Claude",
+              "email": "noreply@anthropic.com",
+              "time": 1798528453000
+            },
+            "committer": {
+              "name": "Claude",
+              "email": "noreply@anthropic.com",
+              "time": 1798528453000
+            },
+            "branch": "tmp/qa-wsa"
+          },
+          "actualWorkers": 2
+        },
+        "name": "",
+        "testDir": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e",
+        "snapshotDir": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 120000,
+        "use": {
+          "baseURL": "http://127.0.0.1:3000",
+          "locale": "vi-VN",
+          "browserName": "firefox",
+          "headless": true,
+          "screenshot": "only-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "qa-out/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.0",
+    "workers": 2,
+    "webServer": {
+      "command": "pnpm dev",
+      "url": "http://127.0.0.1:3000",
+      "reuseExistingServer": false,
+      "timeout": 120000
+    }
+  },
+  "suites": [
+    {
+      "title": "wca-acceptance.spec.ts",
+      "file": "wca-acceptance.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "W01 bảng trực tiếp trên điện thoại",
+          "file": "wca-acceptance.spec.ts",
+          "line": 35,
+          "column": 6,
+          "specs": [
+            {
+              "title": "chạm vào hàng mở đúng một lần, đủ quốc gia, DNS, lượt bỏ và kỷ lục bằng chữ",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4748,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:37:51.831Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4360a490dc874da489d0-82a5eba229292a48faf3",
+              "file": "wca-acceptance.spec.ts",
+              "line": 38,
+              "column": 3
+            },
+            {
+              "title": "hạng đổi khi đang xem vẫn đúng người; người đó biến mất thì nói rõ",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 360000,
+                  "annotations": [
+                    {
+                      "type": "slow",
+                      "location": {
+                        "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/wca-acceptance.spec.ts",
+                        "line": 55,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 22784,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:37:57.718Z",
+                      "annotations": [
+                        {
+                          "type": "slow",
+                          "location": {
+                            "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/wca-acceptance.spec.ts",
+                            "line": 55,
+                            "column": 10
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4360a490dc874da489d0-ef89c1a613928db0b60e",
+              "file": "wca-acceptance.spec.ts",
+              "line": 54,
+              "column": 3
+            },
+            {
+              "title": "tải thêm rồi mở hàng cuối, đóng vẫn về đúng hàng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2878,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:38:20.513Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4360a490dc874da489d0-b4a5cdcbecc9aa41691b",
+              "file": "wca-acceptance.spec.ts",
+              "line": 67,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "W02 trình chiếu",
+          "file": "wca-acceptance.spec.ts",
+          "line": 80,
+          "column": 6,
+          "specs": [
+            {
+              "title": "chừa tai thỏ khi 390×844",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "Chỉ Chromium giả lập được vùng an toàn",
+                      "location": {
+                        "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/wca-acceptance.spec.ts",
+                        "line": 83,
+                        "column": 12
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "skipped",
+                      "duration": 380,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:38:23.399Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "Chỉ Chromium giả lập được vùng an toàn",
+                          "location": {
+                            "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/wca-acceptance.spec.ts",
+                            "line": 83,
+                            "column": 12
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4360a490dc874da489d0-89259ab9e3e0466157d7",
+              "file": "wca-acceptance.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "chừa tai thỏ khi 844×390",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "Chỉ Chromium giả lập được vùng an toàn",
+                      "location": {
+                        "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/wca-acceptance.spec.ts",
+                        "line": 83,
+                        "column": 12
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "skipped",
+                      "duration": 308,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:38:23.787Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "Chỉ Chromium giả lập được vùng an toàn",
+                          "location": {
+                            "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/wca-acceptance.spec.ts",
+                            "line": 83,
+                            "column": 12
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4360a490dc874da489d0-88ca56e59843f59d5b3e",
+              "file": "wca-acceptance.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "xoay máy khi đang chiếu: luôn còn ít nhất một hàng đọc trọn, tên không đè nút thoát",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3946,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:38:24.098Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4360a490dc874da489d0-dee4931f061a7900b6b4",
+              "file": "wca-acceptance.spec.ts",
+              "line": 102,
+              "column": 3
+            },
+            {
+              "title": "mất mạng khi đang chiếu: giữ bảng cũ kèm lời báo; có mạng lại thì cập nhật",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 360000,
+                  "annotations": [
+                    {
+                      "type": "slow",
+                      "location": {
+                        "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/wca-acceptance.spec.ts",
+                        "line": 125,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 23761,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:38:28.048Z",
+                      "annotations": [
+                        {
+                          "type": "slow",
+                          "location": {
+                            "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/wca-acceptance.spec.ts",
+                            "line": 125,
+                            "column": 10
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4360a490dc874da489d0-f6fa4504bc34e7b080a3",
+              "file": "wca-acceptance.spec.ts",
+              "line": 124,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "W03 nhịp lật trang",
+          "file": "wca-acceptance.spec.ts",
+          "line": 141,
+          "column": 6,
+          "specs": [
+            {
+              "title": "đổi kích thước ở 9399 ms không để bảng trống",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2017,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:38:51.814Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4360a490dc874da489d0-e78b089ae52348547f2d",
+              "file": "wca-acceptance.spec.ts",
+              "line": 145,
+              "column": 5
+            },
+            {
+              "title": "đổi kích thước ở 9400 ms không để bảng trống",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2160,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:38:53.839Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4360a490dc874da489d0-1285b92f25fe98f3379a",
+              "file": "wca-acceptance.spec.ts",
+              "line": 145,
+              "column": 5
+            },
+            {
+              "title": "đổi kích thước ở 9999 ms không để bảng trống",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2622,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:38:56.008Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4360a490dc874da489d0-f30e4e8901947e8ca866",
+              "file": "wca-acceptance.spec.ts",
+              "line": 145,
+              "column": 5
+            },
+            {
+              "title": "đổi kích thước ở 10000 ms không để bảng trống",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2061,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:38:58.633Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4360a490dc874da489d0-93e2a907eaf12b8893ec",
+              "file": "wca-acceptance.spec.ts",
+              "line": 145,
+              "column": 5
+            },
+            {
+              "title": "về 0 hàng, có hàng lại, thoát rồi vào lại đều đúng; tạm dừng thì không tự lật",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2565,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:39:00.697Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4360a490dc874da489d0-a282acd5b08d90c1c923",
+              "file": "wca-acceptance.spec.ts",
+              "line": 162,
+              "column": 3
+            },
+            {
+              "title": "giảm chuyển động thì bảng không mờ đi; nút thoát đủ tương phản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2356,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:39:03.265Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4360a490dc874da489d0-3becdc164de742477219",
+              "file": "wca-acceptance.spec.ts",
+              "line": 188,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "W04 lịch giải",
+          "file": "wca-acceptance.spec.ts",
+          "line": 213,
+          "column": 6,
+          "specs": [
+            {
+              "title": "đang diễn ra, đã hủy, đã qua: mỗi loại có chữ riêng; bộ lọc ghi số, tóm tắt và đặt lại được",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2438,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:39:05.623Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4360a490dc874da489d0-1d71af89e9cc27772ccf",
+              "file": "wca-acceptance.spec.ts",
+              "line": 221,
+              "column": 3
+            },
+            {
+              "title": "lịch trống và lịch tải hỏng nói khác nhau",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 360000,
+                  "annotations": [
+                    {
+                      "type": "slow",
+                      "location": {
+                        "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/wca-acceptance.spec.ts",
+                        "line": 249,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3983,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:39:08.065Z",
+                      "annotations": [
+                        {
+                          "type": "slow",
+                          "location": {
+                            "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/wca-acceptance.spec.ts",
+                            "line": 249,
+                            "column": 10
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4360a490dc874da489d0-af7ed3ecfdac0800cf68",
+              "file": "wca-acceptance.spec.ts",
+              "line": 248,
+              "column": 3
+            },
+            {
+              "title": "trang giải: hai nút tên khác nhau, đổi được mục",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1790,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:39:12.050Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4360a490dc874da489d0-a531bc9d66efb34b5e02",
+              "file": "wca-acceptance.spec.ts",
+              "line": 263,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "W05 hồ sơ, so sánh, nguồn số liệu",
+          "file": "wca-acceptance.spec.ts",
+          "line": 301,
+          "column": 6,
+          "specs": [
+            {
+              "title": "0 huy chương, thiếu kết quả, DNF, hòa đều có chữ; đổi A/B đổi cả nhãn, URL và số",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2248,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:39:13.844Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4360a490dc874da489d0-351779d609446bb5fcf9",
+              "file": "wca-acceptance.spec.ts",
+              "line": 325,
+              "column": 3
+            },
+            {
+              "title": "ID sai, trùng ID: lỗi ngay ô sai, ô đúng giữ nguyên",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1639,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:39:16.095Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4360a490dc874da489d0-b1fea9c3b0d8cfe0d66f",
+              "file": "wca-acceptance.spec.ts",
+              "line": 344,
+              "column": 3
+            },
+            {
+              "title": "chữ 200% ở 320px: tên, ID và kết quả không tràn, không ghép nhầm",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1523,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:39:17.737Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4360a490dc874da489d0-494afbe722b88e063612",
+              "file": "wca-acceptance.spec.ts",
+              "line": 357,
+              "column": 3
+            },
+            {
+              "title": "người chưa có thành tích và trang chi tiết có đường về hồ sơ",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3244,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:39:19.263Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4360a490dc874da489d0-d71b913fa8a13762267d",
+              "file": "wca-acceptance.spec.ts",
+              "line": 367,
+              "column": 3
+            },
+            {
+              "title": "lịch thi theo giờ của giải dù máy ở múi giờ khác",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1489,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:39:22.509Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4360a490dc874da489d0-421d3d61e104ddfc276a",
+              "file": "wca-acceptance.spec.ts",
+              "line": 376,
+              "column": 3
+            },
+            {
+              "title": "luật, delegate, đội ngũ: trống khác với chưa tải được, phần này hỏng phần kia vẫn dùng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 360000,
+                  "annotations": [
+                    {
+                      "type": "slow",
+                      "location": {
+                        "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/wca-acceptance.spec.ts",
+                        "line": 388,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3855,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:39:24.000Z",
+                      "annotations": [
+                        {
+                          "type": "slow",
+                          "location": {
+                            "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/wca-acceptance.spec.ts",
+                            "line": 388,
+                            "column": 10
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4360a490dc874da489d0-2e01f18c980330bb2e13",
+              "file": "wca-acceptance.spec.ts",
+              "line": 387,
+              "column": 3
+            },
+            {
+              "title": "lịch sử kỷ lục giữ thứ tự ngày, tách thành tích với thời gian giữ; /records mở đúng bảng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2838,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:39:27.858Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4360a490dc874da489d0-3afc61de1901085d35bc",
+              "file": "wca-acceptance.spec.ts",
+              "line": 407,
+              "column": 3
+            },
+            {
+              "title": "bảng xếp hạng: chữ 200% ở 320px vẫn đọc trọn tên và kết quả; giữ chỗ cuộn khi quay lại",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2336,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:39:30.699Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4360a490dc874da489d0-c64550372e12599e44c7",
+              "file": "wca-acceptance.spec.ts",
+              "line": 425,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "wca-responsive.spec.ts",
+      "file": "wca-responsive.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "WCA Live 320px: mở từng lượt bằng bàn phím, Esc về đúng hàng",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3770,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:37:51.906Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a807c255c9624cf61e0-7b271cb3691b5b2383a5",
+          "file": "wca-responsive.spec.ts",
+          "line": 93,
+          "column": 3
+        },
+        {
+          "title": "WCA Live 390px: mở từng lượt bằng bàn phím, Esc về đúng hàng",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2997,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:37:57.461Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a807c255c9624cf61e0-43552eb15bee15831d0b",
+          "file": "wca-responsive.spec.ts",
+          "line": 93,
+          "column": 3
+        },
+        {
+          "title": "WCA Live 639px: mở từng lượt bằng bàn phím, Esc về đúng hàng",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2174,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:38:00.466Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a807c255c9624cf61e0-25e4ff9d5db02226b70c",
+          "file": "wca-responsive.spec.ts",
+          "line": 93,
+          "column": 3
+        },
+        {
+          "title": "WCA Live từ 640px hiện sẵn các lượt, không thêm nút trong bảng",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1652,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:38:02.644Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a807c255c9624cf61e0-1eef53c1ba3eab16790d",
+          "file": "wca-responsive.spec.ts",
+          "line": 114,
+          "column": 1
+        },
+        {
+          "title": "Bảng trình chiếu 320×568: đọc được, không chồng nút thoát",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1702,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:38:04.304Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a807c255c9624cf61e0-91a82f202b57a7416445",
+          "file": "wca-responsive.spec.ts",
+          "line": 123,
+          "column": 3
+        },
+        {
+          "title": "Bảng trình chiếu 390×844: đọc được, không chồng nút thoát",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1720,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:38:06.011Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a807c255c9624cf61e0-9f65b8539a814f5a726a",
+          "file": "wca-responsive.spec.ts",
+          "line": 123,
+          "column": 3
+        },
+        {
+          "title": "Bảng trình chiếu 568×320: đọc được, không chồng nút thoát",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1867,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:38:07.734Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a807c255c9624cf61e0-8a10879116cea42cb4d1",
+          "file": "wca-responsive.spec.ts",
+          "line": 123,
+          "column": 3
+        },
+        {
+          "title": "Bảng trình chiếu 640×360: đọc được, không chồng nút thoát",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1784,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:38:09.605Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a807c255c9624cf61e0-eed3acfbdf1583312770",
+          "file": "wca-responsive.spec.ts",
+          "line": 123,
+          "column": 3
+        },
+        {
+          "title": "Bảng trình chiếu 768×1024: đọc được, không chồng nút thoát",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1782,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:38:11.392Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a807c255c9624cf61e0-aabbe10d00ebd0e92b40",
+          "file": "wca-responsive.spec.ts",
+          "line": 123,
+          "column": 3
+        },
+        {
+          "title": "Bảng trình chiếu 844×390: đọc được, không chồng nút thoát",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2322,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:38:13.180Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a807c255c9624cf61e0-d7895eee1c46a5dfa0ea",
+          "file": "wca-responsive.spec.ts",
+          "line": 123,
+          "column": 3
+        },
+        {
+          "title": "Bảng trình chiếu 1280×720: đọc được, không chồng nút thoát",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1762,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:38:15.505Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a807c255c9624cf61e0-84011d8a8b2fb7b22ec9",
+          "file": "wca-responsive.spec.ts",
+          "line": 123,
+          "column": 3
+        },
+        {
+          "title": "Bảng trình chiếu 1920×1080: đọc được, không chồng nút thoát",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1878,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:38:17.270Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a807c255c9624cf61e0-11753c87f53e83f4ee8c",
+          "file": "wca-responsive.spec.ts",
+          "line": 123,
+          "column": 3
+        },
+        {
+          "title": "Trình chiếu màn hẹp: mở người đầu thấy đủ tên và từng lượt, Esc hai lần mới thoát",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2639,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:38:19.151Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a807c255c9624cf61e0-47c288a100e9aa59d568",
+          "file": "wca-responsive.spec.ts",
+          "line": 156,
+          "column": 1
+        },
+        {
+          "title": "Toàn màn hình giữ Tab bên trong bảng, thoát thì về nút đã mở",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2538,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:38:21.794Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a807c255c9624cf61e0-4a97e368e0fccba3875f",
+          "file": "wca-responsive.spec.ts",
+          "line": 171,
+          "column": 1
+        },
+        {
+          "title": "Lịch giải trên điện thoại: đổi mục và lọc là hai nút tên khác nhau, nút Trực tiếp bấm riêng được",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3612,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:38:24.336Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a807c255c9624cf61e0-ab29b54880f339483d9d",
+          "file": "wca-responsive.spec.ts",
+          "line": 188,
+          "column": 1
+        },
+        {
+          "title": "Hộp kỷ lục 320px hiện trọn tên dài không khoảng trắng; xem hồ sơ rồi quay lại vẫn giữ bộ lọc",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3981,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:38:27.953Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a807c255c9624cf61e0-8627750b248af5541093",
+          "file": "wca-responsive.spec.ts",
+          "line": 203,
+          "column": 1
+        },
+        {
+          "title": "Mạng chậm, bấm Quay lại khi trang hồ sơ chưa mở xong thì hộp kỷ lục không còn che danh sách",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2697,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:38:31.937Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a807c255c9624cf61e0-a973f5fe2482a03f7ad8",
+          "file": "wca-responsive.spec.ts",
+          "line": 225,
+          "column": 1
+        },
+        {
+          "title": "So sánh hai người ở 320px: danh sách định nghĩa hợp lệ, không tràn ngang, mỗi môn có tên hai bên",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2236,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:38:34.637Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a807c255c9624cf61e0-c34fa965e84efb524db7",
+          "file": "wca-responsive.spec.ts",
+          "line": 240,
+          "column": 1
+        },
+        {
+          "title": "So sánh trên máy tính: hàng tên hai người còn thấy khi cuộn bảng",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1609,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:38:36.876Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a807c255c9624cf61e0-bbefb4c7632487a4a4de",
+          "file": "wca-responsive.spec.ts",
+          "line": 250,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-29T07:37:47.635Z",
+    "duration": 105729.397,
+    "expected": 41,
+    "skipped": 2,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

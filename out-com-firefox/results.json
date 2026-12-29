@@ -1,0 +1,1877 @@
+{
+  "config": {
+    "argv": [
+      "/opt/hostedtoolcache/node/22.24.0/x64/bin/node",
+      "/home/runner/work/cfop_solver_web/cfop_solver_web/node_modules/@playwright/test/cli.js",
+      "test",
+      "--config=playwright.qa.config.ts",
+      "community-acceptance",
+      "connection-recovery",
+      "community-ux"
+    ],
+    "configFile": "/home/runner/work/cfop_solver_web/cfop_solver_web/playwright.qa.config.ts",
+    "rootDir": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "ci": {
+        "commitHref": "https://github.com/Minhtuan622/cfop_solver_web/commit/dc253d725b9a4fe71536ce5df401b1b13c395a58",
+        "commitHash": "dc253d725b9a4fe71536ce5df401b1b13c395a58",
+        "buildHref": "https://github.com/Minhtuan622/cfop_solver_web/actions/runs/52471014022"
+      },
+      "gitCommit": {
+        "shortHash": "dc253d7",
+        "hash": "dc253d725b9a4fe71536ce5df401b1b13c395a58",
+        "subject": "Merge branch 'claude/qa-wsa' into tmp/qa-wsa",
+        "body": "Merge branch 'claude/qa-wsa' into tmp/qa-wsa\n",
+        "author": {
+          "name": "Claude",
+          "email": "noreply@anthropic.com",
+          "time": 1798528453000
+        },
+        "committer": {
+          "name": "Claude",
+          "email": "noreply@anthropic.com",
+          "time": 1798528453000
+        },
+        "branch": "tmp/qa-wsa"
+      },
+      "actualWorkers": 2
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/runner/work/cfop_solver_web/cfop_solver_web/qa-out/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/Minhtuan622/cfop_solver_web/commit/dc253d725b9a4fe71536ce5df401b1b13c395a58",
+            "commitHash": "dc253d725b9a4fe71536ce5df401b1b13c395a58",
+            "buildHref": "https://github.com/Minhtuan622/cfop_solver_web/actions/runs/52471014022"
+          },
+          "gitCommit": {
+            "shortHash": "dc253d7",
+            "hash": "dc253d725b9a4fe71536ce5df401b1b13c395a58",
+            "subject": "Merge branch 'claude/qa-wsa' into tmp/qa-wsa",
+            "body": "Merge branch 'claude/qa-wsa' into tmp/qa-wsa\n",
+            "author": {
+              "name": "Claude",
+              "email": "noreply@anthropic.com",
+              "time": 1798528453000
+            },
+            "committer": {
+              "name": "Claude",
+              "email": "noreply@anthropic.com",
+              "time": 1798528453000
+            },
+            "branch": "tmp/qa-wsa"
+          },
+          "actualWorkers": 2
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/runner/work/cfop_solver_web/cfop_solver_web/qa-out/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/Minhtuan622/cfop_solver_web/commit/dc253d725b9a4fe71536ce5df401b1b13c395a58",
+            "commitHash": "dc253d725b9a4fe71536ce5df401b1b13c395a58",
+            "buildHref": "https://github.com/Minhtuan622/cfop_solver_web/actions/runs/52471014022"
+          },
+          "gitCommit": {
+            "shortHash": "dc253d7",
+            "hash": "dc253d725b9a4fe71536ce5df401b1b13c395a58",
+            "subject": "Merge branch 'claude/qa-wsa' into tmp/qa-wsa",
+            "body": "Merge branch 'claude/qa-wsa' into tmp/qa-wsa\n",
+            "author": {
+              "name": "Claude",
+              "email": "noreply@anthropic.com",
+              "time": 1798528453000
+            },
+            "committer": {
+              "name": "Claude",
+              "email": "noreply@anthropic.com",
+              "time": 1798528453000
+            },
+            "branch": "tmp/qa-wsa"
+          },
+          "actualWorkers": 2
+        },
+        "name": "",
+        "testDir": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e",
+        "snapshotDir": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 120000,
+        "use": {
+          "baseURL": "http://127.0.0.1:3000",
+          "locale": "vi-VN",
+          "browserName": "firefox",
+          "headless": true,
+          "screenshot": "only-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "qa-out/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.0",
+    "workers": 2,
+    "webServer": {
+      "command": "pnpm dev",
+      "url": "http://127.0.0.1:3000",
+      "reuseExistingServer": false,
+      "timeout": 120000
+    }
+  },
+  "suites": [
+    {
+      "title": "community-acceptance.spec.ts",
+      "file": "community-acceptance.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "S01 lệnh dưới bài theo vai và số đếm",
+          "file": "community-acceptance.spec.ts",
+          "line": 36,
+          "column": 6,
+          "specs": [
+            {
+              "title": "khách ở 280px: đủ lệnh được phép, không thừa, bấm được hết",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4324,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:38:27.164Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8dce4a5efce236289515-bdfc2164bd59ddf53f1b",
+              "file": "community-acceptance.spec.ts",
+              "line": 46,
+              "column": 7
+            },
+            {
+              "title": "thành viên ở 280px: đủ lệnh được phép, không thừa, bấm được hết",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3677,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:38:32.713Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8dce4a5efce236289515-75e831f4be0210a6e024",
+              "file": "community-acceptance.spec.ts",
+              "line": 46,
+              "column": 7
+            },
+            {
+              "title": "khách ở 320px: đủ lệnh được phép, không thừa, bấm được hết",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2456,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:38:36.411Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8dce4a5efce236289515-8c1cc3314f03b59872f5",
+              "file": "community-acceptance.spec.ts",
+              "line": 46,
+              "column": 7
+            },
+            {
+              "title": "thành viên ở 320px: đủ lệnh được phép, không thừa, bấm được hết",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3661,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:38:38.883Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8dce4a5efce236289515-c0262fd083bd8fa8b8b6",
+              "file": "community-acceptance.spec.ts",
+              "line": 46,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "S02 soạn bài",
+          "file": "community-acceptance.spec.ts",
+          "line": 78,
+          "column": 6,
+          "specs": [
+            {
+              "title": "ảnh và bình chọn xem lại, bỏ từng phần; gửi lỗi giữ nguyên; bấm nhiều lần chỉ gửi một",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 3995,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText('Đã đăng bài.')\nExpected: visible\nError: strict mode violation: getByText('Đã đăng bài.') resolved to 2 elements:\n    1) <div class=\"\" data-title=\"\">Đã đăng bài.</div> aka getByText('Đã đăng bài.').first()\n    2) <div class=\"\" data-title=\"\">Đã đăng bài.</div> aka getByText('Đã đăng bài.').nth(1)\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText('Đã đăng bài.') with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByText('Đã đăng bài.')\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText('Đã đăng bài.')\nExpected: visible\nError: strict mode violation: getByText('Đã đăng bài.') resolved to 2 elements:\n    1) <div class=\"\" data-title=\"\">Đã đăng bài.</div> aka getByText('Đã đăng bài.').first()\n    2) <div class=\"\" data-title=\"\">Đã đăng bài.</div> aka getByText('Đã đăng bài.').nth(1)\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText('Đã đăng bài.') with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByText('Đã đăng bài.')\u001b[22m\n\n    at /home/runner/work/cfop_solver_web/cfop_solver_web/e2e/community-acceptance.spec.ts:111:50",
+                        "location": {
+                          "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/community-acceptance.spec.ts",
+                          "column": 50,
+                          "line": 111
+                        },
+                        "snippet": "  109 |     mode = \"slow\";\n  110 |     await submit.evaluate(button => { (button as HTMLButtonElement).click(); (button as HTMLButtonElement).click(); });\n> 111 |     await expect(page.getByText(\"Đã đăng bài.\")).toBeVisible();\n      |                                                  ^\n  112 |     expect(calls.filter(call => call.name === \"feed.create\")).toHaveLength(2);\n  113 |     expect(calls.filter(call => call.name === \"feed.create\")[1]!.input).toMatchObject({ text: \"Câu hỏi thử\", poll: [\"Có\", \"Không\"], images: [] });\n  114 |     await expect(field).toHaveValue(\"\");"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/community-acceptance.spec.ts",
+                            "column": 50,
+                            "line": 111
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText('Đã đăng bài.')\nExpected: visible\nError: strict mode violation: getByText('Đã đăng bài.') resolved to 2 elements:\n    1) <div class=\"\" data-title=\"\">Đã đăng bài.</div> aka getByText('Đã đăng bài.').first()\n    2) <div class=\"\" data-title=\"\">Đã đăng bài.</div> aka getByText('Đã đăng bài.').nth(1)\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText('Đã đăng bài.') with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByText('Đã đăng bài.')\u001b[22m\n\n\n  109 |     mode = \"slow\";\n  110 |     await submit.evaluate(button => { (button as HTMLButtonElement).click(); (button as HTMLButtonElement).click(); });\n> 111 |     await expect(page.getByText(\"Đã đăng bài.\")).toBeVisible();\n      |                                                  ^\n  112 |     expect(calls.filter(call => call.name === \"feed.create\")).toHaveLength(2);\n  113 |     expect(calls.filter(call => call.name === \"feed.create\")[1]!.input).toMatchObject({ text: \"Câu hỏi thử\", poll: [\"Có\", \"Không\"], images: [] });\n  114 |     await expect(field).toHaveValue(\"\");\n    at /home/runner/work/cfop_solver_web/cfop_solver_web/e2e/community-acceptance.spec.ts:111:50"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:38:42.550Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/runner/work/cfop_solver_web/cfop_solver_web/qa-out/artifacts/community-acceptance-S02-s-42603-n-bấm-nhiều-lần-chỉ-gửi-một/test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/runner/work/cfop_solver_web/cfop_solver_web/qa-out/artifacts/community-acceptance-S02-s-42603-n-bấm-nhiều-lần-chỉ-gửi-một/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/community-acceptance.spec.ts",
+                        "column": 50,
+                        "line": 111
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "8dce4a5efce236289515-1571b0d307d28a690ab1",
+              "file": "community-acceptance.spec.ts",
+              "line": 81,
+              "column": 3
+            },
+            {
+              "title": "nháp theo từng ngữ cảnh: nhóm và bảng tin không lẫn nhau, tải lại vẫn còn",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7727,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:38:47.327Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8dce4a5efce236289515-9fb19085d79902ebcc66",
+              "file": "community-acceptance.spec.ts",
+              "line": 117,
+              "column": 3
+            },
+            {
+              "title": "bài bị gỡ, bài gốc không xem được: báo đúng mà không lộ nội dung",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4394,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:38:55.410Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8dce4a5efce236289515-3b9a16316ce1abc2ba92",
+              "file": "community-acceptance.spec.ts",
+              "line": 132,
+              "column": 3
+            },
+            {
+              "title": "tìm bài: rỗng và lỗi nói khác nhau, có thử lại",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 360000,
+                  "annotations": [
+                    {
+                      "type": "slow",
+                      "location": {
+                        "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/community-acceptance.spec.ts",
+                        "line": 145,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 11357,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:38:59.813Z",
+                      "annotations": [
+                        {
+                          "type": "slow",
+                          "location": {
+                            "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/community-acceptance.spec.ts",
+                            "line": 145,
+                            "column": 10
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8dce4a5efce236289515-97d99e2370fd8fb79d9b",
+              "file": "community-acceptance.spec.ts",
+              "line": 144,
+              "column": 3
+            },
+            {
+              "title": "đóng ảnh và đóng bình luận vẫn ở đúng chỗ đang đọc",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3002,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:39:11.179Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8dce4a5efce236289515-958901f08365c7e3ed2a",
+              "file": "community-acceptance.spec.ts",
+              "line": 161,
+              "column": 3
+            },
+            {
+              "title": "?layout=1: hộp bố cục giải thích màn hẹp, đổi thứ tự, công tắc, Về mặc định và Xong",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5457,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:39:14.191Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8dce4a5efce236289515-1d0330bcbef800076cc5",
+              "file": "community-acceptance.spec.ts",
+              "line": 182,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "S03 trò chuyện",
+          "file": "community-acceptance.spec.ts",
+          "line": 215,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Shift+Enter xuống dòng, đang ghép dấu tiếng Việt thì Enter không gửi, Enter gửi một lần",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3182,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:39:19.655Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8dce4a5efce236289515-0ba19181b5f72676f9e7",
+              "file": "community-acceptance.spec.ts",
+              "line": 232,
+              "column": 3
+            },
+            {
+              "title": "nhắc tên bằng Tab, Enter, Esc trong chat nhóm không gửi nhầm",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2860,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:39:22.844Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8dce4a5efce236289515-3adf1ca498983cb33089",
+              "file": "community-acceptance.spec.ts",
+              "line": 253,
+              "column": 3
+            },
+            {
+              "title": "trả lời, sửa rồi Esc: nháp cũ còn nguyên",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3870,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:39:25.712Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8dce4a5efce236289515-071f669afb8f9711106e",
+              "file": "community-acceptance.spec.ts",
+              "line": 270,
+              "column": 3
+            },
+            {
+              "title": "đang đọc tin cũ mà có tin mới thì không bị kéo xuống, có nút về tin mới nhất",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 360000,
+                  "annotations": [
+                    {
+                      "type": "slow",
+                      "location": {
+                        "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/community-acceptance.spec.ts",
+                        "line": 294,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6899,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:39:29.585Z",
+                      "annotations": [
+                        {
+                          "type": "slow",
+                          "location": {
+                            "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/community-acceptance.spec.ts",
+                            "line": 294,
+                            "column": 10
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8dce4a5efce236289515-dabe4202548b70af7d8d",
+              "file": "community-acceptance.spec.ts",
+              "line": 293,
+              "column": 3
+            },
+            {
+              "title": "bị chặn nhắn thì nói rõ, không có ô soạn; tìm không thấy thì báo",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4413,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:39:36.487Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8dce4a5efce236289515-c1070ef3ac51ef150e84",
+              "file": "community-acceptance.spec.ts",
+              "line": 309,
+              "column": 3
+            },
+            {
+              "title": "bàn phím giả lập mở: trả lời, ô soạn và Gửi đều nằm trên bàn phím; đóng lại không thừa khoảng trắng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1982,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:39:40.904Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8dce4a5efce236289515-9e1be69db421cf8e9533",
+              "file": "community-acceptance.spec.ts",
+              "line": 323,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "S04 giải câu lạc bộ",
+          "file": "community-acceptance.spec.ts",
+          "line": 351,
+          "column": 6,
+          "specs": [
+            {
+              "title": "chỉ xem: đúng môn, đủ lượt có số thứ tự, +2/DNF/DNS, trùng tên, tiến độ; không có nút nhập",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1511,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:39:42.889Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8dce4a5efce236289515-2a07a3ddddd82befa8b3",
+              "file": "community-acceptance.spec.ts",
+              "line": 375,
+              "column": 3
+            },
+            {
+              "title": "nhập giờ: sửa lượt, +2, DNF, DNS; đóng hộp về đúng người",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3167,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:39:44.402Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8dce4a5efce236289515-c394185fb08ca33aa6b2",
+              "file": "community-acceptance.spec.ts",
+              "line": 398,
+              "column": 3
+            },
+            {
+              "title": "thành viên thường không thấy nút nhập dù mở link nhập; hộp Thêm người thi đi tới nút cuối ở màn thấp",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2689,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:39:47.571Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8dce4a5efce236289515-150497d4ffcb05adbb8b",
+              "file": "community-acceptance.spec.ts",
+              "line": 422,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "S05 thảo luận",
+          "file": "community-acceptance.spec.ts",
+          "line": 437,
+          "column": 6,
+          "specs": [
+            {
+              "title": "khách: chủ đề đã xác nhận mời đăng nhập, không có ô viết; hashtag thường và địa chỉ hỏng chỉ để đọc",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6425,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:39:50.264Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8dce4a5efce236289515-c06aa6f83dee0dca11c5",
+              "file": "community-acceptance.spec.ts",
+              "line": 438,
+              "column": 3
+            },
+            {
+              "title": "ID không khớp hay không có giải: chỉ là hashtag; case CFOP viết được và gắn đúng hashtag",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3876,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:39:56.693Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8dce4a5efce236289515-6d324734311a2fbe2a43",
+              "file": "community-acceptance.spec.ts",
+              "line": 455,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "community-ux.spec.ts",
+      "file": "community-ux.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "mọi lệnh dưới bài nằm trong thẻ và chạm được, 280×653, chữ 100%",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2289,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:39:07.791Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8a67ed677c7e4e8e34b9-cd76a9b995aa326225fb",
+          "file": "community-ux.spec.ts",
+          "line": 266,
+          "column": 5
+        },
+        {
+          "title": "mọi lệnh dưới bài nằm trong thẻ và chạm được, 320×568, chữ 100%",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2182,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:39:10.083Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8a67ed677c7e4e8e34b9-dd11e76482caa4f8bfa2",
+          "file": "community-ux.spec.ts",
+          "line": 266,
+          "column": 5
+        },
+        {
+          "title": "mọi lệnh dưới bài nằm trong thẻ và chạm được, 320×568, chữ 200%",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1805,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:39:12.269Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8a67ed677c7e4e8e34b9-e06ae7027178cabfe255",
+          "file": "community-ux.spec.ts",
+          "line": 266,
+          "column": 5
+        },
+        {
+          "title": "mọi lệnh dưới bài nằm trong thẻ và chạm được, 390×844, chữ 100%",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2703,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:39:14.080Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8a67ed677c7e4e8e34b9-9d038c3917fb5da953a0",
+          "file": "community-ux.spec.ts",
+          "line": 266,
+          "column": 5
+        },
+        {
+          "title": "mọi lệnh dưới bài nằm trong thẻ và chạm được, 390×844, chữ 200%",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2826,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:39:16.786Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8a67ed677c7e4e8e34b9-c2992326bcaae05ea6af",
+          "file": "community-ux.spec.ts",
+          "line": 266,
+          "column": 5
+        },
+        {
+          "title": "mọi lệnh dưới bài nằm trong thẻ và chạm được, 568×320, chữ 100%",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2601,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:39:19.617Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8a67ed677c7e4e8e34b9-2ccd8e38c573ccbf1ca7",
+          "file": "community-ux.spec.ts",
+          "line": 266,
+          "column": 5
+        },
+        {
+          "title": "mọi lệnh dưới bài nằm trong thẻ và chạm được, 568×320, chữ 200%",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2438,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:39:22.222Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8a67ed677c7e4e8e34b9-a498a8ab332586bf5175",
+          "file": "community-ux.spec.ts",
+          "line": 266,
+          "column": 5
+        },
+        {
+          "title": "mở hồ sơ từ Khám phá rồi quay lại vẫn ở chỗ đang đọc, 390×844",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3001,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:39:24.669Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8a67ed677c7e4e8e34b9-e2aa0985c86722b8d781",
+          "file": "community-ux.spec.ts",
+          "line": 284,
+          "column": 3
+        },
+        {
+          "title": "mở hồ sơ từ Khám phá rồi quay lại vẫn ở chỗ đang đọc, 1440×900",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2947,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:39:27.674Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8a67ed677c7e4e8e34b9-0f5da0257f30c3ca78a5",
+          "file": "community-ux.spec.ts",
+          "line": 284,
+          "column": 3
+        }
+      ],
+      "suites": [
+        {
+          "title": "điện thoại",
+          "file": "community-ux.spec.ts",
+          "line": 119,
+          "column": 6,
+          "specs": [
+            {
+              "title": "khách thấy lời mời đăng nhập đúng mục, đóng hộp vẫn ở nguyên trang",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 12659,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:38:27.240Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8a67ed677c7e4e8e34b9-ba8662729d742357690e",
+              "file": "community-ux.spec.ts",
+              "line": 122,
+              "column": 3
+            },
+            {
+              "title": "liên kết ảnh đại diện và ô chọn ảnh đều có tên",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 10897,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:38:40.656Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8a67ed677c7e4e8e34b9-42401cc42dc241b2d512",
+              "file": "community-ux.spec.ts",
+              "line": 145,
+              "column": 3
+            },
+            {
+              "title": "đổi cuộc trò chuyện không mang nháp sang người khác, quay lại vẫn còn",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 1784,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:38:51.557Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8a67ed677c7e4e8e34b9-f11a0a023d1384eb2287",
+              "file": "community-ux.spec.ts",
+              "line": 159,
+              "column": 3
+            },
+            {
+              "title": "ô soạn cao dần tới khoảng năm dòng rồi cuộn bên trong, nút Gửi vẫn chạm được",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 5207,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:38:53.348Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8a67ed677c7e4e8e34b9-ef05bb42d2f9ea7aa5cd",
+              "file": "community-ux.spec.ts",
+              "line": 175,
+              "column": 3
+            },
+            {
+              "title": "bàn phím phủ lên trang thì ô soạn vẫn nằm trên bàn phím",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 1652,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:38:58.561Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8a67ed677c7e4e8e34b9-d6a5c50f98068ef0d4f6",
+              "file": "community-ux.spec.ts",
+              "line": 197,
+              "column": 3
+            },
+            {
+              "title": "mục Trò chuyện của nhóm tên dài thấy ngay ô soạn; tên mục là nút đổi mục",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 3099,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:39:00.219Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8a67ed677c7e4e8e34b9-1db38f6f410c7e7cac6e",
+              "file": "community-ux.spec.ts",
+              "line": 212,
+              "column": 3
+            },
+            {
+              "title": "ô viết bài ghi rõ ai xem được trước khi đăng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 1357,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:39:03.323Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8a67ed677c7e4e8e34b9-e87de82f5cb1bee2597e",
+              "file": "community-ux.spec.ts",
+              "line": 234,
+              "column": 3
+            },
+            {
+              "title": "bỏ lưu một bài thì focus sang bài kế bên",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 1517,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:39:04.684Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8a67ed677c7e4e8e34b9-8ea5de908a817ac87aff",
+              "file": "community-ux.spec.ts",
+              "line": 241,
+              "column": 3
+            },
+            {
+              "title": "thảo luận giải WCA: chưa kiểm tra được thì thử lại được, có xác nhận mới viết",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 1539,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T07:39:06.204Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8a67ed677c7e4e8e34b9-467bcaebff05f3e03804",
+              "file": "community-ux.spec.ts",
+              "line": 251,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "connection-recovery.spec.ts",
+      "file": "connection-recovery.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "tải thêm bài hỏng thì bài đã đọc còn nguyên, bấm lại là tải tiếp",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 8977,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:39:30.642Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e1a04bd6fda1d2e99b4a-94c1207d78f0f44b7578",
+          "file": "connection-recovery.spec.ts",
+          "line": 58,
+          "column": 1
+        },
+        {
+          "title": "mất kết nối giữa lúc trò chuyện: tin cũ và chữ đang gõ còn đó, có mạng lại thì chạy tiếp",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 360000,
+              "annotations": [
+                {
+                  "type": "slow",
+                  "location": {
+                    "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/connection-recovery.spec.ts",
+                    "line": 72,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 6334,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:39:39.625Z",
+                  "annotations": [
+                    {
+                      "type": "slow",
+                      "location": {
+                        "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/connection-recovery.spec.ts",
+                        "line": 72,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e1a04bd6fda1d2e99b4a-68e02866a7ee32268b43",
+          "file": "connection-recovery.spec.ts",
+          "line": 71,
+          "column": 1
+        },
+        {
+          "title": "hết quyền xem cuộc trò chuyện thì tin nhắn ẩn ngay",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 360000,
+              "annotations": [
+                {
+                  "type": "slow",
+                  "location": {
+                    "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/connection-recovery.spec.ts",
+                    "line": 89,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 6060,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:39:45.965Z",
+                  "annotations": [
+                    {
+                      "type": "slow",
+                      "location": {
+                        "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/connection-recovery.spec.ts",
+                        "line": 89,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e1a04bd6fda1d2e99b4a-0524e911e94b1d5046d4",
+          "file": "connection-recovery.spec.ts",
+          "line": 88,
+          "column": 1
+        },
+        {
+          "title": "gõ tiếp trong lúc tin trước đang gửi thì chữ mới không bị xoá theo",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2270,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:39:52.035Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e1a04bd6fda1d2e99b4a-b2f238ca09c684e55744",
+          "file": "connection-recovery.spec.ts",
+          "line": 98,
+          "column": 1
+        },
+        {
+          "title": "đang nhập giờ ở giải CLB mà mất mạng: ô đã gõ và bảng hạng còn nguyên",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 360000,
+              "annotations": [
+                {
+                  "type": "slow",
+                  "location": {
+                    "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/connection-recovery.spec.ts",
+                    "line": 114,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 21977,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-29T07:39:54.314Z",
+                  "annotations": [
+                    {
+                      "type": "slow",
+                      "location": {
+                        "file": "/home/runner/work/cfop_solver_web/cfop_solver_web/e2e/connection-recovery.spec.ts",
+                        "line": 114,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e1a04bd6fda1d2e99b4a-8d08d8721be2a7c75334",
+          "file": "connection-recovery.spec.ts",
+          "line": 113,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-29T07:38:22.928Z",
+    "duration": 113657.435,
+    "expected": 43,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}
