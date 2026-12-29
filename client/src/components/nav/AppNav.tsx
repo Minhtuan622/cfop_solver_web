@@ -120,7 +120,7 @@ function HorizontalNav({ bottom, path, navStyle }: { bottom: boolean; path: stri
       <div className="mx-auto flex w-full max-w-[1600px] items-center gap-2 px-1 py-1 sm:px-2 lg:px-4">
         <Link
           href={HOME.href}
-          className="group flex min-w-0 shrink-0 items-center gap-2.5 rounded-xl focus-visible:ring-4 focus-visible:ring-primary/20"
+          className="group flex min-w-0 shrink-0 items-center justify-center gap-2.5 rounded-xl focus-visible:ring-4 focus-visible:ring-primary/20 coarse:min-h-11 coarse:min-w-11"
           aria-label={t("nav.brandLabel")}
         >
           <BrandMark />
