@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { clippedText } from "./helpers/clippedText";
 import { Fail, mockTrpc, serverDown, type Reply } from "./helpers/mockTrpc";
 
 /** Tiêu chí W01–W05 chưa có trong wca-responsive: số mới về lúc đang xem, đồng hồ lật trang, lịch, hồ sơ, luật. */
@@ -107,7 +108,9 @@ test.describe("W02 trình chiếu", () => {
       await expect
         .poll(() =>
           boardRows(page).evaluate(body => {
-            const frame = body.closest("table")!.parentElement!.getBoundingClientRect();
+            // Đổi cỡ thì bảng được dựng lại; đúng lúc đó nút cũ đã rời trang, đo lại lượt sau.
+            const frame = body.closest("table")?.parentElement?.getBoundingClientRect();
+            if (!frame) return false;
             const all = [...body.querySelectorAll("tr")].map(item => item.getBoundingClientRect());
             const title = document.querySelector('[role="dialog"] h2')!.getBoundingClientRect();
             const button = document.querySelector('[role="dialog"] header button')!.getBoundingClientRect();
@@ -152,7 +155,7 @@ test.describe("W03 nhịp lật trang", () => {
       await expect.poll(() => body.evaluate(node => (node as HTMLElement).style.opacity)).toBe("1");
       await page.clock.runFor(30_000);
       await expect.poll(() => body.evaluate(node => (node as HTMLElement).style.opacity)).toBe("1");
-      await expect(page.getByText("Người thi số 21")).toBeVisible();
+      await expect(body.getByText("Người thi số 21")).toBeVisible();
     });
   }
 
@@ -358,9 +361,7 @@ test.describe("W05 hồ sơ, so sánh, nguồn số liệu", () => {
     await page.goto("/wca/compare?a=2016ABCD01&b=2018EFGH02");
     await expect(page.getByText("6.25").last()).toBeVisible();
     expect(await overflow(page)).toBeLessThanOrEqual(0);
-    const cut = await page.getByRole("main").locator("li, dl, section").evaluateAll(items =>
-      items.filter(item => item.getClientRects().length && item.scrollWidth > item.clientWidth + 1).map(item => item.textContent!.slice(0, 80)));
-    expect(cut).toEqual([]);
+    expect(await clippedText(page)).toEqual([]);
   });
 
   test("người chưa có thành tích và trang chi tiết có đường về hồ sơ", async ({ page }) => {

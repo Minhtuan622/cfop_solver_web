@@ -12,9 +12,10 @@ import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdow
 import { MoreHorizontal, Pencil, Trash2, UserPlus } from "@/components/ui/Icon";
 import { Select } from "@/components/ui/Select";
 import { EmptyState, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
+import { StaleNote } from "@/components/ui/StudioFeedback";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { AddCompetitorsDialog, CompFormDialog, CompStandings, ResultDialog, compDateLabel } from "@/features/groupComp";
-import { errorMessage } from "@/lib/apiError";
+import { errorMessage, isStale, mustHide } from "@/lib/apiError";
 import { timerEventLabel } from "@/lib/timerEvents";
 import { useTRPC } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
@@ -37,10 +38,10 @@ export default function CommunityGroupComp() {
     onError: error => toast.error(errorMessage(error, t)),
   }));
 
-  const canEdit = Boolean(comp.data?.canManage && !comp.isError && new URLSearchParams(search).get("view") !== "results");
+  const canEdit = Boolean(comp.data?.canManage && !mustHide(comp) && new URLSearchParams(search).get("view") !== "results");
   useEffect(() => { setPicked(null); setDialog(null); }, [compId]);
   useEffect(() => { if (!canEdit) { setPicked(null); setDialog(null); } }, [canEdit]);
-  if (!valid || comp.isError) {
+  if (!valid || mustHide(comp)) {
     return (
       <div className={pageContainerClass("default")}>
         {valid ? (
@@ -101,6 +102,7 @@ export default function CommunityGroupComp() {
       </header>
 
       <div className="mx-auto mt-4 flex w-full max-w-3xl flex-col gap-3">
+        {isStale(comp) ? <StaleNote onRetry={() => void comp.refetch()} /> : null}
         {readOnly ? (
           <div className="flex flex-wrap items-center justify-between gap-x-3">
             <p role="status" className="m-0 text-sm font-semibold">{t("groupComp.share.readOnly")}</p>
@@ -168,7 +170,11 @@ export default function CommunityGroupComp() {
           competitor={current}
           event={event}
           attempts={current.attempts}
-          onClose={() => setPicked(null)}
+          onClose={() => {
+            setPicked(null);
+            // Đã đi qua vài người bằng Lưu và tiếp thì về đúng dòng của người vừa mở, không phải người đầu tiên.
+            window.setTimeout(() => document.querySelector<HTMLElement>(`[data-standing-row="${current.id}"] button`)?.focus({ preventScroll: true }), 50);
+          }}
           onNext={waiting ? () => setPicked(waiting.id) : undefined}
         />
       ) : null}

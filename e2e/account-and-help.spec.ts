@@ -79,7 +79,15 @@ test.describe("văn bản dài trên máy hẹp", () => {
 
   test("chọn được chữ ở trang đọc, còn nút và đồng hồ thì không", async ({ page }) => {
     await mockServer(page, false);
-    const selectable = (target: Locator) => target.evaluate(element => getComputedStyle(element).userSelect);
+    const selectable = (target: Locator) => target.evaluate(element => {
+      // Chrome tính sẵn giá trị thừa kế; Safari và Firefox trả "auto", nghĩa là theo phần tử cha.
+      for (let at: Element | null = element; at; at = at.parentElement) {
+        const style = getComputedStyle(at);
+        const value = style.userSelect || style.getPropertyValue("-webkit-user-select");
+        if (value !== "auto") return value;
+      }
+      return "auto";
+    });
     for (const path of ["/privacy", "/terms", "/licenses", "/about", "/guide/practice", "/data-deletion", "/contact", "/report-bug"]) {
       await page.goto(path);
       const paragraph = page.getByRole("main").locator("p:visible").last();

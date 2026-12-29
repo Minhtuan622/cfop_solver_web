@@ -10,8 +10,9 @@ import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/FormControls";
 import { Flame, Heart, MessageCircle, Newspaper } from "@/components/ui/Icon";
 import { EmptyState, PendingButton, StatusFeedback } from "@/components/ui/StudioUI";
+import { StaleNote } from "@/components/ui/StudioFeedback";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { errorMessage } from "@/lib/apiError";
+import { errorMessage, isStale, mustHide } from "@/lib/apiError";
 import { requestSignIn } from "@/lib/signInRequest";
 import { focusDestination } from "@/lib/focusDestination";
 import { useReadingPosition } from "@/lib/readingPosition";
@@ -69,7 +70,14 @@ function ComposerForm({ groupId, group, draftKey, me, topicTag, competitionTopic
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draftKey, text]);
   // Rời trang ngay sau khi gõ thì mấy chữ cuối cũng được giữ.
-  useEffect(() => () => writePostDraft(draftKey, latest.current.text, latest.current.mentions), [draftKey]);
+  useEffect(() => {
+    const flush = () => writePostDraft(draftKey, latest.current.text, latest.current.mentions);
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, [draftKey]);
   const maxLength = FEED_TEXT_MAX - (topicTag ? topicTag.length + 2 : 0);
   const composerId = topicTag ? `feed-composer-${topicTag}` : groupId ? `feed-composer-${groupId}` : "feed-composer";
   const [images, setImages] = useState<DraftImage[]>([]);
@@ -253,7 +261,7 @@ export function FeedList({
   }, [ids, feed.isSuccess]);
 
   if (feed.isPending) return <EmptyState flat title={t("community.loading")} />;
-  if (feed.isError)
+  if (mustHide(feed))
     return <StatusFeedback tone="danger" onRetry={() => void feed.refetch()}>{errorMessage(feed.error, t)}</StatusFeedback>;
   if (!posts.length && !feed.hasNextPage) {
     if (hideEmpty) return null;
@@ -289,7 +297,11 @@ export function FeedList({
       {!feed.hasNextPage
         ? interludes.filter(item => item.after > posts.length).map(item => <Fragment key={`after-${item.after}`}>{item.node}</Fragment>)
         : null}
-      {feed.hasNextPage ? (
+      {/* Tải thêm hay làm mới hỏng thì các bài đã đọc vẫn ở trên. */}
+      {isStale(feed) ? (
+        <StaleNote onRetry={() => void (feed.isFetchNextPageError ? feed.fetchNextPage() : feed.refetch())} />
+      ) : null}
+      {feed.hasNextPage && !feed.isFetchNextPageError ? (
         <Button
           type="button"
           variant="secondary"

@@ -184,7 +184,9 @@ export function Dropdown({
                 event.preventDefault();
             }}
             onCloseAutoFocus={event => {
-              if (hoverOpened.current) event.preventDefault();
+              // Lệnh vừa chọn đã đưa con trỏ tới chỗ khác (vd ô soạn tin) thì đừng kéo về nút.
+              const active = document.activeElement;
+              if (hoverOpened.current || (active && active !== document.body && active !== triggerRef.current)) event.preventDefault();
               hoverOpened.current = false;
             }}
             className={cn(

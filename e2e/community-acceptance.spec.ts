@@ -12,8 +12,8 @@ const post = (id: number, extra: Record<string, unknown> = {}) => ({
 });
 
 async function setup(context: BrowserContext, reply: Reply, signedIn = true) {
-  const calls = await mockTrpc(context, (name, input) => {
-    const own = reply(name, input);
+  const calls = await mockTrpc(context, async (name, input) => {
+    const own = await reply(name, input);
     if (own !== undefined) return own;
     if (name === "cfopAccount.me") return signedIn ? account : null;
     if (name === "social.privacy") return { province: "", isPrivate: false, messagePolicy: "everyone", activityVisibility: "everyone", autoPostAchievements: true };
@@ -191,7 +191,9 @@ test.describe("S02 soạn bài", () => {
       const first = await order();
       await dialog.getByRole("button", { name: "Đưa Thẻ của bạn xuống" }).click();
       expect(await order()).not.toEqual(first);
-      await dialog.getByRole("switch").last().click();
+      // Ô bật tắt thật nằm ẩn dưới hình vẽ nên bấm bằng bàn phím.
+      await dialog.getByRole("switch").last().press("Space");
+      await expect(dialog.getByRole("switch").last()).not.toBeChecked();
       await dialog.getByRole("button", { name: "Về mặc định" }).click();
       expect(await order()).toEqual(first);
       await dialog.getByRole("button", { name: "Xong" }).click();
@@ -225,7 +227,7 @@ test.describe("S03 trò chuyện", () => {
     });
     return { now, sent: () => calls.filter(call => call.name === "chat.send").map(call => call.input.content), calls };
   };
-  const field = (page: Page) => page.getByRole("textbox", { name: "Tin nhắn" });
+  const field = (page: Page) => page.getByRole("textbox", { name: "Tin nhắn", exact: true });
 
   test("Shift+Enter xuống dòng, đang ghép dấu tiếng Việt thì Enter không gửi, Enter gửi một lần", async ({ page, context }) => {
     const { sent } = await chat(context);
