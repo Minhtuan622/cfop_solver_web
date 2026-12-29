@@ -20,6 +20,7 @@ export default function CommunityChat() {
 
   return (
     <div className={pageContainerClass("default")}>
+      <h1 className="sr-only">{t("community.tab.messages")}</h1>
       {!valid ? (
         <EmptyState icon={<MessageCircle />} title={t("chat.thread.notFoundTitle")} description={t("chat.thread.notFoundDetail")} />
       ) : account.isPending ? (

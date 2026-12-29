@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Link, useLocation } from "wouter";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { HOME, groupActive, type NavGroup } from "@/components/nav/navDestinations";
@@ -10,6 +11,7 @@ import { ChatMenuButton } from "@/features/community/components/ChatMenu";
 import { NavOverflowMenu } from "@/components/nav/NavOverflowMenu";
 import { cn } from "@/lib/utils";
 import { useNavStyle, type NavStyle, type TabletNavPosition } from "@/lib/navLayout";
+import { useRailRoom } from "./useRailRoom";
 
 /**
  * Navbar: chỗ chuyển trang duy nhất trên máy tính và máy tính bảng (điện thoại dùng thanh tab dưới).
@@ -174,9 +176,13 @@ function VerticalNav({ side, path, navStyle, wide }: { side: "left" | "right"; p
   const labelClass = "max-w-full truncate";
   const { groups, chat, menuActive } = useBarItems(navStyle, path);
   const dense = navStyle === "side" || groups.length > 7;
+  const rail = useRef<HTMLElement>(null);
+  const cramped = useRailRoom(rail);
   return (
     <nav
+      ref={rail}
       data-focus-hide
+      data-rail-cramped={cramped ? "" : undefined}
       data-app-nav={side}
       aria-label={t("nav.main")}
       className={cn(
@@ -191,8 +197,16 @@ function VerticalNav({ side, path, navStyle, wide }: { side: "left" | "right"; p
         <span className={labelClass}>{t(HOME.labelKey)}</span>
       </Link>
       <FeatureFinderButton />
-      {/* Chỉ phần này cuộn: nhiều mục đến đâu thì chuông và tài khoản vẫn nằm trong màn hình. */}
-      <div data-nav-items="" className={cn("flex min-h-0 w-full flex-col items-center gap-2 overflow-y-auto scrollbar-none", dense && "gap-1")}>
+      {/* Chỉ phần này cuộn: nhiều mục đến đâu thì chuông và tài khoản vẫn nằm trong màn hình. Không đủ chỗ cho
+          một mục thì thôi cuộn riêng, cả cột cuộn chung. Đệm quanh danh sách để viền focus không bị cắt. */}
+      <div
+        data-nav-items=""
+        className={cn(
+          "-mx-1 -my-1 flex w-[calc(100%+0.5rem)] scroll-py-1 flex-col items-center gap-2 px-1 py-1",
+          cramped ? "shrink-0" : "min-h-0 overflow-y-auto scrollbar-none",
+          dense && "gap-1"
+        )}
+      >
         {groups.map(group => {
           const Icon = group.icon;
           if (group.items.length === 1) {

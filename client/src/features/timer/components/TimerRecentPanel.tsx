@@ -383,7 +383,7 @@ function RecentStrip({
           </li>
         ))}
         {onMore && wide && (measuring || count < entries.length) ? (
-          <li data-more className="shrink-0">
+          <li data-more className="flex shrink-0 items-center">
             <Button type="button" size="sm" variant="ghost" onClick={onMore}>{t("timer.moreSolves")}</Button>
           </li>
         ) : null}

@@ -34,7 +34,7 @@ jobs:
       - name: Shots
         run: |
           mkdir -p shots
-          SHOTS=sau pnpm exec playwright test e2e/tmp-shots.spec.ts e2e/timer-long-readout.spec.ts > shots/report-sau.txt 2>&1 || true
+          SHOTS=sau pnpm exec playwright test e2e/tmp-shots.spec.ts > shots/report-sau.txt 2>&1 || true
           git checkout 78a728ea198c2f70994829656c378211b0cdb990 -- client/src
           SHOTS=truoc pnpm exec playwright test e2e/tmp-shots.spec.ts > shots/report-truoc.txt 2>&1 || true
           git checkout HEAD -- client/src

@@ -55,6 +55,7 @@ export function SettingsGroupTabs({
     </Select>
     <div
       role="tablist"
+      aria-orientation="vertical"
       aria-label={label}
       className="hidden gap-1 lg:flex lg:flex-col"
     >

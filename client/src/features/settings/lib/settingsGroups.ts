@@ -17,6 +17,10 @@ export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
 
 const SIGNED_IN_ONLY: readonly SettingsGroupId[] = ["privacy", "account"];
 
+export function isSignedInOnlyGroup(id: SettingsGroupId): boolean {
+  return SIGNED_IN_ONLY.includes(id);
+}
+
 /** Nhóm "Riêng tư" và "Tài khoản" chỉ có nghĩa khi đã đăng nhập. */
 export function visibleSettingsGroups(signedIn: boolean): readonly SettingsGroup[] {
   return signedIn ? SETTINGS_GROUPS : SETTINGS_GROUPS.filter(group => !SIGNED_IN_ONLY.includes(group.id));

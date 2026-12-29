@@ -19,6 +19,7 @@ export default function CommunityPost() {
 
   return (
     <div className={pageContainerClass("default")}>
+      <h1 className="sr-only">{t("feed.post.pageTitle")}</h1>
       <div className="mx-auto max-w-xl">
         {!valid || post.error?.data?.code === "NOT_FOUND" ? (
           <EmptyState icon={<Newspaper />} title={t("feed.post.notFoundTitle")} description={t("feed.post.notFoundDetail")} />

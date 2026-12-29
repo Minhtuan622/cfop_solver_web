@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "wouter";
-import { DEFAULT_SITE_URL, absoluteUrl, resolveSeo, type SeoLanguage } from "@shared/seo";
+import { DEFAULT_SITE_URL, SITE_NAME, absoluteUrl, resolveSeo, type SeoLanguage } from "@shared/seo";
+import { NOT_FOUND_TITLE, taskTitle } from "./taskTitles";
 
 /** Địa chỉ gốc của site lúc build (VITE_SITE_URL), luôn có `/` ở cuối. */
 export function siteUrl(): string {
@@ -20,7 +21,8 @@ function setContent(selector: string, attribute: "content" | "href", value: stri
 export function applyPageMeta(pathname: string, language: SeoLanguage) {
   const seo = resolveSeo(pathname, language);
   const canonical = absoluteUrl(siteUrl(), seo.canonicalPath);
-  document.title = seo.title;
+  const task = taskTitle(pathname, language) ?? (seo.known ? null : NOT_FOUND_TITLE[language]);
+  document.title = task ? `${task} · ${SITE_NAME}` : seo.title;
   setContent('meta[name="description"]', "content", seo.description);
   setContent('meta[name="robots"]', "content", seo.index ? "index, follow" : "noindex, follow");
   setContent('link[rel="canonical"]', "href", canonical);

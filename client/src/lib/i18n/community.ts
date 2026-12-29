@@ -670,6 +670,7 @@ export const communityWords: Dictionary = {
   "feed.wcaDiscussion.description": ["Trao đổi về giải đấu. Đây là thảo luận cộng đồng, không phải kênh chính thức của WCA. Chỉ hiển thị bài bạn có quyền xem.", "Discuss the competition. This is a community discussion, not an official WCA channel. Only posts you can access are shown."],
   "feed.wcaDiscussion.placeholder": ["Viết câu hỏi hoặc chia sẻ của bạn…", "Write a question or share your thoughts…"],
   "feed.tag.description": ["Các bài có hashtag này mà bạn xem được, mới nhất trước.", "Posts with this hashtag that you can see, newest first."],
+  "feed.post.pageTitle": ["Bài viết", "Post"],
   "feed.post.notFoundTitle": ["Không mở được bài này", "This post isn't available"],
   "feed.post.notFoundDetail": ["Bài có thể đã bị xoá, bị ẩn hoặc bạn không có quyền xem.", "It may have been deleted, hidden, or you don't have access."],
   "chat.message.copy": ["Sao chép", "Copy"],
