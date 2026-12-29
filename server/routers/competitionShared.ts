@@ -88,7 +88,7 @@ export async function competitionHistory(accountId: number) {
     const roomResults = results.filter((result) => result.roomId === room.id);
     const standings = rankRoomPlayers(room, buildRoomPlayers(room, roomMembers, roomResults, null));
     const mine = standings.find((player) => player.accountId === accountId);
-    return { room, roundLimit: competitionRoundLimit(room.format, room.eventId), standings, myRank: mine?.rank ?? null, myScore: mine?.score ?? undefined };
+    return { room, roundLimit: competitionRoundLimit(room.format, room.eventId), standings, myRank: mine?.rank ?? null, myScore: mine?.score };
   });
 }
 

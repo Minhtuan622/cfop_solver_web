@@ -238,6 +238,42 @@ describe("competition router", () => {
     expect(JSON.stringify(history)).not.toContain("too_fast");
   });
 
+  it.each(["history", "playerHistory"] as const)("preserves DNF, incomplete and valid scores in %s", async endpoint => {
+    const accountId = endpoint === "history" ? 841 : 842;
+    const cases = [
+      { eventId: "333", format: "ao5" as const, penalties: ["none", "DNF", "none", "DNF", "none"] as const, expected: null },
+      { eventId: "333", format: "ao5" as const, penalties: ["none", "DNF", "none", "none"] as const, expected: undefined },
+      { eventId: "333", format: "ao5" as const, penalties: ["none", "none", "none", "none", "none"] as const, expected: 10_000 },
+      { eventId: "333mbf", format: "best_of_3" as const, penalties: ["none"] as const, attempted: 4, solved: 2, score: 0, expected: 0 },
+      { eventId: "333mbf", format: "best_of_3" as const, penalties: ["DNF"] as const, attempted: 5, solved: 1, score: -3, expected: null },
+    ];
+    const date = new Date("2026-08-28T10:00:00Z");
+    const rooms = cases.map(({ eventId, format, penalties }, index) => ({
+      ...room, id: 900 + index, code: `TEST${index + 1}X`, hostAccountId: accountId,
+      eventId, format, status: "finished" as const, currentRound: penalties.length,
+    }));
+    vi.mocked(listFinishedCompetitionRoomsForAccount).mockResolvedValue(rooms.map(room => ({ room, joinedAt: date })));
+    vi.mocked(listCompetitionMembersForRooms).mockResolvedValue(rooms.map(room => ({
+      roomId: room.id, accountId, displayName: "History", avatarUrl: "", role: "player" as const, joinedAt: date, lastSeen: date,
+    })));
+    vi.mocked(listCompetitionResultsForRooms).mockResolvedValue(cases.flatMap((fixture, index) => fixture.penalties.map((penalty, roundIndex) => ({
+      roomId: rooms[index].id, roundId: 9100 + index * 10 + roundIndex, roundSequence: roundIndex + 1,
+      accountId, displayName: "History", avatarUrl: "", elapsedMs: 10_000, inspectionMs: 0, penalty,
+      multiBlindAttempted: "attempted" in fixture ? fixture.attempted : null,
+      multiBlindSolved: "solved" in fixture ? fixture.solved : null,
+      multiBlindScore: "score" in fixture ? fixture.score : null,
+      integrityFlags: null, submittedAt: date,
+    }))));
+    const caller = appRouter.createCaller({ ...ctx, cfopAccount: { ...ctx.cfopAccount!, id: accountId } });
+    const history = endpoint === "history" ? await caller.competition.history() : await caller.competition.playerHistory({ accountId });
+    expect(history).toHaveLength(cases.length);
+    for (const [index, fixture] of cases.entries()) {
+      const entry = history.find(item => item.room.id === rooms[index].id);
+      expect(entry?.standings[0].score).toBe(fixture.expected);
+      expect(entry?.myScore).toBe(fixture.expected);
+    }
+  });
+
   it("cho khán giả vào phòng nhưng cấm nộp kết quả", async () => {
     vi.mocked(findCompetitionRoomByCode).mockResolvedValue(room);
     vi.mocked(findCompetitionMember).mockResolvedValueOnce(null).mockResolvedValueOnce({ id: 6, roomId: room.id, accountId: 1, role: "spectator", joinedAt: new Date() });

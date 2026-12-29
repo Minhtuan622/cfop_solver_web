@@ -53,12 +53,68 @@ describe("Rubik Coach dashboard", () => {
     expect(screen.getByText(/Trung bình tuần gần nhất nhanh hơn 00:02.00/)).toBeTruthy();
   });
 
+  it("shows pooled coverage plus separate adequate phase evidence for mixed measurement sources", () => {
+    const smartDurations = [4000, 3000, 1000, 2000];
+    const smartSplits = PHASES.map((phase, i) => ({ phase, elapsedMs: smartDurations[i], markedAtMs: smartDurations.slice(0, i + 1).reduce((sum, ms) => sum + ms, 0) }));
+    const manual = Array.from({ length: 5 }, (_, i) => solve(`manual-${i}`, 1, { phaseSplits: splits }));
+    const smart = Array.from({ length: 5 }, (_, i) => solve(`smart-${i}`, 1, { phaseSplits: smartSplits, source: "smartcube" }));
+    const other = [solve("legacy", 1, { source: undefined, phaseSplits: splits }), solve("ble", 1, { source: "bluetooth", phaseSplits: smartSplits })];
+    const excluded = [solve("practice", 1, { phaseSplits: splits, sessionId: "practice:f2l" }), solve("video", 1, { phaseSplits: smartSplits, source: "video" }), solve("penalty", 1, { phaseSplits: smartSplits, source: "smartcube", penalty: "+2" })];
+    save([...manual, ...smart, ...other, ...excluded]);
+    mount();
+    const card = section("Thời gian theo giai đoạn CFOP");
+    expect(card.getByText(/Nguồn mẫu đủ mốc: thủ công 5 · Smart Cube 5 · Bluetooth hoặc không rõ 2/)).toBeTruthy();
+    expect(card.getByText(/Tổng quan và gợi ý giai đoạn dùng tất cả mẫu đủ mốc/)).toBeTruthy();
+    expect(card.getByText(/00:02.50 · 25\s*%/)).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Gợi ý tập trung: Cross" })).toBeTruthy();
+    expect(card.getByText(/ghi mốc thủ công · 5 mẫu: Cross 00:01.00.*F2L 00:07.00/)).toBeTruthy();
+    expect(card.getByText(/Smart Cube · 5 mẫu: Cross 00:04.00.*F2L 00:03.00/)).toBeTruthy();
+    save([...manual, ...smart.slice(0, 4), ...other, ...excluded]);
+    act(() => window.dispatchEvent(new Event(CFOP_CLOUD_APPLIED_EVENT)));
+    expect(card.getByText(/Nguồn mẫu đủ mốc: thủ công 5 · Smart Cube 4 · Bluetooth hoặc không rõ 2/)).toBeTruthy();
+    expect(card.getByText(/Smart Cube: 4\/5 mẫu, chưa đủ để hiện riêng/)).toBeTruthy();
+    expect(card.queryByText(/Smart Cube · 5 mẫu:/)).toBeNull();
+    expect(card.getByText(/ghi mốc thủ công · 5 mẫu:/)).toBeTruthy();
+  });
+
+  it("labels unknown source coverage but neither guesses the method nor repeats a single known method", () => {
+    save(Array.from({ length: 5 }, (_, i) => solve(`manual-${i}`, 1, { phaseSplits: splits })));
+    mount();
+    const card = section("Thời gian theo giai đoạn CFOP");
+    expect(card.getByText(/Nguồn mẫu đủ mốc: thủ công 5 · Smart Cube 0 · Bluetooth hoặc không rõ 0/)).toBeTruthy();
+    expect(card.queryByText(/Tổng quan và gợi ý giai đoạn dùng tất cả mẫu đủ mốc/)).toBeNull();
+    expect(card.queryByText(/ghi mốc thủ công · 5 mẫu:/)).toBeNull();
+    save([...Array.from({ length: 5 }, (_, i) => solve(`manual-${i}`, 1, { phaseSplits: splits })), solve("one-unknown", 1, { phaseSplits: splits, source: undefined })]);
+    act(() => window.dispatchEvent(new Event(CFOP_CLOUD_APPLIED_EVENT)));
+    expect(card.getByText(/Nguồn mẫu đủ mốc: thủ công 5 · Smart Cube 0 · Bluetooth hoặc không rõ 1/)).toBeTruthy();
+    expect(card.getByText(/Tổng quan và gợi ý giai đoạn dùng tất cả mẫu đủ mốc/)).toBeTruthy();
+    expect(card.getByText(/ghi mốc thủ công · 5 mẫu:/)).toBeTruthy();
+    expect(card.queryByText(/Smart Cube · .* mẫu:/)).toBeNull();
+    save(Array.from({ length: 5 }, (_, i) => solve(`legacy-${i}`, 1, { phaseSplits: splits, source: i % 2 ? "bluetooth" : undefined })));
+    act(() => window.dispatchEvent(new Event(CFOP_CLOUD_APPLIED_EVENT)));
+    expect(card.getByText(/Nguồn mẫu đủ mốc: thủ công 0 · Smart Cube 0 · Bluetooth hoặc không rõ 5/)).toBeTruthy();
+    expect(card.getByText(/Tổng quan và gợi ý giai đoạn dùng tất cả mẫu đủ mốc/)).toBeTruthy();
+    expect(card.queryByText(/ghi mốc thủ công · 5 mẫu:/)).toBeNull();
+    expect(card.queryByText(/Smart Cube · 5 mẫu:/)).toBeNull();
+    expect(screen.getByRole("heading", { name: "Gợi ý tập trung: F2L" })).toBeTruthy();
+  });
+
   it("prioritizes measurable penalties before guessing about phase timing", () => {
     save(Array.from({ length: 10 }, (_, i) => solve(`penalty-${i}`, 1, { penalty: i === 0 ? "DNF" : i === 1 ? "+2" : "none" })));
     mount();
     expect(screen.getByRole("heading", { name: "Ưu tiên giảm lỗi và hình phạt" })).toBeTruthy();
     expect(screen.getByText(/2\/10 lượt \(20\s*%\) bị \+2 hoặc DNF/)).toBeTruthy();
     expect(section("Kế hoạch luyện tiếp theo").getByRole("link", { name: "Xem Kết quả" }).getAttribute("href")).toBe("/history");
+  });
+
+  it("explains adequate and insufficient measured-source evidence in English", () => {
+    localStorage.setItem("cfop-language", "en");
+    save([...Array.from({ length: 5 }, (_, i) => solve(`manual-${i}`, 1, { phaseSplits: splits })), solve("smart", 1, { phaseSplits: splits, source: "smartcube" }), solve("unknown", 1, { phaseSplits: splits, source: undefined })]);
+    mount();
+    expect(screen.getByText(/Complete split sample sources: manual 5 · Smart Cube 1 · Bluetooth or unknown 1/)).toBeTruthy();
+    expect(screen.getByText(/The overview and phase suggestion use all complete split samples, pooling sources when present/)).toBeTruthy();
+    expect(screen.getByText(/manual splits · 5 samples: Cross 00:01.00/)).toBeTruthy();
+    expect(screen.getByText(/Smart Cube: 1\/5 samples, not enough for a separate summary/)).toBeTruthy();
   });
 
   it("renders a complete English empty state", () => {
