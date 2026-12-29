@@ -85,7 +85,7 @@ jobs:
     if: contains(github.event.head_commit.message, '[android]')
     strategy:
       fail-fast: false
-      matrix: { mode: [app, chrome, talkback] }
+      matrix: { include: [ { mode: app, api: 36 }, { mode: chrome, api: 36 }, { mode: talkback, api: 36 }, { mode: app, api: 37 } ] }
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -103,7 +103,7 @@ jobs:
           npx playwright install android
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 36
+          api-level: ${{ matrix.api }}
           cores: 4
           target: google_apis
           arch: x86_64
@@ -116,7 +116,7 @@ jobs:
         run: node qa/emit.mjs
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: "android-${{ matrix.mode }}", path: qa/out, retention-days: 14 }
+        with: { name: "android-${{ matrix.mode }}-${{ matrix.api }}", path: qa/out, retention-days: 14 }
 
   ios:
     needs: build
