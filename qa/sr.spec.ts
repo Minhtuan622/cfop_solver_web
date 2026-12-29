@@ -32,9 +32,9 @@ function test(title: string, run: (page: Page, sr: SR, say: (label: string, act:
   else base(title, async ({ page, nvda }: any) => body(page, nvda));
 }
 async function open(page: Page, sr: SR, to: string, { ls = LS as object, user = false, size }: { ls?: object; user?: boolean; size?: { width: number; height: number } } = {}) {
-  await page.request.get(`/__qa/set?user=${user ? 1 : 0}&mine=null&competition=ok`);
+  await page.request.get(`/api/__qa/set?user=${user ? 1 : 0}&mine=null&competition=ok`);
   if (size) await page.setViewportSize(size);
-  await page.goto(`/__qa/boot?to=${encodeURIComponent(to)}&ls=${encodeURIComponent(JSON.stringify(ls))}`);
+  await page.goto(`/api/__qa/boot?to=${encodeURIComponent(to)}&ls=${encodeURIComponent(JSON.stringify(ls))}`);
   await page.locator("#main-content h1, main h1").first().waitFor({ state: "attached", timeout: 45_000 }).catch(() => undefined);
   await sleep(1500);
   await sr.navigateToWebContent();

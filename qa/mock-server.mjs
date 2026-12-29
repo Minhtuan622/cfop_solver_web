@@ -66,12 +66,12 @@ createServer(async (req, res) => {
   const origin = req.headers.origin;
   if (origin) { res.setHeader("access-control-allow-origin", origin); res.setHeader("access-control-allow-headers", "*, authorization, content-type, content-encoding, x-cfop-client"); res.setHeader("access-control-allow-methods", "*"); res.setHeader("access-control-expose-headers", "x-cfop-session-token"); res.setHeader("access-control-allow-private-network", "true"); }
   if (req.method === "OPTIONS") return res.writeHead(204).end();
-  if (url.pathname === "/__qa/set") {
+  if (url.pathname === "/api/__qa/set") {
     for (const [k, v] of url.searchParams) state[k] = v === "1" || v === "true" ? true : v === "0" || v === "false" ? false : v === "null" ? null : v;
     return res.end(JSON.stringify(state));
   }
-  if (url.pathname === "/__qa/log") return res.end(JSON.stringify({ log, nulls: [...NULLS] }));
-  if (url.pathname === "/__qa/boot") {
+  if (url.pathname === "/api/__qa/log") return res.end(JSON.stringify({ log, nulls: [...NULLS] }));
+  if (url.pathname === "/api/__qa/boot") {
     const ls = url.searchParams.get("ls") ?? "{}", to = url.searchParams.get("to") ?? "/";
     res.setHeader("content-type", "text/html");
     return res.end(`<script>localStorage.clear();const e=${ls.replace(/</g, "\\u003c")};for(const k in e)localStorage.setItem(k,typeof e[k]==="string"?e[k]:JSON.stringify(e[k]));location.replace(${JSON.stringify(to)})</script>`);

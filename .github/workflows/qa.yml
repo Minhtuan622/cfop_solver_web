@@ -64,7 +64,7 @@ jobs:
       - name: Cai trinh doc man hinh va trinh duyet
         run: |
           rm -f pnpm-lock.yaml pnpm-workspace.yaml && echo '{"name":"qa","private":true,"type":"module"}' > package.json
-          npm install --no-audit --no-fund @playwright/test @guidepup/playwright @guidepup/guidepup @guidepup/setup
+          npm install --no-audit --no-fund @playwright/test @guidepup/playwright @guidepup/guidepup @guidepup/setup sharp
           npx @guidepup/setup setup --ci
           npx @guidepup/setup install
           npx playwright install ${{ matrix.browser }}
@@ -74,6 +74,8 @@ jobs:
           node qa/mock-server.mjs qa-build/web > mock.log 2>&1 &
           sleep 2
           npx playwright test -c qa/sr.config.ts --project=${{ matrix.project }}
+      - if: always()
+        run: node qa/emit.mjs
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "sr-${{ matrix.project }}", path: qa/out, retention-days: 14 }
@@ -97,11 +99,12 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           rm -f pnpm-lock.yaml pnpm-workspace.yaml && echo '{"name":"qa","private":true,"type":"module"}' > package.json
-          npm install --no-audit --no-fund @playwright/test
+          npm install --no-audit --no-fund @playwright/test sharp
           npx playwright install android
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: 36
+          cores: 4
           target: google_apis
           arch: x86_64
           profile: pixel_7
@@ -109,6 +112,8 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: bash qa/android.sh ${{ matrix.mode }}
+      - if: always()
+        run: node qa/emit.mjs
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "android-${{ matrix.mode }}", path: qa/out, retention-days: 14 }
@@ -142,7 +147,7 @@ jobs:
       - name: Appium
         run: |
           mkdir -p appium && cd appium && echo '{"name":"qa","private":true,"type":"module"}' > package.json
-          npm install --no-audit --no-fund appium webdriverio
+          npm install --no-audit --no-fund appium webdriverio sharp
           npx appium driver install xcuitest
           nohup npx appium --log-level info > appium.log 2>&1 &
       - name: Chay
@@ -157,7 +162,7 @@ jobs:
           if [ "${{ matrix.mode }}" = app ]; then xcrun simctl install "$UDID" dd/Build/Products/Debug-iphonesimulator/App.app; fi
           cp qa/ios.mjs appium/ios.mjs && node appium/ios.mjs ${{ matrix.mode }} "$NAME" "$UDID"
       - if: always()
-        run: mkdir -p qa/out; cp appium/appium.log qa/out/ 2>/dev/null || true
+        run: mkdir -p qa/out; cp appium/appium.log qa/out/ 2>/dev/null; tail -40 appium/appium.log | cut -c1-300; cp qa/emit.mjs appium/ && node appium/emit.mjs
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "ios-${{ matrix.mode }}-${{ matrix.device }}", path: qa/out, retention-days: 14 }
