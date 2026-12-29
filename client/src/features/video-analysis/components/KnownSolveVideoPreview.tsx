@@ -100,7 +100,9 @@ function SolvePreview({ entry }: { entry: SolveHistoryEntry }) {
       setSource(null);
       return;
     }
-    resetMoves(inspection);
+    // Keep the corrected preview until a replacement actually arrives. A
+    // failure or cancellation must not discard the previously logged moves.
+    setMessage(null);
     const controller = new AbortController();
     abort.current = controller;
     setProgress(0);
@@ -142,6 +144,7 @@ function SolvePreview({ entry }: { entry: SolveHistoryEntry }) {
         return;
       }
       // Ignore any inferred scramble/orientation. The independently saved input remains fixed.
+      setSelected(null);
       dispatch({ type: "load", session: {
         scramble: target.input, inspection, startMs: result.moves[0].startMs,
         endMs: result.moves.at(-1)!.endMs, moves: result.moves,

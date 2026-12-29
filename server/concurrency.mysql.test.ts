@@ -51,6 +51,40 @@ describe.skipIf(!url)("ghi đồng thời trên MySQL", () => {
   const save = (competitorId: number, attempts: CompAttempts, base: CompAttempts = empty) =>
     db.saveCompResult({ compId, competitorId, eventId: "333", format: "mo3", attempts, base });
 
+  it("hai trọng tài đổi tên hai người thành cùng một tên thì chỉ một người được đổi", async () => {
+    for (let round = 0; round < ROUNDS; round++) {
+      const a = await competitor(`rename-a-${round}`), b = await competitor(`rename-b-${round}`);
+      const wanted = `Đổi tên ${round}`;
+      await save(a, [time(10000), null, null]);
+      await save(b, [time(11000), null, null]);
+      const outcomes = await Promise.all([db.renameCompCompetitor(a,wanted), db.renameCompCompetitor(b,wanted.toLocaleUpperCase("vi"))]);
+      const rows = await db.listCompCompetitors(compId);
+      expect(rows.filter(row => row.name.toLocaleLowerCase("vi") === wanted.toLocaleLowerCase("vi"))).toHaveLength(1);
+      expect([...outcomes].sort()).toEqual(["ok", "taken"]);
+      expect(rows.find(row=>row.id===a)?.name).toBe(outcomes[0]==="ok"?wanted:`rename-a-${round}`);
+      expect(rows.find(row=>row.id===b)?.name).toBe(outcomes[1]==="ok"?wanted.toLocaleUpperCase("vi"):`rename-b-${round}`);
+      expect(await stored(a)).toEqual([time(10000), null, null]);
+      expect(await stored(b)).toEqual([time(11000), null, null]);
+    }
+  });
+  it("thêm người và sửa tên đồng thời không tạo hai tên trùng", async () => {
+    for (let round = 0; round < ROUNDS; round++) {
+      const id=await competitor(`rename-v-add-${round}`), wanted=`Thêm ${round}`;
+      const [renamed, added]=await Promise.all([db.renameCompCompetitor(id,wanted),db.addCompCompetitors(compId,[wanted.toLocaleUpperCase("vi")],1000)]);
+      const rows=await db.listCompCompetitors(compId);
+      expect(rows.filter(row=>row.name.toLocaleLowerCase("vi")===wanted.toLocaleLowerCase("vi"))).toHaveLength(1);
+      expect(renamed==="ok"?added===0:renamed==="taken"&&added===1).toBe(true);
+    }
+  });
+  it("đổi hoa thường của chính mình được, người đã bị xoá không thể đổi", async()=>{
+    const id=await competitor("Rename self");
+    await expect(db.renameCompCompetitor(id,"RENAME SELF")).resolves.toBe("ok");
+    expect((await db.findCompCompetitor(id))?.name).toBe("RENAME SELF");
+    await db.deleteCompCompetitor(id);
+    await expect(db.renameCompCompetitor(id,"New name")).resolves.toBe("gone");
+    expect(await db.findCompCompetitor(id)).toBeNull();
+  });
+
   it("hai trọng tài nhập hai ô khác nhau cùng lúc thì giữ cả hai", async () => {
     for (let round = 0; round < ROUNDS; round += 1) {
       const id = await competitor(`a${round}`);
