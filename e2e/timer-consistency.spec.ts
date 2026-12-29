@@ -58,3 +58,45 @@ for (const device of viewports) test.describe(device.name, () => {
     await expect(dialog).toHaveCount(0);
   });
 });
+
+test("mốc cuối nước video giữ PB nhưng không thay thế đánh giá hiệu quả lời giải", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    // Saved center-fixed notation from the Video session U', M, M', R'.
+    const video = {
+      id: "video", createdAt: Date.now(), eventId: "333", input: "R U",
+      inputKind: "scramble", inspectionMs: 0, elapsedMs: 1800, penalty: "none",
+      moves: 6, solution: "U' R L' R' L R'", moveTimes: [100, 400, 400, 600, 600, 800],
+      note: "", tags: [], source: "video",
+      phaseSplits: [{ phase: "Cross", elapsedMs: 100 }, { phase: "F2L", elapsedMs: 0 },
+        { phase: "OLL", elapsedMs: 0 }, { phase: "PLL", elapsedMs: 700 }],
+    };
+    localStorage.setItem("cfop-language", "vi");
+    localStorage.setItem("cfop-solve-history-v1", JSON.stringify([
+      video, { ...video, id: "other", source: "smartcube", createdAt: video.createdAt - 1000, elapsedMs: 2500 },
+    ]));
+    localStorage.setItem("cfop-timer-event", "333");
+    localStorage.setItem("cfop-timer-session-333", "default");
+    localStorage.setItem("cfop-layout-v1", JSON.stringify({ timer: { preset: "focus" } }));
+  });
+  await page.goto("/timer");
+  const raw = await page.evaluate(() => localStorage.getItem("cfop-solve-history-v1"));
+  await page.getByRole("button", { name: "Tùy chọn", exact: true }).click();
+  await page.getByRole("button", { name: "Phân tích", exact: true }).click();
+  const analytics = page.getByRole("dialog", { name: "Phân tích" });
+  const efficiency = analytics.getByRole("heading", { name: "HIỆU QUẢ LỜI GIẢI" }).locator("xpath=ancestor::section[1]");
+  await expect(efficiency.getByText("2.40", { exact: true })).toBeVisible();
+  await expect(efficiency.getByText("STEADY")).toBeVisible();
+  await expect(efficiency.getByText(/Không dùng lượt dựng từ video/)).toBeVisible();
+  await expect(efficiency.getByText("3.33", { exact: true })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(analytics).toHaveCount(0);
+  await page.getByRole("button", { name: /Tốt nhất/ }).click();
+  const pb = page.getByRole("dialog", { name: "Chi tiết thành tích · PB" });
+  await expect(pb.getByText(/6 nước quy đổi/)).toBeVisible();
+  await expect(pb.getByText("Thời gian ước tính theo mốc cuối giai đoạn")).toBeVisible();
+  await expect(pb.getByText(/PLL 0\.70s/)).toBeVisible();
+  await expect(pb.getByText(/3\.33 TPS/)).toHaveCount(0);
+  await expect(pb.getByRole("button", { name: "Phát lời giải" })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("cfop-solve-history-v1"))).toBe(raw);
+});

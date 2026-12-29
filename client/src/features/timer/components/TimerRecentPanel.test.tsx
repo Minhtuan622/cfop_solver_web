@@ -5,7 +5,7 @@ import { fireEvent, screen, within } from "@testing-library/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import type { SolveHistoryEntry } from "@/lib/solveHistory";
-import { TimerFocusStats, TimerRecentContent, RECENT_SOLVES, type TimerRecentProps } from "./TimerRecentPanel";
+import { TimerFocusStats, TimerRecentContent, TimerPhaseStrip, RECENT_SOLVES, type TimerRecentProps } from "./TimerRecentPanel";
 
 const solve = (id: string, elapsedMs: number, extra: Partial<SolveHistoryEntry> = {}): SolveHistoryEntry => ({
   id,
@@ -136,3 +136,32 @@ describe("mốc phá kỷ lục ao5 ở màn bấm giờ", () => {
   });
 });
 
+
+
+it("labels valid video endpoints and hides invalid ones while preserving ordinary phase strips", () => {
+  localStorage.setItem("cfop-language", "en");
+  const video = solve("video", 1800, {
+    source: "video", input: "R U", solution: "U' R L' R' L R'", moves: 6,
+    moveTimes: [100, 400, 400, 600, 600, 800],
+    phaseSplits: [
+      { phase: "Cross", elapsedMs: 100 }, { phase: "F2L", elapsedMs: 0 },
+      { phase: "OLL", elapsedMs: 0 }, { phase: "PLL", elapsedMs: 700 },
+    ],
+  });
+  const content = (entry: SolveHistoryEntry) => <LanguageProvider><TimerPhaseStrip entry={entry} /></LanguageProvider>;
+  const page = render(content(video));
+  expect(screen.getByText("Estimated phase endpoint times")).toBeInTheDocument();
+  expect(screen.getByText("Cross")).toBeInTheDocument();
+  expect(screen.getByText("0.10")).toBeInTheDocument();
+  expect(screen.getByText("PLL")).toBeInTheDocument();
+  expect(screen.getByText("0.70")).toBeInTheDocument();
+  page.rerender(content({ ...video, moveTimes: undefined }));
+  expect(screen.queryByText("Cross")).toBeNull();
+  expect(screen.queryByText("PLL")).toBeNull();
+  for (const source of ["smartcube", undefined] as const) {
+    page.rerender(content({ ...video, source }));
+    expect(screen.getByText("Cross")).toBeInTheDocument();
+    expect(screen.getByText("0.70")).toBeInTheDocument();
+    expect(screen.queryByText("Estimated phase endpoint times")).toBeNull();
+  }
+});
