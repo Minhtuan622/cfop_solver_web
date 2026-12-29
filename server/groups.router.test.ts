@@ -98,6 +98,23 @@ describe("groups.create", () => {
   });
 });
 
+describe("groups.search discovery", () => {
+  it("uses only the authenticated caller for opt-in membership exclusion, and preserves old and guest behavior", async () => {
+    mocked.searchGroups.mockResolvedValue([group()]);
+    await expect(caller(7).groups.search({ query: "  Club  ", excludeJoined: true })).resolves.toMatchObject([{ id: 5 }]);
+    expect(mocked.searchGroups).toHaveBeenLastCalledWith("Club", 7, undefined, true);
+    await caller(7).groups.search({ query: "Club" });
+    expect(mocked.searchGroups).toHaveBeenLastCalledWith("Club", 7, undefined, false);
+    await caller(null).groups.search({ query: "Club", excludeJoined: true });
+    expect(mocked.searchGroups).toHaveBeenLastCalledWith("Club", null, undefined, false);
+    await caller(null).groups.search({ query: "" });
+    expect(mocked.searchGroups).toHaveBeenLastCalledWith("", null, undefined, false);
+    // A caller cannot select someone else's account to filter.
+    await caller(7).groups.search({ query: "Club", excludeJoined: true, viewerId: 42 } as never);
+    expect(mocked.searchGroups).toHaveBeenLastCalledWith("Club", 7, undefined, true);
+  });
+});
+
 describe("groups.get", () => {
   it("shows an open group to anyone, read only", async () => {
     await expect(caller(null).groups.get({ groupId: 5 })).resolves.toMatchObject({ id: 5, myRole: null, canRead: true, invited: false });

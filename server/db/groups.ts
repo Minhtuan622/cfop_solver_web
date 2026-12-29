@@ -99,14 +99,15 @@ function escapeLike(value: string) {
 
 /**
  * Tìm nhóm theo chữ trong tên (index FULLTEXT ngram, gõ 1 ký tự thì tìm theo đầu tên); không gõ gì thì ra nhóm đông người nhất. Nhóm của người chặn mình
- * hoặc bị mình chặn không hiện.
+ * hoặc bị mình chặn không hiện. Khám phá nhóm có thể bỏ các nhóm mình đã tham gia trước giới hạn kết quả.
  */
-export async function searchGroups(query: string, viewerId: number | null, limit = 20) {
+export async function searchGroups(query: string, viewerId: number | null, limit = 20, excludeJoined = false) {
   const db = await requireDb();
   const rows = await db.select(groupSelect).from(cfopGroups)
     .where(and(
       query ? containsText(cfopGroups.name, query) ?? like(cfopGroups.name, `${escapeLike(query)}%`) : undefined,
       viewerId !== null ? sql`not ${blockedEitherWay(viewerId, sql`${cfopGroups.ownerId}`)}` : undefined,
+      viewerId !== null && excludeJoined ? sql`not exists (select 1 from ${cfopGroupMembers} where ${cfopGroupMembers.groupId} = ${cfopGroups.id} and ${cfopGroupMembers.accountId} = ${viewerId})` : undefined,
     ))
     .orderBy(desc(cfopGroups.memberCount), desc(cfopGroups.id))
     .limit(limit);

@@ -51,6 +51,60 @@ describe.skipIf(!url)("ghi đồng thời trên MySQL", () => {
   const save = (competitorId: number, attempts: CompAttempts, base: CompAttempts = empty) =>
     db.saveCompResult({ compId, competitorId, eventId: "333", format: "mo3", attempts, base });
 
+  it("does not let 20 already-joined groups exhaust discovery before eligible clubs", async () => {
+    const handle = await db.requireDb();
+    const fixtureAccounts: number[] = [], groupIds: number[] = [];
+    let viewer = 0, blockedOwner = 0;
+    try {
+      for (let i = 0; i < 7; i++) {
+        const [row] = await handle.insert(cfopAccounts).values({
+          email: `discover-${run}-${i}@example.test`, displayName: `Discovery fixture ${i}`, passwordHash: "x",
+        });
+        fixtureAccounts.push(Number(row.insertId));
+      }
+      viewer = fixtureAccounts[0]!;
+      blockedOwner = fixtureAccounts[6]!;
+      const make = async (ownerId: number, label: string, joinPolicy: "open" | "invite" = "open") => {
+        const id = await db.createGroup({ ownerId, name: `ZDiscovery-${run}-${label}`, description: "", joinPolicy });
+        groupIds.push(id);
+        return id;
+      };
+      const joined: number[] = [];
+      for (let i = 0; i < 20; i++) {
+        const id = await make(fixtureAccounts[1 + Math.floor(i / 5)]!, `joined-${i}`);
+        await db.addGroupMember(id, viewer);
+        joined.push(id);
+      }
+      const open = await make(fixtureAccounts[5]!, "open"), invite = await make(fixtureAccounts[5]!, "invite", "invite");
+      const blocked = await make(blockedOwner, "blocked");
+      await db.blockAccount(viewer, blockedOwner);
+      // Single-character input exercises the indexed prefix path (not ngram).
+      const legacy = await db.searchGroups("Z", viewer);
+      expect(legacy.map(group => group.id)).toHaveLength(20);
+      expect(legacy.every(group => joined.includes(group.id))).toBe(true);
+      expect(legacy.some(group => group.id === open || group.id === invite)).toBe(false);
+      const found = await db.searchGroups("Z", viewer, 20, true);
+      expect(found.map(group => group.id)).toEqual(expect.arrayContaining([open, invite]));
+      expect(found.every(group => !joined.includes(group.id) && group.id !== blocked)).toBe(true);
+      expect(found.find(group => group.id === invite)?.joinPolicy).toBe("invite");
+      expect(found.length).toBeLessThanOrEqual(20);
+      // Same account's unfiltered list remains distinct from its discovery list.
+      expect(await db.searchGroups("Z", viewer, 20, false)).toEqual(legacy);
+      const guest = await db.searchGroups("Z", null, 50, true);
+      expect(guest).toEqual(await db.searchGroups("Z", null, 50));
+      expect(guest.map(group => group.id)).toEqual(expect.arrayContaining([open, invite, blocked, ...joined]));
+      await db.removeGroupMember(joined[0]!, viewer);
+      await db.addGroupMember(open, viewer);
+      const changed = await db.searchGroups("Z", viewer, 20, true);
+      expect(changed.map(group => group.id)).toEqual(expect.arrayContaining([joined[0], invite]));
+      expect(changed.some(group => group.id === open || group.id === blocked)).toBe(false);
+    } finally {
+      if (viewer && blockedOwner) await db.unblockAccount(viewer, blockedOwner);
+      for (const id of groupIds) await db.deleteGroup(id);
+      for (const id of fixtureAccounts) await handle.delete(cfopAccounts).where(eq(cfopAccounts.id, id));
+    }
+  }, 20_000);
+
   it("keeps all 20 future practice sessions visible ahead of recent grace sessions", async () => {
     const [owner, member] = accounts;
     const groupId = await db.createGroup({ ownerId: owner!, name: `schedule-cap-${run}`, description: "", joinPolicy: "open" });
