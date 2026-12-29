@@ -7,6 +7,7 @@ import { Copy, Pencil, Play, Trash2, BarChart3 } from "@/components/ui/Icon";
 import { Link } from "wouter";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
+import type { SolveSession } from "@/lib/solveSessions";
 import { type SolveHistoryEntry, type SolvePenalty } from "@/lib/solveHistory";
 import { formatShortSolveResult, formatShortSolveTime, formatSeconds } from "@/lib/formatShortSolveTime";
 import type { AveragesAt } from "../lib/averagesAt";
@@ -32,6 +33,7 @@ export function HistorySolveDetail({
   onReplay,
   onAnalyze,
   peers = [],
+  sessions = [],
   averages = null,
   behindPb = null,
   videoPreviewHref = null,
@@ -45,6 +47,7 @@ export function HistorySolveDetail({
   videoPreviewHref?: string | null;
   /** Recent solves of the same list, newest first; used to tell what a normal pause is for this player. */
   peers?: readonly SolveHistoryEntry[];
+  sessions?: readonly SolveSession[];
   /** Ao5 và Ao12 kết thúc ở lượt này; null là không hiện. */
   averages?: AveragesAt | null;
   /** Kém PB đơn bao nhiêu ms, 0 là chính PB; null là không hiện. */
@@ -63,8 +66,8 @@ export function HistorySolveDetail({
   const phaseTotal = phases.reduce((sum, split) => sum + split.elapsedMs, 0);
   const pauseRows = useMemo(() => {
     const own = recognitionOf(item);
-    return own ? summarizeRecognition(own, recognitionPeers(peers, item)) : [];
-  }, [item, peers]);
+    return own ? summarizeRecognition(own, recognitionPeers(peers, item, sessions)) : [];
+  }, [item, peers, sessions]);
   const meta = [
     item.inspectionMs ? `Inspection ${(item.inspectionMs / 1000).toFixed(1)}s` : null,
     item.moves ? t("history.moveCount", { count: item.moves }) : null,
@@ -185,6 +188,7 @@ export function HistorySolveDetail({
       {pauseRows.length ? (
         <div className="mt-5">
           <h3 className="mb-2 text-xs font-semibold text-muted">{t("history.detail.pauses")}</h3>
+          <p className="mb-2 text-xs text-muted">{t("history.detail.pauseComparisonScope")}</p>
           <ul className="m-0 grid list-none grid-cols-1 gap-1 p-0 text-sm sm:grid-cols-3">
             {pauseRows.map(row => (
               <li

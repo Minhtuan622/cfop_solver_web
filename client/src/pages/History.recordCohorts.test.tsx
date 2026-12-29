@@ -3,6 +3,9 @@ import { afterEach,beforeEach,describe,expect,it,vi } from "vitest";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { importSolveHistory,readSolveHistory,type SolveHistoryEntry } from "@/lib/solveHistory";
 import { restoreSessions,type SolveSession } from "@/lib/solveSessions";
+import { PLL_CASES } from "@/features/cfop/lib/cfopCatalogData";
+import { drawPractice } from "@/features/timer/lib/practiceScrambles";
+import { invertAlgorithm } from "@/lib/fastCube";
 import { averagesAt } from "@/features/history/lib/averagesAt";
 import History from "./History";
 import type { HistoryTrendPoint } from "@/features/history/lib/historyView";
@@ -42,6 +45,25 @@ describe("History record UI agrees with the stored-session detail averages",()=>
     fireEvent.click(screen.getByRole("button",{name:/Record journey/}));
     const journey=within(screen.getByRole("region",{name:"Record journey"}));
     expect.soft(journey.getByText(/Broke your single record/).textContent).toBe("Broke your single record 5 times and ao5 0 times");
+    expect(localStorage.getItem("cfop-solve-history-v1")).toBe(raw);
+  });
+
+  it("keeps the recorded PLL pause without comparing it to isolated practice",()=>{
+    const draw=drawPractice("pll",PLL_CASES,{exactId:"PLL-T",random:()=>0});
+    const solution=invertAlgorithm(draw.scramble);const turns=solution.split(/\s+/);
+    const practiceSession:SolveSession={id:"old-practice",name:"Practice",kind:"practice",eventId:"333",createdAt:NOW-1000000};
+    const rows=[solve("own",5,1000,{source:"smartcube",input:"R U F",solution:"F' U' R'",moves:3,moveTimes:[0,500,1000]}),
+      ...["old-practice","practice:pll","a"].map((sessionId,i)=>solve("drill"+i,i,turns.length*100+300,{
+        source:"smartcube",sessionId,input:draw.scramble,solution,moves:turns.length,moveTimes:turns.map((_,j)=>j*100),tags:[draw.caseId],
+      }))];
+    importSolveHistory({entries:rows,sessions:[...sessions,practiceSession]});restoreSessions([...sessions,practiceSession]);
+    const raw=localStorage.getItem("cfop-solve-history-v1");
+    render(<LanguageProvider><History/></LanguageProvider>);
+    fireEvent.click(within(screen.getByRole("region",{name:/Solve list/})).getByRole("button",{name:/^1\.00/}));
+    const detail=within(screen.getByRole("dialog",{name:"Solve details"}));
+    const pause=within(detail.getByRole("heading",{name:"Pause before each phase"}).parentElement!);
+    expect(pause.getByText("0.50s")).toBeTruthy();
+    expect(pause.queryByText(/recent avg|slower than usual/)).toBeNull();
     expect(localStorage.getItem("cfop-solve-history-v1")).toBe(raw);
   });
 

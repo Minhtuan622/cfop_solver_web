@@ -88,11 +88,29 @@ function isRecordedCoachPractice(entry: SolveHistoryEntry) {
 const mean = (values: readonly number[]) =>
   values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
 
+/** Shared session/provenance filter for comparisons of ordinary 3×3
+ * attempts. This intentionally does not impose Coach's source or time window. */
+export function coachOrdinarySessionPredicate(sessions: readonly SolveSession[]) {
+  // A deleted practice session still identifies past practice solves.
+  const practiceIds = new Set(sessions.filter(session => session.kind === "practice").map(session => session.id));
+  const knownIds = new Set(sessions.map(session => session.id));
+  const otherEventSessionIds = new Set(sessions.filter(session => session.eventId !== "333").map(session => session.id));
+  return (entry: SolveHistoryEntry) => {
+    if (entry.sessionId !== undefined && typeof entry.sessionId !== "string") return false;
+    // Backup restore/sync can retain mismatched event metadata. Missing
+    // metadata alone does not erase a legacy ordinary solve.
+    if (entry.sessionId && otherEventSessionIds.has(entry.sessionId)) return false;
+    if (entry.sessionId?.startsWith("practice:") || (entry.sessionId && practiceIds.has(entry.sessionId))) return false;
+    if ((!entry.sessionId || !knownIds.has(entry.sessionId)) && Array.isArray(entry.tags) && entry.tags.some(isCoachCaseTag)) return false;
+    // Merging a practice session into a normal one preserves exact scramble
+    // and case tag, which remain positive evidence of isolated practice.
+    return !isRecordedCoachPractice(entry);
+  };
+}
+
 function isEligibleFullSolve(
   entry: SolveHistoryEntry,
-  practiceIds: ReadonlySet<string>,
-  knownIds: ReadonlySet<string>,
-  otherEventSessionIds: ReadonlySet<string>,
+  ordinarySession: (entry: SolveHistoryEntry) => boolean,
 ) {
   // Missing eventId is a legacy 3×3 record (the same convention as personalBests).
   // Explicit invalid IDs are not normalized into 3×3.
@@ -100,17 +118,7 @@ function isEligibleFullSolve(
   // Timer and csTimer record scrambles. Reconstructed video has no persisted
   // confidence/provenance yet, so it is not evidence for this coaching MVP.
   if (entry.inputKind !== "scramble" || entry.source === "video" || entry.fmc || entry.multiBlind) return false;
-  if (entry.sessionId !== undefined && typeof entry.sessionId !== "string") return false;
-  // Backup restore/sync can retain an entry and session metadata from
-  // different events. A known conflicting session cannot prove ordinary
-  // 3×3 activity; the missing-metadata legacy fallback remains unchanged.
-  if (entry.sessionId && otherEventSessionIds.has(entry.sessionId)) return false;
-  if (entry.sessionId?.startsWith("practice:") || (entry.sessionId && practiceIds.has(entry.sessionId))) return false;
-  if ((!entry.sessionId || !knownIds.has(entry.sessionId)) && Array.isArray(entry.tags) && entry.tags.some(isCoachCaseTag)) return false;
-  // Timer can merge a practice session into a named normal one, preserving
-  // both the original case tag and exact practice scramble. That positive
-  // evidence of isolated practice must not be erased by session reassignment.
-  if (isRecordedCoachPractice(entry)) return false;
+  if (!ordinarySession(entry)) return false;
   // A recorded DNF may have no elapsed time (including Timer's explicit
   // typed DNF). It remains a failed attempt in the denominator, never a
   // valid zero-time solve. Other zero, negative and non-finite times are invalid.
@@ -162,16 +170,13 @@ export function* coachFullSolveAttempts(
   now: number,
   since = now - COACH_WINDOW_DAYS * DAY_MS,
 ): Generator<SolveHistoryEntry> {
-  // A deleted practice session still identifies past practice solves.
-  const practiceIds = new Set(sessions.filter(session => session.kind === "practice").map(session => session.id));
-  const knownIds = new Set(sessions.map(session => session.id));
-  const otherEventSessionIds = new Set(sessions.filter(session => session.eventId !== "333").map(session => session.id));
+  const ordinarySession = coachOrdinarySessionPredicate(sessions);
   const deletedIds = new Set(entries.filter(entry => entry.deletedAt !== undefined).map(entry => entry.id));
   const seen = new Set<string>();
   for (const entry of entries) {
     if (typeof entry.id !== "string" || !entry.id || deletedIds.has(entry.id) || seen.has(entry.id)) continue;
     if (!Number.isFinite(now) || !Number.isFinite(entry.createdAt) || entry.createdAt < since || entry.createdAt > now) continue;
-    if (!isEligibleFullSolve(entry, practiceIds, knownIds, otherEventSessionIds)) continue;
+    if (!isEligibleFullSolve(entry, ordinarySession)) continue;
     seen.add(entry.id);
     yield entry;
   }
