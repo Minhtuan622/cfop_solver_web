@@ -12,7 +12,13 @@ export function sortRoundResults<T extends RoundPlayer>(players: readonly T[]) {
   const score = (player: T) => player.currentResult!.multiBlindScore ?? 0;
   return players
     .filter(player => player.currentResult)
-    .sort((a, b) => score(b) - score(a) || (ms(a) === ms(b) ? 0 : ms(a) < ms(b) ? -1 : 1));
+    .sort((a, b) => {
+      const aDnf = a.currentResult!.penalty === "DNF";
+      const bDnf = b.currentResult!.penalty === "DNF";
+      // A raw MBLD score is retained even when the attempt times out. It must not outrank a valid result.
+      if (aDnf || bDnf) return Number(aDnf) - Number(bDnf);
+      return score(b) - score(a) || (ms(a) === ms(b) ? 0 : ms(a) < ms(b) ? -1 : 1);
+    });
 }
 
 /** Bảng xếp hạng dạng chữ để dán vào nhóm chat. `resultLabel` dùng cho MBLD (không có điểm tính theo ms). */

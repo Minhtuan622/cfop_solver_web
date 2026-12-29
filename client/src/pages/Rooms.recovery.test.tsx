@@ -7,6 +7,7 @@ import { memoryLocation } from "wouter/memory-location";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import type { RoomRoundPanel } from "@/features/rooms";
 import Rooms from "./Rooms";
+import { multiBlindResult } from "@/lib/multiBlind";
 
 type PanelProps = Parameters<typeof RoomRoundPanel>[0];
 const panel = vi.hoisted(() => ({ props: null as unknown }));
@@ -42,14 +43,14 @@ const baseRoomState = {
   isModerator: false,
   isSpectator: false,
   members: [] as { accountId: number; displayName: string; role: string }[],
-  players: [] as { accountId: number; displayName: string; currentResult: { elapsedMs: number; penalty: "none" | "+2" | "DNF" } | null }[],
+  players: [] as { accountId: number; displayName: string; currentResult: { elapsedMs: number; penalty: "none" | "+2" | "DNF"; multiBlindScore?: number | null } | null }[],
   messages: [],
   moderationLogs: [],
   onlineSpectators: [],
   onlineSpectatorCount: 0,
   integrityFlags: [],
   standings: [],
-  roundLimit: 5,
+  roundLimit: 5 as number | null,
 };
 let roomState = { ...baseRoomState };
 let viewerId = 1;
@@ -568,5 +569,26 @@ describe("Phòng: mở lượt mới khi còn người chưa nộp", () => {
     act(() => props().onStartRound());
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(start).toHaveBeenCalledExactlyOnceWith({code:"ABCD",expectedRound:{roomId:1,sequence:1}});
+  });
+});
+
+describe("MBLD live room results", () => {
+  it("puts a timed-out high raw score after valid submitted results while waiting for another player", () => {
+    const player = (accountId: number, solved: number, elapsedMs: number) => {
+      const result = multiBlindResult({ attempted: 5, solved }, elapsedMs);
+      return { accountId, displayName: `P${accountId}`, currentResult: { elapsedMs, penalty: result.valid ? "none" as const : "DNF" as const, multiBlindScore: result.score } };
+    };
+    roomState = {
+      ...baseRoomState,
+      room: { ...baseRoomState.room, eventId: "333mbf", multiBlindCubes: 5, format: "free" },
+      roundLimit: null,
+      members: [1,2,3,4].map(accountId=>({ accountId, displayName: `P${accountId}`, role: "player" })),
+      players: [player(1,5,3_001_000),player(2,4,100_000),player(3,3,60_000),{accountId:4,displayName:"P4",currentResult:null}],
+    };
+    open();
+    expect(props().submitted).toBe(true);
+    expect(props().roundResults?.map(p=>p.accountId)).toEqual([2,3,1]);
+    expect(props().roundResults?.at(-1)).toMatchObject({accountId:1,label:"DNF",mine:true});
+    expect(props().waitingNames).toEqual(["P4"]);
   });
 });

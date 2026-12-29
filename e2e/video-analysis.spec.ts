@@ -41,6 +41,30 @@ test("kết quả hiện thời gian, số nước, rồi lưu vào lịch sử 
   await expect(page.getByRole("dialog")).toBeVisible();
 });
 
+test("gắn và gỡ video tham chiếu cục bộ cho bản nháp đã nhập", async ({ page }) => {
+  await page.goto("/video");
+  await importSession(page, solvedSession);
+  await expect(page.getByTestId("video-move-list").locator("button")).toHaveCount(2);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("cfop-video-draft-v1"))).not.toBeNull();
+  const draftBefore = await page.evaluate(() => localStorage.getItem("cfop-video-draft-v1"));
+  await page.getByRole("button", { name: "Tùy chọn", exact: true }).click();
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    page.getByRole("button", { name: /Gắn video tham chiếu để soát/ }).click(),
+  ]);
+  await chooser.setFiles(path.join(fixtureDir, "tiny-solve.webm"));
+  await expect(page.getByText(/Trang không thể xác minh đây là video gốc/)).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("video")).toBeVisible();
+  await expect(page.getByTestId("video-reading")).toHaveCount(0);
+  await expect(page.getByTestId("video-move-list").locator("button")).toHaveCount(2);
+  expect(await page.evaluate(() => localStorage.getItem("cfop-video-draft-v1"))).toBe(draftBefore);
+  await page.getByRole("button", { name: "Tùy chọn", exact: true }).click();
+  await page.getByRole("button", { name: "Gỡ video tham chiếu" }).click();
+  await expect(page.locator("video")).toHaveCount(0);
+  await expect(page.getByTestId("video-move-list").locator("button")).toHaveCount(2);
+  expect(await page.evaluate(() => localStorage.getItem("cfop-video-draft-v1"))).toBe(draftBefore);
+});
+
 test("chỉ số ETM/STM theo ký hiệu, TPS và khoảng trống cần xác nhận lại sau khi sửa", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/video");

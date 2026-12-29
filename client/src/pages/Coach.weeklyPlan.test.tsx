@@ -29,6 +29,35 @@ const history=(entries:SolveHistoryEntry[])=>{
 beforeEach(()=>{now=NOW;localStorage.clear();localStorage.setItem("cfop-language","vi");vi.spyOn(Date,"now").mockImplementation(()=>now);});
 afterEach(()=>{cleanup();vi.restoreAllMocks();});
 describe("weekly plan through Coach",()=>{
+  it("prepares a comparable baseline before recommending a new cycle", () => {
+    const old = Array.from({length:5},(_,i)=>solve("older"+i,NOW-8*86400000-i));
+    const recent = [
+      ...Array.from({length:3},(_,i)=>solve("manual"+i,NOW-20000-i)),
+      ...Array.from({length:2},(_,i)=>solve("smart"+i,NOW-30000-i,"smartcube")),
+    ];
+    history([...old,...recent]);
+    mount();
+    expect(section().getByText(/Trước vòng F2L, ghi thêm 2 lượt/)).toBeTruthy();
+    expect(section().getByText(/Mốc nền 7 ngày cùng cách đo: 3\/5/)).toBeTruthy();
+    expect(section().queryByText(/Ưu tiên F2L: luyện 10 lượt/)).toBeNull();
+    act(()=>history([...old,...recent,{...solve("penalty",NOW-1000),penalty:"+2"},solve("valid",NOW-2000)]));
+    expect(section().getByText(/Trước vòng F2L, ghi thêm 1 lượt/)).toBeTruthy();
+    act(()=>history([...old,...recent,solve("valid1",NOW-2000),solve("valid2",NOW-3000)]));
+    expect(section().getByText(/Ưu tiên F2L: luyện 10 lượt/)).toBeTruthy();
+  });
+  it("prefers recent Smart Cube evidence when it is closer to a comparable baseline", () => {
+    const old = Array.from({length:7},(_,i)=>solve("older"+i,NOW-8*86400000-i));
+    const recent = [
+      ...Array.from({length:2},(_,i)=>solve("manual"+i,NOW-20000-i)),
+      ...Array.from({length:4},(_,i)=>solve("smart"+i,NOW-30000-i,"smartcube")),
+    ];
+    history([...old,...recent]);
+    mount();
+    expect(section().getByText(/Trước vòng F2L, ghi thêm 1 lượt.*Smart Cube/)).toBeTruthy();
+    expect(section().getByText(/Mốc nền 7 ngày cùng cách đo: 4\/5/)).toBeTruthy();
+    act(()=>history([...old,...recent,solve("validSmart",NOW-1000,"smartcube")]));
+    expect(section().getByText(/Ưu tiên F2L: luyện 10 lượt/)).toBeTruthy();
+  });
   it("uses a single goal evidence clock and refreshes both views at the seven-day boundary",()=>{
     history(Array.from({length:10},(_,i)=>solve("edge"+i,NOW-7*86400000)));
     mount();
