@@ -53,6 +53,7 @@ export function CompetitionExplorer({
     <section>
       <ViewPicker
         className="mb-5"
+        label={t("wcax.switchSection")}
         groups={[viewGroup(t("wcax.explorer"), section, available.map(id => ({ value: id, label: t(`wcax.section.${id}`) })), setSection)]}
       />
       {section === "info" ? info : null}

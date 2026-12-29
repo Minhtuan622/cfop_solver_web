@@ -1,6 +1,7 @@
 import { wcaDiscussionHref } from "@shared/wcaDiscussion";
 import { buttonClass } from "@/components/ui/Button";
 import { isNativeApp, publicOrigin } from "@/lib/nativeApp";
+import { LayoutGrid } from "@/components/ui/Icon";
 import { WcaLoadError } from "@/features/wca/components/WcaLoadError";
 import { useMemo } from "react";
 import { useRoute } from "wouter";
@@ -71,7 +72,7 @@ export default function WcaCompetitionPage() {
   return (
     <div className={pageContainerClass("default", "flex flex-col gap-4 sm:gap-5")}>
       <div className="flex items-center justify-end gap-3">
-        <PageOptions layout={competitionLayout} />
+        <PageOptions label={t("wcax.layout.title")} icon={<LayoutGrid aria-hidden="true" />} layout={competitionLayout} />
       </div>
       {query.isLoading ? <SkeletonList rows={4} label={t("wcax.loading")} /> : null}
       {query.isError ? (

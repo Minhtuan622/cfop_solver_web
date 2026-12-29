@@ -6,6 +6,7 @@ import { Button, buttonClass } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormControls";
 import {
   ArrowRight,
+  Check,
   PersonCircle,
   RefreshCw,
   Search,
@@ -21,6 +22,7 @@ import {
   pageContainerClass,
 } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { trpcCode } from "@/lib/apiError";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { wcaEventName, wcaEventShortName } from "@/lib/wcaEvents";
@@ -61,8 +63,25 @@ function shortDisplayName(name: string): string {
   return `${parts[0]} ${parts[parts.length - 1]}`;
 }
 
-function better(mine: number | null, other: number | null) {
-  return mine !== null && (other === null || mine < other);
+type Outcome = "better" | "equal" | "worse" | "none";
+
+/** Kết quả hợp lệ là số dương; thiếu hoặc DNF thì không bao giờ được tính là tốt hơn. */
+function outcomeOf(mine: number | null, other: number | null): Outcome {
+  const own = mine !== null && mine > 0 ? mine : null;
+  const rival = other !== null && other > 0 ? other : null;
+  if (own === null) return "none";
+  if (rival === null || own < rival) return "better";
+  return own === rival ? "equal" : "worse";
+}
+
+const better = (mine: number | null, other: number | null) => outcomeOf(mine, other) === "better";
+
+/** Nhãn ngắn của hai bên; trùng tên rút gọn thì dùng tên đầy đủ, vẫn trùng thì kèm WCA ID. */
+export function sideNames(a: { name: string; wcaId: string }, b: { name: string; wcaId: string }): Record<Side, string> {
+  const short = { a: shortDisplayName(a.name), b: shortDisplayName(b.name) };
+  if (short.a !== short.b) return short;
+  if (a.name !== b.name) return { a: a.name, b: b.name };
+  return { a: `${a.name} (${a.wcaId})`, b: `${b.name} (${b.wcaId})` };
 }
 
 function pct(part: number, total: number) {
@@ -86,19 +105,21 @@ function ValueChip({
   eventId,
   field,
   value,
-  win,
+  outcome,
   side,
 }: {
   eventId: string;
   field: "single" | "average";
   value: number | null;
-  win: boolean;
+  outcome: Outcome;
   side: Side;
 }) {
+  const { t } = useLanguage();
+  const win = outcome === "better";
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-1 text-xs tabular-nums sm:text-sm",
+        "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs tabular-nums sm:text-sm",
         win
           ? side === "a"
             ? "bg-primary-soft font-semibold text-primary"
@@ -106,7 +127,34 @@ function ValueChip({
           : "text-muted",
       )}
     >
-      {formatWcaRecordValue(eventId, field, value)}
+      {/* Dấu đi kèm màu: dấu tích là bên tốt hơn, dấu bằng là hoà; thiếu kết quả thì đọc thành chữ. */}
+      {win ? <Check className="shrink-0 text-xs" aria-hidden="true" /> : null}
+      {outcome === "equal" ? <span aria-hidden="true">=</span> : null}
+      <span aria-hidden={outcome === "none" ? "true" : undefined}>{formatWcaRecordValue(eventId, field, value)}</span>
+      {outcome === "worse" ? null : (
+        <span className="sr-only">
+          {" "}
+          {t(win ? "wcax.compare.faster" : outcome === "equal" ? "wcax.compare.equal" : "wcax.compare.noResult")}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** Hạng của một bên trong một vòng, luôn kèm tên để không phải nhớ bên nào là A, bên nào là B. */
+function PlaceChip({ side, name, place, won }: { side: Side; name: string; place: number; won: boolean }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex min-w-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums",
+        won ? (side === "a" ? "bg-primary-soft text-primary" : "bg-accent-soft text-accent") : "bg-surface text-muted",
+      )}
+    >
+      <PlayerDot side={side} />
+      <span className="min-w-0 [overflow-wrap:anywhere]">
+        {name} #{place}
+      </span>
+      {won ? <Check className="shrink-0 text-xs" aria-hidden="true" /> : null}
     </span>
   );
 }
@@ -164,7 +212,7 @@ function PlayerCard({
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="truncate font-display text-xl font-bold tracking-tight text-ink">
+              <span className="min-w-0 [overflow-wrap:anywhere] font-display text-xl font-bold tracking-tight text-ink">
                 {person.name}
               </span>
             </div>
@@ -209,12 +257,18 @@ function PlayerCard({
           </dt>
           <dd className="m-0 mt-0.5 font-display text-xl font-bold tabular-nums text-ink">
             {formatNumber(person.medals.total, "en-US")}
+            {medalText ? (
+              <>
+                <span className="mt-0.5 block font-sans text-xs font-normal text-muted" aria-hidden="true">
+                  {medalText}
+                </span>
+                <span className="sr-only">
+                  {" "}
+                  {t("wcax.compare.medalsSpoken", person.medals)}
+                </span>
+              </>
+            ) : null}
           </dd>
-          {medalText ? (
-            <p className="m-0 mt-0.5 text-xs tabular-nums text-muted">
-              {medalText}
-            </p>
-          ) : null}
         </div>
         <div className="rounded-panel bg-surface-2 px-3 py-2.5 group-hover:bg-surface-3">
           <dt className="text-xs font-medium text-muted">
@@ -244,7 +298,8 @@ export default function WcaComparePage() {
   const normalizedDraftB = draftB.trim().toUpperCase();
   const draftAValid = WCA_ID.test(normalizedDraftA);
   const draftBValid = WCA_ID.test(normalizedDraftB);
-  const ready = WCA_ID.test(ids.a) && WCA_ID.test(ids.b);
+  const sameId = draftAValid && normalizedDraftA === normalizedDraftB;
+  const ready = WCA_ID.test(ids.a) && WCA_ID.test(ids.b) && ids.a !== ids.b;
 
   const query = useQuery(
     trpc.wca.compare.queryOptions(
@@ -255,8 +310,30 @@ export default function WcaComparePage() {
   const data = query.data;
   const h2h = data?.headToHead;
 
-  const errorA = tried && !draftAValid ? t("wcax.compare.invalidId") : undefined;
-  const errorB = tried && !draftBValid ? t("wcax.compare.invalidId") : undefined;
+  // Máy chủ chỉ báo "không tìm thấy" cho cả cặp, nên hỏi riêng từng ID để chỉ đúng ô sai.
+  const pairMissing = query.isError && trpcCode(query.error) === "NOT_FOUND";
+  const personOptions = { enabled: ready && pairMissing, staleTime: 10 * 60 * 1000, retry: false } as const;
+  const personA = useQuery(trpc.wca.person.queryOptions({ wcaId: ids.a }, personOptions));
+  const personB = useQuery(trpc.wca.person.queryOptions({ wcaId: ids.b }, personOptions));
+  const missingA = pairMissing && normalizedDraftA === ids.a && trpcCode(personA.error) === "NOT_FOUND";
+  const missingB = pairMissing && normalizedDraftB === ids.b && trpcCode(personB.error) === "NOT_FOUND";
+
+  // Báo lỗi khi đã bấm So sánh, hoặc khi đường dẫn mở trang có sẵn một ID sai.
+  const flagged = (draft: string, fromUrl: string) => tried || (Boolean(fromUrl) && draft === fromUrl);
+  const errorA =
+    !draftAValid && flagged(normalizedDraftA, ids.a)
+      ? t("wcax.compare.invalidId")
+      : missingA
+        ? t("wcax.compare.notFound")
+        : undefined;
+  const errorB =
+    !draftBValid && flagged(normalizedDraftB, ids.b)
+      ? t("wcax.compare.invalidId")
+      : sameId && flagged(normalizedDraftB, ids.b)
+        ? t("wcax.compare.sameId")
+        : missingB
+          ? t("wcax.compare.notFound")
+          : undefined;
 
   const pushUrl = (nextA: string, nextB: string) => {
     const params = new URLSearchParams();
@@ -268,7 +345,7 @@ export default function WcaComparePage() {
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!draftAValid || !draftBValid) {
+    if (!draftAValid || !draftBValid || sameId) {
       setTried(true);
       (!draftAValid ? inputARef.current : inputBRef.current)?.focus();
       return;
@@ -330,8 +407,7 @@ export default function WcaComparePage() {
           ? "tied"
           : "trailing";
 
-  const shortA = data ? shortDisplayName(data.a.name) : "A";
-  const shortB = data ? shortDisplayName(data.b.name) : "B";
+  const { a: shortA, b: shortB } = data ? sideNames(data.a, data.b) : { a: "A", b: "B" };
 
   const roundLabel = (roundTypeId: string) =>
     KNOWN_ROUND_IDS.has(roundTypeId)
@@ -375,6 +451,7 @@ export default function WcaComparePage() {
               autoCapitalize="characters"
               spellCheck={false}
               aria-invalid={errorA ? true : undefined}
+              aria-describedby={errorA ? "compare-wca-a-error" : undefined}
               className="font-mono uppercase tracking-wider"
             />
           </Field>
@@ -414,6 +491,7 @@ export default function WcaComparePage() {
               autoCapitalize="characters"
               spellCheck={false}
               aria-invalid={errorB ? true : undefined}
+              aria-describedby={errorB ? "compare-wca-b-error" : undefined}
               className="font-mono uppercase tracking-wider"
             />
           </Field>
@@ -454,11 +532,11 @@ export default function WcaComparePage() {
         </div>
       ) : null}
 
-      {query.isError ? (
+      {ready && query.isError && !missingA && !missingB && !(pairMissing && (personA.isLoading || personB.isLoading)) ? (
         <WcaLoadError error={query.error} onRetry={() => void query.refetch()} />
       ) : null}
 
-      {data && h2h ? (
+      {ready && data && h2h ? (
         <div className="flex flex-col gap-6">
           <section
             aria-label={t("wcax.compare.title")}
@@ -645,45 +723,18 @@ export default function WcaComparePage() {
                                 href={`/wca/competitions/${match.competitionId}`}
                                 className="flex items-center justify-between gap-3 rounded-panel bg-surface-2 px-3.5 py-2.5 transition-colors hover:bg-surface-3"
                               >
-                                <div className="min-w-0">
+                                <div className="min-w-0 flex-1">
                                   <div className="flex flex-wrap items-center gap-1.5">
-                                    <Badge tone="surface">
-                                      {wcaEventShortName(match.eventId, language)}
-                                    </Badge>
-                                    <span className="text-xs font-medium text-muted">
-                                      {roundLabel(match.roundTypeId)}
-                                    </span>
+                                    <Badge tone="surface">{wcaEventShortName(match.eventId, language)}</Badge>
+                                    <span className="text-xs font-medium text-muted">{roundLabel(match.roundTypeId)}</span>
                                   </div>
-                                  <p className="m-0 mt-1 truncate text-xs text-muted">
-                                    {match.competitionId}
-                                  </p>
+                                  <p className="m-0 mt-1 [overflow-wrap:anywhere] text-xs text-muted">{match.competitionId}</p>
+                                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                                    <PlaceChip side="a" name={shortA} place={match.aPos} won={aWon} />
+                                    <PlaceChip side="b" name={shortB} place={match.bPos} won={bWon} />
+                                  </div>
                                 </div>
-                                <div className="flex shrink-0 items-center gap-1.5 tabular-nums">
-                                  <span
-                                    className={cn(
-                                      "rounded-full px-2.5 py-1 text-xs font-semibold",
-                                      aWon
-                                        ? "bg-primary-soft text-primary"
-                                        : "bg-surface text-muted",
-                                    )}
-                                  >
-                                    #{match.aPos}
-                                  </span>
-                                  <span
-                                    className={cn(
-                                      "rounded-full px-2.5 py-1 text-xs font-semibold",
-                                      bWon
-                                        ? "bg-accent-soft text-accent"
-                                        : "bg-surface text-muted",
-                                    )}
-                                  >
-                                    #{match.bPos}
-                                  </span>
-                                  <ArrowRight
-                                    className="text-xs text-muted"
-                                    aria-hidden="true"
-                                  />
-                                </div>
+                                <ArrowRight className="shrink-0 text-xs text-muted" aria-hidden="true" />
                               </Link>
                             </li>
                           );
@@ -696,7 +747,9 @@ export default function WcaComparePage() {
             )}
           </SectionCard>
 
+          {/* Không cắt tràn để hàng tên hai người dính được theo khi cuộn. */}
           <SectionCard
+            className="lg:overflow-visible"
             title={t("wcax.compare.pr")}
             description={
               data.events.length > 0
@@ -730,9 +783,9 @@ export default function WcaComparePage() {
                 </div>
 
                 {/* Desktop table */}
-                <div className="hidden w-full overflow-x-auto sm:block">
+                <div className="hidden w-full lg:block">
                   <table className="w-full text-left text-sm">
-                    <thead>
+                    <thead className="sticky top-20 bg-surface desk:top-0">
                       <tr className="text-xs text-muted">
                         <th scope="col" className="py-2 pr-4 font-semibold">
                           {t("wca.mine.pr.event")}
@@ -777,7 +830,7 @@ export default function WcaComparePage() {
                               eventId={row.eventId}
                               field="single"
                               value={row.single.a}
-                              win={better(row.single.a, row.single.b)}
+                              outcome={outcomeOf(row.single.a, row.single.b)}
                               side="a"
                             />
                           </td>
@@ -786,7 +839,7 @@ export default function WcaComparePage() {
                               eventId={row.eventId}
                               field="single"
                               value={row.single.b}
-                              win={better(row.single.b, row.single.a)}
+                              outcome={outcomeOf(row.single.b, row.single.a)}
                               side="b"
                             />
                           </td>
@@ -795,7 +848,7 @@ export default function WcaComparePage() {
                               eventId={row.eventId}
                               field="average"
                               value={row.average.a}
-                              win={better(row.average.a, row.average.b)}
+                              outcome={outcomeOf(row.average.a, row.average.b)}
                               side="a"
                             />
                           </td>
@@ -804,7 +857,7 @@ export default function WcaComparePage() {
                               eventId={row.eventId}
                               field="average"
                               value={row.average.b}
-                              win={better(row.average.b, row.average.a)}
+                              outcome={outcomeOf(row.average.b, row.average.a)}
                               side="b"
                             />
                           </td>
@@ -815,7 +868,7 @@ export default function WcaComparePage() {
                 </div>
 
                 {/* Mobile stacked event cards */}
-                <ul className="m-0 flex list-none flex-col gap-2 p-0 sm:hidden">
+                <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2 lg:hidden">
                   {data.events.map(row => (
                     <li
                       key={row.eventId}
@@ -824,6 +877,17 @@ export default function WcaComparePage() {
                       <p className="m-0 font-display text-sm font-bold text-ink">
                         {wcaEventName(row.eventId, language)}
                       </p>
+                      <div className="grid grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,1fr)] items-start gap-2 text-xs font-semibold text-muted">
+                        <span aria-hidden="true" />
+                        <span className="inline-flex min-w-0 items-baseline gap-1.5">
+                          <PlayerDot side="a" />
+                          <span className="min-w-0 [overflow-wrap:anywhere]">{shortA}</span>
+                        </span>
+                        <span className="inline-flex min-w-0 items-baseline justify-end gap-1.5 text-right">
+                          <PlayerDot side="b" />
+                          <span className="min-w-0 [overflow-wrap:anywhere]">{shortB}</span>
+                        </span>
+                      </div>
                       <div className="grid grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-2">
                         <span className="text-xs font-medium text-muted">
                           {t("wcax.compare.singleLabel")}
@@ -833,7 +897,7 @@ export default function WcaComparePage() {
                             eventId={row.eventId}
                             field="single"
                             value={row.single.a}
-                            win={better(row.single.a, row.single.b)}
+                            outcome={outcomeOf(row.single.a, row.single.b)}
                             side="a"
                           />
                         </div>
@@ -842,7 +906,7 @@ export default function WcaComparePage() {
                             eventId={row.eventId}
                             field="single"
                             value={row.single.b}
-                            win={better(row.single.b, row.single.a)}
+                            outcome={outcomeOf(row.single.b, row.single.a)}
                             side="b"
                           />
                         </div>
@@ -856,7 +920,7 @@ export default function WcaComparePage() {
                             eventId={row.eventId}
                             field="average"
                             value={row.average.a}
-                            win={better(row.average.a, row.average.b)}
+                            outcome={outcomeOf(row.average.a, row.average.b)}
                             side="a"
                           />
                         </div>
@@ -865,7 +929,7 @@ export default function WcaComparePage() {
                             eventId={row.eventId}
                             field="average"
                             value={row.average.b}
-                            win={better(row.average.b, row.average.a)}
+                            outcome={outcomeOf(row.average.b, row.average.a)}
                             side="b"
                           />
                         </div>

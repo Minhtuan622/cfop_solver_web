@@ -15,6 +15,7 @@ export const commonWords: Dictionary = {
   "common.search": ["Tìm kiếm", "Search"],
   "common.clearSearch": ["Xóa nội dung tìm", "Clear search"],
   "common.filters": ["Bộ lọc", "Filters"],
+  "common.filtersActive": ["{label}, {count} điều kiện đang bật", "{label}, {count} active"],
   "common.resetFilters": ["Đặt lại bộ lọc", "Reset filters"],
   "options.title": ["Tùy chọn", "Options"],
   "options.layout": ["Giao diện trang", "Page layout"],

@@ -1,5 +1,8 @@
 import { formatDate, formatTime, localeOf } from "@/lib/locale";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { RoundButton } from "@/components/ui/DesignSystem";
+import { useCloseRequest } from "@/lib/useCloseRequest";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { useLanguage, type Language } from "@/contexts/LanguageContext";
@@ -51,13 +54,10 @@ function roundOptionLabel(
   return parts.join(" · ");
 }
 
-function LiveDot({ large = false }: { large?: boolean }) {
+function LiveDot() {
   return (
-    <span
-      className={large ? "relative flex size-3" : "relative flex size-2"}
-      aria-hidden="true"
-    >
-      <span className="absolute inset-0 animate-ping rounded-full bg-tile-red opacity-60" />
+    <span className="relative flex size-2 shrink-0 stage:size-3" aria-hidden="true">
+      <span className="absolute inset-0 animate-ping rounded-full bg-tile-red opacity-60 motion-reduce:hidden" />
       <span className="relative inline-flex size-full rounded-full bg-tile-red" />
     </span>
   );
@@ -83,6 +83,11 @@ export function LiveCompetitionView({
   const [fullscreen, setFullscreen] = useState(
     () => new URLSearchParams(window.location.search).get("tv") === "1"
   );
+  useCloseRequest(fullscreen, () => setFullscreen(false));
+  // Đóng bảng trình chiếu: về nút đã mở nó; vào thẳng bằng link hay nút đang ẩn thì về tiêu đề trang.
+  const enterButton = useRef<HTMLButtonElement | null>(null);
+  const enteredByButton = useRef(false);
+  const heading = useRef<HTMLHeadingElement>(null);
 
   const detail = useQuery(
     trpc.wca.liveCompetition.queryOptions(
@@ -120,16 +125,7 @@ export function LiveCompetitionView({
   const eventLabel = round ? wcaEventShortName(round.eventId, language) : "";
   const roundLabel = round ? t("live.round", { number: round.number }) : "";
 
-  useEffect(() => {
-    if (!fullscreen) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setFullscreen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [fullscreen]);
-
-  const body = detail.isLoading ? (
+  const renderBody = (projector: boolean) => detail.isLoading ? (
     <SkeletonList rows={6} />
   ) : (detail.isError && !detail.data) || !round ? (
     <StatusFeedback tone={detail.isError && !noLive ? "danger" : "info"} onRetry={() => void detail.refetch()}>
@@ -140,7 +136,7 @@ export function LiveCompetitionView({
       {errorMessage(results.error, t)}
     </StatusFeedback>
   ) : results.data && round ? (
-    fullscreen ? (
+    projector ? (
       <ResultsProjector
         key={round.id}
         data={results.data}
@@ -164,33 +160,43 @@ export function LiveCompetitionView({
     <SkeletonList rows={6} />
   );
 
-  if (fullscreen)
-    return (
-      <div
-        data-theme="light"
-        className="fixed inset-0 z-[60] flex flex-col bg-white live-board-safe text-ink"
-      >
-        <button
-          type="button"
-          aria-label={t("live.exitFullscreen")}
-          onClick={() => setFullscreen(false)}
-          className="absolute right-6 top-6 grid size-11 place-items-center rounded-full text-muted opacity-30 transition hover:bg-surface hover:opacity-100"
+  const board = (
+    <DialogPrimitive.Root open={fullscreen} onOpenChange={setFullscreen}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Content
+          data-theme="light"
+          aria-describedby={undefined}
+          onInteractOutside={event => event.preventDefault()}
+          onCloseAutoFocus={event => {
+            event.preventDefault();
+            const button = enteredByButton.current ? enterButton.current : null;
+            button?.focus();
+            if (!button || document.activeElement !== button) heading.current?.focus({ preventScroll: true });
+          }}
+          className="fixed inset-0 z-50 flex flex-col bg-white live-board-safe text-ink"
         >
-          <X aria-hidden="true" />
-        </button>
-        <header className="mb-8 flex items-end justify-between gap-8">
-          <h1 className="m-0 font-display text-7xl font-bold leading-none tracking-tight">
-            {eventLabel} <span className="text-muted/70">{roundLabel}</span>
-          </h1>
-          <p className="m-0 flex items-center gap-3 pb-2 text-2xl font-semibold text-muted">
-            {stale ? null : <LiveDot large />}
-            {name}
-          </p>
-        </header>
-        {stale ? <ErrorNote className="mb-4 text-2xl">{t("live.stale")}</ErrorNote> : null}
-        <div className="min-h-0 flex-1 overflow-hidden pb-10">{body}</div>
-      </div>
-    );
+          <header className="mb-2 flex shrink-0 items-center justify-between gap-3 stage:mb-8 stage:items-end stage:gap-8">
+            <div className="flex min-w-0 flex-1 flex-col stage:flex-row stage:items-end stage:justify-between stage:gap-8">
+              <DialogPrimitive.Title className="m-0 truncate font-display text-xl font-bold leading-tight tracking-tight stage:shrink-0 stage:text-7xl stage:leading-none">
+                {eventLabel} <span className="text-muted">{roundLabel}</span>
+              </DialogPrimitive.Title>
+              <p className="m-0 flex min-w-0 items-center gap-2 text-sm font-semibold text-muted stage:gap-3 stage:pb-2 stage:text-2xl">
+                {stale ? null : <LiveDot />}
+                <span className="min-w-0 truncate stage:line-clamp-2 stage:whitespace-normal" title={name}>
+                  {name}
+                </span>
+              </p>
+            </div>
+            <DialogPrimitive.Close asChild>
+              <RoundButton label={t("live.exitFullscreen")} icon={<X aria-hidden="true" />} className="shrink-0" />
+            </DialogPrimitive.Close>
+          </header>
+          {stale ? <ErrorNote className="mb-2 shrink-0 stage:mb-4 stage:text-2xl">{t("live.stale")}</ErrorNote> : null}
+          <div className="min-h-0 flex-1">{renderBody(true)}</div>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
+  );
 
   return (
     <div className="flex flex-col gap-5 sm:gap-7">
@@ -205,7 +211,7 @@ export function LiveCompetitionView({
           )}
         </div>
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h1 className="m-0 font-display text-4xl font-bold leading-none tracking-tight sm:text-5xl">
+          <h1 ref={heading} tabIndex={-1} className="m-0 font-display text-4xl font-bold leading-none tracking-tight sm:text-5xl">
             {eventLabel || name}{" "}
             <span className="text-muted">{roundLabel}</span>
           </h1>
@@ -234,8 +240,12 @@ export function LiveCompetitionView({
               </Select>
             ) : null}
             <button
+              ref={enterButton}
               type="button"
-              onClick={() => setFullscreen(true)}
+              onClick={() => {
+                enteredByButton.current = true;
+                setFullscreen(true);
+              }}
               disabled={!round}
               className="inline-flex items-center gap-2 rounded-full bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-surface-2 disabled:opacity-50 max-sm:hidden"
             >
@@ -245,7 +255,8 @@ export function LiveCompetitionView({
           </div>
         </div>
       </header>
-      {body}
+      {renderBody(false)}
+      {board}
     </div>
   );
 }

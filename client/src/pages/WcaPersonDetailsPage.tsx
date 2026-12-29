@@ -1,5 +1,5 @@
 import { WcaLoadError } from "@/features/wca/components/WcaLoadError";
-import { useRoute } from "wouter";
+import { Link, useRoute } from "wouter";
 import { PageHeader, SkeletonList, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useQuery } from "@tanstack/react-query";
@@ -30,6 +30,11 @@ export default function WcaPersonDetailsPage() {
       ) : null}
       {person ? (
         <div className="flex flex-col gap-5">
+        <p className="m-0 text-center text-sm">
+          <Link href={`/wca/persons/${person.wcaId}`} className="inline-flex min-h-6 items-center text-primary underline underline-offset-2">
+            {t("wcax.person.backToProfile", { name: person.name })}
+          </Link>
+        </p>
         <PersonStatsGrid person={person} />
         {person.personalRecords.length ? (
           <section>

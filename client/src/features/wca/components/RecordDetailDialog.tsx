@@ -68,7 +68,7 @@ function Detail({ target, holder }: { target: RecordTarget; holder: { id: string
       <section className="grid gap-3 rounded-panel bg-surface-2 p-4 sm:grid-cols-2" aria-label={t("wcax.detail.holder")}>
         <div className="min-w-0">
           <p className="m-0 text-xs font-semibold text-muted">{t("wcax.detail.holder")}</p>
-          <p className="m-0 mt-1 truncate text-base font-semibold">
+          <p className="m-0 mt-1 [overflow-wrap:anywhere] text-base font-semibold">
             {holder.countryIso2 ? <span className="mr-1.5" aria-hidden="true">{flagEmoji(holder.countryIso2)}</span> : null}
             <Link href={`/wca/persons/${holder.id}`} className="text-ink hover:text-primary hover:underline">
               {holder.name}
@@ -79,7 +79,7 @@ function Detail({ target, holder }: { target: RecordTarget; holder: { id: string
         {data ? (
           <div className="min-w-0">
             <p className="m-0 text-xs font-semibold text-muted">{t("wcax.detail.competition")}</p>
-            <p className="m-0 mt-1 text-base font-semibold">
+            <p className="m-0 mt-1 [overflow-wrap:anywhere] text-base font-semibold">
               <Link href={`/wca/competitions/${data.competition.id}`} className="text-ink hover:text-primary hover:underline">
                 {data.competition.name}
               </Link>
@@ -156,7 +156,7 @@ export function RecordDetailDialog({ target, onClose }: { target: RecordTarget |
   return (
     <Dialog open={Boolean(target)} onOpenChange={open => (open ? undefined : onClose())}>
       <DialogContent>
-        {target ? <DialogBody target={target} /> : null}
+        {target ? <DialogBody target={target} onClose={onClose} /> : null}
         <DialogFooter>
           <button type="button" className={buttonClass("secondary", "md")} onClick={onClose}>
             {t("common.close")}
@@ -167,7 +167,7 @@ export function RecordDetailDialog({ target, onClose }: { target: RecordTarget |
   );
 }
 
-function DialogBody({ target }: { target: RecordTarget }) {
+function DialogBody({ target, onClose }: { target: RecordTarget; onClose: () => void }) {
   const { language, t } = useLanguage();
   const { holders, isLoading } = useHolders(target);
   return (
@@ -179,7 +179,13 @@ function DialogBody({ target }: { target: RecordTarget }) {
         </DialogTitle>
         <DialogDescription>{t("wcax.detail.description")}</DialogDescription>
       </DialogHeader>
-      <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 pb-4">
+      <div
+        className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 pb-4"
+        // Đã sang trang khác thì đóng hộp luôn: mạng chậm mà bấm Quay lại sớm, hộp cũ không còn nằm che danh sách.
+        onClick={event => {
+          if (event.defaultPrevented && (event.target as Element).closest?.("a")) onClose();
+        }}
+      >
         {isLoading ? <SkeletonList rows={3} label={t("wcax.loading")} /> : null}
         {!isLoading && holders.length === 0 ? <p className="m-0 text-sm text-muted">{t("wcax.detail.noHolder")}</p> : null}
         {holders.slice(0, 3).map(holder => (
