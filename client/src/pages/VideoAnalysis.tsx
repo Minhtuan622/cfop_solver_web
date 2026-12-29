@@ -328,7 +328,7 @@ function StandaloneVideoAnalysis() {
           </div>
         ) : null}
         {/* Trình phát luôn nằm cùng một chỗ trong cây để không bị dựng lại (mất mốc) khi thêm nước đầu tiên. */}
-        <div className={playerNode && (hasResult || manual) && !reading ? "grid grid-cols-1 items-start gap-4 md:grid-cols-2 short:grid-cols-2" : "space-y-4"}>
+        <div className={playerNode && (hasResult || manual) && !reading ? "grid grid-cols-1 items-start gap-4 md:grid-cols-2 short:grid-cols-2" : "space-y-4 empty:hidden"}>
           {playerNode ? <div className="min-w-0">{playerNode}</div> : null}
           {sideEditor ? (
             <div className="min-w-0 space-y-3">

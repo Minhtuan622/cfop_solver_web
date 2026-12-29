@@ -195,7 +195,7 @@ export default function Mosaic() {
             {t("mosaic.count", { count: cubes.length, columns, rows })}
           </p>
           {/* Thứ tự trong DOM (và Tab) đúng với các bước: khung cắt, tranh, cách xếp. Máy tính đặt tranh sang trái. */}
-          <div className="flex w-full flex-col items-center gap-4 lg:grid lg:grid-cols-[minmax(0,36rem)_20rem] lg:items-start lg:justify-center">
+          <div className="flex w-full flex-col items-center gap-4 lg:grid lg:grid-cols-[minmax(0,36rem)_20rem] lg:grid-rows-[auto_1fr] lg:items-start lg:justify-center">
             <div className="flex w-full justify-center lg:col-start-2 lg:row-start-1">
               <MosaicFrame
                 image={picture}
