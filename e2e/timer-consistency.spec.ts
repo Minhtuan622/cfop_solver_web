@@ -68,8 +68,8 @@ test("mốc cuối nước video giữ PB nhưng không thay thế đánh giá h
       inputKind: "scramble", inspectionMs: 0, elapsedMs: 1800, penalty: "none",
       moves: 6, solution: "U' R L' R' L R'", moveTimes: [100, 400, 400, 600, 600, 800],
       note: "", tags: [], source: "video",
-      phaseSplits: [{ phase: "Cross", elapsedMs: 100 }, { phase: "F2L", elapsedMs: 0 },
-        { phase: "OLL", elapsedMs: 0 }, { phase: "PLL", elapsedMs: 700 }],
+      phaseSplits: [{ phase: "Cross", elapsedMs: 100, markedAtMs: 100 }, { phase: "F2L", elapsedMs: 0, markedAtMs: 100 },
+        { phase: "OLL", elapsedMs: 0, markedAtMs: 100 }, { phase: "PLL", elapsedMs: 700, markedAtMs: 800 }],
     };
     localStorage.setItem("cfop-language", "vi");
     localStorage.setItem("cfop-solve-history-v1", JSON.stringify([

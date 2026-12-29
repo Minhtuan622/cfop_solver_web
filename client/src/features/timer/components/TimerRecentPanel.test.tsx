@@ -144,8 +144,8 @@ it("labels valid video endpoints and hides invalid ones while preserving ordinar
     source: "video", input: "R U", solution: "U' R L' R' L R'", moves: 6,
     moveTimes: [100, 400, 400, 600, 600, 800],
     phaseSplits: [
-      { phase: "Cross", elapsedMs: 100 }, { phase: "F2L", elapsedMs: 0 },
-      { phase: "OLL", elapsedMs: 0 }, { phase: "PLL", elapsedMs: 700 },
+      { phase: "Cross", elapsedMs: 100, markedAtMs: 100 }, { phase: "F2L", elapsedMs: 0, markedAtMs: 100 },
+      { phase: "OLL", elapsedMs: 0, markedAtMs: 100 }, { phase: "PLL", elapsedMs: 700, markedAtMs: 800 },
     ],
   });
   const content = (entry: SolveHistoryEntry) => <LanguageProvider><TimerPhaseStrip entry={entry} /></LanguageProvider>;
