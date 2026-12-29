@@ -47,7 +47,7 @@ jobs:
       - name: Dependency audit (cargo-deny)
         run: cargo deny check advisories licenses
 
-  check-test-build:
+  check-test-unit:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     # MySQL thật cho các test ghi đồng thời (server/concurrency.mysql.test.ts).
@@ -118,6 +118,69 @@ jobs:
           TEST_DATABASE_URL: mysql://root:ci@127.0.0.1:3306/cfop_test
         run: pnpm test --run
 
+  check-build-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    # MySQL thật cho các test ghi đồng thời (server/concurrency.mysql.test.ts).
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci
+          MYSQL_DATABASE: cfop_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pci"
+          --health-interval=5s
+          --health-retries=20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Rust (wasm32 target)
+        uses: dtolnay/rust-toolchain@1.97
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/solver
+
+      - name: Install wasm-pack
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack@0.15.1
+
+      # Same pinned Binaryen release and checksum as the Dockerfile, so the
+      # .wasm built here matches the one shipped in the image.
+      - name: Install wasm-opt (Binaryen 133)
+        env:
+          BINARYEN_VERSION: "133"
+          BINARYEN_SHA256: 2dc9c7813f5375db93d96ead4b78222fcc3e2677bbb832297af4797782a37489
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/binaryen.tar.gz" \
+            "https://github.com/WebAssembly/binaryen/releases/download/version_${BINARYEN_VERSION}/binaryen-version_${BINARYEN_VERSION}-x86_64-linux.tar.gz"
+          echo "${BINARYEN_SHA256}  $RUNNER_TEMP/binaryen.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/binaryen.tar.gz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/binaryen-version_${BINARYEN_VERSION}/bin" >> "$GITHUB_PATH"
+
+      - name: Build WASM solver
+        run: node scripts/build-solver.mjs
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
       - name: Install Chromium for browser tests
         run: pnpm exec playwright install chromium
 
@@ -154,6 +217,25 @@ jobs:
 
       - name: Production dependency audit
         run: pnpm audit --prod --audit-level=high
+
+  # Preserve the exact required check context. A skipped dependency is NOT a pass.
+  check-test-build:
+    name: check-test-build
+    if: ${{ always() }}
+    needs: [check-test-unit, check-build-browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      UNIT_RESULT: '${{ needs.check-test-unit.result }}'
+      BROWSER_RESULT: '${{ needs.check-build-browser.result }}'
+    steps:
+      - name: Require both test lanes to succeed
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'CI_GATE_RESULT unit=[%s] browser=[%s]\n' "$UNIT_RESULT" "$BROWSER_RESULT"
+          [[ "$UNIT_RESULT" == success && "$BROWSER_RESULT" == success ]]
 
   solver-benchmark:
     name: Solver benchmark (WASM)
