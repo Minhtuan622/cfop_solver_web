@@ -690,7 +690,7 @@ function HistoryDashboard() {
     </div>
   );
   const listBlock = (
-                <div key="list" className="grid grid-cols-12 items-start gap-4 lg:gap-6">
+                <div key="list" className="grid grid-cols-12 max-md:!gap-x-[min(0.75rem,3vw)] items-start gap-4 lg:gap-6">
             <section
               aria-labelledby="history-list-heading"
               className={inlineDetail ? "col-span-12 lg:col-span-8" : "col-span-12"}

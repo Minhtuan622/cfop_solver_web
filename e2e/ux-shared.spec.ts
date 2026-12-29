@@ -17,6 +17,9 @@ async function undersizedTargets(page: Page) {
       if (element.closest(".sr-only, [data-sonner-toaster]")) continue;
       if (element.matches("a.sr-only") || (rect.width <= 2 && rect.height <= 2)) continue;
       if (element.matches("a") && style.display === "inline") continue;
+      // Liên kết phủ cả thẻ bằng ::after: vùng chạm là cả thẻ, không phải dòng chữ.
+      const stretched = getComputedStyle(element, "::after");
+      if (stretched.content !== "none" && stretched.position === "absolute" && stretched.top === "0px" && stretched.bottom === "0px") continue;
       if (rect.height < 43.5 || rect.width < 43.5) {
         const label = (element.getAttribute("aria-label") || element.textContent || "").trim().slice(0, 24);
         found.push(`${element.tagName.toLowerCase()}:${label} ${Math.round(rect.width)}x${Math.round(rect.height)}`);
@@ -98,7 +101,16 @@ test.describe("nút tùy chọn khi chữ gốc 200%", () => {
         await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
         const button = page.getByRole("button", { name }).first();
         await expect(button).toBeVisible();
-        await expect.poll(() => hitRatio(button)).toBeGreaterThan(0.9);
+        const geometry = await button.evaluate(element => {
+          const rect = element.getBoundingClientRect();
+          const chain: string[] = [];
+          for (let node: Element | null = element.parentElement; node && node !== document.body; node = node.parentElement) {
+            const box = node.getBoundingClientRect();
+            if (box.width > window.innerWidth + 1) chain.push(`${node.tagName}.${node.className.toString().slice(0, 90)} = ${Math.round(box.width)}`);
+          }
+          return `nút ${Math.round(rect.left)},${Math.round(rect.top)} ${Math.round(rect.width)}×${Math.round(rect.height)}; trang rộng ${document.documentElement.scrollWidth}/${window.innerWidth}; ${chain.slice(-4).join(" | ")}`;
+        });
+        await expect.poll(() => hitRatio(button), { message: geometry }).toBeGreaterThan(0.9);
       });
     }
   }

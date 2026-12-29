@@ -911,7 +911,7 @@ export default function Home() {
       </Button>
     </section>
   ) : (
-    <div data-follow className="grid grid-cols-12 items-start gap-6 short:sm:gap-3">
+    <div data-follow className="grid grid-cols-12 max-md:!gap-x-[min(0.75rem,3vw)] items-start gap-6 short:sm:gap-3">
       {/* Hai cột 5:7 trên máy tính và điện thoại ngang đủ rộng: lời giải rộng hơn,
           khối luôn ở cùng màn hình khi cuộn tới các nước/điều khiển bên phải. */}
       <div data-follow-stage className="order-1 col-span-12 min-w-0 lg:sticky lg:top-20 desk:!top-2 lg:col-span-5 short:sm:sticky short:sm:!top-2 short:sm:col-span-5">
@@ -1176,7 +1176,7 @@ export default function Home() {
           onShareScramble={setOtherShare}
         />
       ) : (
-      <div className={cn("grid grid-cols-12 gap-6 items-start", bldPage && "lg:mt-0")}>
+      <div className={cn("grid grid-cols-12 max-md:!gap-x-[min(0.75rem,3vw)] gap-6 items-start", bldPage && "lg:mt-0")}>
         <div className={cn("col-span-12 flex flex-col gap-6", !bldPage && "xl:col-span-8 xl:only:col-start-3", memoOnly && "hidden")}>
           <SolverInputPanel
             focused={bldPage}

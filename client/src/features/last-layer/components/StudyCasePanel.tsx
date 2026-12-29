@@ -123,7 +123,7 @@ export function StudyCasePanel({
       />
 
       <div className={`p-4 pt-0 sm:p-6 ${SHORT_SPLIT.body}`}>
-        <div className={`grid grid-cols-12 gap-4 sm:gap-6 ${SHORT_SPLIT.body}`}>
+        <div className={`grid grid-cols-12 max-md:!gap-x-[min(0.75rem,3vw)] gap-4 sm:gap-6 ${SHORT_SPLIT.body}`}>
           {/* Điện thoại, xem 2D: xáo và đồng hồ lên trước, nút 3D/2D và công thức xuống dưới. */}
           <div className={`col-span-12 lg:col-span-6 ${stacked && view === "2d" ? "contents" : ""} ${SHORT_SPLIT.main}`}>
             {stacked ? null : (

@@ -230,7 +230,7 @@ export function RoomLobby({
               </div>
               {format === "free" ? <p className="mb-0 mt-2 text-xs text-muted">{t("rooms.lobby.mode.freeHint")}</p> : null}
             </div>
-            <div className="grid grid-cols-12 gap-x-4">
+            <div className="grid grid-cols-12 max-md:!gap-x-[min(0.75rem,3vw)] gap-x-4">
               <Field id="room-name" label={t("rooms.lobby.nameLabel")} className="col-span-12 sm:col-span-6">
                 <Input
                   id="room-name"
@@ -274,7 +274,7 @@ export function RoomLobby({
                 {format === "free" ? t("rooms.lobby.optionsFree") : t("rooms.lobby.options")}
                 <ChevronDown aria-hidden="true" className="text-sm transition-transform group-open:rotate-180" />
               </summary>
-              <div className="mt-3 grid grid-cols-12 gap-x-4">
+              <div className="mt-3 grid grid-cols-12 max-md:!gap-x-[min(0.75rem,3vw)] gap-x-4">
                 {format !== "free" ? (
                   <Field id="room-format" label={t("rooms.lobby.formatLabel")} className="col-span-12 sm:col-span-6">
                     <Select

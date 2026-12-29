@@ -708,7 +708,7 @@ export default function Daily() {
       {desk.custom ? (
         <DeskLayout controls={desk} panels={deskPanels} />
       ) : wide ? (
-      <div className="grid grid-cols-12 items-start gap-6 desk:min-h-0 desk:flex-1 desk:grid-rows-[minmax(0,1fr)]">
+      <div className="grid grid-cols-12 max-md:!gap-x-[min(0.75rem,3vw)] items-start gap-6 desk:min-h-0 desk:flex-1 desk:grid-rows-[minmax(0,1fr)]">
         <div className={cn("flex min-w-0 flex-col items-center rounded-card bg-surface p-8 text-center desk:max-h-full desk:overflow-y-auto desk:p-5 desk:scroll-hidden", layoutPrefs.isVisible("board") || layoutPrefs.isVisible("streak") ? "col-span-8" : "col-span-12")}>
           <h2 className="sr-only">{t("daily.scramble")}</h2>
           {scrambleBody}
@@ -720,7 +720,7 @@ export default function Daily() {
         </div>
       </div>
       ) : (
-      <div className="grid gap-6 max-sm:gap-3 sm:gap-8 lg:grid-cols-12 lg:items-start lg:gap-x-12 desk:lg:min-h-0 desk:lg:flex-1 desk:lg:grid-rows-[auto_minmax(0,1fr)] desk:lg:gap-y-6">
+      <div className="grid gap-6 max-sm:gap-3 sm:gap-8 lg:grid-cols-12 max-md:!gap-x-[min(0.75rem,3vw)] lg:items-start lg:gap-x-12 desk:lg:min-h-0 desk:lg:flex-1 desk:lg:grid-rows-[auto_minmax(0,1fr)] desk:lg:gap-y-6">
         <div className="flex min-w-0 flex-col gap-6 max-sm:gap-3 sm:gap-8 lg:contents sm:max-lg:portrait:grid sm:max-lg:portrait:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] sm:max-lg:portrait:gap-4">
           <section aria-label={t("daily.scramble")} className="flex flex-col items-center text-center lg:sticky lg:top-24 desk:!top-2 desk:lg:max-h-full desk:lg:overflow-y-auto desk:lg:scroll-hidden lg:col-span-5 lg:row-span-2 lg:rounded-card lg:bg-surface lg:p-8 desk:lg:p-4 sm:max-lg:portrait:justify-center sm:max-lg:portrait:rounded-card sm:max-lg:portrait:bg-surface sm:max-lg:portrait:p-5">
             <h2 className="sr-only">{t("daily.scramble")}</h2>

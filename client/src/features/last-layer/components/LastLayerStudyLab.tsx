@@ -533,7 +533,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
             </div>
           ) : null}
 
-          <div className="grid grid-cols-12 gap-6 mt-6">
+          <div className="grid grid-cols-12 max-md:!gap-x-[min(0.75rem,3vw)] gap-6 mt-6">
             <div className="col-span-12">
               {celebrated ? <GoalDoneNotice onDismiss={() => setCelebrated(false)} /> : null}
               {picker.withPicker(

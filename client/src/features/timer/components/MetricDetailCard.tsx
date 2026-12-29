@@ -62,7 +62,7 @@ export function MetricDetailCard({
   }, [entry]);
   return (
     <article className="block px-4 py-3 text-sm">
-      <div className="grid grid-cols-12 gap-4 items-center">
+      <div className="grid grid-cols-12 max-md:!gap-x-[min(0.75rem,3vw)] gap-4 items-center">
         {isThreeByThree && showCubeNet && (
           <div className="col-span-12">
             <Button

@@ -92,7 +92,7 @@ export function TimerAnalyticsPanel({
         />
       </summary>
       )}
-      <div className="grid grid-cols-12 gap-6 px-2 pb-6 sm:px-6">
+      <div className="grid grid-cols-12 max-md:!gap-x-[min(0.75rem,3vw)] gap-6 px-2 pb-6 sm:px-6">
         <div className="col-span-12 rounded-card bg-surface-2 px-4 py-3">
           <table className="w-full border-collapse tabular-nums">
             <caption className="sr-only">{t("timer.stats")}</caption>
@@ -161,7 +161,7 @@ export function TimerAnalyticsPanel({
           </h2>
           <div className="flex flex-col gap-6">
             {/* Theo bề rộng của khung, không theo màn hình: hộp Phân tích hẹp cả trên máy tính. */}
-            <section className="@container grid grid-cols-12 gap-6">
+            <section className="@container grid grid-cols-12 max-md:!gap-x-[min(0.75rem,3vw)] gap-6">
               <div className="col-span-12 rounded-card bg-surface p-5 sm:p-6">
                 <h3 className="text-sm font-semibold tracking-tight">
                   {t("timer.progress")}
@@ -268,7 +268,7 @@ export function TimerAnalyticsPanel({
                   )}
                 </div>
                 {latestEfficiency ? (
-                  <div className="grid grid-cols-12 gap-4 mt-1">
+                  <div className="grid grid-cols-12 max-md:!gap-x-[min(0.75rem,3vw)] gap-4 mt-1">
                     <div className="col-span-12 md:col-span-6">
                       <StatTile
                         label={t("timer.moves")}
