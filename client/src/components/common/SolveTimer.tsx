@@ -1,10 +1,12 @@
 import { afterPaint } from "@/lib/afterPaint";
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { audioContext } from "@/lib/sound";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatTimerReadout, type SolvePhaseSplit } from "@/lib/solveHistory";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
+import { isolateElement } from "./isolateElement";
+import { useFitDigits } from "./useFitDigits";
 import { PaceResult, PaceTrack, type PaceRunner } from "@/features/timer/components/PaceTrack";
 import type { Pace } from "@/features/timer/lib/pace";
 import { appendManualPhaseMark, finishManualPhaseSplits, MANUAL_MARK_PHASES } from "@/features/timer/lib/manualPhaseSplits";
@@ -69,6 +71,7 @@ export function SolveTimer({
   pace = null,
   runner,
   capturePhaseSplits = false,
+  onExpandHeader,
 }: {
   /** Kỷ lục để linh vật chạy đua theo; null thì không hiện. */
   pace?: Pace | null;
@@ -81,6 +84,8 @@ export function SolveTimer({
   compact?: boolean;
   /** Điện thoại: thẻ giãn hết phần còn lại của trang Bấm giờ (trang không cuộn). */
   fillOnPhone?: boolean;
+  /** Phần đầu thẻ phải cuộn vì thiếu chỗ: hiện nút mở trọn đề. */
+  onExpandHeader?: () => void;
   /** Nội dung đặt trong cùng thẻ, phía trên số đo (scramble). Ẩn khi đang chạy. */
   header?: ReactNode;
   onComplete?: (completion: TimerCompletion) => void;
@@ -117,6 +122,11 @@ export function SolveTimer({
   const [armed, setArmed] = useState(false);
   const armedRef = useRef(false);
   const sectionRef = useRef<HTMLElement>(null);
+  const digitsRef = useRef<HTMLParagraphElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const helpId = useId();
+  const [headerClipped, setHeaderClipped] = useState(false);
+  const [inspectionCancelled, setInspectionCancelled] = useState(false);
   const armedAt = useRef(0);
   const [holding, setHolding] = useState(false);
   const startedAt = useRef(0);
@@ -224,6 +234,7 @@ export function SolveTimer({
     }
   };
   const startInspection = () => {
+    setInspectionCancelled(false);
     resetSplits();
     carried.current = 0;
     inspectionDuration.current = 0;
@@ -235,6 +246,7 @@ export function SolveTimer({
     setMode("inspection");
   };
   const cancelInspection = () => {
+    setInspectionCancelled(true);
     resetSplits();
     armedRef.current = false;
     carried.current = 0;
@@ -258,6 +270,7 @@ export function SolveTimer({
     setMode("running");
   };
   const startDirect = () => {
+    setInspectionCancelled(false);
     carried.current = 0;
     inspectionDuration.current = 0;
     setElapsed(0);
@@ -405,6 +418,9 @@ export function SolveTimer({
   const touchStart = (event: PointerEvent<HTMLElement>) => {
     if (event.pointerType !== "touch" || isInteractiveTarget(event.target))
       return;
+    // Đề đang phải cuộn: ngón tay đặt lên đó là để đọc, không phải giữ để chạy.
+    const header = headerRef.current;
+    if (header && header.contains(event.target as Node) && header.scrollHeight > header.clientHeight + 1) return;
     event.preventDefault();
     if (mode === "running") stopSolve();
     else armStart();
@@ -499,6 +515,34 @@ export function SolveTimer({
     : isRunning && hideRunningTime
       ? labels.solving
       : formatTimerReadout(elapsed);
+  // F01: khi đồng hồ phủ màn hình, phần bị che không nhận Tab, phím hay chạm nữa.
+  useLayoutEffect(() => {
+    const section = sectionRef.current;
+    if (!isFullscreen || !section) return;
+    const focused = document.activeElement as HTMLElement | null;
+    if (focused && focused !== document.body && !section.contains(focused)) focused.blur();
+    return isolateElement(section);
+  }, [isFullscreen]);
+  // T01: chuỗi dài hơn một phút phải vừa bề ngang.
+  useFitDigits(
+    sectionRef,
+    digitsRef,
+    shownReadout(readout).replace(/\d/g, "8"),
+    `${isFullscreen}:${compact}:${fillOnPhone}:${splitState.enabled}`,
+  );
+  const hasHeader = Boolean(header) && !isFullscreen;
+  useEffect(() => {
+    const box = headerRef.current;
+    const clipped = Boolean(box && box.scrollHeight > box.clientHeight + 1);
+    if (clipped !== headerClipped) setHeaderClipped(clipped);
+  });
+  useEffect(() => {
+    const box = headerRef.current;
+    if (!box || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => setHeaderClipped(box.scrollHeight > box.clientHeight + 1));
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [hasHeader]);
   const inspectionPenalty = penaltyForInspection(inspectionElapsed);
   const helper = isInspection
     ? inspectionPenalty === "DNF"
@@ -507,9 +551,30 @@ export function SolveTimer({
         ? labels.inspectionPlusTwo
         : ""
     : "";
+  // T02: chỉ thông báo khi trạng thái đổi; số đang chạy nằm trong role="timer" nên không bị đọc liên tục.
+  const announcement = (() => {
+    if (armed) return holding ? "" : labels.armed;
+    if (mode === "running") return labels.solving;
+    if (mode === "completed") {
+      const result = shownReadout(formatTimerReadout(elapsed));
+      return `${t("timer.clock.stopped", { time: result })}${stoppedPenalty === "none" ? "" : ` · ${stoppedPenalty}`}`;
+    }
+    if (mode === "inspection") {
+      if (helper) return helper;
+      // Đã có giọng đọc mốc 8 và 12 giây thì không đọc lần nữa.
+      const spoken = soundEnabled && voiceEnabled;
+      if (!spoken && inspectionElapsed >= 12_000) return t("timer.clock.twelve");
+      if (!spoken && inspectionElapsed >= 8_000) return t("timer.clock.eight");
+      return t("timer.clock.inspecting");
+    }
+    return inspectionCancelled ? t("timer.clock.cancelled") : "";
+  })();
   return (
     <section
       ref={sectionRef}
+      role="group"
+      aria-label={t("timer.clock.label")}
+      aria-describedby={helpId}
       onPointerDown={touchStart}
       onPointerUp={touchEnd}
       onPointerCancel={() => {
@@ -535,13 +600,26 @@ export function SolveTimer({
                   : "bg-transparent"
             )
       )}
-      aria-live="polite"
     >
-      {header && !isFullscreen ? (
-        <div className={cn("mb-8 w-full pad:mb-3", fillOnPhone && "short:!mb-2 short:max-md:!max-h-[18dvh] max-md:!mb-2 max-md:max-h-[40dvh] max-md:shrink-0 max-md:overflow-y-auto")}>{header}</div>
+      <span id={helpId} className="sr-only">{t("timer.clock.help")}</span>
+      <p className="sr-only" role="status">{announcement}</p>
+      {hasHeader ? (
+        <div
+          ref={headerRef}
+          data-timer-header
+          className={cn(
+            "mb-8 w-full pad:mb-3",
+            // Điện thoại: chỉ phần đề co lại và cuộn, đồng hồ luôn giữ đủ chỗ.
+            fillOnPhone && "short:!mb-1 short:max-md:!max-h-[18dvh] short:max-md:!min-h-10 max-md:!mb-2 max-md:max-h-[40dvh] max-md:min-h-12 max-md:shrink max-md:overflow-y-auto max-md:[&>div]:!max-h-none max-md:[&>div]:!overflow-visible",
+          )}
+        >
+          {header}
+        </div>
       ) : null}
       <div className={cn("flex flex-col items-center justify-center gap-4", compact && !isFullscreen && "!gap-2", fillOnPhone && !isFullscreen && "max-md:shrink-0")}>
         <p
+          ref={digitsRef}
+          role="timer"
           className={cn(
             "cfop-digits mb-0 max-w-full font-display font-bold leading-none tracking-tight tabular-nums",
             isFullscreen
@@ -556,6 +634,11 @@ export function SolveTimer({
           {/* data-ghost: nền số 8 mờ của màn LCD ở phong cách Stackmat. */}
           <span className="cfop-digits-text" data-ghost={shownReadout(readout).replace(/\d/g, "8")}>{splitReadout(readout)}</span>
         </p>
+        {hasHeader && headerClipped && onExpandHeader && !armed ? (
+          <Button type="button" variant="ghost" size="sm" className="short:absolute short:bottom-1 short:right-2" onClick={onExpandHeader}>
+            {t("timer.clock.fullScramble")}
+          </Button>
+        ) : null}
         {mode === "completed" && racing.current && stoppedPenalty !== "DNF" && !armed ? (
           <PaceResult pace={racing.current} elapsed={elapsed + (stoppedPenalty === "+2" ? 2000 : 0)} />
         ) : null}

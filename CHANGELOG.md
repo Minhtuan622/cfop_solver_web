@@ -1573,7 +1573,16 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Đóng bảng tìm tính năng sau khi chuyển trang thì con trỏ bàn phím ở trang mới; tên tab trình duyệt và tiêu đề trang đúng với từng trang.
 - Bảng và hộp thoại chừa tai thỏ, bàn phím ảo; màn thấp vẫn cuộn tới được nút cuối, cả thanh điều hướng dọc.
 
-## Đợt 32: Kết quả, xem lại, video và ghép tranh dễ dùng hơn (29/12)
+## Đợt 32: Bấm giờ, sửa theo đợt rà giao diện (29/12)
+- Đang quan sát hay đang giải thì Tab và phím không còn chạm vào menu, nút đang bị che; phím cách dừng lượt không mở menu nữa.
+- Số quá một phút tự thu cho vừa bề ngang, không còn cắt mất chữ số ở hai mép.
+- Trình đọc màn hình chỉ đọc khi đổi trạng thái (bắt đầu, mốc quan sát, dừng), không đọc liên tục số đang chạy.
+- Điện thoại thấp: chỉ phần đề cuộn, có nút Xem đủ đề (kèm hình khối); vuốt đề không làm đồng hồ chạy.
+- Đổi +2, DNF báo rõ lượt nào và có Hoàn tác; hộp chỉnh sửa ghi thời gian, giờ giải và phạt đang có.
+- Dải lượt gần đây trên máy tính chỉ hiện số lượt vừa một hàng, phần còn lại mở bằng Xem thêm.
+- Mất kết nối GAN Timer hay Smart Cube được báo ngay ở màn bấm giờ.
+
+## Đợt 33: Kết quả, xem lại, video và ghép tranh dễ dùng hơn (29/12)
 - Kết quả: chưa có lượt thì lời mời bấm giờ và nhập dữ liệu đứng đầu; chọn tất cả ghi rõ số lượt khớp bộ lọc, báo khi có lượt đang chọn bị ẩn; mỗi hàng có tên riêng cho trình đọc màn hình; liên kết sao lưu đưa thẳng tới vùng Nhập / Xuất; khôi phục và tệp chia sẻ báo rõ hơn.
 - Biểu đồ có câu tóm tắt, bảng giá trị và nét phân biệt; so sánh tuần ghi nhanh hơn/chậm hơn.
 - Coach đưa việc chính lên ngay dưới lý do, gấp bài chuyên sâu khi chưa đủ dữ liệu. Tổng kết tách báo cáo theo bộ lọc với ảnh tổng kết năm. Sổ khối hiện loại và lần bảo dưỡng.
