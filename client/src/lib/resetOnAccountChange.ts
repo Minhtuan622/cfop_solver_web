@@ -16,3 +16,27 @@ export function resetOnAccountChange(queryClient: QueryClient) {
     if (changed) void queryClient.resetQueries({ predicate: query => !isMe(query.queryKey) });
   });
 }
+
+const sessionGone = (error: unknown) => error instanceof Error && error.message === "CFOP_ACCOUNT_REQUIRED";
+
+/**
+ * Phiên hết hạn (hay bị đăng xuất từ thiết bị khác) thì `cfopAccount.me` còn nhớ tài khoản cũ một lúc, và trang vẫn vẽ như
+ * đang đăng nhập trong khi lệnh nào cũng bị từ chối. Bị từ chối vì vậy thì hỏi lại ngay để trang mời đăng nhập lại.
+ */
+export function recheckAccountOnExpiry(queryClient: QueryClient) {
+  const recheck = (error: unknown) => {
+    if (!sessionGone(error)) return;
+    const me = queryClient.getQueryCache().findAll({ predicate: query => isMe(query.queryKey) }).find(query => query.state.data);
+    if (me && me.state.fetchStatus === "idle") void queryClient.invalidateQueries({ queryKey: me.queryKey });
+  };
+  const stopQueries = queryClient.getQueryCache().subscribe(event => {
+    if (event.type === "updated" && event.action.type === "error") recheck(event.query.state.error);
+  });
+  const stopMutations = queryClient.getMutationCache().subscribe(event => {
+    if (event.type === "updated" && event.action.type === "error") recheck(event.mutation.state.error);
+  });
+  return () => {
+    stopQueries();
+    stopMutations();
+  };
+}
