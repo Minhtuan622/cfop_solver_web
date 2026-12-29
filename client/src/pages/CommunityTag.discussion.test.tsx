@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { Router } from "wouter";
@@ -55,15 +55,36 @@ describe("WCA community discussion", () => {
     expect(mocks.composer).toHaveBeenLastCalledWith({ topicTag: "wca_c__test2027", competitionId: "Test2027" });
     expect(screen.getByTestId("feed")).toHaveTextContent("wca_c__test2027:true");
   });
+  it("while checking says so, keeps posts readable and does not offer posting", () => {
+    mocks.info.mockReturnValue({ data: undefined, isPending: true, isError: false });
+    mocks.account.mockReturnValue({ data: { id: 7 }, isPending: false });
+    open("wca_c__test2027");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/^(Thảo luận giải WCA|WCA competition discussion)$/);
+    expect(screen.getByRole("status")).toHaveTextContent(/Đang kiểm tra giải|Checking the competition/);
+    expect(screen.queryByTestId("composer")).toBeNull();
+    expect(screen.getByTestId("feed")).toBeInTheDocument();
+  });
+  it("a failed check can be retried and is not presented as confirmed", () => {
+    const refetch = vi.fn();
+    mocks.info.mockReturnValue({ data: undefined, isPending: false, isError: true, error: { data: { code: "SERVICE_UNAVAILABLE" } }, refetch });
+    mocks.account.mockReturnValue({ data: { id: 7 }, isPending: false });
+    open("wca_c__test2027");
+    expect(screen.queryByText(/Test2027/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Thử lại|Try again/ }));
+    expect(refetch).toHaveBeenCalledOnce();
+    expect(screen.queryByTestId("composer")).toBeNull();
+    expect(screen.getByTestId("feed")).toBeInTheDocument();
+  });
   it.each([
     { data: { id: "test2027" }, isPending: false, isError: false },
-    { data: undefined, isPending: true, isError: false },
-    { data: { id: "Test2027" }, isPending: false, isError: true },
-  ])("mismatch/loading/error remains generic without composer", result => {
+    { data: undefined, isPending: false, isError: true, error: { data: { code: "NOT_FOUND" } } },
+  ])("a mismatched or missing competition stays a generic hashtag", result => {
     mocks.info.mockReturnValue(result);
     mocks.account.mockReturnValue({ data: { id: 7 }, isPending: false });
     open("wca_c__test2027");
     expect(screen.getByText("#wca_c__test2027")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(/Không có giải WCA nào khớp|No WCA competition matches/);
+    expect(screen.queryByRole("button", { name: /Thử lại|Try again/ })).toBeNull();
     expect(screen.queryByTestId("composer")).toBeNull();
     expect(screen.getByTestId("feed")).toBeInTheDocument();
   });

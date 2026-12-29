@@ -1610,6 +1610,16 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Cubing Awards: hiện giờ đóng bầu, người đang bầu, lỗi gửi ngay trong thẻ; nhảy nhanh giữa hai nhóm giải.
 - Đoán podium: xem thêm được hơn 8 người trùng tên, hiện WCA ID.
 
+## Đợt 36: Cộng đồng, bài viết, trò chuyện và nhóm (#669, 29/12)
+- Chưa đăng nhập: từng mục Bạn bè, Nhóm, Tin nhắn, Đã lưu mời đăng nhập đúng việc bạn định làm, đăng nhập bằng email xong vẫn ở nguyên trang đó.
+- Các nút dưới bài nằm gọn trong thẻ trên máy hẹp và khi phóng to chữ; ảnh đại diện có tên cho trình đọc màn hình.
+- Ô viết bài ghi rõ bài đăng lên đâu, ai xem được; chữ gõ dở và bình luận dở không mất khi rời trang hay thu bình luận lại.
+- Mở hồ sơ rồi Quay lại về đúng chỗ đang đọc; bỏ lưu một bài thì bàn phím sang bài kế bên.
+- Trò chuyện: ô soạn cao dần tới khoảng năm dòng, nằm trên bàn phím; đổi người chat không mang theo tin gõ dở của người khác.
+- Nhóm: bấm vào tên mục để đổi mục, các mục ngoài Bài viết thu gọn đầu nhóm để thấy nội dung ngay.
+- Giải CLB: bảng thứ hạng hiện trước phần chia sẻ, mỗi lượt có số thứ tự.
+- Thảo luận giải WCA: báo khi đang kiểm tra giải hoặc chưa kiểm tra được, có nút Thử lại, bài cũ vẫn đọc được.
+
 ## Đợt 37: Trang WCA trên màn hẹp, màn thấp và bằng bàn phím, mã W01–W05 (#668, 29/12)
 - Kết quả trực tiếp trên điện thoại: mỗi người có nút riêng để xem từng lượt, dùng được bằng bàn phím; bảng chi tiết ghi bằng chữ lượt bị bỏ, DNF, DNS, kỷ lục và ai vào vòng sau.
 - Bảng trình chiếu tự đổi theo màn: màn hẹp hoặc thấp chỉ còn hạng, tên, kết quả với chữ dễ đọc; màn lớn vẫn đủ cột. Nút thoát không còn nằm dưới tai thỏ.

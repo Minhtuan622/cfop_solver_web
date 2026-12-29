@@ -46,7 +46,7 @@ export function ReactionSummary({ postId, counts }: { postId: number; counts: Fe
     <>
       <button
         type="button"
-        className="ml-auto flex items-center gap-1 rounded-full px-1.5 py-1 text-xs text-muted transition-colors hover:bg-surface-2 hover:text-ink coarse:min-h-11"
+        className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1 rounded-full px-1.5 py-1 text-xs text-muted transition-colors hover:bg-surface-2 hover:text-ink coarse:min-h-11"
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
       >

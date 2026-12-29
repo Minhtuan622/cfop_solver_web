@@ -4,11 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { FeedComposer } from "./FeedList";
 
-const mocks=vi.hoisted(()=>({me:vi.fn(),mutate:vi.fn()}));
+const mocks=vi.hoisted(()=>({me:vi.fn(),mutate:vi.fn(),privacy:vi.fn()}));
 vi.mock("@/lib/trpc",async()=>(await import("@/test/trpcMock")).trpcModule({
   cfopAccount:{me:{useQuery:mocks.me}},
   feed:{create:{useMutation:()=>({mutate:mocks.mutate,isPending:false})},
     tagSuggest:{useQuery:()=>({data:[]})},mentionCandidates:{useQuery:()=>({data:[]})}},
+  social:{privacy:{useQuery:mocks.privacy}},
   chat:{mentionCandidates:{useQuery:()=>({data:[]})}},
 }));
 vi.mock("@tanstack/react-query",async importOriginal=>
@@ -20,6 +21,7 @@ const renderComposer=(competitionId?:string)=>
 beforeEach(()=>{
   vi.resetAllMocks();localStorage.clear();
   mocks.me.mockReturnValue({data:{id:7,displayName:"Fixture"}});
+  mocks.privacy.mockReturnValue({data:undefined});
 });
 afterEach(cleanup);
 

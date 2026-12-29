@@ -15,11 +15,14 @@ import { EmptyState, PendingButton, StatusFeedback } from "@/components/ui/Studi
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
+import { FilePicker } from "@/components/common/FilePicker";
+import { isImeKey } from "@/lib/imeKey";
 import { cn } from "@/lib/utils";
 import { feedRelativeTime } from "../lib/feedFormat";
 import { FeedImagePrepareError, prepareFeedImage, type PreparedFeedImage } from "../lib/feedImages";
 import { FeedImageGallery } from "./FeedImages";
 import { MentionSuggestions, useDebounced, useMentionDraft } from "./FeedMentions";
+import { readChatDraft, writeChatDraft } from "../lib/chatDrafts";
 import { openChat, useChatDock } from "../lib/chatDock";
 import { chatPollInterval } from "../lib/useChatEvents";
 import { createTypingNotifier, useChatTyping, type ChatTypist } from "../lib/chatTyping";
@@ -780,22 +783,29 @@ function timeLabel(createdAt: Date | string, language: "vi" | "en") {
   return format.format(date);
 }
 
-/**
- * Một cuộc trò chuyện: luồng tin (cũ trên, mới dưới), dòng đã xem dưới tin cuối của mình
- * và ô soạn tin. embedded dùng trong tab Trò chuyện của trang nhóm, popup dùng trong cửa sổ chat nổi.
- */
-export function ChatThread({
-  conversationId,
-  live,
-  embedded = false,
-  popup = false,
-}: {
+type ChatThreadProps = {
   conversationId: number;
   live: boolean;
   embedded?: boolean;
   /** Trong cửa sổ chat nổi: cửa sổ tự có đầu (tên, nút thu nhỏ, đóng) nên ở đây bỏ đầu và lấp đầy chiều cao. */
   popup?: boolean;
-}) {
+};
+
+/**
+ * Một cuộc trò chuyện: luồng tin (cũ trên, mới dưới), dòng đã xem dưới tin cuối của mình
+ * và ô soạn tin. embedded dùng trong tab Trò chuyện của trang nhóm, popup dùng trong cửa sổ chat nổi.
+ * Đổi cuộc trò chuyện là dựng lại từ đầu: chữ, ảnh và tin đang trả lời không đi theo sang người khác.
+ */
+export function ChatThread(props: ChatThreadProps) {
+  return <ChatThreadView key={props.conversationId} {...props} />;
+}
+
+function ChatThreadView({
+  conversationId,
+  live,
+  embedded = false,
+  popup = false,
+}: ChatThreadProps) {
   const { language, t } = useLanguage();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -806,11 +816,15 @@ export function ChatThread({
     { getNextPageParam: page => page.nextCursor, refetchInterval: poll, retry: false },
   ));
   // Chỉ chat nhóm mới nhắc tên được; chat hai người thì ô nhập là ô chữ thường.
-  const draft = useMentionDraft("", [], { kind: "chat", conversationId: thread.data?.kind === "group" ? conversationId : null });
+  const me = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { staleTime: 30_000, retry: false }));
+  const accountId = me.data?.id ?? null;
+  const [savedDraft] = useState(() => readChatDraft(accountId, conversationId));
+  const draft = useMentionDraft(savedDraft.text, savedDraft.mentions, { kind: "chat", conversationId: thread.data?.kind === "group" ? conversationId : null });
   const [image, setImage] = useState<PreparedFeedImage | null>(null);
   const [preparing, setPreparing] = useState(false);
   const [recalling, setRecalling] = useState<number | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const imageButton = useRef<HTMLSpanElement>(null);
   const [reporting, setReporting] = useState<{ id: number; name: string } | null>(null);
   const [replying, setReplying] = useState<ReplyDraft | null>(null);
   const [searching, setSearching] = useState(false);
@@ -852,6 +866,8 @@ export function ChatThread({
   const send = useMutation(trpc.chat.send.mutationOptions({
     onSuccess: () => {
       typingNotifier.reset();
+      // Gửi xong lúc đã rời cuộc trò chuyện thì nháp cũng phải mất.
+      writeChatDraft(accountId, conversationId, { text: "", mentions: [] });
       draft.reset();
       setImage(null);
       setReplying(null);
@@ -878,8 +894,7 @@ export function ChatThread({
   const reactTo = (messageId: number) => (reaction: FeedReaction | null) => react.mutate({ messageId, reaction });
   const edit = useMutation(trpc.chat.edit.mutationOptions({
     onSuccess: () => {
-      draft.reset();
-      setEditing(null);
+      finishEdit();
       refresh();
     },
     onError: error => toast.error(errorMessage(error, t)),
@@ -892,9 +907,12 @@ export function ChatThread({
     draft.load(message.content, message.mentions);
     window.requestAnimationFrame(() => draft.ref.current?.focus());
   };
-  const cancelEdit = () => {
+  // Sửa xong hay thôi sửa thì trả lại tin đang gõ dở trước đó.
+  const finishEdit = () => {
+    const kept = readChatDraft(accountId, conversationId);
     setEditing(null);
-    draft.reset();
+    draft.load(kept.text, kept.mentions);
+    window.requestAnimationFrame(() => draft.ref.current?.focus());
   };
   const copyText = (message: ChatMessage) => {
     setActiveId(null);
@@ -932,8 +950,7 @@ export function ChatThread({
     onError: error => toast.error(errorMessage(error, t)),
   }));
 
-  async function pickImage(file: File | undefined) {
-    if (!file) return;
+  async function pickImage(file: File) {
     setPreparing(true);
     try {
       setImage(await prepareFeedImage(file));
@@ -942,7 +959,15 @@ export function ChatThread({
       toast.error(t(reason === "tooLarge" ? "feed.error.imageTooLarge" : "feed.error.imageInvalid"));
     } finally {
       setPreparing(false);
+      backToComposer();
     }
+  }
+  // Nút vừa bấm bị khoá hay biến mất thì đưa focus về chỗ soạn. Màn chạm về nút ảnh, tránh bật bàn phím che ảnh vừa chọn.
+  function backToComposer() {
+    window.requestAnimationFrame(() => {
+      const touch = window.matchMedia?.("(pointer: coarse)").matches ?? false;
+      (touch ? imageButton.current?.querySelector("button") : draft.ref.current)?.focus({ preventScroll: true });
+    });
   }
   const markRead = useMutation(trpc.chat.markRead.mutationOptions({
     onSuccess: () => {
@@ -1006,15 +1031,23 @@ export function ChatThread({
     };
   }, [listReady]);
 
+  const editingId = editing?.id ?? null;
   useEffect(() => {
-    setReplying(null);
-    setSearching(false);
-    setReadMark(null);
-    setFarFromBottom(false);
-    setEditing(null);
-    placedInitial.current = false;
-    stickToBottom.current = true;
-  }, [conversationId]);
+    if (editingId === null) writeChatDraft(accountId, conversationId, { text: draft.value, mentions: draft.mentionList() });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [accountId, conversationId, editingId, draft.value]);
+  // Ô soạn cao theo chữ, tới khoảng năm dòng thì cuộn bên trong (max-height đặt ở class).
+  useLayoutEffect(() => {
+    const field = draft.ref.current;
+    if (!field) return;
+    const fit = () => {
+      field.style.height = "auto";
+      if (field.scrollHeight) field.style.height = `${field.scrollHeight}px`;
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [draft.value, draft.ref, listReady]);
   useEffect(() => {
     if (flashId === null) return;
     const timer = window.setTimeout(() => setFlashId(null), 1600);
@@ -1084,11 +1117,11 @@ export function ChatThread({
     if (draft.handleKey(event)) return;
     if (event.key === "Escape" && (replying || editing)) {
       event.preventDefault();
-      if (editing) cancelEdit();
+      if (editing) finishEdit();
       else setReplying(null);
       return;
     }
-    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+    if (event.key === "Enter" && !event.shiftKey && !isImeKey(event)) {
       event.preventDefault();
       submit();
     }
@@ -1114,7 +1147,10 @@ export function ChatThread({
     <div
       className={cn(
         "flex min-h-0 flex-col overflow-hidden bg-surface",
-        popup ? "h-full" : embedded ? "h-[28rem] rounded-card sm:h-[32rem]" : "h-[calc(100dvh-8.5rem)] min-h-[24rem] rounded-card sm:h-[calc(100dvh-8rem)]",
+        popup ? "h-full" : embedded
+          // Chừa đầu nhóm đã thu gọn ở trên và thanh dưới, để ô soạn thấy ngay khi mở. Bàn phím phủ lên trang thì thêm chỗ cuộn bên dưới.
+          ? "mb-kb h-[clamp(18rem,calc(100dvh-20rem),32rem)] rounded-card"
+          : "h-[calc(100dvh-8.5rem-var(--kb-inset)-env(safe-area-inset-top)-env(safe-area-inset-bottom))] min-h-[24rem] rounded-card sm:h-[calc(100dvh-8rem-var(--kb-inset)-env(safe-area-inset-top)-env(safe-area-inset-bottom))] [html[data-kb=open]_&]:min-h-[12rem]",
       )}
     >
       {embedded || popup ? null : (
@@ -1340,7 +1376,7 @@ export function ChatThread({
                 icon={<X className="text-sm" aria-hidden="true" />}
                 className="size-7 shrink-0 text-muted hover:bg-surface-3 hover:text-ink coarse:size-9"
                 disabled={edit.isPending}
-                onClick={cancelEdit}
+                onClick={finishEdit}
               />
             </div>
           ) : null}
@@ -1372,23 +1408,16 @@ export function ChatThread({
                 icon={<X className="text-sm" aria-hidden="true" />}
                 className="absolute right-1 top-1 size-7 bg-ink/70 text-surface hover:bg-ink/85 coarse:size-9"
                 disabled={send.isPending}
-                onClick={() => setImage(null)}
+                onClick={() => {
+                  setImage(null);
+                  backToComposer();
+                }}
               />
             </div>
           ) : null}
           <div className="flex items-end gap-2">
-          <input
-            ref={fileInput}
-            type="file"
-            accept="image/*"
-            className="sr-only"
-            tabIndex={-1}
-            onChange={event => {
-              const file = event.target.files?.[0];
-              event.target.value = "";
-              void pickImage(file);
-            }}
-          />
+          <FilePicker ref={fileInput} accept="image/*" label={t("chat.composer.addImage")} onFile={file => void pickImage(file)} />
+          <span ref={imageButton} className="contents">
           <IconButton
             type="button"
             label={t(preparing ? "feed.images.preparing" : "chat.composer.addImage")}
@@ -1397,6 +1426,7 @@ export function ChatThread({
             disabled={preparing || send.isPending || editing !== null}
             onClick={() => fileInput.current?.click()}
           />
+          </span>
           <div className="relative flex min-w-0 flex-1">
             <MentionSuggestions draft={draft} id={`chat-${conversationId}-mentions`} />
             <Textarea
@@ -1411,7 +1441,7 @@ export function ChatThread({
                 if (event.target.value.trim()) typingNotifier.typed();
               }}
               onKeyDown={onKeyDown}
-              className="max-h-32 min-h-10 coarse:min-h-11 flex-1 !resize-none"
+              className="max-h-[min(8.75rem,30dvh)] min-h-10 coarse:min-h-11 flex-1 !resize-none scroll-mb-kb"
             />
           </div>
           <PendingButton

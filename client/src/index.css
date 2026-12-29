@@ -506,6 +506,13 @@
 @utility bottom-kb {
   bottom: var(--kb-inset);
 }
+/* Bàn phím phủ lên trang: chừa thêm chỗ cuộn dưới khối, và cuộn tới ô thì tính cả phần bị bàn phím che. */
+@utility mb-kb {
+  margin-bottom: var(--kb-inset);
+}
+@utility scroll-mb-kb {
+  scroll-margin-bottom: var(--kb-inset);
+}
 html[data-kb="open"] [data-kb-hide] {
   display: none !important;
 }

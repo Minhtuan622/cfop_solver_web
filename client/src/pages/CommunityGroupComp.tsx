@@ -89,17 +89,26 @@ export default function CommunityGroupComp() {
   return (
     <div className={pageContainerClass("default")}>
       <header className="flex flex-col items-center gap-2 pt-2 text-center sm:pt-6">
-        <h1 className="m-0 break-words font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">{data.name}</h1>
+        <h1 className="m-0 break-words font-display text-2xl font-bold tracking-tight text-ink sm:text-4xl">{data.name}</h1>
         <p className="m-0 text-sm text-muted">
           <Link href={`/community/g/${data.groupId}?tab=comps`} className="font-semibold text-primary hover:underline">{data.groupName}</Link>
           {` · ${compDateLabel(data.heldOn, language)} · ${t("groupComp.competitors", { count: data.competitors.length })}`}
         </p>
-        <Badge>{t("groupComp.unofficial")}</Badge>
+        <div className="flex flex-wrap items-center justify-center gap-1.5">
+          <Badge>{t("groupComp.unofficial")}</Badge>
+          <Badge>{t(data.groupJoinPolicy === "open" ? "groups.policy.open" : "groups.policy.invite")}</Badge>
+        </div>
       </header>
 
-      <div className="mx-auto mt-6 flex w-full max-w-3xl flex-col gap-3">
-        <CompResultsShare key={shareHref} shareHref={shareHref} manageHref={manageHref} canManage={data.canManage} readOnly={readOnly} joinPolicy={data.groupJoinPolicy} />
-        {readOnly ? <p role="status" className="m-0 text-sm font-semibold">{t("groupComp.share.readOnly")}</p> : null}
+      <div className="mx-auto mt-4 flex w-full max-w-3xl flex-col gap-3">
+        {readOnly ? (
+          <div className="flex flex-wrap items-center justify-between gap-x-3">
+            <p role="status" className="m-0 text-sm font-semibold">{t("groupComp.share.readOnly")}</p>
+            {data.canManage ? (
+              <Link href={manageHref} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">{t("groupComp.share.manage")}</Link>
+            ) : null}
+          </div>
+        ) : null}
         <div className="flex flex-wrap items-center justify-between gap-2">
           {event ? (
             <div className="min-w-0 basis-full sm:min-w-44 sm:flex-1 sm:basis-auto">
@@ -114,8 +123,8 @@ export default function CommunityGroupComp() {
             </div>
           ) : null}
           {canEdit ? (
-            <div className="flex items-center gap-2">
-              <Button type="button" variant="primary" size="md" onClick={() => setDialog("add")}>
+            <div className="flex max-w-full flex-wrap items-center gap-2">
+              <Button type="button" variant="primary" size="md" className="max-w-full whitespace-normal" onClick={() => setDialog("add")}>
                 <UserPlus aria-hidden="true" />
                 {t("groupComp.add.title")}
               </Button>
@@ -149,6 +158,8 @@ export default function CommunityGroupComp() {
         ) : (
           <EmptyState flat title={t(canEdit ? "groupComp.noCompetitorsManager" : "groupComp.noCompetitors")} />
         )}
+        {/* Chia sẻ là việc phụ, đặt sau bảng để thứ hạng hiện ngay trên màn hẹp. */}
+        <CompResultsShare key={shareHref} shareHref={shareHref} canManage={data.canManage} readOnly={readOnly} joinPolicy={data.groupJoinPolicy} />
       </div>
 
       {canEdit && current && event ? (
