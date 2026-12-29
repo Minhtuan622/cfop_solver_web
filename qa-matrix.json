@@ -2,7 +2,7 @@
  {
   "name": "wca-chromium",
   "browser": "chromium",
-  "args": "wca-acceptance"
+  "args": "wca-acceptance wca-responsive"
  },
  {
   "name": "com-chromium",
@@ -12,12 +12,17 @@
  {
   "name": "acc-chromium",
   "browser": "chromium",
-  "args": "account-acceptance qa-social"
+  "args": "account-acceptance qa-social account-and-help"
+ },
+ {
+  "name": "old-chromium",
+  "browser": "chromium",
+  "args": "community-ux ux-shared"
  },
  {
   "name": "wca-webkit",
   "browser": "webkit",
-  "args": "wca-acceptance"
+  "args": "wca-acceptance wca-responsive"
  },
  {
   "name": "com-webkit",
@@ -27,12 +32,17 @@
  {
   "name": "acc-webkit",
   "browser": "webkit",
-  "args": "account-acceptance qa-social"
+  "args": "account-acceptance qa-social account-and-help"
+ },
+ {
+  "name": "old-webkit",
+  "browser": "webkit",
+  "args": "community-ux ux-shared"
  },
  {
   "name": "wca-firefox",
   "browser": "firefox",
-  "args": "wca-acceptance"
+  "args": "wca-acceptance wca-responsive"
  },
  {
   "name": "com-firefox",
@@ -42,7 +52,12 @@
  {
   "name": "acc-firefox",
   "browser": "firefox",
-  "args": "account-acceptance qa-social"
+  "args": "account-acceptance qa-social account-and-help"
+ },
+ {
+  "name": "old-firefox",
+  "browser": "firefox",
+  "args": "community-ux ux-shared"
  },
  {
   "name": "prod-chromium",

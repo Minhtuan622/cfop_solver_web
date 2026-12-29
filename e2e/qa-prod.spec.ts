@@ -16,7 +16,6 @@ test.describe("không có service worker", () => {
     await page.route(/\/assets\/Donate-[^/]+\.js/, route => (broken ? route.fulfill({ status: 404, body: "" }) : route.continue()));
     await page.goto("/about");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    page.once("framenavigated", () => { broken = false; });
     page.on("request", request => { if (request.isNavigationRequest()) broken = false; });
     await go(page, "/donate");
     await expect(page.getByRole("img", { name: /Mã QR/ })).toBeVisible({ timeout: 20_000 });
@@ -50,11 +49,6 @@ test.describe("không có service worker", () => {
     await page.keyboard.down("Space");
     await page.waitForTimeout(700);
     await page.keyboard.up("Space");
-    if ((await page.locator("body").getAttribute("data-timer-focus")) !== "true") {
-      await page.keyboard.down("Space");
-      await page.waitForTimeout(700);
-      await page.keyboard.up("Space");
-    }
     await expect(page.locator("body")).toHaveAttribute("data-timer-focus", "true");
     await page.evaluate(() => window.dispatchEvent(new Event("vite:preloadError", { cancelable: true })));
     await page.waitForTimeout(1_500);
