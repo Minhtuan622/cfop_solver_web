@@ -55,6 +55,15 @@ describe("SearchFilterBar", () => {
     expect(onReset).toHaveBeenCalled();
   });
 
+  it("điện thoại: tóm tắt đang lọc gì, nút lọc nói số điều kiện và đặt lại ngay tại chỗ", () => {
+    mockPhone(true);
+    const { onReset } = renderBar({ activeCount: 2, summary: "Tháng 12 2026 · Việt Nam", filtersLabel: "Bộ lọc lịch giải" });
+    expect(screen.getByText("Tháng 12 2026 · Việt Nam")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Bộ lọc lịch giải, 2 điều kiện đang bật" }).parentElement?.textContent).toContain("2");
+    fireEvent.click(screen.getByRole("button", { name: /Đặt lại bộ lọc|Reset filters/ }));
+    expect(onReset).toHaveBeenCalled();
+  });
+
   it("hides reset when no filter is active", () => {
     mockPhone(false);
     renderBar({ activeCount: 0 });

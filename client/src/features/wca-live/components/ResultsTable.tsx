@@ -1,42 +1,18 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { Sheet } from "@/components/ui/Sheet";
+import { ChevronRight } from "@/components/ui/Icon";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { flagEmoji } from "@/features/wca/lib/wcaCalendar";
-import type { WcaLiveAttempt, WcaLiveRoundResults, WcaLiveRow } from "@shared/wcaLive";
-import { countryName, LIVE_VISIBLE_ROWS, liveStats, rankTone, recordClass, type LiveStat } from "../lib/liveTable";
+import type { WcaLiveRoundResults } from "@shared/wcaLive";
+import { countryName, LIVE_VISIBLE_ROWS, liveRowKeys, liveStats, rankTone, type LiveStat } from "../lib/liveTable";
+import { AttemptText, StatValue } from "./LiveValues";
+import { rowLabel, useLiveRowSheet } from "./LiveRowSheet";
 import { EmptyState } from "@/components/ui/StudioFeedback";
 
 // Column layout follows WCA Live's round table: # · Name · Country · 1–5 · Average · Best.
 // Phones keep # · Name · stats and open a sheet with the attempts on tap.
-
-export function RecordTag({ tag, className }: { tag: string | null; className?: string }) {
-  if (!tag) return null;
-  return (
-    <span className={cn("rounded px-1 py-px text-[0.65em] font-bold leading-none", recordClass(tag), className)}>
-      {tag}
-    </span>
-  );
-}
-
-export function AttemptText({ attempt }: { attempt: WcaLiveAttempt }) {
-  const text = attempt.text ?? "";
-  if (!attempt.mark) return <>{text}</>;
-  return (
-    <span className={cn("font-semibold", attempt.mark === "best" ? "text-success" : "text-danger")}>({text})</span>
-  );
-}
-
-export function StatValue({ row, stat }: { row: WcaLiveRow; stat: LiveStat }) {
-  return (
-    <span className="relative inline-flex items-start gap-1">
-      {row[stat.key] ?? ""}
-      <RecordTag tag={row[stat.recordKey]} className="-mt-1" />
-    </span>
-  );
-}
 
 type Props = { data: WcaLiveRoundResults; eventId: string };
 
@@ -44,11 +20,12 @@ export function ResultsTable({ data, eventId }: Props) {
   const { t, language } = useLanguage();
   const phone = useMediaQuery("(max-width: 639px)");
   const [showAll, setShowAll] = useState(false);
-  const [selected, setSelected] = useState<WcaLiveRow | null>(null);
+  const sheet = useLiveRowSheet(data, eventId);
   const { rows, attemptCount } = data;
   if (rows.length === 0) return <EmptyState compact title={t("live.empty")} />;
 
   const stats = liveStats(attemptCount, data.sortBy, eventId);
+  const keys = liveRowKeys(rows);
   const visible = showAll ? rows : rows.slice(0, LIVE_VISIBLE_ROWS);
   const hidden = rows.length - visible.length;
   const statLabel = (stat: LiveStat) => t(stat.key === "average" ? "live.col.average" : "live.col.best");
@@ -75,23 +52,39 @@ export function ResultsTable({ data, eventId }: Props) {
           </tr>
         </thead>
         <tbody>
-          {visible.map(row => (
+          {visible.map((row, index) => (
+            // Chạm đâu trên hàng cũng mở; nút ở ô tên cho bàn phím và trình đọc, cú bấm của nó nổi lên hàng nên chỉ mở một lần.
             <tr
-              key={`${row.position ?? "-"}-${row.name}`}
+              key={keys[index]}
               className={cn("odd:bg-surface-2/60", phone && "cursor-pointer")}
-              onClick={phone ? () => setSelected(row) : undefined}
+              onClick={phone ? event => sheet.open(keys[index]!, event.currentTarget.querySelector("button")) : undefined}
             >
               <td className={cn("w-10 py-1.5 pr-2 text-right tabular-nums", rankTone(row))}>
                 {row.position ?? ""}
               </td>
-              <td className={cn(cell, "max-w-40 truncate sm:max-w-64")} translate="no">
-                {row.countryIso2 ? (
-                  <span className="mr-1.5 lg:hidden" title={countryName(row.countryIso2, language)}>
-                    {flagEmoji(row.countryIso2)}
-                  </span>
-                ) : null}
-                {row.name}
-              </td>
+              {phone ? (
+                <td className="w-full max-w-0 px-2" translate="no">
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    aria-label={rowLabel(row, t)}
+                    className="flex h-11 w-full items-center gap-1.5 rounded-lg text-left focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+                  >
+                    {row.countryIso2 ? <span aria-hidden="true">{flagEmoji(row.countryIso2)}</span> : null}
+                    <span className="min-w-0 truncate">{row.name}</span>
+                    <ChevronRight className="shrink-0 text-xs text-muted" aria-hidden="true" />
+                  </button>
+                </td>
+              ) : (
+                <td className={cn(cell, "max-w-40 truncate sm:max-w-64")} translate="no" title={row.name}>
+                  {row.countryIso2 ? (
+                    <span className="mr-1.5 lg:hidden" title={countryName(row.countryIso2, language)}>
+                      {flagEmoji(row.countryIso2)}
+                    </span>
+                  ) : null}
+                  {row.name}
+                </td>
+              )}
               <td className={cn(cell, "whitespace-nowrap text-muted max-lg:hidden")}>
                 {row.countryIso2 ? `${flagEmoji(row.countryIso2)} ${countryName(row.countryIso2, language)}` : ""}
               </td>
@@ -119,58 +112,7 @@ export function ResultsTable({ data, eventId }: Props) {
           </Button>
         </div>
       ) : null}
-      <Sheet open={selected !== null} onOpenChange={open => !open && setSelected(null)} title={selected?.name ?? ""}>
-        {selected ? <ResultDetail row={selected} stats={stats} statLabel={statLabel} /> : null}
-      </Sheet>
+      {sheet.node}
     </div>
-  );
-}
-
-function ResultDetail({
-  row,
-  stats,
-  statLabel,
-}: {
-  row: WcaLiveRow;
-  stats: LiveStat[];
-  statLabel: (stat: LiveStat) => string;
-}) {
-  const { t, language } = useLanguage();
-  const item = "flex items-baseline justify-between gap-4 py-2";
-  return (
-    <dl className="m-0 flex flex-col px-5 pb-4 text-sm">
-      <div className={item}>
-        <dt className="text-muted">{t("live.col.rank")}</dt>
-        <dd className="m-0">
-          <span className={cn("inline-block min-w-7 rounded-md px-1.5 text-center font-semibold tabular-nums", rankTone(row))}>
-            {row.position ?? "—"}
-          </span>
-        </dd>
-      </div>
-      {row.countryIso2 ? (
-        <div className={item}>
-          <dt className="text-muted">{t("live.col.country")}</dt>
-          <dd className="m-0">
-            {flagEmoji(row.countryIso2)} {countryName(row.countryIso2, language)}
-          </dd>
-        </div>
-      ) : null}
-      <div className={item}>
-        <dt className="shrink-0 text-muted">{t("live.detail.attempts")}</dt>
-        <dd className="m-0 flex flex-wrap justify-end gap-x-3 tabular-nums">
-          {row.attempts.map((attempt, i) => (
-            <span key={i}>{attempt.text ? <AttemptText attempt={attempt} /> : "—"}</span>
-          ))}
-        </dd>
-      </div>
-      {stats.map((stat, i) => (
-        <div key={stat.key} className={item}>
-          <dt className="text-muted">{statLabel(stat)}</dt>
-          <dd className={cn("m-0 tabular-nums", i === 0 && "font-semibold")}>
-            <StatValue row={row} stat={stat} />
-          </dd>
-        </div>
-      ))}
-    </dl>
   );
 }

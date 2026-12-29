@@ -18,6 +18,13 @@ function ScrambleProgram() {
   const { t } = useLanguage();
   const trpc = useTRPC();
   const query = useQuery(trpc.wca.scrambleProgram.queryOptions(undefined, { staleTime: 6 * 60 * 60 * 1000, retry: 1 }));
+  if (query.isError)
+    return (
+      <section className="mb-6">
+        <h4 className="mb-2 mt-0 text-sm font-semibold tracking-tight text-ink">{t("wcax.tnoodle.title")}</h4>
+        <WcaLoadError error={query.error} onRetry={() => void query.refetch()} />
+      </section>
+    );
   if (!query.data) return null;
   const { current } = query.data;
   return (
@@ -53,15 +60,23 @@ export function CommunityPanel() {
   const countries = useMemo(() => delegateCountries(delegates), [delegates]);
   const shown = useMemo(() => filterDelegates(delegates, needle, country), [delegates, needle, country]);
 
-  if (query.isLoading) return <SkeletonList rows={5} label={t("wcax.loading")} />;
-  if (query.isError)
+  // Luật và phần mềm scramble lấy từ nguồn khác, nên danh sách delegate hỏng thì hai phần đó vẫn dùng được.
+  const head = (
+    <>
+      <RegulationsSearch />
+      <ScrambleProgram />
+    </>
+  );
+  if (!query.data)
     return (
-      <WcaLoadError error={query.error} onRetry={() => void query.refetch()} />
+      <div>
+        {head}
+        {query.isError ? <WcaLoadError error={query.error} onRetry={() => void query.refetch()} /> : <SkeletonList rows={5} label={t("wcax.loading")} />}
+      </div>
     );
   return (
     <div>
-      <RegulationsSearch />
-      <ScrambleProgram />
+      {head}
       <section className="mb-8">
         <h4 className="mb-1 mt-0 text-sm font-semibold tracking-tight text-ink">
           {t("wcax.delegates.title", { count: shown.length })}
@@ -87,7 +102,7 @@ export function CommunityPanel() {
             ))}
           </Select>
         </div>
-        {shown.length === 0 ? <EmptyState title={t("wcax.delegates.empty")} /> : null}
+        {shown.length === 0 ? <EmptyState title={t(delegates.length === 0 ? "wcax.source.empty" : "wcax.delegates.empty")} /> : null}
         <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2 lg:grid-cols-3">
           {shown.slice(0, 120).map(delegate => (
             <li key={`${delegate.wcaId}-${delegate.name}`}>
@@ -103,7 +118,7 @@ export function CommunityPanel() {
                   <PersonCircle className="text-4xl text-muted" aria-hidden="true" />
                 )}
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold text-ink">{delegate.name}</span>
+                  <span className="block [overflow-wrap:anywhere] text-sm font-semibold text-ink">{delegate.name}</span>
                   <span className="block text-xs text-muted">
                     {KNOWN_STATUS.has(delegate.status) ? t(`wcax.delegate.${delegate.status}`) : delegate.status}
                     {" · "}
@@ -119,8 +134,9 @@ export function CommunityPanel() {
       </section>
       <section>
         <h4 className="mb-3 mt-0 text-sm font-semibold tracking-tight text-ink">{t("wcax.teams.title")}</h4>
+        {query.data.teams.length === 0 ? <EmptyState compact title={t("wcax.source.empty")} /> : null}
         <div className="grid items-start gap-2 md:grid-cols-2">
-          {(query.data?.teams ?? []).map(team => (
+          {(query.data.teams).map(team => (
             <details key={team.name} className="group rounded-panel bg-surface">
               <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-semibold text-ink hover:text-primary [&::-webkit-details-marker]:hidden">
                 <ChevronRight className="text-sm text-muted transition-transform group-open:rotate-90" aria-hidden="true" />
@@ -129,7 +145,7 @@ export function CommunityPanel() {
               <ul className="m-0 flex list-none flex-col gap-0.5 px-4 pb-3 text-sm">
                 {team.members.map(member => (
                   <li key={`${member.wcaId}-${member.name}`} className="flex justify-between gap-2">
-                    <span className="truncate">{member.name}</span>
+                    <span className="min-w-0 [overflow-wrap:anywhere]">{member.name}</span>
                     <span className="shrink-0 text-xs text-muted">
                       {KNOWN_TEAM_STATUS.has(member.status) ? t(`wcax.team.${member.status}`) : member.status}
                     </span>

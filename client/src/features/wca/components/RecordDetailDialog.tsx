@@ -68,7 +68,7 @@ function Detail({ target, holder }: { target: RecordTarget; holder: { id: string
       <section className="grid gap-3 rounded-panel bg-surface-2 p-4 sm:grid-cols-2" aria-label={t("wcax.detail.holder")}>
         <div className="min-w-0">
           <p className="m-0 text-xs font-semibold text-muted">{t("wcax.detail.holder")}</p>
-          <p className="m-0 mt-1 truncate text-base font-semibold">
+          <p className="m-0 mt-1 [overflow-wrap:anywhere] text-base font-semibold">
             {holder.countryIso2 ? <span className="mr-1.5" aria-hidden="true">{flagEmoji(holder.countryIso2)}</span> : null}
             <Link href={`/wca/persons/${holder.id}`} className="text-ink hover:text-primary hover:underline">
               {holder.name}
@@ -79,7 +79,7 @@ function Detail({ target, holder }: { target: RecordTarget; holder: { id: string
         {data ? (
           <div className="min-w-0">
             <p className="m-0 text-xs font-semibold text-muted">{t("wcax.detail.competition")}</p>
-            <p className="m-0 mt-1 text-base font-semibold">
+            <p className="m-0 mt-1 [overflow-wrap:anywhere] text-base font-semibold">
               <Link href={`/wca/competitions/${data.competition.id}`} className="text-ink hover:text-primary hover:underline">
                 {data.competition.name}
               </Link>

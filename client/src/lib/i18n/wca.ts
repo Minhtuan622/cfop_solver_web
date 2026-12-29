@@ -210,6 +210,7 @@ export const wcaWords: Dictionary = {
   "wca.tab.calendar": ["Lịch giải", "Calendar"],
   "wca.ongoingTitle": ["Đang diễn ra", "Happening now"],
   "wca.liveResults": ["Kết quả trực tiếp", "Live results"],
+  "wca.switchView": ["Đổi mục WCA", "Change WCA section"],
   "wca.tabs": ["Chế độ xem", "View"],
   "wca.mine.loginTitle": ["Đăng nhập để xem giải của bạn", "Sign in to see your competitions"],
   "wca.mine.loginBody": [
