@@ -51,6 +51,18 @@ describe.skipIf(!url)("ghi đồng thời trên MySQL", () => {
   const save = (competitorId: number, attempts: CompAttempts, base: CompAttempts = empty) =>
     db.saveCompResult({ compId, competitorId, eventId: "333", format: "mo3", attempts, base });
 
+  it("hai trọng tài đổi tên hai người thành cùng một tên thì chỉ một người được đổi", async () => {
+    const a = await competitor("rename-a-0"), b = await competitor("rename-b-0");
+    const wanted = "Đổi tên 0";
+    await save(a, [time(10000), null, null]);
+    await save(b, [time(11000), null, null]);
+    await Promise.all([db.renameCompCompetitor(a,wanted), db.renameCompCompetitor(b,wanted.toLocaleUpperCase("vi"))]);
+    const rows = await db.listCompCompetitors(compId);
+    expect(rows.filter(row => row.name.toLocaleLowerCase("vi") === wanted.toLocaleLowerCase("vi"))).toHaveLength(1);
+    expect(await stored(a)).toEqual([time(10000), null, null]);
+    expect(await stored(b)).toEqual([time(11000), null, null]);
+  });
+
   it("hai trọng tài nhập hai ô khác nhau cùng lúc thì giữ cả hai", async () => {
     for (let round = 0; round < ROUNDS; round += 1) {
       const id = await competitor(`a${round}`);
