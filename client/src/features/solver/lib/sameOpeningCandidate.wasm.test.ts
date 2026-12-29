@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import * as wasm from "@solver-wasm/solver_wasm.js";
 import { applyFastMoves, invertAlgorithm, SOLVED_FAST_STATE } from "@/lib/fastCube";
 import { CROSS_TO_D_ROTATION } from "@/lib/scrambleOrientation";
-import { isVerifiedSameOpeningCandidate, sameOpeningSlotOrder } from "./solutionComparison";
+import { isVerifiedSameOpeningCandidate, sameOpeningSlotOrder, verifiedF2lPhaseOrder } from "./solutionComparison";
 
 beforeAll(() => {
   wasm.initSync({ module: readFileSync(path.resolve(import.meta.dirname, "../../../../../packages/solver/solver-wasm/pkg/solver_wasm_bg.wasm")) });
@@ -19,6 +19,13 @@ describe("actual WASM fixed-order comparison", () => {
     expect(order).not.toBeNull();
     const alternate = wasm.solve(state, { ...options, f2lSlotOrder: order });
     expect(isVerifiedSameOpeningCandidate(original, alternate, state, color, "cross", { lastLayer: "oll_pll" }, order)).toBe(true);
+    const before = verifiedF2lPhaseOrder(original, state, color);
+    const after = verifiedF2lPhaseOrder(alternate, state, color);
+    expect(before).not.toBeNull();
+    expect(after).not.toBeNull();
+    expect(before!.openingSlots).toEqual(after!.openingSlots);
+    expect(before!.phases[0]!.target).not.toBe(after!.phases[0]!.target);
+    expect(after!.phases[0]!.target).toBe(order[0]);
     expect(wasm.solve(state, options)).toEqual(original);
   });
   it("rejects invalid permutations and supports cancellation without a retry", () => {

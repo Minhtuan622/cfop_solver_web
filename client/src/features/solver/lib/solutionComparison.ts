@@ -173,6 +173,46 @@ export function isVerifiedOpeningCandidate(
   }
 }
 
+export type F2lPhaseOrder = {
+  openingSlots: F2LSlot[];
+  phases: { target: F2LSlot; gained: F2LSlot[]; turns: number }[];
+};
+
+/** Describe only the named, continuous opening-to-F2L milestones that can
+ * be independently verified. Opening slots are observed, not newly gained;
+ * a multi-slot phase does not say in which order the pairs were completed. */
+export function verifiedF2lPhaseOrder(result: SolverResult, initialState: string, crossColor: CrossColor): F2lPhaseOrder | null {
+  if (!isReplayableSolution(result, initialState)) return null;
+  const first = result.phases[0];
+  if (!first) return null;
+  const [tier, ...claimed] = first.name.split("_");
+  const expected = OPENING_PAIRS.get(tier!);
+  if (expected === undefined || claimed.length !== expected || new Set(claimed).size !== expected) return null;
+  try {
+    let before = f2lCheckpoint(first.state_after, crossColor);
+    if (!before?.cross || !hasValidNamedPhaseObjectives(result, crossColor)) return null;
+    if (!claimed.every(slot => Object.hasOwn(SLOT_STICKERS, slot) && before!.slots.has(slot as F2LSlot))) return null;
+    const openingSlots = [...before.slots];
+    const phases: F2lPhaseOrder["phases"] = [];
+    for (const phase of result.phases.slice(1)) {
+      if (!phase.name.startsWith("f2l_")) {
+        if (!before.f2l) return null;
+        continue;
+      }
+      if (before.f2l) return null;
+      const target = phase.name.slice(4) as F2LSlot; // Named objectives checked above.
+      const after = f2lCheckpoint(phase.state_after, crossColor);
+      if (!after?.cross) return null;
+      const gained = [...after.slots].filter(slot => !before!.slots.has(slot));
+      phases.push({ target, gained, turns: phase.moves.filter(move => !/^[xyz]/.test(move)).length });
+      before = after;
+    }
+    return before.f2l ? { openingSlots, phases } : null;
+  } catch {
+    return null;
+  }
+}
+
 export type MultiSlotOutcome = { phase: string; gained: F2LSlot[] };
 
 /** Observe multiple completed pairs at a named F2L phase boundary. This is

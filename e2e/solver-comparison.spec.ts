@@ -53,6 +53,14 @@ test("compare two real WASM CFOP solutions, keep the original and switch only on
   await expect(originalCard.getByText(`Hạng ${difference > 0 ? 2 : 1}/2`, { exact: true })).toBeVisible();
   await expect(alternateCard.getByText(`Hạng ${difference < 0 ? 2 : 1}/2`, { exact: true })).toBeVisible();
   expect((await followAlternative.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  // The existing comparison details expose both verified opening boundaries
+  // and each named F2L target's written turns without switching playback.
+  const summary = compare.getByText("Chi tiết loại nước", { exact: true });
+  await summary.tap();
+  const detail = compare.locator("details").filter({ has: page.getByText("Chi tiết loại nước", { exact: true }) });
+  await expect(detail.getByText(/(?:Đã có cặp ở cuối phần mở đầu:|Chưa có cặp ở cuối phần mở đầu)/)).toHaveCount(2);
+  await expect(detail.getByText(/^F2L (?:FR|FL|BR|BL): \d+ nước$/).first()).toBeVisible();
+  await expect(detail.getByText(/Thứ tự trên là mục tiêu mỗi giai đoạn/)).toBeVisible();
   await expect(moves.locator('[aria-current="step"]')).toHaveText(originalStep);
   expect(await moveTokens()).toEqual(initialMoves);
 

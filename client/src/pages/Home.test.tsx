@@ -640,6 +640,19 @@ describe("the Rubik solver workspace", () => {
     expect(panel.getAllByRole("article").map(card => within(card).getByRole("heading").textContent)).toEqual([
       "Phương án gốc", "Phương án khác", "Cùng mở đầu, thứ tự F2L khác",
     ]);
+    const detailSummary = panel.getByText("Chi tiết loại nước");
+    fireEvent.click(detailSummary);
+    const details = within(detailSummary.closest("details")!);
+    const originalDetails = within(details.getByText("Phương án gốc").closest("div")!);
+    const alternativeDetails = within(details.getByText("Cùng mở đầu, thứ tự F2L khác").closest("div")!);
+    expect(originalDetails.getByText("Đã có cặp ở cuối phần mở đầu: BR, BL")).toBeTruthy();
+    expect(originalDetails.getByText("F2L FR: 9 nước")).toBeTruthy();
+    expect(originalDetails.getByText("F2L FL: 3 nước")).toBeTruthy();
+    expect(alternativeDetails.getByText("F2L FL: 3 nước")).toBeTruthy();
+    expect(alternativeDetails.getByText("F2L FR: 3 nước")).toBeTruthy();
+    expect(originalDetails.getByText("F2L FR: 9 nước").compareDocumentPosition(originalDetails.getByText("F2L FL: 3 nước")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(alternativeDetails.getByText("F2L FL: 3 nước").compareDocumentPosition(alternativeDetails.getByText("F2L FR: 3 nước")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(mocks.solve).toHaveBeenCalledTimes(3);
     expect(select).toHaveAttribute("aria-pressed", "true");
     expect(thirdFollow).toHaveAttribute("aria-pressed", "false");
     expect(screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')).toBeNull();
