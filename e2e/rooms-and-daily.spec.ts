@@ -71,10 +71,20 @@ for (const [width, height] of [[320, 568], [390, 844], [480, 320], [568, 320], [
       // Tâm và bốn điểm cách mép 6px đều phải trúng chính nút này (không tự cuộn, không ép bấm).
       const misses = await button.evaluate(element => {
         const box = element.getBoundingClientRect();
+        const describe = (node: Element | null) => (node ? `${node.tagName}.${node.getAttribute("class") ?? ""}`.slice(0, 120) : "ngoài màn hình");
         const points = [[box.width / 2, box.height / 2], [6, box.height / 2], [box.width - 6, box.height / 2], [box.width / 2, 6], [box.width / 2, box.height - 6]];
-        return points.filter(([x, y]) => !element.contains(document.elementFromPoint(box.left + x!, box.top + y!))).length;
+        // Tổ tiên nào biến `fixed` thành định vị theo nó thì nêu ra, để lỗi tự nói nguyên nhân.
+        const anchors: string[] = [];
+        for (let node = element.parentElement; node; node = node.parentElement) {
+          const style = getComputedStyle(node);
+          if (style.transform !== "none" || style.filter !== "none" || style.contain !== "none" || style.containerType !== "normal") anchors.push(describe(node));
+        }
+        return points
+          .map(([x, y]) => [box.left + x!, box.top + y!] as const)
+          .filter(([x, y]) => !element.contains(document.elementFromPoint(x, y)))
+          .map(([x, y]) => `(${Math.round(x)}, ${Math.round(y)}) / ${window.innerWidth}×${window.innerHeight}: ${describe(document.elementFromPoint(x, y))}; ${anchors.join(" | ")}`);
       });
-      expect(misses).toBe(0);
+      expect(misses).toEqual([]);
       const box = (await button.boundingBox())!;
       await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
       await expect(page.getByRole("dialog", { name: "Bảng điểm và chat" })).toBeVisible();
