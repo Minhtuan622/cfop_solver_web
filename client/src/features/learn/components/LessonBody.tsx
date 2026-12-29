@@ -66,6 +66,25 @@ export function LessonBody({
       ) : null}
       {lesson.kind === "quiz" ? <NotationQuiz best={quizBest} onFinish={onQuizFinish} /> : null}
       {demoItems.length ? <LessonDemo items={demoItems} puzzle={lesson.demo ?? "333"} /> : null}
+      {demoItems.length && lesson.kind !== "notation" && /^\d+$/.test(lesson.demo ?? "333") ? (
+        <details className="group rounded-field bg-surface-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-field px-4 py-2 text-sm font-semibold text-ink focus-visible:ring-4 focus-visible:ring-primary/20 [&::-webkit-details-marker]:hidden">
+            {t("learn.notation.sheet")}
+            <ChevronDown aria-hidden="true" className="shrink-0 text-base text-muted transition-transform group-open:rotate-180" />
+          </summary>
+          <div className="flex flex-col gap-2 px-4 pb-3 text-sm text-muted">
+            <p className="m-0">{t("learn.notation.sheetHint")}</p>
+            <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-1">
+              {(["U", "D", "R", "L", "F", "B"] as const).map(face => (
+                <div key={face} className="flex gap-2">
+                  <dt className="font-mono font-semibold text-ink">{face}</dt>
+                  <dd className="m-0">{t(`learn.notation.face.${face}`)}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </details>
+      ) : null}
 
       <div className="flex flex-wrap items-center gap-3">
         {/* Chỉ giữ nút mở đúng nội dung của bài (khối mẫu, nhánh ôn riêng); trang chung thì mở từ thanh điều hướng. */}

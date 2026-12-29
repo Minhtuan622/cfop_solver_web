@@ -46,12 +46,13 @@ export function NotationQuiz({ best, onFinish }: { best: number; onFinish: (scor
       const spec = question.options[question.answer]!;
       setMissed(list => (list.some(item => item.move === question.move) ? list : [...list, { move: question.move, spec }]));
     }
+    // Trả lời sai thì dừng lâu hơn để kịp đọc câu giải thích.
     window.setTimeout(() => {
       setScore(next);
       setPicked(null);
       setIndex(value => value + 1);
       if (index + 1 >= questions.length && !retry) onFinish(next);
-    }, 700);
+    }, correct ? 700 : 2200);
   };
 
   useEffect(() => {
@@ -139,6 +140,14 @@ export function NotationQuiz({ best, onFinish }: { best: number; onFinish: (scor
           );
         })}
       </div>
+      {/* Đúng hay sai phải đọc được bằng chữ, không chỉ bằng màu xanh đỏ. */}
+      <p aria-live="polite" className={cn("m-0 min-h-5 text-sm font-semibold", picked === question!.answer ? "text-success" : "text-danger")}>
+        {picked === null
+          ? ""
+          : picked === question!.answer
+            ? t("learn.quiz.right")
+            : t("learn.quiz.wrong", { move: question!.move, answer: describe(question!.options[question!.answer]!) })}
+      </p>
     </div>
   );
 }

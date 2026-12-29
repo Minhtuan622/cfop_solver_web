@@ -135,13 +135,22 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
     masteredCount: 0,
     catalogCount: 0,
   });
-  const [bldStats, setBldStats] = useState({
+  const [bldStats, setBldStats] = useState<{
+    reviewedToday: number;
+    dailyGoal: number;
+    goalPercent: number;
+    queueCount: number;
+    masteredCount: number;
+    catalogCount: number;
+    catalogPending?: "loading" | "failed";
+  }>({
     reviewedToday: 0,
     dailyGoal: 12,
     goalPercent: 0,
     queueCount: 0,
     masteredCount: 0,
     catalogCount: 0,
+    catalogPending: "loading",
   });
   const [pyraminxStats, setPyraminxStats] = useState({
     reviewedToday: 0,
@@ -350,6 +359,10 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
   } as const;
   const activeLaneStats =
     studyLane === "lastLayer" ? null : laneStats[studyLane];
+  const queuePending =
+    studyLane === "bld" && bldStats.catalogPending
+      ? t(bldStats.catalogPending === "loading" ? "common.loading" : "study.queueUnknown")
+      : undefined;
 
   const [laneProgress, setLaneProgress] = useState<LaneProgressMap>(readLaneProgress);
   const currentMastered = activeLaneStats?.masteredCount ?? masteredKeys.size;
@@ -493,6 +506,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
         dailyGoal={activeLaneStats?.dailyGoal ?? study.dailyGoal}
         goalPercent={activeLaneStats?.goalPercent ?? dailyPercent}
         queueCount={activeLaneStats?.queueCount ?? queue.length}
+        queuePending={queuePending}
         masteredCount={activeLaneStats?.masteredCount ?? masteredKeys.size}
         catalogCount={activeLaneStats?.catalogCount ?? catalog.length}
         progress={laneProgress}
@@ -675,6 +689,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
             dailyGoal={activeLaneStats?.dailyGoal ?? study.dailyGoal}
             goalPercent={activeLaneStats?.goalPercent ?? dailyPercent}
             queueCount={activeLaneStats?.queueCount ?? queue.length}
+            queuePending={queuePending}
             masteredCount={activeLaneStats?.masteredCount ?? masteredKeys.size}
             catalogCount={activeLaneStats?.catalogCount ?? catalog.length}
             progress={laneProgress}

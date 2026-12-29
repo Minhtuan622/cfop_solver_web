@@ -1581,6 +1581,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Đổi +2, DNF báo rõ lượt nào và có Hoàn tác; hộp chỉnh sửa ghi thời gian, giờ giải và phạt đang có.
 - Dải lượt gần đây trên máy tính chỉ hiện số lượt vừa một hàng, phần còn lại mở bằng Xem thêm.
 - Mất kết nối GAN Timer hay Smart Cube được báo ngay ở màn bấm giờ.
+- Điện thoại cao dưới 600px: ẩn hàng Cross tối ưu để đề không bị cắt nửa dòng; bỏ thanh cuộn thừa quanh đồng hồ.
 
 ## Đợt 33: Kết quả, xem lại, video và ghép tranh dễ dùng hơn (29/12)
 - Kết quả: chưa có lượt thì lời mời bấm giờ và nhập dữ liệu đứng đầu; chọn tất cả ghi rõ số lượt khớp bộ lọc, báo khi có lượt đang chọn bị ẩn; mỗi hàng có tên riêng cho trình đọc màn hình; liên kết sao lưu đưa thẳng tới vùng Nhập / Xuất; khôi phục và tệp chia sẻ báo rõ hơn.
@@ -1590,7 +1591,17 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Phân tích video: điện thoại gộp tốc độ và fps thành ô chọn, ô nhập nước nằm cạnh video khi nhập tay, không còn mất mốc khi thêm nước đầu; nước đáng ngờ được báo ngay đầu trang.
 - Ghép tranh: thứ tự Tab khớp các bước, chọn khối theo hàng/cột, dời khung bằng nút, nhảy qua lại giữa tranh và cách xếp.
 
-## Đợt 34: Sửa UX phòng thi và thi đấu (29/12)
+## Đợt 34: Học và giải trên nhiều thiết bị, mã L01–L09 (29/12)
+- Trang chủ: câu hỏi trình độ nằm ngay dưới lời chào, có nút Bỏ qua; chữ phóng to thì linh vật nhường chỗ.
+- Lộ trình và bài học: thẻ bài kế tiếp ghi môn và số bài đã xong, mở bài thì tiêu điểm tới đúng bài; có cách cầm khối, bảng ký hiệu và câu giải thích khi trả lời sai.
+- Tô màu khối: bảng màu không còn tràn trên máy hẹp, dùng được ở chế độ tương phản cao, tô được bằng bàn phím và phóng từng mặt.
+- Chọn cách giải: gắn nhãn gợi ý theo trình độ đã chọn, khối khác gom theo loại, báo rõ ký hiệu scramble bị lỗi và có hướng dẫn quét camera.
+- Làm theo từng bước ở màn thấp: ô chọn bước, Lùi và Tiếp không còn bị che.
+- Keyhole, so sánh lời giải, thư viện và ôn tập: bước đang làm nằm dưới lưới, ghi cách xếp hạng, hiện đủ tên bộ, số đã thuộc và lần ôn tới.
+- BLD: tải danh mục lỗi thì báo chưa có dữ liệu, không còn hiện "0 chờ học" hay "Hết trường hợp".
+- Rubik ảo: màn ngang thấp thì khối và bàn phím xoay nằm cạnh nhau; màn rất hẹp chia nút thành hai hàng ba.
+
+## Đợt 35: Sửa UX phòng thi và thi đấu (29/12)
 - Phòng thi: nút "Bảng điểm · Chat" không còn nằm dưới thanh điều hướng (điện thoại xoay ngang đưa lên hàng tiêu đề, màn dọc đứng phía trên thanh); thông báo nổi cũng không đè lên nút.
 - Phòng thi: chủ phòng được hỏi lại trước khi mở lượt mới khi còn người chưa nộp; báo khi mất kết nối; bảng chung cuộc ghi cách tính và đánh dấu dòng của bạn.
 - Sảnh: mã vào phòng bị từ chối có lối sang trang phòng để xem; thứ tự phím Tab khớp thứ tự nhìn.

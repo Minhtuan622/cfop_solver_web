@@ -195,7 +195,10 @@ function Candidate({
         {t("solverCompare.delta", { turns: signedCount(delta.turns), rotations: signedCount(delta.rotations) })}
         {delta.f2l ? <> · {t("solverCompare.deltaF2l", { through: signedCount(delta.f2l.throughF2l), after: signedCount(delta.f2l.afterF2l) })}</> : null}
       </p> : null}
-      {rank !== undefined ? <p className="mb-0 text-xs font-semibold text-ink">{t("solverCompare.rank", { rank, count: rankCount })}</p> : null}
+      {rank !== undefined ? <>
+        <p className="mb-0 text-xs font-semibold text-ink">{t("solverCompare.rank", { rank, count: rankCount })}</p>
+        <p className="mb-0 text-xs text-muted">{t("solverCompare.rankBy")}</p>
+      </> : null}
       {duplicate ? <p className="mb-0 text-xs text-muted">{t("solverCompare.duplicateRank")}</p> : null}
       {active ? <p className="mb-0 text-xs font-semibold text-primary">{t("solverCompare.following")}</p> : null}
       {follow ? (

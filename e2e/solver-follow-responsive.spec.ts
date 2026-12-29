@@ -121,3 +121,38 @@ test("Follow keeps the cube beside the wider guide in short landscape and offers
   await page.getByText("Xem cả lời giải", { exact: true }).tap();
   await expect(guide.getByRole("button", { name: /^7 PLL$/ })).toBeVisible();
 });
+
+/** Tâm của đích phải thuộc chính nó: không bị thanh dính hay thanh điều hướng phủ lên. */
+async function expectHittable(locator: import("@playwright/test").Locator, label: string) {
+  await expect(async () => {
+    const hit = await locator.evaluate(element => {
+      const box = element.getBoundingClientRect();
+      const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      return Boolean(top && (element === top || element.contains(top)));
+    });
+    expect(hit, label).toBe(true);
+  }).toPass({ timeout: 10_000 });
+}
+
+for (const viewport of [{ width: 320, height: 568 }, { width: 568, height: 320 }, { width: 640, height: 360 }]) {
+  test(`Follow controls stay reachable at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    test.setTimeout(180_000);
+    await page.setViewportSize(viewport);
+    await page.goto("/learn/solve?k=cfop&s=R+U+R%27+U%27+L2+D+F2+U+R2+B%27+L+F%27");
+    await expect(page.getByTestId("follow-moves")).toBeVisible({ timeout: 120_000 });
+    const guide = page.locator("[data-follow-guide]");
+    const targets = {
+      picker: page.getByRole("combobox", { name: "Chọn bước lời giải" }),
+      back: guide.getByRole("button", { name: "Lùi", exact: true }),
+      next: guide.getByRole("button", { name: "Tiếp", exact: true }),
+    };
+    // Máy 320×568: vừa mở đã bấm được Tiếp cạnh khối, chưa cần cuộn hay Tab.
+    if (viewport.height === 568) await expectHittable(targets.next, "next khi vừa mở");
+    await targets.next.focus();
+    await targets.next.press("Enter");
+    for (const [name, target] of Object.entries(targets)) {
+      await target.focus();
+      await expectHittable(target, name);
+    }
+  });
+}

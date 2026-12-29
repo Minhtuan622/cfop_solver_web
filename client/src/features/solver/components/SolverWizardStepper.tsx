@@ -23,14 +23,15 @@ export function SolverWizardStepper({
   const { t } = useLanguage();
   const current = STEPS.findIndex(item => item.id === step);
   return (
-    <nav aria-label={t("solverWizard.nav")}>
-      <ol className="m-0 flex list-none items-center gap-2 p-0">
+    // Khung hẹp so với cỡ chữ (chữ phóng to): tên bước hiện tại xuống hàng riêng, không tràn hai mép.
+    <nav aria-label={t("solverWizard.nav")} className="@container w-full">
+      <ol className="m-0 flex list-none flex-wrap items-center justify-center gap-2 p-0">
         {STEPS.map((item, index) => {
           const done = index < current;
           const active = index === current;
           const reachable = index <= current || (item.id === "follow" && canFollow);
           return (
-            <li key={item.id}>
+            <li key={item.id} className={cn(active && "@max-[17rem]:order-last @max-[17rem]:flex @max-[17rem]:basis-full @max-[17rem]:justify-center")}>
               <button
                 type="button"
                 disabled={!reachable || active}

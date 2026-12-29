@@ -48,6 +48,8 @@ export function BldStudyLab({
     queueCount: number;
     masteredCount: number;
     catalogCount: number;
+    /** Danh mục chưa nạp được: số phụ thuộc danh mục chưa tính được, không phải bằng 0. */
+    catalogPending?: "loading" | "failed";
   }) => void;
 }) {
   const { t } = useLanguage();
@@ -194,8 +196,9 @@ export function BldStudyLab({
       queueCount: queue.length,
       masteredCount: masteredKeys.size,
       catalogCount: catalog.length,
+      catalogPending: catalog.length ? undefined : catalogFailed ? "failed" : loading ? "loading" : undefined,
     });
-  }, [reviewedToday, study.dailyGoal, queue.length, masteredKeys.size, catalog.length, onStatsChange]);
+  }, [reviewedToday, study.dailyGoal, queue.length, masteredKeys.size, catalog.length, catalogFailed, loading, onStatsChange]);
   const onImport = async (file: File) => {
     try {
       const restored = importBldStudy(JSON.parse(await file.text()));
@@ -240,7 +243,8 @@ export function BldStudyLab({
         <div className="col-span-12">
           {celebrated ? <GoalDoneNotice onDismiss={() => setCelebrated(false)} /> : null}
           <BldCatalogNotice loading={false} failed={catalogFailed} onRetry={retryCatalog} />
-          {picker.withPicker(
+          {/* Tải lỗi và chưa có bản nào: chỉ còn thông báo và nút Thử lại, không báo "Hết trường hợp". */}
+          {catalogFailed && !catalog.length ? null : picker.withPicker(
           <StudyCasePanel
             scrambleEvent="333bf"
             activeCase={activeCase}
@@ -293,7 +297,7 @@ export function BldStudyLab({
       </div>
 
       <div className="mt-6">
-        {picker.picking ? null : catalogPanel}
+        {picker.picking || !catalog.length ? null : catalogPanel}
       </div>
       {picker.sheet}
     </div>

@@ -148,7 +148,8 @@ export function CubeGuide3D({
     };
     const resize = () => {
       const width = Math.max(200, host.clientWidth);
-      const height = Math.max(220, host.clientHeight || (dimension === 2 ? 260 : 320));
+      // Sàn 120: khung thấp hơn sàn thì bộ đệm vẽ lệch tỉ lệ với khung hiển thị và khối bị bóp.
+      const height = Math.max(120, host.clientHeight || (dimension === 2 ? 260 : 320));
       activeRenderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.fov =
