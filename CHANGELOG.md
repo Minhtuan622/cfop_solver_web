@@ -1640,7 +1640,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Ủng hộ: trình duyệt chặn chép hay ảnh QR không tải được thì có cách làm thay.
 - Mở nhầm đường dẫn thì có nút Về trang chủ. Một trang không tải được thì thanh điều hướng vẫn dùng được, và web không tự tải lại khi đang bấm giờ.
 
-## Đợt 39: Vùng chạm và độ tương phản trên các trang, mã F08 và F10 (29/12)
+## Đợt 39: Vùng chạm và độ tương phản trên các trang, mã F08 và F10 (#670, 29/12)
 - Logo về trang chủ, tên người dẫn đầu ở trang giải thưởng, ảnh đại diện trong bảng tin và trò chuyện dễ chạm hơn trên điện thoại và máy tính bảng.
 - Thanh giai đoạn của lời giải không còn làm mờ chữ ở giai đoạn chưa tới; giai đoạn chưa tới có nền trung tính và dải màu ở đáy.
 - Dòng ghi nguồn hình ở hai nhánh FTO đậm hơn, dễ đọc.
