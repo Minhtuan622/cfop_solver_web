@@ -1589,3 +1589,13 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Xem lại: thời gian dài không còn bị đè, khung 3D co lại được sau khi xoay máy.
 - Phân tích video: điện thoại gộp tốc độ và fps thành ô chọn, ô nhập nước nằm cạnh video khi nhập tay, không còn mất mốc khi thêm nước đầu; nước đáng ngờ được báo ngay đầu trang.
 - Ghép tranh: thứ tự Tab khớp các bước, chọn khối theo hàng/cột, dời khung bằng nút, nhảy qua lại giữa tranh và cách xếp.
+
+## Đợt 34: Học và giải trên nhiều thiết bị, mã L01–L09 (29/12)
+- Trang chủ: câu hỏi trình độ nằm ngay dưới lời chào, có nút Bỏ qua; chữ phóng to thì linh vật nhường chỗ.
+- Lộ trình và bài học: thẻ bài kế tiếp ghi môn và số bài đã xong, mở bài thì tiêu điểm tới đúng bài; có cách cầm khối, bảng ký hiệu và câu giải thích khi trả lời sai.
+- Tô màu khối: bảng màu không còn tràn trên máy hẹp, dùng được ở chế độ tương phản cao, tô được bằng bàn phím và phóng từng mặt.
+- Chọn cách giải: gắn nhãn gợi ý theo trình độ đã chọn, khối khác gom theo loại, báo rõ ký hiệu scramble bị lỗi và có hướng dẫn quét camera.
+- Làm theo từng bước ở màn thấp: ô chọn bước, Lùi và Tiếp không còn bị che.
+- Keyhole, so sánh lời giải, thư viện và ôn tập: bước đang làm nằm dưới lưới, ghi cách xếp hạng, hiện đủ tên bộ, số đã thuộc và lần ôn tới.
+- BLD: tải danh mục lỗi thì báo chưa có dữ liệu, không còn hiện "0 chờ học" hay "Hết trường hợp".
+- Rubik ảo: màn ngang thấp thì khối và bàn phím xoay nằm cạnh nhau; màn rất hẹp chia nút thành hai hàng ba.

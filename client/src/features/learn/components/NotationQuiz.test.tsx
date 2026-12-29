@@ -21,7 +21,7 @@ describe("NotationQuiz", () => {
     fireEvent.click(screen.getByRole("button", { name: "learn.quiz.start" }));
     for (let question = 0; question < 10; question += 1) {
       fireEvent.click(screen.getAllByRole("button")[0]!);
-      act(() => void vi.advanceTimersByTime(700));
+      act(() => void vi.advanceTimersByTime(2200));
     }
     const score = onFinish.mock.calls[0]![0] as number;
     if (score < 10) expect(screen.getByText("learn.quiz.missed")).toBeTruthy();

@@ -56,7 +56,7 @@ export function CubeFaceNav({
               <Link
                 href={tile.href}
                 className={cn(
-                  "group flex h-full flex-col justify-between overflow-hidden transition-transform duration-200 hover:-translate-y-1 focus-visible:-translate-y-1 motion-reduce:transition-none short:!rounded-2xl short:!p-2.5",
+                  "group flex h-full flex-col justify-between overflow-hidden transition-transform duration-200 hover:-translate-y-1 focus-visible:-translate-y-1 motion-reduce:transition-none short:!rounded-2xl short:!p-2.5 @max-[15rem]:!p-1.5",
                   big ? "rounded-2xl p-2.5 sm:rounded-[1.5rem] sm:p-4 sm:@max-[40rem]:!p-2.5" : "rounded-[1.25rem] p-3 sm:rounded-[1.75rem] sm:p-5",
                   TONE[tile.tone]
                 )}
@@ -65,7 +65,8 @@ export function CubeFaceNav({
                 <span className="min-w-0">
                   <span
                     className={cn(
-                      "block font-display font-bold leading-[1.05] tracking-tight short:!text-sm",
+                      // Mặt khối rất nhỏ (điện thoại ngang hẹp): chữ nhỏ lại để tên hành động không vỡ ba dòng.
+                      "block font-display font-bold leading-tight tracking-tight short:!text-sm @max-[15rem]:!text-xs",
                       big
                         ? "text-[min(0.8125rem,max(12px,3.6cqw))] sm:text-[min(1.125rem,3.4cqw)] lg:text-[min(1.25rem,3.4cqw)] sm:@max-[34rem]:!text-[min(1rem,3.6cqw)]"
                         : center

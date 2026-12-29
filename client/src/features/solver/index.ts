@@ -19,3 +19,4 @@ export * from './components/SolverFollowGuide';
 export * from './lib/followSteps';
 export * from './lib/solveMethods';
 export * from './components/SolutionPhaseBar';
+export { unsupportedMove } from "./lib/scrambleIssue";

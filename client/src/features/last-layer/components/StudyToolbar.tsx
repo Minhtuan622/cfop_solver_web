@@ -25,6 +25,8 @@ export type StudyToolbarProps = {
   goalPercent: number;
   hint?: string;
   queueCount: number;
+  /** Thay cho con số khi chưa tính được hàng ôn (danh mục đang tải hoặc tải lỗi). */
+  queuePending?: string;
   masteredCount: number;
   catalogCount: number;
   progress?: LaneProgressMap;
@@ -43,6 +45,7 @@ export function StudyToolbar({
   dailyGoal,
   goalPercent,
   queueCount,
+  queuePending,
   masteredCount,
   catalogCount,
   progress = {},
@@ -59,13 +62,19 @@ export function StudyToolbar({
 
   const goalLine = (
     <div className="mt-3 flex items-center gap-x-4 sm:mt-4 sm:flex-wrap sm:gap-y-2">
-      <p className="mb-0 whitespace-nowrap text-sm tabular-nums text-muted">
+      <p className="mb-0 text-sm tabular-nums text-muted sm:whitespace-nowrap">
         <strong className="font-semibold text-ink">
           {reviewedToday}/{dailyGoal}
         </strong>{" "}
         {t("study.inlineToday")} <span aria-hidden="true">·</span>{" "}
-        <strong className="font-semibold text-ink">{queueCount}</strong>{" "}
-        {t("study.inlineQueue")}
+        {queuePending ?? <><strong className="font-semibold text-ink">{queueCount}</strong>{" "}
+        {t("study.inlineQueue")}</>}
+        {catalogCount > 0 ? (
+          <>
+            {" "}<span aria-hidden="true">·</span> {t("study.statMastered")}{" "}
+            <strong className="font-semibold text-ink">{masteredCount}/{catalogCount}</strong>
+          </>
+        ) : null}
       </p>
       <ProgressBar value={goalPercent} label={t("study.goalProgress")} size="xs" className="min-w-12 flex-1" />
     </div>

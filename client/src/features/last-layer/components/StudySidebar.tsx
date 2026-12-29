@@ -23,6 +23,8 @@ export type StudySidebarProps = {
   dailyGoal: number;
   goalPercent: number;
   queueCount: number;
+  /** Thay cho con số khi chưa tính được hàng ôn (danh mục đang tải hoặc tải lỗi). */
+  queuePending?: string;
   masteredCount: number;
   catalogCount: number;
   progress: LaneProgressMap;
@@ -45,6 +47,7 @@ export function StudySidebar({
   dailyGoal,
   goalPercent,
   queueCount,
+  queuePending,
   masteredCount,
   catalogCount,
   progress,
@@ -66,7 +69,7 @@ export function StudySidebar({
           </p>
           <ProgressBar value={goalPercent} label={t("study.goalProgress")} className="my-3" />
           <p className="mb-0 text-xs text-muted">
-            <strong className="font-semibold text-ink">{queueCount}</strong> {t("study.inlineQueue")}
+            {queuePending ?? <><strong className="font-semibold text-ink">{queueCount}</strong> {t("study.inlineQueue")}</>}
           </p>
         </div>
       ) : null}

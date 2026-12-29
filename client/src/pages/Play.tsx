@@ -109,9 +109,18 @@ export default function PlayPage() {
   const asideBlocks = layoutPrefs.orderedDefs.filter(def => layoutPrefs.isVisible(def.id));
   const narrowScreen = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const playContentRef = useRef<HTMLDivElement>(null);
-  // Điện thoại đứng: khối 3D co giãn cho vừa chỗ trống để cả màn không phải cuộn.
+  // Điện thoại đứng và màn ngang thấp: khối 3D co giãn cho vừa chỗ trống để cả màn không phải cuộn.
+  // Màn thấp đo riêng cột khối, vì bàn nút xoay nằm ở cột bên cạnh.
   const phonePortrait = useMediaQuery("(max-width: 639px)");
-  const fittedStage = useFitStage(playContentRef, { enabled: phonePortrait, base: narrowScreen ? 300 : 420, min: 176, max: 360 });
+  const shortScreen = useMediaQuery("(orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
+  const cubeColumnRef = useRef<HTMLDivElement>(null);
+  const fitStage = phonePortrait || shortScreen;
+  const fittedStage = useFitStage(shortScreen ? cubeColumnRef : playContentRef, {
+    enabled: fitStage,
+    base: narrowScreen ? 300 : 420,
+    min: shortScreen ? 140 : 176,
+    max: 360,
+  });
 
   const commitCube = (prev: string, next: string, token?: string) => {
     prevStateRef.current = prev;
@@ -500,14 +509,16 @@ export default function PlayPage() {
                 selectedId={patternId}
                 onSelect={selectPattern}
                 onPractice={practicePattern}
-                stageHeight={narrowScreen ? 280 : 360}
+                stageHeight={shortScreen ? 220 : narrowScreen ? 280 : 360}
+                fitStage={narrowScreen}
               />
               </>
             ) : (
             <>
-            {/* Máy tính bảng xoay ngang: bàn nút xoay nằm cạnh khối, không phải cuộn xuống mới bấm được. */}
-            <div className="pad:landscape:grid pad:landscape:grid-cols-[minmax(0,1fr)_17rem] pad:landscape:items-center pad:landscape:gap-x-6">
-            <div className="rounded-card bg-surface p-2 sm:p-3">
+            {/* Máy tính bảng xoay ngang và màn ngang thấp: bàn nút xoay nằm cạnh khối, không phải cuộn xuống mới bấm được. */}
+            <div className="pad:landscape:grid pad:landscape:grid-cols-[minmax(0,1fr)_17rem] pad:landscape:items-center pad:landscape:gap-x-6 short:grid short:grid-cols-[minmax(0,1fr)_17rem] short:!items-start short:gap-x-3">
+            <div ref={cubeColumnRef} className="min-w-0">
+            <div className="rounded-card bg-surface p-2 sm:p-3 short:!p-1">
               <div className="flex items-center gap-3 px-2 pb-2 pt-1">
                 <div className="min-w-0 flex-1">
                   <h2 className="m-0 font-display text-lg font-bold leading-tight text-ink sm:text-2xl">
@@ -548,7 +559,7 @@ export default function PlayPage() {
                 // Chưa bắt đầu lượt có giờ thì khối bị khoá, kéo đâu cũng chỉ xoay góc nhìn.
                 onTurn={mode === "race" && status === "idle" ? undefined : token => dispatchMove(token, false)}
                 stageHeight={fittedStage}
-                fitStage={phonePortrait}
+                fitStage={fitStage}
               />
               <PlayCubeOverlay
                 mode={mode}
@@ -594,7 +605,8 @@ export default function PlayPage() {
               </>
             )}
 
-            <div className={cn("mt-4 max-sm:mt-3 pad:landscape:col-start-2 pad:landscape:row-span-4 pad:landscape:row-start-1 pad:landscape:mt-0", padOpen ? "" : "lg:hidden pad:!block")}>
+            </div>
+            <div className={cn("mt-4 max-sm:mt-3 pad:landscape:mt-0 short:mt-0", padOpen ? "" : "lg:hidden pad:!block")}>
               <PlayMovePad
                 puzzle={puzzle}
                 onMove={dispatchMove}
@@ -623,8 +635,8 @@ export default function PlayPage() {
   ];
   return (
     <div className={pageContainerClass("wide", "max-md:pb-2 desk:flex desk:h-full desk:flex-col")}>
-      <h1 className="sr-only sm:hidden">{t("play.title")}</h1>
-      <div className="max-sm:hidden desk:shrink-0">
+      <h1 className="sr-only sm:hidden short:!block">{t("play.title")}</h1>
+      <div className="max-sm:hidden short:hidden desk:shrink-0">
       <PageHeader
         quiet
         title={t("play.title")}

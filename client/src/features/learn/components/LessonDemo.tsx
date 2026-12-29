@@ -64,6 +64,7 @@ export function LessonDemo({
   };
   return (
     <div className="flex flex-col gap-3">
+      {/^\d+$/.test(puzzle) ? <p className="m-0 text-xs text-muted">{t(whiteUp ? "learn.demo.holdWhiteUp" : "learn.demo.holdWhiteDown")}</p> : null}
       <div ref={cubeRef} className="h-64 w-full overflow-hidden rounded-card bg-surface-2 sm:h-72 short:!h-48">
         <CubeAlgorithmReplay
           eventId={DEMO_PUZZLES[puzzle].eventId}
