@@ -1581,3 +1581,4 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Đổi +2, DNF báo rõ lượt nào và có Hoàn tác; hộp chỉnh sửa ghi thời gian, giờ giải và phạt đang có.
 - Dải lượt gần đây trên máy tính chỉ hiện số lượt vừa một hàng, phần còn lại mở bằng Xem thêm.
 - Mất kết nối GAN Timer hay Smart Cube được báo ngay ở màn bấm giờ.
+- Điện thoại cao dưới 600px: ẩn hàng Cross tối ưu để đề không bị cắt nửa dòng; bỏ thanh cuộn thừa quanh đồng hồ.
