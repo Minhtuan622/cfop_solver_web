@@ -1,6 +1,6 @@
 import { publicOrigin } from "@/lib/nativeApp";
 import { downloadFile } from "@/lib/browserDownload";
-import { useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
@@ -15,7 +15,8 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
-import { Link } from "wouter";
+import { Link, useSearch } from "wouter";
+import { groupEventHref } from "@shared/notifications";
 import { PersonAvatar } from "./PersonAvatar";
 
 /** "2026-12-21T19:30" của input datetime-local, theo giờ máy người dùng, thành mốc thời gian. */
@@ -82,7 +83,7 @@ export function eventIcs(event: { id: number; title: string; place: string; star
 }
 
 function downloadIcs(event: { id: number; title: string; place: string; startsAt: number }, groupName: string, groupId: number) {
-  const url = `${publicOrigin()}/community/g/${groupId}`;
+  const url = `${publicOrigin()}${groupEventHref(groupId, event.id)}`;
   downloadFile(`buoi-tap-${event.id}.ics`, "text/calendar;charset=utf-8", eventIcs(event, groupName, url));
 }
 
@@ -225,6 +226,40 @@ export function GroupEvents({ groupId, groupName, member }: { groupId: number; g
     onError: error => toast.error(errorMessage(error, t)),
   }));
   const rows = events.data ?? [];
+  // Resolve only an event included in the group's existing authorized list.
+  // All other links remain normal group navigation, with no extra fetch.
+  const values = new URLSearchParams(useSearch()).getAll("event");
+  const raw = values.length === 1 ? values[0] : "";
+  const parsed = /^[1-9]\d*$/.test(raw) ? Number(raw) : null;
+  const linkedEventId = parsed !== null && Number.isSafeInteger(parsed) ? parsed : null;
+  const linkKey = `${groupId}:${linkedEventId ?? ""}`;
+  const handled = useRef<{ key: string; done: boolean; interacted: boolean } | null>(null);
+  useLayoutEffect(() => {
+    const visit = { key: linkKey, done: false, interacted: false };
+    handled.current = visit;
+    if (linkedEventId === null) return;
+    const mark = (event: Event) => {
+      // A passive heading can be focused by route mounting; it isn't a
+      // deliberate follow-up action. Preserve actual user control focus.
+      if (event.type === "focusin" && (!(event.target instanceof HTMLElement) ||
+        !event.target.closest("button,input,textarea,select,a[href],[contenteditable=true],[role=button],[role=textbox],[role=tab],[role=menuitem]"))) return;
+      if (!visit.done) visit.interacted = true;
+    };
+    const interactions = ["focusin", "pointerdown", "keydown"] as const;
+    interactions.forEach(type => document.addEventListener(type, mark, true));
+    return () => interactions.forEach(type => document.removeEventListener(type, mark, true));
+  }, [linkKey, linkedEventId]);
+  useEffect(() => {
+    const visit = handled.current;
+    if (!visit || visit.key !== linkKey || visit.done || linkedEventId === null || events.isPending || events.isFetching) return;
+    visit.done = true;
+    if (visit.interacted || !events.isSuccess || !rows.some(row => row.id === linkedEventId)) return;
+    const target = document.getElementById(`group-event-row-${groupId}-${linkedEventId}`);
+    if (target) {
+      target.focus({ preventScroll: true });
+      target.scrollIntoView?.({ block: "center", behavior: "instant" });
+    }
+  }, [linkKey, linkedEventId, groupId, rows, events.isPending, events.isFetching, events.isSuccess]);
   if (!member && !rows.length) return null;
   const locale = language === "en" ? "en-GB" : "vi-VN";
   return (
@@ -242,7 +277,7 @@ export function GroupEvents({ groupId, groupName, member }: { groupId: number; g
           {rows.map(event => {
             const at = new Date(event.startsAt);
             return (
-              <li key={event.id} className="flex flex-wrap items-center gap-3 rounded-xl bg-surface-2 p-3">
+              <li key={event.id} id={`group-event-row-${groupId}-${event.id}`} tabIndex={-1} className="flex flex-wrap items-center gap-3 rounded-xl bg-surface-2 p-3">
                 <span className="grid w-12 shrink-0 place-items-center rounded-lg bg-primary-soft py-1.5 text-primary">
                   <span className="text-xs font-semibold">{monthLabel(at, language)}</span>
                   <span className="text-lg font-bold leading-none">{at.getDate()}</span>

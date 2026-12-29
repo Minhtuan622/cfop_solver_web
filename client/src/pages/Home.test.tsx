@@ -9,6 +9,7 @@ import { sameOpeningFixture } from "@/features/solver/lib/sameOpeningCandidate.f
 import { isVerifiedOpeningCandidate } from "@/features/solver/lib/solutionComparison";
 import { heldNotationResult, orientForCross, scrambledState, solutionSetupRotation } from "@/lib/scrambleOrientation";
 import { readStateDraft, writeStateDraft } from "@/features/solver/lib/stateDraft";
+import { toast } from "sonner";
 
 const mocks = vi.hoisted(() => ({
   solve: vi.fn(),
@@ -598,6 +599,7 @@ describe("the Rubik solver workspace", () => {
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "z2 R U R' L' U' L z2" } });
     fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
     const panel = within(await screen.findByRole("region", { name: "So sánh lời giải CFOP" }));
+    expect(panel.queryByRole("button", { name: "Sao chép bảng so sánh" })).toBeNull();
     expect(mocks.solve.mock.calls[0]?.[1]).toBe(original.initial_state);
     const storedBefore = JSON.stringify(localStorage), draftBefore = JSON.stringify(sessionStorage);
     const follow = within(screen.getByRole("region", { name: "Làm theo" }));
@@ -611,6 +613,27 @@ describe("the Rubik solver workspace", () => {
     expect(screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')?.textContent).toBe(cursorBefore);
     expect(panel.queryByRole("button", { name: "Tìm thêm: đổi thứ tự F2L" })).toBeNull();
     expect(panel.getByRole("button", { name: "Tìm thêm: XCROSS" })).toBeTruthy();
+    const copy = panel.getByRole("button", { name: "Sao chép bảng so sánh" });
+    fireEvent.click(copy);
+    await waitFor(() => expect(mocks.copy).toHaveBeenCalledWith(expect.stringContaining("So sánh lời giải đã kiểm chứng")));
+    const copied = mocks.copy.mock.lastCall![0] as string;
+    expect(copied).toContain(original.initial_state);
+    expect(copied).toContain("Phương án gốc");
+    expect(copied).toContain("Cùng mở đầu, thứ tự F2L khác");
+    expect(copied.match(/Toàn bộ \(/g)).toHaveLength(2);
+    expect(screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')?.textContent).toBe(cursorBefore);
+    expect(select).toHaveAttribute("aria-pressed", "false");
+    expect(mocks.solve).toHaveBeenCalledTimes(2);
+    expect(JSON.stringify(localStorage)).toBe(storedBefore);
+    expect(JSON.stringify(sessionStorage)).toBe(draftBefore);
+    mocks.copy.mockResolvedValueOnce(false);
+    const error = vi.spyOn(toast, "error");
+    try {
+      fireEvent.click(copy);
+      await waitFor(() => expect(error).toHaveBeenCalledWith("Không sao chép được"));
+      expect(screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')?.textContent).toBe(cursorBefore);
+      expect(select).toHaveAttribute("aria-pressed", "false");
+    } finally { error.mockRestore(); }
     fireEvent.click(select);
     expect(screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')).toBeNull();
 
@@ -640,6 +663,8 @@ describe("the Rubik solver workspace", () => {
     expect(panel.getAllByRole("article").map(card => within(card).getByRole("heading").textContent)).toEqual([
       "Phương án gốc", "Phương án khác", "Cùng mở đầu, thứ tự F2L khác",
     ]);
+    fireEvent.click(panel.getByRole("button", { name: "Sao chép bảng so sánh" }));
+    await waitFor(() => expect((mocks.copy.mock.lastCall![0] as string).match(/Toàn bộ \(/g)).toHaveLength(3));
     const detailSummary = panel.getByText("Chi tiết loại nước");
     fireEvent.click(detailSummary);
     const details = within(detailSummary.closest("details")!);
