@@ -12,8 +12,9 @@ import { Input, Textarea } from "@/components/ui/FormControls";
 import { ArrowDown, Bell, BellOff, Copy, Flag, Forward, Pencil, ImagePlus, Lock, MessageCircle, MoreHorizontal, Pin, PinOff, Reply, Search, Send, Undo2, X } from "@/components/ui/Icon";
 import { IconButton } from "@/components/ui/StudioButtons";
 import { EmptyState, PendingButton, StatusFeedback } from "@/components/ui/StudioUI";
+import { StaleNote } from "@/components/ui/StudioFeedback";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { errorMessage } from "@/lib/apiError";
+import { errorMessage, isStale, mustHide } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
 import { FilePicker } from "@/components/common/FilePicker";
 import { isImeKey } from "@/lib/imeKey";
@@ -143,7 +144,7 @@ export function ConversationList({ live }: { live: boolean }) {
   const trpc = useTRPC();
   const list = useQuery(trpc.chat.conversations.queryOptions(undefined, { refetchInterval: chatPollInterval(live), staleTime: 5_000 }));
 
-  if (list.isError) {
+  if (mustHide(list)) {
     return <StatusFeedback tone="danger" onRetry={() => void list.refetch()}>{errorMessage(list.error, t)}</StatusFeedback>;
   }
   if (!list.data) return <EmptyState flat title={t("community.loading")} />;
@@ -863,12 +864,15 @@ function ChatThreadView({
     () => createTypingNotifier(() => typingRef.current({ conversationId }, { onError: () => undefined })),
     [conversationId],
   );
+  /** Chữ trong ô lúc bấm gửi, để biết phần nào người dùng gõ thêm trong lúc chờ. */
+  const sentText = useRef("");
   const send = useMutation(trpc.chat.send.mutationOptions({
     onSuccess: () => {
       typingNotifier.reset();
-      // Gửi xong lúc đã rời cuộc trò chuyện thì nháp cũng phải mất.
-      writeChatDraft(accountId, conversationId, { text: "", mentions: [] });
-      draft.reset();
+      // Gửi xong lúc đã rời cuộc trò chuyện thì nháp cũng phải mất. Chữ gõ thêm trong lúc chờ gửi thì giữ lại.
+      const rest = draft.value.startsWith(sentText.current) ? draft.value.slice(sentText.current.length).trimStart() : draft.value;
+      writeChatDraft(accountId, conversationId, { text: rest, mentions: rest ? draft.mentionList() : [] });
+      draft.load(rest, rest ? draft.mentionList() : []);
       setImage(null);
       setReplying(null);
       setReadMark(Number.MAX_SAFE_INTEGER);
@@ -1013,7 +1017,7 @@ function ChatThreadView({
     if (stickToBottom.current) list.scrollTop = list.scrollHeight;
   }, [newestId, readMark]);
 
-  const listReady = Boolean(thread.data && messages.data) && !thread.isError && !messages.isError;
+  const listReady = Boolean(thread.data && messages.data) && !mustHide(thread) && !mustHide(messages);
   // Ảnh trong tin tải xong sau khi đã cuộn, hoặc khung chat đổi cỡ (thêm ảnh chờ gửi, bàn phím điện thoại)
   // thì vẫn giữ ở cuối nếu người dùng đang ở cuối.
   useEffect(() => {
@@ -1110,6 +1114,7 @@ function ChatThreadView({
       return;
     }
     if ((!content && !image) || send.isPending || preparing) return;
+    sentText.current = draft.value;
     send.mutate({ conversationId, content, image, replyToId: replying?.id ?? null, mentions: draft.mentionIds() });
   };
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -1127,10 +1132,15 @@ function ChatThreadView({
     }
   };
 
-  if (thread.isError || messages.isError) {
+  const reload = () => {
+    if (thread.isError) void thread.refetch();
+    if (messages.isFetchNextPageError) void messages.fetchNextPage();
+    else if (messages.isError) void messages.refetch();
+  };
+  if (mustHide(thread) || mustHide(messages)) {
     return (
-      <StatusFeedback tone="danger" onRetry={() => { void thread.refetch(); void messages.refetch(); }}>
-        {errorMessage(thread.error ?? messages.error, t)}
+      <StatusFeedback tone="danger" onRetry={reload}>
+        {errorMessage(mustHide(thread) ? thread.error : messages.error, t)}
       </StatusFeedback>
     );
   }
@@ -1363,6 +1373,8 @@ function ChatThreadView({
       </div>
 
       <TypingLine conversationId={conversationId} />
+      {/* Mất mạng giữa chừng: tin đã tải và chữ đang gõ còn nguyên, chỉ báo một dòng ngay trên ô soạn. */}
+      {isStale(thread) || isStale(messages) ? <StaleNote className="mx-3 mb-1" onRetry={reload} /> : null}
 
       {info.canSend ? (
         <form onSubmit={submit} className="flex flex-col gap-2 px-3 pb-3 pt-1">

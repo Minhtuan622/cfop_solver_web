@@ -105,7 +105,7 @@ export function useCfopAccountSession() {
   const signInWithWca = () => {
     setError("");
     if (isNativeApp()) {
-      void startNativeSignIn("wca");
+      startNativeSignIn("wca").catch(() => setError(t("account.nativeFailed")));
       return;
     }
     rememberWcaReturnPath();

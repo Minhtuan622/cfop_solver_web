@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/FormControls";
 import { Search } from "@/components/ui/Icon";
 import { EmptyState, PendingButton, SectionCard, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { errorMessage } from "@/lib/apiError";
+import { errorMessage, mustHide } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
 import { useSocialActions, type SocialPerson, type SocialRelation } from "../lib/useSocialActions";
 import { FriendSuggestions } from "./FriendSuggestions";
@@ -125,7 +125,7 @@ export function FriendsPanel({ leaderboard, accountId = null }: { leaderboard?: 
         </SectionCard>
       ) : null}
 
-      {overview.isError ? (
+      {mustHide(overview) ? (
         <StatusFeedback tone="danger" onRetry={() => void overview.refetch()}>{errorMessage(overview.error, t)}</StatusFeedback>
       ) : !data ? (
         <EmptyState flat title={t("community.loading")} />
