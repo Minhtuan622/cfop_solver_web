@@ -1609,3 +1609,12 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Xếp hạng: bảng trống có nút Xem tháng này / Bỏ lọc; quay lại từ hồ sơ giữ đúng kỳ, nội dung và dòng vừa mở; hồ sơ không bị cắt ở màn hẹp.
 - Cubing Awards: hiện giờ đóng bầu, người đang bầu, lỗi gửi ngay trong thẻ; nhảy nhanh giữa hai nhóm giải.
 - Đoán podium: xem thêm được hơn 8 người trùng tên, hiện WCA ID.
+
+## Đợt 37: Trang WCA trên màn hẹp, màn thấp và bằng bàn phím, mã W01–W05 (#668, 29/12)
+- Kết quả trực tiếp trên điện thoại: mỗi người có nút riêng để xem từng lượt, dùng được bằng bàn phím; bảng chi tiết ghi bằng chữ lượt bị bỏ, DNF, DNS, kỷ lục và ai vào vòng sau.
+- Bảng trình chiếu tự đổi theo màn: màn hẹp hoặc thấp chỉ còn hạng, tên, kết quả với chữ dễ đọc; màn lớn vẫn đủ cột. Nút thoát không còn nằm dưới tai thỏ.
+- Bảng trình chiếu có tạm dừng, trang trước, trang sau; đổi kích thước hay có số mới giữa lúc lật trang không còn làm bảng trống. Tab không lọt ra trang phía sau.
+- Lịch giải và trang giải: tên mục đang xem là nút đổi mục, tách khỏi nút lọc và nút bố cục; điện thoại ghi đang lọc gì, mấy điều kiện và đặt lại ngay tại chỗ.
+- Bảng xếp hạng: ghi rõ môn, đơn hay trung bình, phạm vi và ngày số liệu ngay trên bảng; mở một người rồi quay lại vẫn đúng bộ lọc và chỗ đang đọc. Tên dài hiện trọn.
+- So sánh hai người: tên hai bên đi cùng từng kết quả, có dấu cho bên tốt hơn và hòa; ID sai hoặc trùng báo đúng ô.
+- Luật và đội ngũ: phân biệt không có kết quả với nguồn WCA chưa tải được.

@@ -79,6 +79,10 @@ export type SearchFilterBarProps = {
   activeCount?: number;
   onReset?: () => void;
   resetLabel?: string;
+  /**
+   * Điện thoại: tóm tắt đang lọc gì, hiện dưới ô tìm kèm nút đặt lại, và nút lọc ghi số điều kiện thay cho chấm tròn.
+   */
+  summary?: string;
   /** Phần luôn hiện ở cuối hàng (đếm kết quả, nút phụ). */
   trailing?: ReactNode;
   /** false: điện thoại vẫn hiện bộ lọc trên hàng thay vì gom vào bảng. */
@@ -111,6 +115,7 @@ export function SearchFilterBar({
   activeCount = 0,
   onReset,
   resetLabel,
+  summary,
   trailing,
   collapseOnPhone = true,
   alwaysCollapse = false,
@@ -152,13 +157,20 @@ export function SearchFilterBar({
           <span className="relative inline-flex">
             <RoundButton
               size="sm"
-              label={filtersTitle}
+              label={summary && activeCount > 0 ? t("common.filtersActive", { label: filtersTitle, count: activeCount }) : filtersTitle}
               icon={<SlidersHorizontal />}
               aria-haspopup="dialog"
               className="h-10 w-10"
               onClick={() => setSheetOpen(true)}
             />
-            {activeCount > 0 ? (
+            {activeCount > 0 && summary ? (
+              <span
+                className="pointer-events-none absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-xs font-bold leading-none tabular-nums text-on-primary"
+                aria-hidden="true"
+              >
+                {activeCount}
+              </span>
+            ) : activeCount > 0 ? (
               <span
                 className="pointer-events-none absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full bg-primary"
                 aria-hidden="true"
@@ -192,6 +204,17 @@ export function SearchFilterBar({
 
         {trailing}
       </div>
+
+      {collapsed && summary ? (
+        <div className="mt-2 flex min-w-0 items-center justify-between gap-3 px-1 text-xs text-muted">
+          <p className="m-0 min-w-0">{summary}</p>
+          {onReset && activeCount > 0 ? (
+            <Button type="button" variant="link" size="plain" className="min-h-6 shrink-0 text-xs" onClick={onReset}>
+              {resetText}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
 
       {collapsed ? (
         <OptionsSheet open={sheetOpen} onOpenChange={setSheetOpen} title={filtersTitle}>

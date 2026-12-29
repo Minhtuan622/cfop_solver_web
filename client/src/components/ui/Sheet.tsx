@@ -85,7 +85,7 @@ export function Sheet({
               </DialogPrimitive.Close>
             </div>
           ) : (
-            <DialogPrimitive.Title className="m-0 px-5 pb-2 pt-3 text-base font-semibold tracking-tight text-ink">
+            <DialogPrimitive.Title className="m-0 px-5 pb-2 pt-3 [overflow-wrap:anywhere] text-base font-semibold tracking-tight text-ink">
               {title}
             </DialogPrimitive.Title>
           )}

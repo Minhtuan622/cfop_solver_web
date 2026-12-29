@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render } from "@testing-library/react";
-import { screen } from "@testing-library/dom";
+import { screen, waitFor } from "@testing-library/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { LiveCompetitionView } from "./LiveCompetitionView";
@@ -39,6 +39,28 @@ describe("LiveCompetitionView", () => {
     show();
     fireEvent.click(screen.getByRole("button", { name: /toàn màn hình/i }));
     expect(screen.getByRole("alert")).toHaveTextContent("đang giữ kết quả lần trước");
+  });
+
+  it("toàn màn hình: che phần còn lại của trang, Esc thoát và focus về nút đã mở", async () => {
+    state.detail = { data: { name: "Hanoi", timezone: "Asia/Ho_Chi_Minh", rounds: [round] }, refetch: vi.fn() };
+    state.results = { data: { roundId: "r1", attemptCount: 5, sortBy: "average", rows: [row] }, dataUpdatedAt: Date.now(), refetch: vi.fn() };
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    show();
+    const enter = screen.getByRole("button", { name: "Toàn màn hình" });
+    fireEvent.click(enter);
+    expect(screen.queryByRole("button", { name: "Toàn màn hình" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Thoát toàn màn hình" })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    await waitFor(() => expect(enter).toHaveFocus());
+  });
+
+  it("vào thẳng bằng ?tv=1 thì thoát ra focus ở tiêu đề trang", async () => {
+    window.history.replaceState(null, "", "/wca/live/DaNangNew2027?tv=1");
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    show();
+    fireEvent.click(screen.getByRole("button", { name: "Thoát toàn màn hình" }));
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1 })).toHaveFocus());
+    window.history.replaceState(null, "", "/");
   });
 
   it("giải chưa có kết quả trực tiếp thì gọi bằng tên và không báo đang thi", () => {

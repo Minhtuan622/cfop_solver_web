@@ -182,6 +182,7 @@ export default function WcaCompetitions() {
       />
       <ViewPicker
         className="mb-3 sm:mb-5 desk:mb-4 desk:shrink-0"
+        label={t("wca.switchView")}
         groups={[viewGroup(t("wca.tabs"), tab, TABS.map(id => ({ value: id, label: t(`wca.tab.${id}`) })), chooseTab)]}
       />
       {tab === "rankings" ? (
