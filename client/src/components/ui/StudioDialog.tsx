@@ -41,7 +41,7 @@ export function Dialog({
         <DialogPrimitive.Content
           onInteractOutside={keepOpenOnToast}
           className={cn(
-            "animate-sheet-up fixed inset-x-0 bottom-kb z-50 flex max-h-[calc(92dvh-var(--kb-inset))] flex-col overflow-hidden rounded-b-none rounded-t-[1.6rem] bg-surface pb-safe sm:animate-none sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-h-[min(88vh,56rem)] sm:w-full sm:max-w-2xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[1.6rem] sm:pb-0",
+            "animate-sheet-up fixed inset-x-0 bottom-kb z-50 flex max-h-[calc(92dvh-var(--kb-inset))] flex-col overflow-hidden rounded-b-none rounded-t-[1.6rem] bg-surface pb-safe px-safe [html[data-kb=open]_&]:pb-0 sm:animate-none sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-[calc(50%-var(--kb-inset)/2)] sm:max-h-[min(88vh,56rem,calc(100dvh-var(--kb-inset)-1rem))] sm:w-full sm:max-w-2xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[1.6rem] sm:pb-0",
             dialogClassName
           )}
           onCloseAutoFocus={event => {
@@ -65,8 +65,16 @@ export function DialogContent({
   children: ReactNode;
   className?: string;
 }) {
+  // Thân hộp nào đã tự cuộn thì vẫn cuộn như cũ; không còn đủ chỗ cho cả đầu, thân và chân thì cả hộp cuộn,
+  // để nút cuối luôn tới được bằng tay. Đủ cao thì chân hộp dính đáy nên chừa chỗ cho ô đang focus.
   return (
-    <div className={cn("flex min-h-0 flex-1 flex-col", className)}>
+    <div
+      data-dialog-scroll=""
+      className={cn(
+        "flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [@media(min-height:32rem)]:scroll-pb-24",
+        className
+      )}
+    >
       {children}
     </div>
   );
@@ -131,7 +139,7 @@ export function DialogFooter({
   return (
     <div
       className={cn(
-        "mt-auto flex flex-wrap items-center justify-end gap-2 px-4 py-3 sm:px-6 sm:py-4",
+        "mt-auto flex shrink-0 flex-wrap items-center justify-end gap-2 bg-surface px-4 py-3 sm:px-6 sm:py-4 [@media(min-height:32rem)]:sticky [@media(min-height:32rem)]:bottom-0",
         className
       )}
     >

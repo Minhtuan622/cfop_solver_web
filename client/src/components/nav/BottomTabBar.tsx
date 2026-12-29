@@ -9,6 +9,7 @@ import { visibleFinderGroups } from "./featureFinderDestinations";
 import { MoreAccountCard, MorePreferences } from "./MoreAccountCard";
 import { CfopAuthDialog, useCfopAccountSession } from "@/features/profile";
 import { SIGN_IN_EVENT } from "@/lib/signInRequest";
+import { focusDestination } from "@/lib/focusDestination";
 import { MoreSheetNotifications, NotificationSettings, UnreadBadge, useNotificationCenter } from "@/features/alerts";
 import { useChatUnreadCount } from "@/features/community/components/ChatMenu";
 import { useNavStyle } from "@/lib/navLayout";
@@ -69,6 +70,11 @@ export function BottomTabBar() {
     window.addEventListener(SIGN_IN_EVENT, open);
     return () => window.removeEventListener(SIGN_IN_EVENT, open);
   }, [showSession]);
+  // Rời bảng để sang trang khác thì focus đi theo trang đó.
+  const leaveMore = () => {
+    focusDestination();
+    setMoreOpen(false);
+  };
   // Bỏ tab Cộng đồng khỏi thanh thì số tin nhắn chưa đọc chuyển sang nút "Thêm".
   const hiddenChat = tabs.some(tab => tab.href === COMMUNITY.href) ? 0 : chatUnread;
   const moreUnread = notifications.unread + hiddenChat;
@@ -87,7 +93,7 @@ export function BottomTabBar() {
   const notificationBlock = (
     <MoreSheetNotifications
       center={notifications}
-      onNavigate={() => setMoreOpen(false)}
+      onNavigate={leaveMore}
       onOpenSettings={() => {
         setMoreOpen(false);
         setSettingsOpen(true);
@@ -143,11 +149,11 @@ export function BottomTabBar() {
             onClose={() => setMoreOpen(false)}
             extras={(
               <div className="flex flex-col gap-4">
-                <MoreAccountCard session={session} onNavigate={() => setMoreOpen(false)} />
+                <MoreAccountCard session={session} onNavigate={leaveMore} />
                 {hiddenChat > 0 ? (
                   <Link
                     href={COMMUNITY_MESSAGES.href}
-                    onClick={() => setMoreOpen(false)}
+                    onClick={leaveMore}
                     className="flex min-h-12 items-center gap-3 rounded-2xl bg-primary-soft px-4 text-sm font-semibold text-primary"
                   >
                     <MessageCircle aria-hidden="true" className="text-lg" />
@@ -177,14 +183,14 @@ export function BottomTabBar() {
         </div>
       </Sheet>
       <Sheet open={learnOpen} onOpenChange={setLearnOpen} title={t("nav.learn")}>
-        <SectionTiles items={PHONE_GROUPS[navStyle].find(group => group.id === "learn")?.items ?? []} path={path} onNavigate={() => setLearnOpen(false)} />
+        <SectionTiles items={PHONE_GROUPS[navStyle].find(group => group.id === "learn")?.items ?? []} path={path} onNavigate={() => { focusDestination(); setLearnOpen(false); }} />
       </Sheet>
       <Sheet open={communityOpen} onOpenChange={setCommunityOpen} title={t("nav.community")}>
         {/* Điện thoại luôn một cột nên không có mục tuỳ chỉnh bố cục. */}
         <SectionTiles
           items={COMMUNITY_SECTIONS.filter(item => item !== COMMUNITY_LAYOUT)}
           path={path}
-          onNavigate={() => setCommunityOpen(false)}
+          onNavigate={() => { focusDestination(); setCommunityOpen(false); }}
           badges={{ [COMMUNITY_MESSAGES.href]: chatUnread }}
         />
       </Sheet>

@@ -620,7 +620,8 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
 
   return (
     <div className="desk:flex desk:h-full desk:min-h-0 desk:flex-col">
-      <div className={focused ? "hidden" : "contents"}>
+      {/* Tiêu đề chỉ để trình đọc màn hình thấy, nên đang tập trung luyện vẫn giữ lại. */}
+      <div className="contents">
       <PageHeader
         quiet
         compactOnMobile

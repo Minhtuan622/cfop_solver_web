@@ -26,6 +26,8 @@ for (const layout of layouts) {
       await catalogue.getByRole("link", { name: "Sao lưu và nhập/xuất kết quả" }).click(); // 3: go
       await expect(page).toHaveURL(/\/history\?backup$/);
       await expect(page.getByRole("button", { name: /Nhập JSON/ })).toBeVisible();
+      // Focus đi theo trang mới thay vì ở lại nút đã mở bảng.
+      await expect(page.locator("#main-content h1").first()).toBeFocused();
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow).toBeLessThanOrEqual(2);
     });
