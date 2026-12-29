@@ -369,3 +369,52 @@ export function isVerifiedSameOpeningCandidate(original: SolverResult, candidate
   }
   return checkpoint?.f2l === true;
 }
+
+/** Enumerate only deterministic canonical orders whose first target differs
+ * from the original first unsolved pair, after the exact original opening. */
+export function sameOpeningSlotOrders(original: SolverResult, crossColor: CrossColor): F2LSlot[][] {
+  const opening = original.phases[0], first = original.phases[1];
+  if (!opening || !first?.name.startsWith("f2l_")) return [];
+  const firstSlot = first.name.slice(4) as F2LSlot;
+  const slots = Object.keys(SLOT_STICKERS) as F2LSlot[];
+  try {
+    const checkpoint = f2lCheckpoint(opening.state_after, crossColor);
+    if (!checkpoint?.cross || !slots.includes(firstSlot) || checkpoint.slots.has(firstSlot)) return [];
+    return slots.filter(slot => slot !== firstSlot && !checkpoint.slots.has(slot))
+      .map(first => [first, ...slots.filter(slot => slot !== first)]);
+  } catch {
+    return [];
+  }
+}
+
+/** Verify any allowed explicitly requested canonical order without changing
+ * the legacy verifier for the first deterministic alternative. */
+export function isVerifiedSameOpeningOrderCandidate(
+  original: SolverResult, candidate: SolverResult, initialState: string, crossColor: CrossColor,
+  requested: OpeningMode, options: XCrossOptions & { openingFindResult?: boolean; lastLayer?: LastLayerMode },
+  order: readonly F2LSlot[]
+): boolean {
+  if (!isVerifiedOpeningCandidate(original, initialState, crossColor, requested, options) ||
+      !isVerifiedOpeningCandidate(candidate, initialState, crossColor, requested, options) ||
+      sameSolutionSequence(original, candidate)) return false;
+  if (!sameOpeningSlotOrders(original, crossColor).some(allowed =>
+    allowed.length === order.length && allowed.every((slot, index) => slot === order[index]))) return false;
+  const before = original.phases[0]!, after = candidate.phases[0]!;
+  if (original.opening.achieved !== candidate.opening.achieved || before.name !== after.name ||
+      before.state_after !== after.state_after ||
+      parseFastMoves(before.moves.join(" ")).join(" ") !== parseFastMoves(after.moves.join(" ")).join(" ")) return false;
+  const originalDetails = verifiedF2lPhaseOrder(original, initialState, crossColor);
+  const details = verifiedF2lPhaseOrder(candidate, initialState, crossColor);
+  if (!originalDetails || !details || originalDetails.openingSlots.join(",") !== details.openingSlots.join(",") ||
+      candidate.phases[1]?.name !== `f2l_${order[0]}` || details.phases[0]?.target !== order[0] ||
+      details.phases[0]?.target === originalDetails.phases[0]?.target) return false;
+  const solved = new Set(details.openingSlots);
+  for (const phase of details.phases) {
+    if (phase.target !== order.find(slot => !solved.has(slot))) return false;
+    for (const slot of phase.gained) {
+      if (solved.has(slot)) return false;
+      solved.add(slot);
+    }
+  }
+  return solved.size === 4;
+}
