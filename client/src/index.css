@@ -517,6 +517,15 @@ html[data-kb="open"] [data-kb-hide] {
     scroll-padding-top: calc(4.5rem + env(safe-area-inset-top));
   }
 }
+/* Phòng thi: thông báo nổi đứng phía trên nút "Bảng điểm · Chat" dính đáy. Xoay ngang thì nút đã ở hàng tiêu đề. */
+@media (max-width: 63.999rem) {
+  @media not all and (orientation: landscape) and (max-height: 540px) and (pointer: coarse) {
+    body:has([data-room-sheet-bar]) [data-sonner-toaster][data-y-position="bottom"] {
+      --mobile-offset-bottom: calc(8.75rem + env(safe-area-inset-bottom)) !important;
+      --offset-bottom: calc(8.75rem + env(safe-area-inset-bottom)) !important;
+    }
+  }
+}
 /* Thanh thao tác dính đáy trên điện thoại, nằm ngay trên thanh tab. */
 @utility bottom-tabbar {
   bottom: calc(5.25rem + env(safe-area-inset-bottom));

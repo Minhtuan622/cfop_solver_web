@@ -1574,7 +1574,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Bảng và hộp thoại chừa tai thỏ, bàn phím ảo; màn thấp vẫn cuộn tới được nút cuối, cả thanh điều hướng dọc.
 
 ## Đợt 32: Sửa UX phòng thi và thi đấu (29/12)
-- Phòng thi: nút "Bảng điểm · Chat" không còn nằm dưới thanh điều hướng (điện thoại xoay ngang đưa lên hàng tiêu đề, màn dọc đứng phía trên thanh).
+- Phòng thi: nút "Bảng điểm · Chat" không còn nằm dưới thanh điều hướng (điện thoại xoay ngang đưa lên hàng tiêu đề, màn dọc đứng phía trên thanh); thông báo nổi cũng không đè lên nút.
 - Phòng thi: chủ phòng được hỏi lại trước khi mở lượt mới khi còn người chưa nộp; báo khi mất kết nối; bảng chung cuộc ghi cách tính và đánh dấu dòng của bạn.
 - Sảnh: mã vào phòng bị từ chối có lối sang trang phòng để xem; thứ tự phím Tab khớp thứ tự nhìn.
 - Thử thách ngày: số liệu chuỗi xuống dòng khi màn hẹp; lượt chưa nộp và đã nộp ghi rõ nội dung, ngày; nộp xong không xóa nhầm lượt của nội dung khác; bảng xếp hạng ghi đang xem gì; chuỗi 14 ngày có dạng danh sách.

@@ -34,6 +34,7 @@ export function RoomSidebarSheet({
       <div aria-hidden="true" className="h-14 short:hidden lg:hidden" />
       <div
         data-kb-hide
+        data-room-sheet-bar
         className="mx-safe fixed inset-x-0 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-30 px-4 md:bottom-4 short:hidden lg:hidden [body:has([data-app-nav=bottom])_&]:bottom-[calc(5.25rem+env(safe-area-inset-bottom))] [body:has([data-app-nav=left])_&]:pl-navrail [body:has([data-app-nav=right])_&]:pr-navrail"
       >
         <button
