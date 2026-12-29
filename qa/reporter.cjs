@@ -1,6 +1,7 @@
 /** In mỗi ca một dòng JSON để đọc lại từ log của GitHub Actions. */
 const strip = text => (text || "").replace(/\u001b\[[0-9;]*m/g, "");
 module.exports = class {
+  onError(error) { process.stdout.write(`\nQAFATAL|${strip(error.message || error.value).slice(0, 1500)}\n`); }
   onTestEnd(test, result) {
     const final = result.status === test.expectedStatus || result.status === "skipped" || result.retry >= test.retries;
     if (!final) return;

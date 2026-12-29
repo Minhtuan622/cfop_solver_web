@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { ME, blockedPoints, centerHit, chromiumOnly, cutX, expect, focusInfo, history, mock, note, setFont, store, swipe, test, touchContext, mouseContext, type Page, type Locator } from "./h";
-import { social } from "./f05.qa";
+import { social } from "./social";
 
 const span = (target: Locator) => target.evaluate(node => {
   node.scrollIntoView({ block: "center" }); const box = node.getBoundingClientRect(); const y = box.y + box.height / 2; let hit = 0, all = 0;
