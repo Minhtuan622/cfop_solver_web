@@ -66,7 +66,7 @@ export function CoachPlan({ analysis, entries, measuredEntries, sessions, now, o
         {resource.href !== "/timer" ? <Link href="/timer" className={buttonClass("soft")}>{t("coach.openTimer")}</Link> : null}
         {(recommendation === "consistency" || recommendation === "penalty") ? <Link href="/history" className={buttonClass("soft")}>{t("coach.openHistory")}</Link> : null}
       </div>
-      <CoachWeeklyPlan analysis={analysis} entries={measuredEntries ?? entries} sessions={sessions} now={now} owner={owner} drillKey={storageKey} crossKey={crossKey} caseInsights={caseInsights} goalSelection={goalSelection} />
+      <CoachWeeklyPlan analysis={analysis} entries={measuredEntries ?? entries} snapshotEntries={entries} sessions={sessions} now={now} owner={owner} drillKey={storageKey} crossKey={crossKey} caseInsights={caseInsights} goalSelection={goalSelection} onRefreshHistory={onRefreshHistory} />
       <ol className="list-decimal space-y-3 pl-5 text-sm leading-relaxed text-ink">
         <li>{t(`coach.drill.${recommendation}.1`)}</li>
         <li>{t(`coach.drill.${recommendation}.2`)}</li>

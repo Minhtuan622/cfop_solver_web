@@ -4,7 +4,7 @@ import { afterEach,beforeEach,describe,expect,it,vi } from "vitest";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { ACCOUNT_OWNER_KEY } from "@/lib/accountData";
 import { CFOP_CLOUD_APPLIED_EVENT } from "@/lib/cloudSyncSignal";
-import { coachDrillStorageKey, writeCoachDrill } from "@/features/coach/lib/coachDrillPreference";
+import { coachDrillStorageKey, readCoachDrill, writeCoachDrill } from "@/features/coach/lib/coachDrillPreference";
 import { crossPracticeKey, saveCrossPractice, clearCrossPractice } from "@/features/coach/lib/coachCrossPractice";
 import { writeCrossCycle } from "@/features/coach/lib/coachCrossCycle";
 import { F2L_4WAY_CASES } from "@/features/cfop/lib/cfopCatalogData";
@@ -187,6 +187,62 @@ describe("weekly plan through Coach",()=>{
     expect(localStorage.getItem("cfop-coach-goal-v1")).toBeNull();
   });
 
+  it("offers tracked exact case only for a fresh priority with a comparable baseline and no active cycle",async()=>{
+    const oldCases=f2lEntries(now-8*86400000);
+    const old=[...oldCases,...Array.from({length:12},(_,i)=>solve("old"+i,now-8*86400000-i))];
+    const recent=[...Array.from({length:3},(_,i)=>solve("manual"+i,now-20000-i)),...Array.from({length:2},(_,i)=>solve("smart"+i,now-30000-i,"smartcube"))];
+    history([...old,...recent]);mount();
+    const exactName="Bắt đầu vòng luyện với F2L-04-BL";
+    await section().findByRole("link",{name:"Mở bài ôn F2L-04-BL"});
+    expect(section().getByText(/Trước vòng F2L, ghi thêm 2 lượt/)).toBeTruthy();
+    expect(section().queryByRole("button",{name:exactName})).toBeNull();
+    expect(screen.getByRole("button",{name:"Bắt đầu luyện F2L"})).toBeTruthy();
+    const ready=[...old,...recent,solve("valid1",now-2000),solve("valid2",now-3000)];
+    act(()=>history(ready));
+    await section().findByRole("button",{name:exactName});
+    const cross={id:"cross",startedAt:now,remeasureAt:null};
+    act(()=>{expect(writeCrossCycle(crossPracticeKey(),null,cross)).toBe(true);});
+    expect(section().queryByRole("button",{name:exactName})).toBeNull();
+    act(()=>{expect(writeCrossCycle(crossPracticeKey(),cross,null)).toBe(true);});
+    await section().findByRole("button",{name:exactName});
+    act(()=>{expect(writeCoachDrill(coachDrillStorageKey(),{phase:"f2l",startedAt:now,remeasureAt:null})).toBe(true);});
+    expect(section().queryByRole("button",{name:exactName})).toBeNull();
+    act(()=>{expect(writeCoachDrill(coachDrillStorageKey(),null)).toBe(true);});
+    await section().findByRole("button",{name:exactName});
+    act(()=>history(ready.filter(entry=>!oldCases.some(item=>item.id===entry.id))));
+    expect(section().queryByRole("button",{name:exactName})).toBeNull();
+    expect(section().queryByRole("link",{name:"Mở bài ôn F2L-04-BL"})).toBeNull();
+    expect(screen.getByRole("button",{name:"Bắt đầu luyện F2L"})).toBeTruthy();
+  });
+  it("does not start an exact cycle from a stale history snapshot before a refresh event",async()=>{
+    sessionStorage.clear();
+    const ready=[...f2lEntries(now),...Array.from({length:12},(_,i)=>solve("phase"+i,now-2000-i))];
+    history(ready);mount();
+    const button=await section().findByRole("button",{name:"Bắt đầu vòng luyện với F2L-04-BL"});
+    const href=window.location.href;
+    // An updated but still baseline-sufficient snapshot is not the case evidence
+    // displayed before the storage event/next refresh.
+    localStorage.setItem("cfop-solve-history-v1",JSON.stringify(ready.map((entry,i)=>i===0?{...entry,note:"Updated"}:entry)));
+    fireEvent.click(button);
+    expect(readCoachDrill()).toBeNull();
+    expect(window.location.href).toBe(href);
+    expect(sessionStorage.getItem("cfop-coach-timer-request-v1")).toBeNull();
+    expect(section().getByRole("alert").textContent).toMatch(/Chưa mở Timer/);
+  });
+  it("rechecks the seven-day baseline at the moment an exact cycle would start",async()=>{
+    sessionStorage.clear();
+    const ready=[...f2lEntries(now),...Array.from({length:12},(_,i)=>solve("phase"+i,now-2000-i))];
+    history(ready);mount();
+    const button=await section().findByRole("button",{name:"Bắt đầu vòng luyện với F2L-04-BL"});
+    const href=window.location.href;
+    now+=7*86400000; // Same saved history and 30-day case cohort, but an expired baseline.
+    fireEvent.click(button);
+    expect(readCoachDrill()).toBeNull();
+    expect(window.location.href).toBe(href);
+    expect(sessionStorage.getItem("cfop-coach-timer-request-v1")).toBeNull();
+    expect(section().getByRole("alert").textContent).toMatch(/Chưa mở Timer/);
+    expect(section().getByText(/Trước vòng F2L, ghi thêm 5 lượt/)).toBeTruthy();
+  });
   it("uses the single measured case result only while the matching history snapshot is current",async()=>{
     const entries=f2lEntries(now);
     const phase=Array.from({length:12},(_,i)=>solve("phase"+i,now-10000-i*1000));
