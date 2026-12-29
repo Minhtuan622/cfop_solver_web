@@ -107,6 +107,10 @@ for (const device of [
       await expect(row.locator("[data-standing-name]")).toHaveText(name);
       const attempts = row.locator("[data-standing-attempt]");
       await expect(attempts).toHaveCount(5);
+      // Narrow rows wrap, so each attempt carries its number; sharing sits after the standings.
+      await expect(attempts.nth(4)).toContainText("Attempt 5:");
+      const share = page.getByRole("region", { name: "Share competition results" });
+      expect((await share.boundingBox())!.y).toBeGreaterThan((await row.boundingBox())!.y);
       // Compare actual per-cell text and layout bounds, not only document overflow.
       expect(await row.evaluate(element => {
         const cells = Array.from(element.querySelectorAll<HTMLElement>("[data-standing-attempt]"));

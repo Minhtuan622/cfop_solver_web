@@ -31,7 +31,14 @@ export function CompStandings({ event, people, onPick }: {
             <span className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(3.25rem,1fr))] gap-1 text-xs tabular-nums text-muted max-lg:col-span-2 max-lg:col-start-2 max-lg:row-start-2 lg:flex lg:gap-2">
               {Array.from({ length: count }, (_, index) => {
                 const attempt = row.attempts[index];
-                return <span key={index} data-standing-attempt className="whitespace-nowrap lg:w-16 lg:text-right">{attempt ? formatAttempt(attempt) : "–"}</span>;
+                return (
+                  <span key={index} data-standing-attempt className="flex flex-wrap items-baseline gap-x-1 lg:block lg:w-16 lg:text-right">
+                    {/* Các lượt có thể ngắt hàng nên ghi số thứ tự; hẹp quá thì số nằm trên, giờ nằm dưới. */}
+                    <span aria-hidden="true" className="text-[10px] text-muted lg:hidden">{index + 1}</span>
+                    <span className="sr-only">{t("groupComp.attemptNumber", { n: index + 1 })}</span>
+                    <span className="whitespace-nowrap text-ink lg:text-muted">{attempt ? formatAttempt(attempt) : "–"}</span>
+                  </span>
+                );
               })}
             </span>
             <span className="flex shrink-0 flex-col items-end whitespace-nowrap tabular-nums max-lg:col-start-3 max-lg:row-start-1 lg:w-28">

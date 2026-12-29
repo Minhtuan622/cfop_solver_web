@@ -1,11 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRoute } from "wouter";
-import { Button } from "@/components/ui/Button";
 import { MessageCircle } from "@/components/ui/Icon";
-import { EmptyState, pageContainerClass } from "@/components/ui/StudioUI";
+import { EmptyState, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { ChatThread, useChatEvents } from "@/features/community";
-import { requestSignIn } from "@/lib/signInRequest";
+import { ChatThread, SignInPrompt, useChatEvents } from "@/features/community";
+import { errorMessage } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
 
 export default function CommunityChat() {
@@ -25,13 +24,10 @@ export default function CommunityChat() {
         <EmptyState icon={<MessageCircle />} title={t("chat.thread.notFoundTitle")} description={t("chat.thread.notFoundDetail")} />
       ) : account.isPending ? (
         <EmptyState flat title={t("community.loading")} />
+      ) : account.isError && !account.data ? (
+        <StatusFeedback tone="danger" onRetry={() => void account.refetch()}>{errorMessage(account.error, t)}</StatusFeedback>
       ) : !signedIn ? (
-        <EmptyState
-          icon={<MessageCircle />}
-          title={t("community.signIn.title")}
-          description={t("community.signIn.detail")}
-          action={<Button type="button" variant="primary" onClick={requestSignIn}>{t("community.signIn.action")}</Button>}
-        />
+        <SignInPrompt purpose="messages" />
       ) : (
         <ChatThread conversationId={conversationId} live={live} />
       )}

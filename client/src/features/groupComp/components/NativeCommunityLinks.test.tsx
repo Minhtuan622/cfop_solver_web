@@ -14,7 +14,7 @@ it.each([false, true])("keeps native/web share links canonical (native=%s)", asy
   state.native = native;
   copy.mockClear();
   const path = "/community/g/5/comps/7?view=results&event=222";
-  render(<LanguageProvider><CaseDiscussionLink item={{ id: "OLL-26", family: "oll" }} /><CompResultsShare shareHref={path} manageHref="/community/g/5/comps/7?event=222" canManage readOnly={false} joinPolicy="invite" /></LanguageProvider>);
+  render(<LanguageProvider><CaseDiscussionLink item={{ id: "OLL-26", family: "oll" }} /><CompResultsShare shareHref={path} canManage readOnly={false} joinPolicy="invite" /></LanguageProvider>);
   const discussion = screen.getByRole("link", { name: /Discuss OLL-26/ });
   expect(discussion).toHaveAttribute("href", `${native ? "https://public.example" : ""}/community/tag/cfop_333_oll_26`);
   expect(discussion).toHaveAttribute("rel", "noopener noreferrer");

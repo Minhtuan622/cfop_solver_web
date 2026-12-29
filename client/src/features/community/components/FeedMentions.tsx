@@ -5,6 +5,7 @@ import type { FeedMention } from "@shared/feed";
 import { FEED_MENTIONS_MAX, mentionsInText, splitMentions } from "@shared/feed";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useTRPC } from "@/lib/trpc";
+import { isImeKey } from "@/lib/imeKey";
 import { cn } from "@/lib/utils";
 import { PersonAvatar } from "./PersonAvatar";
 
@@ -118,7 +119,7 @@ export function useMentionDraft(initial = "", initialMentions: readonly FeedMent
     },
     /** Mũi tên chọn người, Enter hoặc Tab nhắc tên, Esc đóng. Trả về true nếu phím đã được dùng. */
     handleKey: (event: KeyboardEvent<Field>) => {
-      if (!active || !people.length || event.nativeEvent.isComposing) return false;
+      if (!active || !people.length || isImeKey(event)) return false;
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
         setHighlight(index => (index + (event.key === "ArrowDown" ? 1 : people.length - 1)) % people.length);

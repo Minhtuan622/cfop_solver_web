@@ -42,12 +42,19 @@ export function PollToggle({ active, disabled, onToggle }: { active: boolean; di
 }
 
 /** Các ô nhập lựa chọn của bình chọn đang soạn. */
-export function PollDraftEditor({ id, options, onChange, disabled }: { id: string; options: string[]; onChange: (next: string[]) => void; disabled?: boolean }) {
+export function PollDraftEditor({ id, options, onChange, onRemove, disabled }: { id: string; options: string[]; onChange: (next: string[]) => void; onRemove?: () => void; disabled?: boolean }) {
   const { t } = useLanguage();
   return (
     <fieldset className="m-0 flex flex-col gap-2 rounded-xl bg-surface-2 p-3">
       <legend className="sr-only">{t("feed.poll.label")}</legend>
-      <p className="m-0 text-xs text-muted">{t("feed.poll.needQuestion")}</p>
+      <div className="flex items-center justify-between gap-2">
+        <p className="m-0 min-w-0 text-xs text-muted">{t("feed.poll.needQuestion")}</p>
+        {onRemove ? (
+          <Button type="button" variant="link" size="plain" className="shrink-0 text-xs coarse:min-h-11" disabled={disabled} onClick={onRemove}>
+            {t("feed.poll.remove")}
+          </Button>
+        ) : null}
+      </div>
       {options.map((option, index) => (
         <div key={index} className="flex items-center gap-2">
           <Input
