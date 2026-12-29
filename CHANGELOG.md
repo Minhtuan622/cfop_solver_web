@@ -1567,3 +1567,12 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Cột bên trái hoặc phải: chuông và tài khoản luôn nằm trong màn hình, chỉ danh sách mục ở giữa cuộn; nhiều mục thì ô thấp lại.
 - Trang đã ghim hiện tên ngắn ở cột hẹp nên không bị cắt chữ. Thanh trên của máy tính bảng dọc thu chữ để đỡ xuống hàng.
 - Cột dọc không còn hiện thanh cuộn chen vào làm cắt chữ trên Windows.
+
+## Đợt 31: Sửa UX phòng thi và thi đấu (29/12)
+- Phòng thi: nút "Bảng điểm · Chat" không còn nằm dưới thanh điều hướng (điện thoại xoay ngang đưa lên hàng tiêu đề, màn dọc đứng phía trên thanh).
+- Phòng thi: chủ phòng được hỏi lại trước khi mở lượt mới khi còn người chưa nộp; báo khi mất kết nối; bảng chung cuộc ghi cách tính và đánh dấu dòng của bạn.
+- Sảnh: mã vào phòng bị từ chối có lối sang trang phòng để xem; thứ tự phím Tab khớp thứ tự nhìn.
+- Thử thách ngày: số liệu chuỗi xuống dòng khi màn hẹp; lượt chưa nộp và đã nộp ghi rõ nội dung, ngày; nộp xong không xóa nhầm lượt của nội dung khác; bảng xếp hạng ghi đang xem gì; chuỗi 14 ngày có dạng danh sách.
+- Xếp hạng: bảng trống có nút Xem tháng này / Bỏ lọc; quay lại từ hồ sơ giữ đúng kỳ, nội dung và dòng vừa mở; hồ sơ không bị cắt ở màn hẹp.
+- Cubing Awards: hiện giờ đóng bầu, người đang bầu, lỗi gửi ngay trong thẻ; nhảy nhanh giữa hai nhóm giải.
+- Đoán podium: xem thêm được hơn 8 người trùng tên, hiện WCA ID.

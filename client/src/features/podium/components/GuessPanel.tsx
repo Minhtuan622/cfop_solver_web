@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { PODIUM_SIZE, type PodiumPerson } from "@shared/podium";
@@ -10,6 +10,7 @@ import { EmptyState, SkeletonList, StatusFeedback } from "@/components/ui/Studio
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import { formatDateTime, localeOf } from "@/lib/locale";
+import { wcaEventShortName } from "@/lib/wcaEvents";
 import { requestSignIn } from "@/lib/signInRequest";
 import { useTRPC } from "@/lib/trpc";
 import { EventPicker } from "./EventPicker";
@@ -18,19 +19,29 @@ import { PickList } from "./PickList";
 const card = "flex flex-col gap-4 rounded-card bg-surface p-4 sm:p-6";
 
 /** Ba ô podium và danh sách đăng ký của một nội dung. */
-function EventGuess({ competitionId, eventId, saved, guessed, signedIn }: {
+function EventGuess({ competitionId, competitionName, eventId, saved, guessed, signedIn }: {
   competitionId: string;
+  competitionName: string;
   eventId: string;
   saved: PodiumPerson[] | null;
   guessed: number;
   signedIn: boolean;
 }) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  // Chọn hoặc bỏ bằng bàn phím làm nút vừa bấm biến mất: đưa focus sang bước kế tiếp.
+  const searchRef = useRef<HTMLInputElement>(null);
+  const saveRef = useRef<HTMLButtonElement>(null);
+  const focusNext = useRef(false);
   // null là chưa chạm vào: hiện dự đoán đã lưu (tải xong sau cũng tự hiện).
   const [draft, setDraft] = useState<PodiumPerson[] | null>(null);
   const picks = draft ?? saved ?? [];
+  useEffect(() => {
+    if (!focusNext.current) return;
+    focusNext.current = false;
+    (searchRef.current ?? saveRef.current)?.focus();
+  }, [picks.length]);
   const sheet = useQuery(trpc.wca.psychSheet.queryOptions({ id: competitionId, eventId }, { staleTime: 10 * 60_000, retry: false }));
   const save = useMutation(trpc.podium.save.mutationOptions({
     onSuccess: async () => {
@@ -60,7 +71,10 @@ function EventGuess({ competitionId, eventId, saved, guessed, signedIn }: {
                     size="sm"
                     variant="ghost"
                     aria-label={t("podium.remove", { name: person.name, place: index + 1 })}
-                    onClick={() => setDraft(picks.filter((_, other) => other !== index))}
+                    onClick={event => {
+                      focusNext.current = event.detail === 0;
+                      setDraft(picks.filter((_, other) => other !== index));
+                    }}
                   >
                     <X aria-hidden="true" />
                   </Button>
@@ -73,10 +87,26 @@ function EventGuess({ competitionId, eventId, saved, guessed, signedIn }: {
         })}
       </ol>
       {full ? null : (
-        <PickList eventId={eventId} sortBy={sheet.data.sortBy} competitors={sheet.data.rows} chosen={picks} onPick={person => setDraft([...picks, person])} />
+        <PickList
+          eventId={eventId}
+          sortBy={sheet.data.sortBy}
+          competitors={sheet.data.rows}
+          chosen={picks}
+          searchRef={searchRef}
+          onPick={(person, keyboard) => {
+            focusNext.current = keyboard;
+            setDraft([...picks, person]);
+          }}
+        />
       )}
       {full ? (
+        <p className="m-0 text-center text-sm text-ink">
+          {t("podium.confirm", { competition: competitionName, event: wcaEventShortName(eventId, language) })}
+        </p>
+      ) : null}
+      {full ? (
         <Button
+          ref={saveRef}
           variant="primary"
           loading={save.isPending}
           disabled={signedIn && draft === null}
@@ -131,6 +161,7 @@ export function GuessPanel() {
                 <EventGuess
                   key={`${competitionId}-${eventId}`}
                   competitionId={competitionId}
+                  competitionName={upcoming.find(item => item.id === competitionId)?.name ?? ""}
                   eventId={eventId}
                   saved={mine?.picks ?? null}
                   guessed={data.counts[eventId] ?? 0}

@@ -28,7 +28,7 @@ export default function Awards() {
   return (
     <div className={pageContainerClass("wide", "flex flex-col gap-4 sm:gap-6")}>
       <PageHeader title={t("awards.title")} description={season} mobileDescription className="mb-0 sm:mb-0 max-sm:mb-0" />
-      <div role="group" aria-label={t("awards.tabs.label")} className="flex flex-wrap justify-center gap-2">
+      <div role="group" aria-label={t("awards.tabs.label")} className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-center">
         {TABS.map(id => (
           <Button
             key={id}
@@ -52,7 +52,7 @@ export default function Awards() {
       ) : tab === "web" ? (
         <SiteAwards awards={current.data.data} />
       ) : (
-        <VoteAwards awards={current.data.votes} canVote={current.data.canVote} isAdmin={Boolean(account.data?.isAdmin)} />
+        <VoteAwards awards={current.data.votes} canVote={current.data.canVote} isAdmin={Boolean(account.data?.isAdmin)} closesAt={current.data.closesAt} />
       )}
     </div>
   );

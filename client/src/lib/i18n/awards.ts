@@ -131,6 +131,13 @@ export const awardsWords: Dictionary = {
   "awards.vote.done": ["Đã ghi phiếu của bạn", "Your vote is in"],
   "awards.vote.removed": ["Đã rút phiếu", "Vote removed"],
   "awards.vote.link": ["Xem", "Open"],
+  "awards.vote.linkLabel": ["Xem {name}, {category} (mở trang ngoài)", "Open {name}, {category} (external page)"],
+  "awards.vote.pickLabel": ["Bầu {name}", "Vote {name}"],
+  "awards.vote.pickedLabel": ["Đã bầu {name}", "Voted {name}"],
+  "awards.vote.mine": ["Bạn đang bầu: {name}", "Your vote: {name}"],
+  "awards.vote.blocked": ["Chưa đủ điều kiện bầu, xem lý do ở đầu mục.", "You can't vote yet. See why at the top of this section."],
+  "awards.vote.closes": ["Đóng bầu chọn lúc {time}", "Voting closes at {time}"],
+  "awards.vote.jump": ["Nhảy tới nhóm giải", "Jump to an award group"],
 
   "awards.admin.add": ["Thêm đề cử", "Add nominee"],
   "awards.admin.name": ["Tên đề cử", "Nominee name"],
