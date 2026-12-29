@@ -54,10 +54,12 @@ const conversation = (id: number) => ({
 
 const group = { id: 5, name: LONG_NAME, description: "Giới thiệu rất dài của nhóm. ".repeat(12), joinPolicy: "open", memberCount: 12, myRole: "member", canRead: true, invited: false };
 
-type Options = { signedIn?: boolean; competition?: "error" | "ok"; sessions?: boolean; privateGroup?: boolean };
+type Options = { signedIn?: boolean; competition?: "error" | "ok"; sessions?: boolean; privateGroup?: boolean; groupDiscovery?: boolean };
 
-async function fixture(context: BrowserContext, { signedIn = true, competition = "error", sessions = false, privateGroup = false }: Options = {}) {
-  const state = { sent: [] as unknown[], competition, saved: [1, 2, 3], eventReads: 0 };
+async function fixture(context: BrowserContext, { signedIn = true, competition = "error", sessions = false, privateGroup = false, groupDiscovery = false }: Options = {}) {
+  const state = { sent: [] as unknown[], competition, saved: [1, 2, 3], eventReads: 0, groupSearches: [] as { query: string; excludeJoined?: boolean }[] };
+  const joinedGroups = Array.from({ length: 20 }, (_, index) => ({ ...group, id: 100 + index, name: `Joined Club ${index}`, role: "member" }));
+  const eligible = { ...group, id: 999, name: "Eligible club", memberCount: 1 };
   await context.route("**/api/trpc/**", async route => {
     const request = route.request();
     const url = new URL(request.url());
@@ -88,6 +90,13 @@ async function fixture(context: BrowserContext, { signedIn = true, competition =
       if (name === "push.config") json = { enabled: false, publicKey: null, native: { android: false, ios: false } };
       if (name === "notifications.unreadCount" || name === "chat.unreadCount") json = 0;
       if (["notifications.list", "chat.conversations", "alerts.feed", "groups.mine", "groups.events"].includes(name)) json = [];
+      if (name === "groups.invites") json = [];
+      if (groupDiscovery && name === "groups.mine") json = joinedGroups;
+      if (groupDiscovery && name === "groups.search") {
+        state.groupSearches.push(input);
+        // Model the old cap before client-side membership filtering.
+        json = input.excludeJoined === true ? [eligible] : joinedGroups;
+      }
       if (name === "groups.events") {
         state.eventReads++;
         if (sessions) json = [11,12].map(id => ({ id, title: "Practice " + id, place: "Club", startsAt: "2027-01-01T12:00:00.000Z",
@@ -121,6 +130,17 @@ const nameViolations = async (page: Page) => {
   const { violations } = await new AxeBuilder({ page }).include("#main-content").withRules(["link-name", "label"]).analyze();
   return violations.flatMap(violation => violation.nodes.map(node => `${violation.id}: ${node.html.slice(0, 120)}`));
 };
+
+test("khám phá được CLB khác dù đã tham gia 20 nhóm đầu bảng kết quả", async ({ page, context }) => {
+  const state = await fixture(context, { groupDiscovery: true });
+  await page.goto("/community/groups");
+  await expect(page.getByRole("link", { name: /Eligible club/ })).toBeVisible();
+  await expect.poll(() => state.groupSearches.some(input => input.query === "" && input.excludeJoined === true)).toBe(true);
+  await page.getByRole("searchbox").fill("Eligible");
+  await expect.poll(() => state.groupSearches.some(input => input.query === "Eligible" && input.excludeJoined === true)).toBe(true);
+  await expect(page.getByRole("link", { name: /Eligible club/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Joined Club 0(?: |$)/ })).toHaveCount(1);
+});
 
 test("mở đúng buổi tập được liên kết và giữ đường dẫn trong tệp lịch", async ({ page, context }) => {
   await fixture(context, { sessions: true });

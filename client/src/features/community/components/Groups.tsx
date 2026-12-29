@@ -365,7 +365,7 @@ export function GroupsPanel() {
   const [query, setQuery] = useState("");
   const term = useDebounced(query.trim(), 300);
   const mine = useQuery(trpc.groups.mine.queryOptions(undefined, { staleTime: 15_000 }));
-  const search = useQuery(trpc.groups.search.queryOptions({ query: term }, { staleTime: 15_000 }));
+  const search = useQuery(trpc.groups.search.queryOptions({ query: term, excludeJoined: true }, { staleTime: 15_000 }));
   const mineIds = useMemo(() => new Set((mine.data ?? []).map(group => group.id)), [mine.data]);
   const found = (search.data ?? []).filter(group => !mineIds.has(group.id));
 
@@ -409,7 +409,7 @@ export function GroupsPanel() {
           />
           {search.isError ? (
             <StatusFeedback tone="danger" onRetry={() => void search.refetch()}>{errorMessage(search.error, t)}</StatusFeedback>
-          ) : search.isPending ? (
+          ) : search.isPending || (found.length === 0 && (search.isFetching || mine.isFetching)) ? (
             <p className="m-0 text-sm text-muted">{t("community.loading")}</p>
           ) : found.length === 0 ? (
             // Đã ở nhóm rồi mà vẫn mời "lập nhóm đầu tiên" thì sai, vì danh sách này bỏ các nhóm của mình ra.
