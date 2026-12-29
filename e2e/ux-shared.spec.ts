@@ -147,3 +147,12 @@ for (const theme of ["light", "dark"] as const) {
     }
   });
 }
+
+test("tên mục đang xem ở trang WCA nằm trên một dòng khi còn chỗ", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/wca?tab=rankings");
+  const picker = page.getByRole("button", { name: /Bảng xếp hạng/ }).first();
+  await expect(picker).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  expect((await picker.boundingBox())!.height).toBeLessThan(50);
+});

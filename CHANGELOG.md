@@ -1644,4 +1644,5 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Logo về trang chủ, tên người dẫn đầu ở trang giải thưởng, ảnh đại diện trong bảng tin và trò chuyện dễ chạm hơn trên điện thoại và máy tính bảng.
 - Thanh giai đoạn của lời giải không còn làm mờ chữ ở giai đoạn chưa tới; giai đoạn chưa tới có nền trung tính và dải màu ở đáy.
 - Dòng ghi nguồn hình ở hai nhánh FTO đậm hơn, dễ đọc.
+- Tên mục ở trang WCA (ví dụ "Bảng xếp hạng") không còn bị xuống hai dòng khi còn thừa chỗ.
 - Ô báo cáo bài viết và ô nhập công thức riêng gắn lỗi với đúng ô nhập cho trình đọc màn hình.

@@ -66,7 +66,7 @@ export function ViewPicker({
             aria-expanded={open}
             data-page-options
             onClick={() => setOpen(true)}
-            className="-mx-3 inline-flex min-h-11 min-w-0 max-w-full items-center gap-1.5 rounded-full px-3 text-left transition-colors hover:bg-surface-2 focus-visible:ring-4 focus-visible:ring-primary/20"
+            className="-mx-3 inline-flex min-h-11 min-w-0 max-w-[calc(100%+1.5rem)] items-center gap-1.5 rounded-full px-3 text-left transition-colors hover:bg-surface-2 focus-visible:ring-4 focus-visible:ring-primary/20"
           >
             <span className="sr-only">{label}: </span>
             <span className="min-w-0">{current}</span>
