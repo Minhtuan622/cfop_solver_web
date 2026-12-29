@@ -10,7 +10,7 @@ import type { AppRouter } from "../../server/routers";
 import { apiBaseUrl, apiFetch, isNativeApp, listenForNativeSignIn, syncNativeStatusBar } from "@/lib/nativeApp";
 import { listenForNativePushTap } from "@/lib/nativePush";
 import { installVirtualKeyboard } from "@/lib/virtualKeyboard";
-import { resetOnAccountChange } from "@/lib/resetOnAccountChange";
+import { recheckAccountOnExpiry, resetOnAccountChange } from "@/lib/resetOnAccountChange";
 import { installAudioUnlock } from "@/lib/sound";
 import { installStaleBuildReload } from "@/lib/staleBuildReload";
 import { startErrorReports, startWebVitals } from "@/lib/webVitals";
@@ -64,6 +64,7 @@ window.addEventListener("error", event => {
 
 const queryClient = new QueryClient();
 resetOnAccountChange(queryClient);
+recheckAccountOnExpiry(queryClient);
 
 queryClient.getQueryCache().subscribe(event => {
   if (event.type === "updated" && event.action.type === "error") {

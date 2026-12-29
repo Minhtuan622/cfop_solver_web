@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { describe, expect, it } from "vitest";
-import { resetOnAccountChange } from "./resetOnAccountChange";
+import { recheckAccountOnExpiry, resetOnAccountChange } from "./resetOnAccountChange";
 
 const me = [["cfopAccount", "me"], { type: "query" }];
 const today = [["daily", "today"], { type: "query" }];
@@ -34,4 +34,27 @@ describe("resetOnAccountChange", () => {
     expect(client.getQueryData(province)).toBeUndefined();
   });
 
+});
+
+describe("recheckAccountOnExpiry", () => {
+  const failing = (client: QueryClient, message: string) =>
+    client.fetchQuery({ queryKey: today, queryFn: () => Promise.reject(new Error(message)), retry: false }).catch(() => undefined);
+
+  it("asks who is signed in again only when a request is refused because the session is gone", async () => {
+    const client = new QueryClient();
+    recheckAccountOnExpiry(client);
+    client.setQueryData(me, { id: 1 });
+    await failing(client, "offline");
+    expect(client.getQueryState(me)?.isInvalidated).toBe(false);
+    await failing(client, "CFOP_ACCOUNT_REQUIRED");
+    expect(client.getQueryState(me)?.isInvalidated).toBe(true);
+  });
+
+  it("does nothing for a guest", async () => {
+    const client = new QueryClient();
+    recheckAccountOnExpiry(client);
+    client.setQueryData(me, null);
+    await failing(client, "CFOP_ACCOUNT_REQUIRED");
+    expect(client.getQueryState(me)?.isInvalidated).toBe(false);
+  });
 });

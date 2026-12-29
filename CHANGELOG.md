@@ -1658,3 +1658,5 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Đăng nhập Google, Facebook, WCA bị chặn, bị đóng hay bị từ chối đều có lời báo và bấm lại được.
 - So sánh hai người: phóng chữ to trên máy nhỏ không còn cắt chữ, mỗi số đi kèm tên người đó.
 - Gửi link một trang con ra ngoài thì thẻ xem trước đúng trang đó, không còn là thẻ trang chủ. Địa chỉ gõ hỏng vẫn mở được web.
+- Phiên đăng nhập hết hạn giữa chừng thì trang mời đăng nhập lại ngay, bài đang viết vẫn còn. Đăng xuất hỏng thì báo, đăng xuất xong nói rõ dữ liệu trên máy còn nguyên.
+- Gỡ liên kết Google, Facebook có hỏi lại và nói rõ hệ quả.

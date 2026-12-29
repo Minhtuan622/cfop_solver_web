@@ -242,5 +242,11 @@ export const shellWords: Dictionary = {
     "Could not open {name}. The connection may be weak, or the browser is blocking {name}. Press again to retry, or sign in another way.",
   ],
   "account.nativeFailed": ["Chưa đăng nhập được. Kiểm tra mạng rồi thử lại nhé.", "Sign-in did not finish. Check your connection and try again."],
+  "account.unlinkTitle": ["Gỡ liên kết {name}?", "Unlink {name}?"],
+  "account.unlinkDetail": [
+    "Bạn sẽ không đăng nhập bằng {name} được nữa, phải dùng cách đăng nhập còn lại. Dữ liệu trên tài khoản giữ nguyên và liên kết lại lúc nào cũng được.",
+    "You will no longer be able to sign in with {name} and will need your other sign-in method. Your account data stays, and you can link it again at any time.",
+  ],
+  "account.loggedOut": ["Đã đăng xuất. Dữ liệu trên máy này vẫn còn.", "Signed out. The data on this device is still here."],
   "account.unlinkNamed": ["Gỡ liên kết {name}", "Unlink {name}"],
 };
