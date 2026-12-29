@@ -35,6 +35,9 @@ const PHASE_RECOMMENDATION = {
 
 export type CoachRecommendation = "collect" | "penalty" | "measure" | "cross" | "f2l" | "oll" | "pll" | "consistency";
 
+type PhaseMeasurementMethod = "manual" | "smartcube";
+type PhaseStats = Array<{ phase: SplitPhase; meanMs: number; share: number }>;
+
 export type CoachAnalysis = {
   solveCount: number;
   validCount: number;
@@ -46,7 +49,11 @@ export type CoachAnalysis = {
   recentValidCount: number;
   priorValidCount: number;
   phaseSampleCount: number;
-  phases: Array<{ phase: SplitPhase; meanMs: number; share: number }>;
+  phases: PhaseStats;
+  /** Source counts over exactly the same complete split cohort as phases. */
+  phaseSourceCounts: Record<PhaseMeasurementMethod | "other", number>;
+  /** Descriptive within-method averages, only with adequate known-method evidence. */
+  phaseByMethod: Array<{ method: PhaseMeasurementMethod; count: number; phases: PhaseStats }>;
   recommendation: CoachRecommendation;
   focusPhase: SplitPhase | null;
 };
@@ -174,6 +181,12 @@ export function coachEffectiveTime(entry: SolveHistoryEntry): number | null {
   return entry.penalty === "DNF" ? null : entry.elapsedMs + (entry.penalty === "+2" ? 2_000 : 0);
 }
 
+function summarizePhaseTotals(totals: readonly number[], count: number): PhaseStats {
+  if (!count) return [];
+  const total = totals.reduce((sum, duration) => sum + duration, 0);
+  return PHASES.map((phase, index) => ({ phase, meanMs: totals[index] / count, share: totals[index] / total }));
+}
+
 /** Pure 30-day coaching aggregation. No storage, network, or derived guesses. */
 export function buildCoachAnalysis(
   entries: readonly SolveHistoryEntry[],
@@ -186,6 +199,8 @@ export function buildCoachAnalysis(
   const recentTimes: number[] = [];
   const priorTimes: number[] = [];
   const phaseTotals = PHASES.map(() => 0);
+  const phaseSourceCounts = { manual: 0, smartcube: 0, other: 0 };
+  const methodTotals = { manual: PHASES.map(() => 0), smartcube: PHASES.map(() => 0) };
   let solveCount = 0;
   let dnfCount = 0;
   let plusTwoCount = 0;
@@ -206,17 +221,23 @@ export function buildCoachAnalysis(
     const durations = completePhaseDurations(entry);
     if (!durations) continue;
     phaseSampleCount += 1;
-    for (let index = 0; index < PHASES.length; index += 1) phaseTotals[index] += durations[index];
+    // Match remeasurement's known method classification. Legacy or Bluetooth
+    // records can retain coherent splits without proving either method.
+    const method = entry.source === "manual" || entry.source === "smartcube" ? entry.source : "other";
+    phaseSourceCounts[method] += 1;
+    for (let index = 0; index < PHASES.length; index += 1) {
+      phaseTotals[index] += durations[index];
+      if (method !== "other") methodTotals[method][index] += durations[index];
+    }
   }
 
-  const totalPhaseMs = phaseTotals.reduce((sum, duration) => sum + duration, 0);
-  const phases: CoachAnalysis["phases"] = phaseSampleCount
-    ? PHASES.map((phase, index) => ({
-        phase,
-        meanMs: phaseTotals[index] / phaseSampleCount,
-        share: phaseTotals[index] / totalPhaseMs,
-      }))
-    : [];
+  // Keep the original pooled recommendation and add descriptive coverage,
+  // not a second recommendation engine or another replay pass.
+  const phases = summarizePhaseTotals(phaseTotals, phaseSampleCount);
+  const phaseByMethod = (["manual", "smartcube"] as const).flatMap(method => {
+    const count = phaseSourceCounts[method];
+    return count >= COACH_MIN_PHASE_SAMPLES ? [{ method, count, phases: summarizePhaseTotals(methodTotals[method], count) }] : [];
+  });
 
   let recommendation: CoachRecommendation = validTimes.length < COACH_MIN_VALID_SOLVES ? "collect" : "measure";
   let focusPhase: SplitPhase | null = null;
@@ -253,6 +274,8 @@ export function buildCoachAnalysis(
     priorValidCount: priorTimes.length,
     phaseSampleCount,
     phases,
+    phaseSourceCounts,
+    phaseByMethod,
     recommendation,
     focusPhase,
   };

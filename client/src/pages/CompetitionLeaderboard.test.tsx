@@ -59,6 +59,34 @@ describe("CompetitionLeaderboard", () => {
     expect(screen.getByRole("status", { name: "Đang tải bảng xếp hạng" })).toBeInTheDocument();
   });
 
+  it.each([
+    { eventId: "333", format: "ao5", score: null, label: "DNF", count: 5 },
+    { eventId: "333", format: "ao5", score: undefined, label: "—", count: 4 },
+    { eventId: "333", format: "ao5", score: 10_000, label: "00:10.00", count: 5 },
+    { eventId: "333mbf", format: "best_of_3", score: 0, label: "0 điểm", count: 1 },
+    { eventId: "333mbf", format: "best_of_3", score: null, label: "DNF", count: 1 },
+  ])("labels the total $eventId $format result distinctly: $label", ({ eventId, format, score, label, count }) => {
+    const date = new Date("2026-08-28T10:00:00Z");
+    const results = Array.from({ length: count }, (_, index) => ({
+      roundId: index + 1, roundSequence: index + 1, accountId: 42, displayName: "An", avatarUrl: null,
+      elapsedMs: 10_000, inspectionMs: 0, submittedAt: date,
+      penalty: score === null && (eventId === "333mbf" || index === 1 || index === 3) ? "DNF" : "none",
+      multiBlindScore: eventId === "333mbf" ? (score === null ? -3 : score) : null,
+      multiBlindAttempted: eventId === "333mbf" ? (score === null ? 5 : 4) : null,
+      multiBlindSolved: eventId === "333mbf" ? (score === null ? 1 : 2) : null,
+    }));
+    mocks.routeMatch = true;
+    mocks.routeParams = { accountId: "42" };
+    mocks.playerHistory = { isLoading: false, isError: false, data: [{
+      room: { id: 7, name: "Trận cuối tuần", eventId, format, updatedAt: date },
+      joinedAt: date, roundLimit: eventId === "333mbf" ? 1 : 5, myRank: 1, myScore: score,
+      standings: [{ accountId: 42, displayName: "An", avatarUrl: null, score, lastResult: results.at(-1) }],
+      results,
+    }] };
+    render(<CompetitionLeaderboard />);
+    expect(within(screen.getByText(/Kết quả tổng/)).getByText(label, { exact: true })).toBeInTheDocument();
+  });
+
   it("hiển thị chi tiết các vòng và bảng xếp hạng của một phòng", () => {
     mocks.routeMatch = true;
     mocks.routeParams = { accountId: "42" };
