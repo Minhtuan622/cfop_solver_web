@@ -97,7 +97,7 @@ function RouteLoading() {
       className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8"
       aria-live="polite"
     >
-      <div className="grid grid-cols-12 gap-4">
+      <div className="grid grid-cols-12 max-md:!gap-x-[min(0.75rem,3vw)] gap-4">
         <div className="col-span-12 flex flex-col gap-4 xl:col-span-8">
           <SkeletonCard lines={2} label={t("common.loading")} />
           <SkeletonCard lines={5} label={t("common.loading")} />

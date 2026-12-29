@@ -6,6 +6,14 @@ export type PhaseSegment = { name: string; start: number; end: number };
 
 type PhaseTone = "cross" | "f2l" | "oll" | "pll";
 
+/** Giai đoạn chưa tới: nền trung tính, giữ chữ rõ; dải màu dưới đáy vẫn cho biết nhóm. */
+const STRIPE_CLASS: Record<PhaseTone, string> = {
+  cross: "bg-phase-cross",
+  f2l: "bg-phase-f2l",
+  oll: "bg-phase-oll",
+  pll: "bg-phase-pll",
+};
+
 const TONE_CLASS: Record<PhaseTone, string> = {
   cross: "bg-phase-cross text-on-phase",
   f2l: "bg-phase-f2l text-on-phase",
@@ -55,12 +63,14 @@ export function SolutionPhaseBar({
                 onClick={() => onSeek(phase.start)}
                 className={cn(
                   "relative block min-h-10 w-full overflow-hidden rounded-field px-1.5 py-1 text-left text-xs font-semibold coarse:min-h-11",
-                  TONE_CLASS[phaseTone(phase.name)],
-                  progress === 0 && "opacity-50"
+                  progress === 0 ? "bg-surface-2 text-ink" : TONE_CLASS[phaseTone(phase.name)]
                 )}
               >
+                {progress === 0 ? (
+                  <span aria-hidden="true" className={cn("absolute inset-x-0 bottom-0 h-1", STRIPE_CLASS[phaseTone(phase.name)])} />
+                ) : null}
                 <span className="block truncate">{simplePhase(phase.name, language)}</span>
-                <span className="block truncate font-normal opacity-90">
+                <span className="block truncate font-normal">
                   {t("home.phaseMoves", { count: length })}
                 </span>
                 {active ? (

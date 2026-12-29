@@ -27,8 +27,8 @@ function FastestCard({ awards }: { awards: SiteAward[] }) {
               <span className="w-20 shrink-0 font-semibold text-ink">{timerEventLabel(eventId, language)}</span>
               {first ? (
                 <>
-                  <Link href={communityProfileHref(first.accountId)} className="min-w-0 flex-1 truncate text-muted hover:underline">
-                    {leaders.length > 1 ? `${first.displayName} +${leaders.length - 1}` : first.displayName}
+                  <Link href={communityProfileHref(first.accountId)} className="flex min-w-0 flex-1 items-center self-stretch text-muted hover:underline coarse:min-h-11 coarse:min-w-11">
+                    <span className="truncate">{leaders.length > 1 ? `${first.displayName} +${leaders.length - 1}` : first.displayName}</span>
                   </Link>
                   <span className="shrink-0 font-semibold tabular-nums text-ink">{awardValueLabel(category, first.value, t)}</span>
                 </>

@@ -1268,7 +1268,7 @@ function ChatThreadView({
               <div className={cn("group/message flex items-end gap-2", message.mine ? "justify-end" : "justify-start", firstOfRun && index > 0 ? "mt-2" : null)}>
                 {group && !message.mine ? (
                   firstOfRun ? (
-                    <Link href={communityProfileHref(message.author.id)} className="rounded-full" aria-label={message.author.displayName}>
+                    <Link href={communityProfileHref(message.author.id)} className="rounded-full coarse:-m-2 coarse:p-2" aria-label={message.author.displayName}>
                       <PersonAvatar name={message.author.displayName} url={message.author.avatarUrl} size="xs" />
                     </Link>
                   ) : <span className="w-7 shrink-0" aria-hidden="true" />

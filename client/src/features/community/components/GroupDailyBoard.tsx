@@ -51,7 +51,7 @@ export function GroupDailyBoard({ groupId, meId }: { groupId: number; meId: numb
               <span className="w-6 shrink-0 text-center font-semibold tabular-nums text-muted">
                 {row.rank === 1 ? <Trophy className="inline text-base text-primary" aria-label="1" /> : row.rank}
               </span>
-              <Link href={communityProfileHref(row.accountId)} className="flex min-w-0 flex-1 items-center gap-2 hover:text-primary">
+              <Link href={communityProfileHref(row.accountId)} className="flex min-w-0 flex-1 items-center gap-2 hover:text-primary coarse:min-h-11">
                 <PersonAvatar name={row.displayName} url={row.avatarUrl} size="xs" />
                 <span className="min-w-0 flex-1 truncate font-medium text-ink">{row.displayName}</span>
               </Link>

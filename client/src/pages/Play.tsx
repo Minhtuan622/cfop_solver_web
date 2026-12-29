@@ -516,11 +516,11 @@ export default function PlayPage() {
             ) : (
             <>
             {/* Máy tính bảng xoay ngang và màn ngang thấp: bàn nút xoay nằm cạnh khối, không phải cuộn xuống mới bấm được. */}
-            <div className="pad:landscape:grid pad:landscape:grid-cols-[minmax(0,1fr)_17rem] pad:landscape:items-center pad:landscape:gap-x-6 short:grid short:grid-cols-[minmax(0,1fr)_17rem] short:!items-start short:gap-x-3">
+            <div className="pad:landscape:grid pad:landscape:grid-cols-[minmax(0,1fr)_min(17rem,45%)] pad:landscape:items-center pad:landscape:gap-x-6 short:grid short:grid-cols-[minmax(0,1fr)_min(17rem,45%)] short:!items-start short:gap-x-3">
             <div ref={cubeColumnRef} className="min-w-0">
             <div className="rounded-card bg-surface p-2 sm:p-3 short:!p-1">
-              <div className="flex items-center gap-3 px-2 pb-2 pt-1">
-                <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-3 px-2 pb-2 pt-1">
+                <div className="min-w-[6rem] flex-1">
                   <h2 className="m-0 font-display text-lg font-bold leading-tight text-ink sm:text-2xl">
                     {playPuzzleLabel(puzzle)} · {t(mode === "race" ? "play.modeRace" : "play.modeFree")}
                   </h2>
@@ -539,7 +539,7 @@ export default function PlayPage() {
                     ) : null}
                   </p>
                 </div>
-                <div className="flex shrink-0 items-center gap-2">{pageTools}</div>
+                <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">{pageTools}</div>
               </div>
               <div className="relative">
               <Cube3DGuide whiteTop
@@ -647,7 +647,7 @@ export default function PlayPage() {
       {desk.custom ? (
         <DeskLayout controls={desk} panels={deskPanels} />
       ) : (
-      <div className="grid grid-cols-12 gap-3 sm:gap-6 max-sm:mt-1 xl:desk:min-h-0 xl:desk:flex-1 xl:desk:grid-rows-[minmax(0,1fr)]">
+      <div className="grid grid-cols-12 max-md:!gap-x-[min(0.75rem,3vw)] gap-3 sm:gap-6 max-sm:mt-1 xl:desk:min-h-0 xl:desk:flex-1 xl:desk:grid-rows-[minmax(0,1fr)]">
         <section className={cn(asideBlocks.length ? "col-span-12 xl:col-span-8" : "col-span-12", "xl:desk:min-h-0 xl:desk:overflow-y-auto xl:desk:scroll-hidden")}>
           {cubeBody}
         </section>

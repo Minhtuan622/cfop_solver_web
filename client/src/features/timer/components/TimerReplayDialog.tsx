@@ -80,7 +80,7 @@ export function TimerReplayDialog({
         </DialogHeader>
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
           {replayText.trim() ? (
-            <div className="grid grid-cols-12 gap-4">
+            <div className="grid grid-cols-12 max-md:!gap-x-[min(0.75rem,3vw)] gap-4">
               <div className="col-span-12 lg:col-span-7">
                 {replay?.inputKind === "scramble" ? (
                   <div className="min-h-[16rem] h-full rounded-card overflow-hidden">

@@ -260,7 +260,7 @@ export function OtherPuzzleSolver({
   const stepMove = cursor > 0 ? (moves[cursor - 1] ?? "") : "";
 
   return (
-    <div className="grid grid-cols-12 gap-6 items-start">
+    <div className="grid grid-cols-12 max-md:!gap-x-[min(0.75rem,3vw)] gap-6 items-start">
       <div className="col-span-12 xl:col-span-8 flex flex-col gap-6 xl:only:col-start-3">
         {mode === "state" ? (
           <Surface>

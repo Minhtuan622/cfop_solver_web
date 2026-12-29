@@ -106,7 +106,7 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
       />
 
       <div className={`p-4 pt-0 sm:p-6 ${SHORT_SPLIT.body}`}>
-        <div className={`grid grid-cols-12 gap-4 sm:gap-6 ${SHORT_SPLIT.body}`}>
+        <div className={`grid grid-cols-12 max-md:!gap-x-[min(0.75rem,3vw)] gap-4 sm:gap-6 ${SHORT_SPLIT.body}`}>
           {/* Điện thoại: hình, scramble, đồng hồ rồi mới tới công thức, như thẻ luyện 3×3, để nút Bắt đầu không bị che. */}
           <div className={`col-span-12 max-lg:contents lg:col-span-7 ${SHORT_SPLIT.main}`}>
             <div className="max-lg:col-span-12">

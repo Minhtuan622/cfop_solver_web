@@ -704,7 +704,7 @@ export default function Rooms() {
             {t("rooms.stale")}
           </StatusFeedback>
         ) : null}
-        <div className="grid grid-cols-12 items-start gap-4">
+        <div className="grid grid-cols-12 max-md:!gap-x-[min(0.75rem,3vw)] items-start gap-4">
           <section className={cn("flex flex-col gap-4", showSidebar ? "col-span-12 lg:col-span-8" : "col-span-12")}>
             {room.room.status === "finished" && room.standings.length ? null : (
               <RoomRoundPanel

@@ -90,6 +90,8 @@ export function ReportDialog({
             <Field id="community-report-details" label={t("community.report.details")} error={error || undefined}>
               <Textarea
                 id="community-report-details"
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? "community-report-details-note" : undefined}
                 rows={3}
                 maxLength={500}
                 value={details}

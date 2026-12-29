@@ -483,7 +483,7 @@ function PostComments({ postId, signedIn }: { postId: number; signedIn: boolean 
         <ul className="m-0 flex list-none flex-col gap-3 p-0">
           {orderComments(rows).map(({ comment, reply }) => (
             <li key={comment.id} className={cn("flex items-start gap-2.5", reply && "pl-10")}>
-              <Link href={`/community/u/${comment.author.id}`} aria-label={t("feed.author.profile", { name: comment.author.displayName })} className="shrink-0 rounded-full">
+              <Link href={`/community/u/${comment.author.id}`} aria-label={t("feed.author.profile", { name: comment.author.displayName })} className={cn("shrink-0 rounded-full", reply ? "coarse:-m-2 coarse:p-2" : "coarse:-m-1.5 coarse:p-1.5")}>
                 <PersonAvatar name={comment.author.displayName} url={comment.author.avatarUrl} className={reply ? "size-7 text-[0.65rem]" : "size-8 text-xs"} />
               </Link>
               <div className="min-w-0 flex-1">
@@ -613,7 +613,7 @@ export function SharedPostCard({ post, signedIn }: { post: FeedPostView | null; 
   return (
     <div className="flex flex-col gap-2.5 rounded-xl bg-surface-2 p-3 sm:p-4">
       <div className="flex min-w-0 items-center gap-2">
-        <Link href={`/community/u/${post.author.id}`} aria-label={t("feed.author.profile", { name: post.author.displayName })} className="flex shrink-0 rounded-full">
+        <Link href={`/community/u/${post.author.id}`} aria-label={t("feed.author.profile", { name: post.author.displayName })} className="flex shrink-0 rounded-full coarse:-m-2 coarse:p-2">
           <PersonAvatar name={post.author.displayName} url={post.author.avatarUrl} size="xs" />
         </Link>
         <Link href={`/community/u/${post.author.id}`} className="min-w-0 truncate text-sm font-semibold text-ink hover:underline">
@@ -796,7 +796,7 @@ export function FeedPost({
   return (
     <article data-feed-post={post.id} className="rounded-card bg-surface px-4 pb-2 pt-4 sm:px-5" aria-labelledby={`feed-post-${post.id}-author`}>
       <div className="flex gap-3">
-        <Link href={`/community/u/${post.author.id}`} aria-label={t("feed.author.profile", { name })} className="shrink-0 self-start rounded-full">
+        <Link href={`/community/u/${post.author.id}`} aria-label={t("feed.author.profile", { name })} className="shrink-0 self-start rounded-full coarse:-m-0.5 coarse:p-0.5">
           <PersonAvatar name={name} url={post.author.avatarUrl} />
         </Link>
         <div className="min-w-0 flex-1">

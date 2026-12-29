@@ -239,7 +239,7 @@ export function BldStudyLab({
         </div>
       ) : null}
 
-      <div className="grid grid-cols-12 gap-4 sm:gap-6">
+      <div className="grid grid-cols-12 max-md:!gap-x-[min(0.75rem,3vw)] gap-4 sm:gap-6">
         <div className="col-span-12">
           {celebrated ? <GoalDoneNotice onDismiss={() => setCelebrated(false)} /> : null}
           <BldCatalogNotice loading={false} failed={catalogFailed} onRetry={retryCatalog} />

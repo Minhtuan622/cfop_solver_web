@@ -157,6 +157,8 @@ export function CfopAlgorithmEditor({ caseId, defaultAlgorithm, family, customAl
           <Field id={`cfop-algo-${caseId}`} label={t("cfop.algo.inputLabel")} hint={t("cfop.algo.inputHint")} error={failure ? reasonText : undefined}>
             <Textarea
               id={`cfop-algo-${caseId}`}
+              aria-invalid={failure ? true : undefined}
+              aria-describedby={`cfop-algo-${caseId}-note`}
               value={draft}
               rows={2}
               maxLength={600}

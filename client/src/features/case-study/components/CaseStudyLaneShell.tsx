@@ -111,7 +111,7 @@ export function CaseStudyLaneShell<Family extends string>({
         </div>
       ) : null}
 
-      <div className={`grid grid-cols-12 gap-4 sm:gap-6 ${ownPicker ? "mt-3 sm:mt-4" : ""}`}>
+      <div className={`grid grid-cols-12 max-md:!gap-x-[min(0.75rem,3vw)] gap-4 sm:gap-6 ${ownPicker ? "mt-3 sm:mt-4" : ""}`}>
         <div className="col-span-12">
           {lane.celebrated ? <GoalDoneNotice onDismiss={lane.dismissCelebration} /> : null}
           {picker.withPicker(casePanel)}
