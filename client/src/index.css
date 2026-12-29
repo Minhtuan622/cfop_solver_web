@@ -317,6 +317,15 @@
     scroll-behavior: smooth;
   }
 
+  /* On short touch landscape Follow, a queued smooth focus scroll can move
+     the newly focused phase picker out of view. Make only this workspace's
+     implicit viewport scrolling immediate; other routes keep smooth scrolling. */
+  @media (orientation: landscape) and (max-height: 540px) and (pointer: coarse) {
+    html:has([data-follow]) {
+      scroll-behavior: auto;
+    }
+  }
+
   body {
     @apply min-h-dvh bg-canvas font-sans text-ink antialiased;
     /* viewport-fit=cover: khi xoay ngang, nội dung không chui vào dưới tai thỏ. */
