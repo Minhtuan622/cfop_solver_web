@@ -1,4 +1,3 @@
-import { ErrorNote } from "@/components/ui/ErrorNote";
 import { formatTime, localeOf } from "@/lib/locale";
 import type { PageLayoutOptions } from "@/components/common/PageOptions";
 import { StatusFeedback, EmptyState } from "@/components/ui/StudioFeedback";
@@ -7,7 +6,7 @@ import { useDeskLayout, type DeskColumn, type DeskPanelDef } from "@/lib/deskLay
 import { DeskLayout, type DeskPanel } from "@/components/common/DeskLayout";
 import { requestSignIn } from "@/lib/signInRequest";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { useLocation, useSearch } from "wouter";
+import { Link, useLocation, useSearch } from "wouter";
 import { FeedList } from "@/features/community";
 import { ProfileEditDialog, type ProfileDetailsValues } from "@/features/profile/components/ProfileEditDialog";
 import { ProfileHero } from "@/features/profile/components/ProfileHero";
@@ -60,7 +59,7 @@ import {
 import type { WcaProfileData } from "@/features/profile/lib/profilePresentation";
 import { errorMessage } from "@/lib/apiError";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClass } from "@/components/ui/Button";
 import { AlertTriangle, CheckCircleFill } from "@/components/ui/Icon";
 
 const PROFILE_PRESETS = ["focus", "balanced"] as const;
@@ -355,11 +354,29 @@ function ProfileDashboard() {
       </div>
     );
 
+  // Quay về từ WCA mà chưa đăng nhập được: lý do và cách đi tiếp đứng ngay dưới tiêu đề, trước phần giới thiệu.
+  const wcaState = new URLSearchParams(search).get("wca");
+  const signInFailed = Boolean(error) && Boolean(wcaState?.startsWith("login"));
   if (!account)
     return (
       <div className={pageContainerClass("narrow")}>
         <section className="mx-auto flex max-w-xl flex-col items-center py-6 text-center sm:py-12">
-          <h1 className="m-0 text-balance font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl">{t("profile.guestTitle")}</h1>
+          <h1 className="m-0 text-balance font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl short:!text-3xl">{t("profile.guestTitle")}</h1>
+          {error ? (
+            <div className="mt-4 flex w-full flex-col items-start gap-3 rounded-panel bg-danger-soft px-4 py-3 text-left text-sm text-ink">
+              <div role="alert">
+                {signInFailed ? <p className="m-0 font-semibold">{t("profile.loginFailedTitle")}</p> : null}
+                <p className="m-0">{error}</p>
+              </div>
+              {wcaState === "loginLocked" ? (
+                <Link href="/contact" className={buttonClass("primary", "md")}>{t("profile.loginSupport")}</Link>
+              ) : (
+                <Button variant="primary" onClick={requestSignIn}>
+                  {t(!signInFailed ? "account.signIn" : wcaState === "loginError" ? "profile.loginRetry" : "profile.loginOther")}
+                </Button>
+              )}
+            </div>
+          ) : null}
           <p className="mb-0 mt-3 text-base text-muted sm:text-lg">{t("profile.guestDetail")}</p>
           <ul className="mb-0 mt-6 flex w-full list-none flex-col gap-2 p-0 text-left text-sm text-ink">
             {(["sync", "goal", "wca"] as const).map(id => (
@@ -369,16 +386,14 @@ function ProfileDashboard() {
               </li>
             ))}
           </ul>
-          {error ? (
-            <ErrorNote className="mb-0 mt-4">
-              {error}
-            </ErrorNote>
-          ) : null}
-          <div className="mt-8 flex flex-wrap justify-center gap-2">
-            <Button variant="primary" size="lg" onClick={requestSignIn}>
-              {t("account.signIn")}
-            </Button>
-          </div>
+          {localSolveCount > 0 ? <p className="mb-0 mt-4 text-sm text-muted">{t("profile.guestLocal", { count: localSolveCount })}</p> : null}
+          {error ? null : (
+            <div className="mt-8 flex flex-wrap justify-center gap-2">
+              <Button variant="primary" size="lg" onClick={requestSignIn}>
+                {t("account.signIn")}
+              </Button>
+            </div>
+          )}
         </section>
       </div>
     );
@@ -551,6 +566,7 @@ function ProfileDashboard() {
             cloudSolves={cloudSolveCount}
             localSolves={localSolveCount}
             connected={syncQuery.isSuccess}
+            failed={syncQuery.isError}
             updatedAt={syncQuery.data?.updatedAt}
             pending={manualSync.isPending}
             onSync={() => {

@@ -21,6 +21,7 @@ export function Field({
   required?: boolean;
   className?: string;
   labelClassName?: string;
+  /** Dòng gợi ý hoặc lỗi mang id `${id}-note`, để ô nhập trỏ tới bằng `aria-describedby`. */
   children: ReactNode;
 }) {
   return (
@@ -41,12 +42,12 @@ export function Field({
       </label>
       {children}
       {error ? (
-        <p className="mt-1.5 text-xs font-medium text-danger" role="alert">
+        <p id={`${id}-note`} className="mt-1.5 text-xs font-medium text-danger" role="alert">
           {error}
         </p>
       ) : null}
       {!error && hint ? (
-        <p className="mt-1.5 text-xs text-muted">{hint}</p>
+        <p id={`${id}-note`} className="mt-1.5 text-xs text-muted">{hint}</p>
       ) : null}
     </div>
   );

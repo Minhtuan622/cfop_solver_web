@@ -1,7 +1,7 @@
 import { ErrorNote } from "@/components/ui/ErrorNote";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/FormControls";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/StudioDialog";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -38,32 +38,24 @@ export function ProfilePasswordDialog({
           <DialogDescription>{t("profile.passwordHint")}</DialogDescription>
         </DialogHeader>
         <form id="profile-password-form" onSubmit={submit} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-2 sm:px-6">
-          <label className="block text-sm font-medium text-ink">
-            {t("profile.currentPassword")}
-            <Input
-              className="mt-1.5"
-              required
-              type="password"
-              autoComplete="current-password"
-              minLength={10}
-              maxLength={128}
-              value={currentPassword}
-              onChange={event => setCurrentPassword(event.target.value)}
-            />
-          </label>
-          <label className="block text-sm font-medium text-ink">
-            {t("profile.newPassword")}
-            <Input
-              className="mt-1.5"
-              required
-              type="password"
-              autoComplete="new-password"
-              minLength={10}
-              maxLength={128}
-              value={newPassword}
-              onChange={event => setNewPassword(event.target.value)}
-            />
-          </label>
+          <PasswordInput
+            label={t("profile.currentPassword")}
+            required
+            autoComplete="current-password"
+            minLength={10}
+            maxLength={128}
+            value={currentPassword}
+            onChange={event => setCurrentPassword(event.target.value)}
+          />
+          <PasswordInput
+            label={t("profile.newPassword")}
+            required
+            autoComplete="new-password"
+            minLength={10}
+            maxLength={128}
+            value={newPassword}
+            onChange={event => setNewPassword(event.target.value)}
+          />
           {error ? (
             <ErrorNote boxed>
               {error}

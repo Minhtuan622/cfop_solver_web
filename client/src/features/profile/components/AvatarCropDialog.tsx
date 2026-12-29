@@ -2,12 +2,19 @@ import { ErrorNote } from "@/components/ui/ErrorNote";
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/StudioDialog";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { AVATAR_ZOOM_MAX, clampCrop, drawCrop, renderAvatarDataUrl, type CropView } from "@/lib/avatarCrop";
 import { sizeOf } from "@/lib/backgroundImage";
 
 const VIEW = 256;
 const KEY_STEP = 12;
+const MOVES = [
+  { id: "left", icon: ArrowLeft, x: KEY_STEP, y: 0 },
+  { id: "right", icon: ArrowRight, x: -KEY_STEP, y: 0 },
+  { id: "up", icon: ArrowUp, x: 0, y: KEY_STEP },
+  { id: "down", icon: ArrowDown, x: 0, y: -KEY_STEP },
+] as const;
 
 /** Khung cắt vuông: kéo để dời ảnh, thanh trượt (hoặc cuộn chuột) để phóng to. */
 export function AvatarCropDialog({
@@ -106,6 +113,21 @@ export function AvatarCropDialog({
               className="pointer-events-none absolute inset-0"
               style={{ background: "radial-gradient(circle at center, transparent 0 calc(50% - 1px), rgb(0 0 0 / 0.45) 50%)" }}
             />
+          </div>
+          <div role="group" aria-label={t("profile.avatar.move")} className="flex flex-wrap justify-center gap-2">
+            {MOVES.map(({ id, icon: Icon, x, y }) => (
+              <Button
+                key={id}
+                size="sm"
+                variant="soft"
+                className="min-h-11 min-w-11"
+                aria-label={t(`profile.avatar.${id}`)}
+                title={t(`profile.avatar.${id}`)}
+                onClick={() => update({ ...view, offsetX: view.offsetX + x, offsetY: view.offsetY + y })}
+              >
+                <Icon className="text-base" aria-hidden="true" />
+              </Button>
+            ))}
           </div>
           <label className="flex w-full items-center gap-3 text-sm font-medium text-ink">
             {t("profile.avatar.zoom")}

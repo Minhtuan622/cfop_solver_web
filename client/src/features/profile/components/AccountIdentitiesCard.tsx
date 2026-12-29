@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { ErrorNote } from "@/components/ui/ErrorNote";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
@@ -10,6 +11,7 @@ import {
 } from "../lib/useCfopAccountSession";
 import { GoogleSignInButton } from "./GoogleSignInButton";
 import { FacebookSignInButton } from "./FacebookSignInButton";
+import { WcaUnlinkDialog } from "./ProfileWcaSection";
 
 /**
  * Liên kết nhiều nhà cung cấp vào một tài khoản Cubivance: nếu mất Google hoặc
@@ -53,6 +55,8 @@ export function AccountIdentitiesCard() {
     },
   }));
 
+  const [confirmWca, setConfirmWca] = useState(false);
+
   if (!account) return null;
   const rows = identities.data ?? [];
   const has = (provider: "google" | "facebook") => rows.some(row => row.provider === provider);
@@ -62,7 +66,7 @@ export function AccountIdentitiesCard() {
     .find(Boolean) ?? "";
 
   return (
-    <section className="rounded-card bg-surface p-4 sm:p-6">
+    <section className="@container rounded-card bg-surface p-4 sm:p-6">
       <h2 className="text-base font-semibold tracking-tight text-ink">
         {t("account.identitiesTitle")}
       </h2>
@@ -74,11 +78,12 @@ export function AccountIdentitiesCard() {
           rows.map(row => (
             <li key={row.provider} className="flex items-center gap-3 rounded-panel bg-surface-2 px-4 py-2.5">
               <span className="text-sm font-medium text-ink">{row.provider === "google" ? "Google" : "Facebook"}</span>
-              <span className="min-w-0 flex-1 truncate text-xs text-muted">{row.email}</span>
+              <span className="min-w-0 flex-1 text-xs text-muted wrap-anywhere">{row.email}</span>
               <Button
                 variant="ghost"
                 size="xs"
                 disabled={unlink.isPending || rows.length <= 1}
+                aria-label={t("account.unlinkNamed", { name: row.provider === "google" ? "Google" : "Facebook" })}
                 onClick={() => unlink.mutate({ provider: row.provider as "google" | "facebook" })}
               >
                 {t("account.unlink")}
@@ -90,14 +95,14 @@ export function AccountIdentitiesCard() {
           <li className="flex items-center gap-3 rounded-panel bg-surface-2 px-4 py-2.5">
             <span className="text-sm font-medium text-ink">WCA</span>
             <span className="min-w-0 flex-1 truncate text-xs text-muted">{wcaId}</span>
-            <Button variant="ghost" size="xs" disabled={unlinkWca.isPending} onClick={() => unlinkWca.mutate()}>
+            <Button variant="ghost" size="xs" disabled={unlinkWca.isPending} aria-label={t("account.unlinkNamed", { name: "WCA" })} onClick={() => setConfirmWca(true)}>
               {t("account.unlink")}
             </Button>
           </li>
         ) : null}
       </ul>
       {rows.length === 1 ? <p className="mt-2 mb-0 text-xs text-muted">{t("account.unlinkLastHint")}</p> : null}
-      <div className="mt-4 grid items-start gap-3 sm:grid-cols-2 [&>div]:mt-0">
+      <div className="mt-4 grid items-start gap-3 @md:grid-cols-2 [&>div]:mt-0">
         {!has("google") ? (
           <GoogleSignInButton
             divider={false}
@@ -120,7 +125,8 @@ export function AccountIdentitiesCard() {
             variant="secondary"
             type="button"
             disabled={wcaStatus.data?.configured !== true || startWca.isPending}
-            title={wcaStatus.data?.configured === false ? t("profile.wcaOauthOffTitle") : undefined}
+            aria-describedby={wcaStatus.data?.configured === false ? "identities-wca-off" : undefined}
+            className="w-full"
             onClick={() => startWca.mutate()}
           >
             <Globe aria-hidden="true" />
@@ -128,9 +134,13 @@ export function AccountIdentitiesCard() {
           </Button>
         ) : null}
       </div>
+      {!wcaId && wcaStatus.data?.configured === false ? (
+        <p id="identities-wca-off" className="mt-2 mb-0 text-xs text-muted">{t("profile.wcaOauthOffTitle")}</p>
+      ) : null}
       {error ? (
         <ErrorNote className="mt-3 mb-0">{error}</ErrorNote>
       ) : null}
+      <WcaUnlinkDialog open={confirmWca} onOpenChange={setConfirmWca} onConfirm={() => unlinkWca.mutate()} />
     </section>
   );
 }

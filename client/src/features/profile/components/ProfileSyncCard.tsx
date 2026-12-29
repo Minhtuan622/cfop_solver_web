@@ -5,6 +5,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 
 export function ProfileSyncCard({
   connected,
+  failed = false,
   updatedAt,
   pending,
   onSync,
@@ -15,6 +16,8 @@ export function ProfileSyncCard({
   cloudSolves?: number | null;
   localSolves?: number;
   connected: boolean;
+  /** Hỏi máy chủ không được: nói rõ thay vì báo "đang kiểm tra" mãi. */
+  failed?: boolean;
   updatedAt: string | number | Date | null | undefined;
   pending: boolean;
   onSync: () => void;
@@ -25,7 +28,7 @@ export function ProfileSyncCard({
     <div className="rounded-card bg-surface">
       <div className="p-5 sm:p-6">
         <div className="flex items-start gap-4">
-          <div className="bg-success-soft text-success rounded-xl p-2">
+          <div className={connected ? "rounded-xl bg-success-soft p-2 text-success" : "rounded-xl bg-surface-2 p-2 text-muted"}>
             <CheckCircleFill className="text-lg" />
           </div>
           <div>
@@ -44,11 +47,11 @@ export function ProfileSyncCard({
             }
           >
             {connected
-                            ? t("profile.syncConnected")
-              : t("profile.syncChecking")}
+              ? t("profile.syncConnected")
+              : t(failed ? "profile.syncUnreachable" : "profile.syncChecking")}
           </span>
-          {updatedAt
-                        ? ` · ${formatDateTime(updatedAt, locale)}`
+          {failed ? null : updatedAt
+            ? ` · ${formatDateTime(updatedAt, locale)}`
             : ` · ${t("profile.syncNeverSaved")}`}
         </p>
         {localSolves !== undefined ? (

@@ -97,4 +97,18 @@ describe("Admin", () => {
     fireEvent.click(screen.getByRole("button", { name: "Mở khóa" }));
     expect(unlock).toHaveBeenCalledWith({ accountId: 9 });
   });
+
+  it("reads the waiting badge as a sentence and explains the three actions", () => {
+    view();
+    expect(screen.getByText(/1 báo cáo/)).toBeInTheDocument();
+    expect(screen.getByText(/^Bỏ qua: đóng báo cáo/)).toBeInTheDocument();
+  });
+
+  it("closing the lock dialog locks nobody", () => {
+    view();
+    fireEvent.click(screen.getByRole("button", { name: "Khóa tài khoản" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hủy" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(resolve).not.toHaveBeenCalled();
+  });
 });

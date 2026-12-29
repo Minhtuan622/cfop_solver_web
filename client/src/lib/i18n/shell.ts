@@ -219,9 +219,20 @@ export const shellWords: Dictionary = {
   "language.english": ["Tiếng Anh", "English"],
 
   "notFound.title": ["Không tìm thấy trang", "Page Not Found"],
-  "notFound.detail": ["Trang không tồn tại hoặc đã được chuyển. Bạn chọn trang khác trên thanh điều hướng nhé.", "This page does not exist or has been moved. Pick another page from the navigation bar."],
+  "notFound.detail": ["Đường dẫn này không tồn tại hoặc đã được chuyển. Bạn kiểm tra lại địa chỉ, hoặc về trang chủ nhé.", "This address does not exist or has been moved. Check it again, or go back to the home page."],
 
   "error.title": ["Đã xảy ra lỗi không mong muốn.", "An unexpected error occurred."],
   "error.detail": ["Tải lại trang để khôi phục ứng dụng.", "Reload the page to restore the application."],
   "error.reload": ["Tải lại trang", "Reload page"],
+  "notFound.home": ["Về trang chủ", "Back to home"],
+  "error.home": ["Về trang chủ", "Back to home"],
+  "error.chunkTitle": ["Chưa tải được trang này", "This page could not be loaded"],
+  "error.chunkDetail": ["Có thể web vừa được cập nhật hoặc mạng đang chập chờn. Tải lại trang để lấy bản mới; dữ liệu trên máy vẫn còn nguyên.", "The site may have just been updated, or the connection dropped. Reload to get the new version; data on this device is untouched."],
+  "error.offlineTitle": ["Đang mất mạng nên chưa mở được trang này", "You are offline, so this page can’t open yet"],
+  "error.offlineDetail": ["Có mạng lại thì bấm Tải lại trang. Dữ liệu trên máy vẫn còn nguyên.", "Reload once you are back online. Data on this device is untouched."],
+  "account.passwordShow": ["Hiện chữ đang gõ", "Show what I type"],
+  "account.passwordHide": ["Ẩn chữ đang gõ", "Hide what I type"],
+  "account.reset.wait": ["Gửi lại sau {seconds} giây", "Send again in {seconds}s"],
+  "account.nativeFailed": ["Chưa đăng nhập được. Kiểm tra mạng rồi thử lại nhé.", "Sign-in did not finish. Check your connection and try again."],
+  "account.unlinkNamed": ["Gỡ liên kết {name}", "Unlink {name}"],
 };

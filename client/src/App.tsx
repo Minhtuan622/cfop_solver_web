@@ -269,7 +269,10 @@ function AppShell() {
                 </Suspense>
               </div>
             ) : null}
-            <Router />
+            {/* Một trang hỏng thì thanh điều hướng vẫn còn; sang trang khác là dựng lại bình thường. */}
+            <ErrorBoundary resetKey={path}>
+              <Router />
+            </ErrorBoundary>
             {season && decor.scene ? (
               <Suspense fallback={null}>
                 <SeasonDecor season={season} slot="scene" className={decor.sceneOnDesktop ? undefined : "desk:hidden"} />
