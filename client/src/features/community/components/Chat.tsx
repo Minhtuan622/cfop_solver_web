@@ -797,7 +797,16 @@ type ChatThreadProps = {
  * Đổi cuộc trò chuyện là dựng lại từ đầu: chữ, ảnh và tin đang trả lời không đi theo sang người khác.
  */
 export function ChatThread(props: ChatThreadProps) {
-  return <ChatThreadView key={props.conversationId} {...props} />;
+  const { t } = useLanguage();
+  const trpc = useTRPC();
+  const me = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { staleTime: 30_000, retry: false }));
+  const accountId = me.data?.id;
+  if (accountId === undefined) {
+    if (me.isError) return <StatusFeedback tone="danger" onRetry={() => void me.refetch()}>{errorMessage(me.error, t)}</StatusFeedback>;
+    if (me.isPending) return props.popup ? <p className="m-auto p-4 text-center text-sm text-muted">{t("community.loading")}</p> : <EmptyState flat title={t("community.loading")} />;
+    return null;
+  }
+  return <ChatThreadView key={`${accountId}:${props.conversationId}`} accountId={accountId} {...props} />;
 }
 
 function ChatThreadView({
@@ -805,7 +814,8 @@ function ChatThreadView({
   live,
   embedded = false,
   popup = false,
-}: ChatThreadProps) {
+  accountId,
+}: ChatThreadProps & { accountId: number }) {
   const { language, t } = useLanguage();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -816,8 +826,6 @@ function ChatThreadView({
     { getNextPageParam: page => page.nextCursor, refetchInterval: poll, retry: false },
   ));
   // Chỉ chat nhóm mới nhắc tên được; chat hai người thì ô nhập là ô chữ thường.
-  const me = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { staleTime: 30_000, retry: false }));
-  const accountId = me.data?.id ?? null;
   const [savedDraft] = useState(() => readChatDraft(accountId, conversationId));
   const draft = useMentionDraft(savedDraft.text, savedDraft.mentions, { kind: "chat", conversationId: thread.data?.kind === "group" ? conversationId : null });
   const [image, setImage] = useState<PreparedFeedImage | null>(null);

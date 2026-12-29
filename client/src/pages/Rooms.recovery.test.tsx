@@ -36,7 +36,7 @@ vi.mock("@/features/rooms", async importOriginal => ({
 const round = (id: number) => ({ id, sequence: id, scramble: "R", scrambleBundle: ["R"] });
 const baseRoomState = {
   room: { id: 1, code: "ABCD", name: "Phòng thử", eventId: "333", format: "ao5", status: "active", currentRound: 1, multiBlindCubes: 2 },
-  activeRound: round(1),
+  activeRound: round(1) as ReturnType<typeof round> | null,
   canStartRound: false,
   isHost: false,
   isModerator: false,
@@ -508,7 +508,7 @@ describe("Phòng: mở lượt mới khi còn người chưa nộp", () => {
     expect(screen.getByRole("dialog")).toHaveTextContent("Fixture two");
     expect(start).not.toHaveBeenCalled();
     act(() => confirm(screen.getByRole("dialog")).click());
-    expect(start).toHaveBeenCalledExactlyOnceWith({ code: "ABCD" });
+    expect(start).toHaveBeenCalledExactlyOnceWith({ code: "ABCD", expectedRound: { roomId: 1, sequence: 1 } });
   });
   it("does not allow a warning from the previous round to start another round", () => {
     const start = idle.mutate; start.mockClear();
@@ -523,7 +523,7 @@ describe("Phòng: mở lượt mới khi còn người chưa nộp", () => {
     expect(start).not.toHaveBeenCalled();
     act(() => next().click());
     act(() => confirm(screen.getByRole("dialog")).click());
-    expect(start).toHaveBeenCalledExactlyOnceWith({ code: "ABCD" });
+    expect(start).toHaveBeenCalledExactlyOnceWith({ code: "ABCD", expectedRound: { roomId: 1, sequence: 2 } });
   });
 
   it("invalidates the warning when permission is lost then restored", () => {
@@ -538,7 +538,7 @@ describe("Phòng: mở lượt mới khi còn người chưa nộp", () => {
     expect(start).not.toHaveBeenCalled();
     act(() => next().click());
     act(() => confirm(screen.getByRole("dialog")).click());
-    expect(start).toHaveBeenCalledExactlyOnceWith({ code: "ABCD" });
+    expect(start).toHaveBeenCalledExactlyOnceWith({ code: "ABCD", expectedRound: { roomId: 1, sequence: 1 } });
   });
   it("does not re-use the old warning after an account switch", () => {
     const start = idle.mutate; start.mockClear();
@@ -550,5 +550,23 @@ describe("Phòng: mở lượt mới khi còn người chưa nộp", () => {
     viewerId = 1; stateUpdatedAt = 3; view.refresh();
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(start).not.toHaveBeenCalled();
+  });
+
+  it("starts an unopened room with an explicit expected sequence zero", () => {
+    const start = idle.mutate; start.mockClear();
+    roomState = { ...hostPendingRoom(), activeRound: null, room: { ...baseRoomState.room, currentRound: 0, status: "waiting" }, players: [] };
+    open();
+    act(() => props().onStartRound());
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(start).toHaveBeenCalledExactlyOnceWith({code:"ABCD",expectedRound:{roomId:1,sequence:0}});
+  });
+  it("sends the displayed round when every player has submitted without a warning", () => {
+    const start = idle.mutate; start.mockClear();
+    const state = hostPendingRoom();
+    roomState = { ...state, players: state.players.map(p => ({...p,currentResult:{elapsedMs:10_000,penalty:"none" as const}})) };
+    open();
+    act(() => props().onStartRound());
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(start).toHaveBeenCalledExactlyOnceWith({code:"ABCD",expectedRound:{roomId:1,sequence:1}});
   });
 });

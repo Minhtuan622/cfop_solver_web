@@ -283,3 +283,68 @@ it("does not let an over-capacity result arriving after cancellation replace the
   expect(screen.queryByText(/Too many moves/)).toBeNull();
   expect(localStorage.getItem("cfop-solve-history-v1")).toBe(history);
 });
+
+async function openManualEditor() {
+  vi.mocked(autoReadVideo).mockResolvedValue({...result(2), moves: [], failure: "no-cube"});
+  const page = mount(); file();
+  await waitFor(() => expect(screen.queryByTestId("video-editor")).toBeTruthy());
+  return page;
+}
+function enterAt(ms:number, text:string) {
+  const video=screen.getByLabelText("Solve video") as HTMLVideoElement;
+  video.currentTime=ms/1000; fireEvent.timeUpdate(video);
+  const input=screen.getByLabelText("Enter moves (Enter adds them at the current time)") as HTMLInputElement;
+  fireEvent.change(input,{target:{value:text}}); fireEvent.keyDown(input,{key:"Enter"}); return input;
+}
+it("compacts a long inferred manual inverse without losing the move times or draft on reload", async()=>{
+ const page=await openManualEditor();
+ enterAt(100,"U' R'");
+ const tail=Array.from({length:200},(_,i)=>i%2?"F'":"F");
+ const raw=invertAlgorithm(["U'","R'",...tail].join(" "));
+ expect(raw.length).toBeGreaterThan(400);
+ enterAt(200,tail.join(" "));
+ const stored=readVideoDraft()?.session;
+ expect(stored?.moves).toEqual(["U'","R'",...tail].map((move,i)=>({move,startMs:i<2?100:200,endMs:i<2?100:200,confidence:1})));
+ expect(stored!.scramble.length).toBeLessThanOrEqual(400);
+ expect(stateFromScramble(stored!.scramble)).toBe(stateFromScramble(raw));
+ expect(stored).toMatchObject({startMs:100,endMs:200,inspection:""});
+ page.unmount(); mount();
+ expect(readVideoDraft()?.session).toEqual(stored);
+ expect(screen.getByTestId("video-replay")).toBeTruthy();
+ expect(localStorage.getItem("cfop-solve-history-v1")).toBe(history);
+});
+it("rejects an irreducibly long inferred manual inverse without replacing draft or clearing input", async()=>{
+ const page=await openManualEditor();
+ enterAt(100,"U' R'");
+ const priorValid=readVideoDraft()?.session;
+ const priorRaw=localStorage.getItem("cfop-video-draft-v1");
+ const batch=Array.from({length:200},(_,i)=>["F","L","D","B","R","U"][i%6]).join(" ");
+ expect(invertAlgorithm("U' R' "+batch).length).toBeGreaterThan(400);
+ const input=enterAt(200,batch);
+ expect(readVideoDraft()?.session).toEqual(priorValid);
+ expect(localStorage.getItem("cfop-video-draft-v1")).toBe(priorRaw);
+ expect(input.value).toBe(batch);
+ expect(screen.getByRole("alert").textContent).toMatch(/previous draft is preserved/i);
+ enterAt(200,"F F'");
+ expect(readVideoDraft()?.session.moves).toHaveLength(4);
+ expect(input.value).toBe("");
+ expect(readVideoDraft()?.session.endMs).toBe(200);
+ const valid=readVideoDraft()?.session;
+ page.unmount(); mount(); expect(readVideoDraft()?.session).toEqual(valid);
+ expect(localStorage.getItem("cfop-solve-history-v1")).toBe(history);
+});
+
+it("rejects an edit that makes the inferred manual inverse irreducibly too long", async()=>{
+ const page=await openManualEditor();
+ enterAt(100,Array.from({length:133},(_,i)=>["F","L","D","B","R","U"][i%6]).join(" "));
+ enterAt(200,"R R'");
+ const before=readVideoDraft()?.session;
+ expect(before?.moves).toHaveLength(135);
+ expect(before!.scramble.length).toBeLessThanOrEqual(400);
+ const edit=screen.getByLabelText("Edit move 135") as HTMLInputElement;
+ fireEvent.change(edit,{target:{value:"B"}}); fireEvent.blur(edit);
+ expect(readVideoDraft()?.session).toEqual(before);
+ expect(edit.value).toBe("R'");
+ expect(screen.getByRole("alert").textContent).toMatch(/previous draft is preserved/i);
+ page.unmount(); mount(); expect(readVideoDraft()?.session).toEqual(before);
+});

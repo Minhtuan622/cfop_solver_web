@@ -13,7 +13,7 @@ import { MovePad } from "./MovePad";
 
 type Props = {
   moves: readonly ReconstructedMove[];
-  dispatch: (action: SessionAction) => void;
+  dispatch: (action: SessionAction) => boolean | void;
   /** Thời điểm hiện tại của video, dùng khi thêm nước mới. */
   nowMs: () => number;
   /** Mốc đang xem, hiện cạnh ô nhập; null khi không có video. */
@@ -30,8 +30,7 @@ export function ManualEditor({ moves, dispatch, nowMs, timeMs = null, onSelect }
   const overCapacity = remaining <= 0 || parsed.moves.length > remaining;
   const add = (list: readonly string[]) => {
     if (!list.length || list.length > remaining) return false;
-    dispatch({ type: "addMoves", moves: list, ms: nowMs() });
-    return true;
+    return dispatch({ type: "addMoves", moves: list, ms: nowMs() }) !== false;
   };
   const commit = () => {
     if (!parsed.invalid.length && add(parsed.moves)) setText("");
@@ -71,7 +70,7 @@ export function ManualEditor({ moves, dispatch, nowMs, timeMs = null, onSelect }
               onBlur={event => {
                 const next = parseMoveInput(event.target.value);
                 if (next.moves.length === 1 && !next.invalid.length && next.moves[0] !== item.move) {
-                  dispatch({ type: "editMove", index, move: next.moves[0] });
+                  if (dispatch({ type: "editMove", index, move: next.moves[0] }) === false) event.target.value = item.move;
                 } else {
                   event.target.value = item.move;
                 }

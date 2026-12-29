@@ -154,4 +154,22 @@ describe("weekly plan through Coach",()=>{
     expect(section().queryByRole("link",{name:"Mở bài ôn F2L-04-BL"})).toBeNull();
     expect(section().getByText(/Ưu tiên F2L: luyện 10 lượt/)).toBeTruthy();
   });
+
+  it("explains which measured weekly goal criteria are unmet, not a future solve quota",()=>{
+    const measured=(id:string,elapsedMs:number,penalty:SolveHistoryEntry["penalty"]="none")=>({...solve(id,NOW-1000),elapsedMs,penalty,phaseSplits:[]});
+    history([...Array.from({length:9},(_,i)=>measured("fast"+i,10000)),measured("long",58000,"+2")]);
+    mount();
+    fireEvent.click(screen.getByRole("button",{name:"Sub-15"}));
+    expect(section().getByText(/Trung bình các lượt hợp lệ .*chưa thấp hơn mốc/)).toBeTruthy();
+    expect(section().queryByText(/Trong mẫu hiện tại/)).toBeNull();
+    act(()=>history([...Array.from({length:8},(_,i)=>measured("fast"+i,10000)),...Array.from({length:3},(_,i)=>measured("dnf"+i,0,"DNF"))]));
+    expect(section().getByText(/8\/11 lượt dưới mốc; tiêu chí cần ít nhất 9\/11/)).toBeTruthy();
+    expect(section().queryByText(/Trung bình các lượt hợp lệ/)).toBeNull();
+    act(()=>history(Array.from({length:10},(_,i)=>measured("dnf"+i,0,"DNF"))));
+    expect(section().getByText(/0\/10 lượt dưới mốc; tiêu chí cần ít nhất 8\/10/)).toBeTruthy();
+    expect(section().getByText(/Chưa có lượt hợp lệ để tính trung bình/)).toBeTruthy();
+    act(()=>history([...Array.from({length:8},(_,i)=>measured("fast"+i,10000)),measured("dnf",0,"DNF"),measured("equal",13000,"+2")]));
+    expect(section().getByText(/Mục tiêu Sub-15: đã đạt/)).toBeTruthy();
+    expect(section().queryByText(/Trong mẫu hiện tại|Trung bình các lượt hợp lệ|Chưa có lượt hợp lệ để tính trung bình/)).toBeNull();
+  });
 });

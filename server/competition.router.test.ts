@@ -50,6 +50,54 @@ const ctx = { cfopAccount: { id: 1, email: "host@example.com", displayName: "Hos
 describe("competition router", () => {
   beforeEach(() => { vi.clearAllMocks(); leaderboardCache.invalidate(); roundStartLimiter.reset?.(); });
 
+  describe("round start intent", () => {
+    const players = [1,2].map(accountId => ({ accountId, displayName: String(accountId), avatarUrl: "", role: "player" as const, joinedAt: new Date(), lastSeen: new Date() }));
+    const row = (sequence: number) => ({ id: 80+sequence, roomId: room.id, sequence, scramble: "R U R' U'", status: "active" as const, startedAt: new Date(), completedAt: null });
+    const snapshot = (currentRound: number) => {
+      vi.mocked(findCompetitionRoomByCode).mockResolvedValue({ ...room, currentRound, status: currentRound ? "active" : "waiting" });
+      vi.mocked(listCompetitionMembers).mockResolvedValue(players);
+      vi.mocked(createCompetitionScrambleBundle).mockResolvedValue(["R U R' U'"]);
+      vi.mocked(startCompetitionRound).mockResolvedValue(row(currentRound+1));
+    };
+    it.each([
+      { currentRound: 2, expectedRound: { roomId: room.id, sequence: 1 } },
+      { currentRound: 1, expectedRound: { roomId: room.id, sequence: 0 } },
+      { currentRound: 2, expectedRound: { roomId: room.id+1, sequence: 2 } },
+    ])("rejects stale room/round intent without scramble or writes: %o", async ({currentRound, expectedRound}) => {
+      snapshot(currentRound);
+      await expect(appRouter.createCaller(ctx).competition.startRound({ code: room.code, expectedRound })).rejects.toMatchObject({code: "CONFLICT", message: "Scramble mới đã được mở rồi."});
+      expect(createCompetitionScrambleBundle).not.toHaveBeenCalled();
+      expect(startCompetitionRound).not.toHaveBeenCalled();
+      expect(finishCompetitionRound).not.toHaveBeenCalled();
+    });
+    it("accepts a matching initial sequence zero and matching active round", async () => {
+      const c = appRouter.createCaller(ctx);
+      snapshot(0);
+      await expect(c.competition.startRound({code:room.code, expectedRound:{roomId:room.id,sequence:0}})).resolves.toMatchObject({sequence:1});
+      expect(startCompetitionRound).toHaveBeenLastCalledWith(room.id,1,"R U R' U'",undefined);
+      snapshot(1);
+      await expect(c.competition.startRound({code:room.code, expectedRound:{roomId:room.id,sequence:1}})).resolves.toMatchObject({sequence:2});
+      expect(startCompetitionRound).toHaveBeenLastCalledWith(room.id,2,"R U R' U'",undefined);
+    });
+    it("two simultaneous matching intents retain the existing sequence fence; one wins", async () => {
+      snapshot(1);
+      vi.mocked(startCompetitionRound).mockResolvedValueOnce(row(2)).mockResolvedValueOnce(null);
+      const c = appRouter.createCaller(ctx);
+      const intent = {code:room.code,expectedRound:{roomId:room.id,sequence:1}};
+      const results = await Promise.allSettled([c.competition.startRound(intent),c.competition.startRound(intent)]);
+      expect(results.filter(x => x.status === "fulfilled")).toHaveLength(1);
+      expect(results.find(x => x.status === "rejected")).toMatchObject({reason:{code:"CONFLICT"}});
+      expect(vi.mocked(startCompetitionRound).mock.calls.map(x=>x[1])).toEqual([2,2]);
+      expect(finishCompetitionRound).not.toHaveBeenCalled();
+    });
+    it("keeps existing code-only callers compatible", async () => {
+      snapshot(2);
+      await expect(appRouter.createCaller(ctx).competition.startRound({code:room.code})).resolves.toMatchObject({sequence:3});
+      expect(startCompetitionRound).toHaveBeenLastCalledWith(room.id,3,"R U R' U'",undefined);
+    });
+  });
+
+
   it("lưu event Timer được chọn khi tạo phòng", async () => {
     vi.mocked(findCompetitionRoomByCode).mockResolvedValue(null);
     vi.mocked(createCompetitionRoom).mockResolvedValue({ ...room, eventId: "555bf" });
