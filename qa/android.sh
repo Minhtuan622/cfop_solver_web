@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -x
+nohup node qa/mock-server.mjs qa-build/web > mock.log 2>&1 &
 adb wait-for-device
 [ "$1" = chrome ] || adb install -r qa-build/app-debug.apk
 timeout 2700 node qa/android.mjs "$1"

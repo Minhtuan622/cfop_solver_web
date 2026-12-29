@@ -1,0 +1,163 @@
+name: QA thiet bi
+on: { push: { branches: [tmp/qa-thiet-bi] } }
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: qa-build
+          key: qa-build-v1-${{ hashFiles('client/**', 'shared/**', 'android/**', 'vite.config.ts', 'capacitor.config.ts', 'pnpm-lock.yaml', 'packages/solver/**') }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: dtolnay/rust-toolchain@1.97
+        with: { targets: wasm32-unknown-unknown }
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: taiki-e/install-action@v2
+        with: { tool: wasm-pack@0.15.1 }
+      - if: steps.cache.outputs.cache-hit != 'true'
+        name: Binaryen
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/b.tgz" https://github.com/WebAssembly/binaryen/releases/download/version_133/binaryen-version_133-x86_64-linux.tar.gz
+          echo "2dc9c7813f5375db93d96ead4b78222fcc3e2677bbb832297af4797782a37489  $RUNNER_TEMP/b.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/b.tgz" -C "$RUNNER_TEMP"; echo "$RUNNER_TEMP/binaryen-version_133/bin" >> "$GITHUB_PATH"
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - if: steps.cache.outputs.cache-hit != 'true'
+        name: Web va APK debug (API tro ve may chu gia)
+        env: { VITE_API_BASE_URL: "http://localhost:4173" }
+        run: |
+          node scripts/build-solver.mjs
+          pnpm install --frozen-lockfile
+          node scripts/run-with-env.mjs production node node_modules/vite/bin/vite.js build
+          mkdir -p android/app/src/debug
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application android:usesCleartextTraffic="true"/></manifest>\n' > android/app/src/debug/AndroidManifest.xml
+          pnpm exec cap sync android
+          (cd android && ./gradlew assembleDebug)
+          mkdir -p qa-build && cp -r dist/public qa-build/web && cp android/app/build/outputs/apk/debug/*.apk qa-build/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: qa-build, path: qa-build, retention-days: 3 }
+
+  screenreader:
+    needs: build
+    if: contains(github.event.head_commit.message, '[sr]')
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [ { os: windows-latest, project: nvda, browser: chromium }, { os: windows-latest, project: nvda-firefox, browser: firefox }, { os: macos-15, project: voiceover, browser: webkit } ]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/download-artifact@v4
+        with: { name: qa-build, path: qa-build }
+      - name: Cai trinh doc man hinh va trinh duyet
+        run: |
+          rm -f pnpm-lock.yaml pnpm-workspace.yaml && echo '{"name":"qa","private":true,"type":"module"}' > package.json
+          npm install --no-audit --no-fund @playwright/test @guidepup/playwright @guidepup/guidepup @guidepup/setup
+          npx @guidepup/setup setup --ci
+          npx @guidepup/setup install
+          npx playwright install ${{ matrix.browser }}
+      - name: Chay
+        env: { QA_NAME: "${{ matrix.project }}" }
+        run: |
+          node qa/mock-server.mjs qa-build/web > mock.log 2>&1 &
+          sleep 2
+          npx playwright test -c qa/sr.config.ts --project=${{ matrix.project }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "sr-${{ matrix.project }}", path: qa/out, retention-days: 14 }
+
+  android:
+    needs: build
+    if: contains(github.event.head_commit.message, '[android]')
+    strategy:
+      fail-fast: false
+      matrix: { mode: [app, chrome, talkback] }
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/download-artifact@v4
+        with: { name: qa-build, path: qa-build }
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          rm -f pnpm-lock.yaml pnpm-workspace.yaml && echo '{"name":"qa","private":true,"type":"module"}' > package.json
+          npm install --no-audit --no-fund @playwright/test
+          npx playwright install android
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          ram-size: 4096M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash qa/android.sh ${{ matrix.mode }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "android-${{ matrix.mode }}", path: qa/out, retention-days: 14 }
+
+  ios:
+    needs: build
+    if: contains(github.event.head_commit.message, '[ios]')
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [ { mode: safari, device: iPhone }, { mode: safari, device: iPad }, { mode: app, device: iPhone } ]
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        if: matrix.mode == 'app'
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/download-artifact@v4
+        with: { name: qa-build, path: qa-build }
+      - name: Dung app cho simulator (khong ky)
+        if: matrix.mode == 'app'
+        run: |
+          pnpm install --frozen-lockfile
+          mkdir -p dist && cp -r qa-build/web dist/public
+          pnpm exec cap sync ios
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" ios/App/App/Info.plist
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build | tail -30
+          ls dd/Build/Products/Debug-iphonesimulator
+      - name: Appium
+        run: |
+          mkdir -p appium && cd appium && echo '{"name":"qa","private":true,"type":"module"}' > package.json
+          npm install --no-audit --no-fund appium webdriverio
+          npx appium driver install xcuitest
+          nohup npx appium --log-level info > appium.log 2>&1 &
+      - name: Chay
+        run: |
+          xcrun simctl list devices available | tee devices.txt
+          nohup node qa/mock-server.mjs qa-build/web > mock.log 2>&1 &
+          if [ "${{ matrix.device }}" = iPad ]; then PAT='iPad Pro 11|iPad Air 11'; else PAT='iPhone 1[67] Pro \('; fi
+          LINE=$(grep -E "$PAT" devices.txt | tail -1); UDID=$(echo "$LINE" | grep -oE '[0-9A-F-]{36}'); NAME=$(echo "$LINE" | sed -E 's/^ *(.*) \([0-9A-F-]{36}.*/\1/')
+          echo "$NAME $UDID"
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          xcrun simctl boot "$UDID" || true; xcrun simctl bootstatus "$UDID" -b
+          if [ "${{ matrix.mode }}" = app ]; then xcrun simctl install "$UDID" dd/Build/Products/Debug-iphonesimulator/App.app; fi
+          cp qa/ios.mjs appium/ios.mjs && node appium/ios.mjs ${{ matrix.mode }} "$NAME" "$UDID"
+      - if: always()
+        run: mkdir -p qa/out; cp appium/appium.log qa/out/ 2>/dev/null || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "ios-${{ matrix.mode }}-${{ matrix.device }}", path: qa/out, retention-days: 14 }
