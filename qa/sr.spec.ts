@@ -10,7 +10,7 @@ mkdirSync("qa/out", { recursive: true });
 const LS = { "cfop-language": "vi", "cfop-theme": "light" };
 const OFF = { ...LS, "cfop-timer-inspection": "off" };
 
-type SR = { press: (k: string) => Promise<void>; next: () => Promise<void>; nextHeading: () => Promise<void>; nextLink: () => Promise<void>; spokenPhraseLog: () => Promise<string[]>; clearSpokenPhraseLog: () => Promise<void>; navigateToWebContent: () => Promise<void> };
+type SR = { press: (k: string) => Promise<void>; next: () => Promise<void>; nextHeading: () => Promise<void>; nextLink: () => Promise<void>; capture: (a: () => Promise<unknown>, o: object) => Promise<{ spokenPhrase: string }>; spokenPhraseLog: () => Promise<string[]>; clearSpokenPhraseLog: () => Promise<void>; act: () => Promise<void>; navigateToWebContent: () => Promise<void> };
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 function test(title: string, run: (page: Page, sr: SR, say: (label: string, act: () => Promise<unknown>, wait?: number) => Promise<string[]>) => Promise<void>) {
@@ -19,10 +19,10 @@ function test(title: string, run: (page: Page, sr: SR, say: (label: string, act:
     const say = async (label: string, act: () => Promise<unknown>, wait = 2500) => {
       await sr.clearSpokenPhraseLog();
       let failure = "";
-      try { await act(); } catch (error) { failure = String(error).split("\n")[0]; }
-      await sleep(wait);
-      const spoken = (await sr.spokenPhraseLog()).filter(Boolean);
-      const text = `- ${label}${failure ? ` [LỖI THAO TÁC: ${failure}]` : ""}\n${spoken.map(s => `    - "${s.replace(/\s+/g, " ")}"`).join("\n") || "    - (im lặng)"}\n`;
+      // capture gom mọi lời đọc trong lúc thao tác, kể cả lời đọc do trang phát ra chứ không phải do lệnh của trình đọc.
+      const got = await sr.capture(async () => { try { await act(); } catch (error) { failure = String(error).split("\n")[0]; } await sleep(wait); }, { capture: true, timeout: 60_000 }).catch((e: unknown) => { failure = String(e).split("\n")[0]; return { spokenPhrase: "" }; });
+      const spoken = got.spokenPhrase.split(". ").filter(Boolean);
+      const text = `- ${label}${failure ? ` [LỖI THAO TÁC: ${failure}]` : ""}\n${spoken.map((s: string) => `    - "${s.replace(/\s+/g, " ")}"`).join("\n") || "    - (im lặng)"}\n`;
       appendFileSync(OUT, text); console.log(text);
       return spoken;
     };
@@ -40,6 +40,13 @@ async function open(page: Page, sr: SR, to: string, { ls = LS as object, user = 
   await sr.navigateToWebContent();
   await sleep(1000);
 }
+/** Đi từng mục bằng lệnh của trình đọc màn hình, ghi lại lời đọc; dừng khi gặp chữ cần tìm. */
+async function walk(sr: SR, times: number, until?: RegExp) {
+  await sr.clearSpokenPhraseLog();
+  for (let i = 0; i < times; i++) { await sr.next(); if (until?.test((await sr.spokenPhraseLog()).at(-1) ?? "")) break; }
+  const text = "- đi từng mục\n" + (await sr.spokenPhraseLog()).map(l => `    - "${l}"`).join("\n") + "\n"; appendFileSync(OUT, text); console.log(text);
+}
+const state = async (page: Page, label: string) => { const text = `- ${label}: ${JSON.stringify(await page.evaluate(() => ({ dangChay: document.body.dataset.timerFocus ?? "", luot: JSON.parse(localStorage.getItem("cfop-solve-history-v1") ?? "[]").length, focus: (document.activeElement?.getAttribute("aria-label") || document.activeElement?.textContent || document.activeElement?.tagName || "").trim().slice(0, 40), duong: location.pathname + location.search })))}\n`; appendFileSync(OUT, text); console.log(text); };
 const hold = async (page: Page) => { await page.keyboard.down("Space"); await sleep(800); await page.keyboard.up("Space"); };
 
 test("T02 dong ho, tat quan sat", async (page, sr, say) => {
@@ -50,10 +57,10 @@ test("T02 dong ho, tat quan sat", async (page, sr, say) => {
   const stopped = await say("nhấn Space để dừng", () => page.keyboard.press("Space"), 4000);
   await say("4 giây sau khi dừng", () => sleep(4000), 0);
   const solves = await page.evaluate(() => JSON.parse(localStorage.getItem("cfop-solve-history-v1") ?? "[]").length);
-  appendFileSync(OUT, `- số lượt ghi được: ${solves}\n`);
+  
   expect(solves).toBe(1);
-  expect(running.filter(s => /\d+[.,]\d/.test(s)).length, "đang chạy không đọc số").toBeLessThanOrEqual(1);
-  expect(stopped.filter(s => /\d+[.,]\d\d/.test(s)).length, "kết quả đọc một lần").toBe(1);
+  expect((running.join(". ").match(/\d+[.,]\d/g) ?? []).length, "đang chạy không đọc số").toBeLessThanOrEqual(1);
+  expect((stopped.join(". ").match(/\d+[.,]\d\d/g) ?? []).length, "kết quả đọc một lần").toBe(1);
 });
 test("T02 dong ho, co quan sat", async (page, sr, say) => {
   await open(page, sr, "/timer", { ls: { ...LS, "cfop-inspection-sound": "off", "cfop-inspection-voice": "off" } });
@@ -66,19 +73,22 @@ test("T02 dong ho, co quan sat", async (page, sr, say) => {
 });
 test("T02 duyet trang bang phim trinh doc", async (page, sr, say) => {
   await open(page, sr, "/timer", { ls: OFF });
-  for (let i = 0; i < 28; i++) await say(`mục kế tiếp ${i + 1}`, () => sr.next(), 500);
+  await walk(sr, 34);
+  await state(page, "duyệt xong");
   const running = await page.evaluate(() => document.body.dataset.timerFocus ?? "");
   const solves = await page.evaluate(() => JSON.parse(localStorage.getItem("cfop-solve-history-v1") ?? "[]").length);
   appendFileSync(OUT, `- duyệt xong: timerFocus="${running}", lượt=${solves}\n`);
   expect(running).toBe(""); expect(solves).toBe(0);
 });
-test("T02 Space that qua trinh doc", async (page, sr, say) => {
+test("T02 nut cho trinh doc, phim he dieu hanh", async (page, sr) => {
   await open(page, sr, "/timer", { ls: OFF });
-  await say("đi tới mục đồng hồ", async () => { for (let i = 0; i < 40; i++) { await sr.next(); const l = (await sr.spokenPhraseLog()).at(-1) ?? ""; if (/00[.,]00|0[.,]00/.test(l)) break; } }, 500);
-  await say("nhấn Space bằng bàn phím hệ điều hành", () => sr.press("Space"), 2500);
-  appendFileSync(OUT, `- trạng thái sau Space: timerFocus="${await page.evaluate(() => document.body.dataset.timerFocus ?? "")}"\n`);
-  await say("nhấn Space lần nữa", () => sr.press("Space"), 3500);
-  appendFileSync(OUT, `- lượt=${await page.evaluate(() => JSON.parse(localStorage.getItem("cfop-solve-history-v1") ?? "[]").length)}\n`);
+  await walk(sr, 45, /Bắt đầu giải/);
+  await sr.clearSpokenPhraseLog(); await sr.act(); await sleep(3000);
+  await state(page, "sau khi kích hoạt nút Bắt đầu giải");
+  await sr.act(); await sleep(3000);
+  const text = `- lời đọc khi bật rồi dừng\n${(await sr.spokenPhraseLog()).map(l => `    - "${l}"`).join("\n")}\n`; appendFileSync(OUT, text); console.log(text);
+  await state(page, "sau khi kích hoạt lần hai");
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("cfop-solve-history-v1") ?? "[]").length)).toBe(1);
 });
 test("F04 tim tinh nang roi mo trang", async (page, sr, say) => {
   await open(page, sr, "/", { size: { width: 1440, height: 900 } });
@@ -90,8 +100,8 @@ test("F04 tim tinh nang roi mo trang", async (page, sr, say) => {
   await say("gõ sao luu cstimer", () => page.getByRole("dialog").getByRole("searchbox").fill("sao luu cstimer"));
   await say("Tab tới kết quả", () => page.getByRole("dialog").getByRole("link").first().focus());
   const heard = await say("Enter mở Sao lưu", () => page.keyboard.press("Enter"), 5000);
+  await state(page, "tới trang đích");
   await say("Tab tiếp theo", () => page.keyboard.press("Tab"));
-  appendFileSync(OUT, `- URL: ${page.url()}\n`);
   expect(heard.filter(s => /heading|tiêu đề|cấp|level/i.test(s)).length).toBeGreaterThan(0);
 });
 test("F03 cai dat 390px", async (page, sr, say) => {
@@ -114,7 +124,9 @@ test("F06 cong dong, ten lien ket va nut", async (page, sr, say) => {
   const items = page.locator("article").first().locator("a, button");
   const n = await items.count();
   for (let i = 0; i < n; i++) await say(`phần tử ${i + 1}/${n} trong bài đầu`, () => items.nth(i).focus(), 1200);
-  await page.goto("/community/chat/10"); await sleep(3000); await sr.navigateToWebContent();
+});
+test("F06 S03 khung chat", async (page, sr, say) => {
+  await open(page, sr, "/community/chat/10", { user: true });
   const chat = page.locator("#main-content").locator("a, button, textarea, input:not([type=file])");
   const c = Math.min(await chat.count(), 14);
   for (let i = 0; i < c; i++) await say(`chat ${i + 1}/${c}`, () => chat.nth(i).focus(), 1200);
@@ -132,8 +144,10 @@ test("W02 W03 WCA Live", async (page, sr, say) => {
   await say("focus hàng 2", () => row.focus());
   await say("Enter mở lượt", () => page.keyboard.press("Enter"));
   await say("Esc về hàng", () => page.keyboard.press("Escape"));
-  await page.setViewportSize({ width: 1280, height: 800 }); await sleep(800); await sr.navigateToWebContent();
-  await say("bảng: đi 14 mục từ tiêu đề", async () => { await page.locator("table").first().scrollIntoViewIfNeeded(); for (let i = 0; i < 30; i++) await sr.next(); }, 800);
+});
+test("W02 W03 WCA Live may tinh", async (page, sr, say) => {
+  await open(page, sr, "/wca/live/HCM2026", { size: { width: 1280, height: 800 } });
+  await walk(sr, 45);
   await say("mở trình chiếu", async () => { const b = page.getByRole("button", { name: /Trình chiếu|toàn màn hình/i }).first(); await b.focus(); await page.keyboard.press("Enter"); }, 4000);
   await say("để yên 10 giây trong trình chiếu", () => sleep(10_000), 0);
   await say("Esc thoát", () => page.keyboard.press("Escape"));
@@ -150,6 +164,8 @@ test("A07 A01 loi bieu mau", async (page, sr, say) => {
   await open(page, sr, "/report-bug");
   await say("focus nút gửi", () => page.locator("#main-content").getByRole("button", { name: /^Gửi/ }).first().focus());
   await say("Enter khi còn trống", () => page.keyboard.press("Enter"), 3500);
+});
+test("A01 loi dang nhap", async (page, sr, say) => {
   await open(page, sr, "/profile");
   const main = page.locator("#main-content");
   await say("ô email", () => main.locator("input[type=email]").first().focus());
