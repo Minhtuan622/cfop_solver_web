@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { buttonClass } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -12,7 +13,10 @@ import { CoachCrossPractice } from "./CoachCrossPractice";
 import { crossPracticeKey } from "../lib/coachCrossPractice";
 import { CoachDrillCycleCard } from "./CoachDrillCycle";
 import { coachDrillStorageKey } from "../lib/coachDrillPreference";
-import { COACH_PHASE_REFERENCE, type CoachAnalysis } from "../lib/coachAnalysis";
+import { COACH_MIN_VALID_SOLVES, COACH_PHASE_REFERENCE, type CoachAnalysis } from "../lib/coachAnalysis";
+import { readCoachDrill } from "../lib/coachDrillPreference";
+import { readCrossCycle } from "../lib/coachCrossCycle";
+import { readCrossPractice } from "../lib/coachCrossPractice";
 const resources = {
   collect: { href: "/timer", label: "coach.openTimer" },
   measure: { href: "/timer", label: "coach.openTimer" },
@@ -32,7 +36,7 @@ export function CoachPlan({ analysis, entries, measuredEntries, sessions, now, o
   const locale = localeOf(language);
   const percent = (value: number) => formatNumber(value, locale, { style: "percent", maximumFractionDigits: 1 });
   const count = (value: number) => formatNumber(value, locale);
-  const why = !analysis ? "" : recommendation === "collect" ? t("coach.why.collect", { count: count(analysis.validCount) })
+  const why = !analysis ? "" : recommendation === "collect" ? t("coach.why.collect", { count: count(analysis.validCount), missing: count(Math.max(0, COACH_MIN_VALID_SOLVES - analysis.validCount)), min: count(COACH_MIN_VALID_SOLVES) })
     : recommendation === "measure" ? t("coach.why.measure", { count: count(analysis.phaseSampleCount) })
     : recommendation === "penalty" ? t("coach.why.penalty", { count: count(analysis.dnfCount + analysis.plusTwoCount), total: count(analysis.solveCount), rate: percent((analysis.dnfCount + analysis.plusTwoCount) / analysis.solveCount) })
     : focus ? t("coach.why.phase", { phase: focus.phase, share: percent(focus.share), baseline: percent(COACH_PHASE_REFERENCE[focus.phase]) })
@@ -40,6 +44,14 @@ export function CoachPlan({ analysis, entries, measuredEntries, sessions, now, o
   const resource = resources[recommendation];
   const storageKey = coachDrillStorageKey();
   const crossKey = crossPracticeKey();
+  const [drillsOpen, setDrillsOpen] = useState(
+    () => (analysis !== null && analysis.recommendation !== "collect")
+      || Boolean(readCoachDrill(storageKey) || readCrossCycle(crossKey) || readCrossPractice(crossKey).length),
+  );
+  // Dữ liệu trực tiếp về sau lần vẽ đầu: đủ lượt thì mở bài chuyên sâu như trước.
+  useEffect(() => {
+    if (analysis && analysis.recommendation !== "collect") setDrillsOpen(true);
+  }, [analysis]);
   return (
     <Card padded className="flex min-w-0 flex-col gap-4 bg-surface">
       {analysis ? <>
@@ -48,19 +60,28 @@ export function CoachPlan({ analysis, entries, measuredEntries, sessions, now, o
         <h3 className="font-display text-2xl font-bold text-ink">{t(`coach.focus.${recommendation}`)}</h3>
         <p className="mt-2 text-sm leading-relaxed text-muted">{why}</p>
       </div>
+      {/* Việc chính đứng ngay sau lý do, trước kế hoạch tuần và các bài chuyên sâu. */}
+      <div className="flex flex-wrap gap-2">
+        <Link href={resource.href} className={buttonClass("primary")}>{t(resource.label)}</Link>
+        {resource.href !== "/timer" ? <Link href="/timer" className={buttonClass("soft")}>{t("coach.openTimer")}</Link> : null}
+        {(recommendation === "consistency" || recommendation === "penalty") ? <Link href="/history" className={buttonClass("soft")}>{t("coach.openHistory")}</Link> : null}
+      </div>
       <CoachWeeklyPlan analysis={analysis} entries={measuredEntries ?? entries} sessions={sessions} owner={owner} drillKey={storageKey} crossKey={crossKey} caseInsights={caseInsights} goalSelection={goalSelection} />
       <ol className="list-decimal space-y-3 pl-5 text-sm leading-relaxed text-ink">
         <li>{t(`coach.drill.${recommendation}.1`)}</li>
         <li>{t(`coach.drill.${recommendation}.2`)}</li>
       </ol>
-      </> : null}
-      <CoachDrillCycleCard key={storageKey} recommendation={recommendation} entries={entries} sessions={sessions} now={now} storageKey={storageKey} onRefreshHistory={onRefreshHistory} />
-      <CoachCrossPractice key={crossKey} storageKey={crossKey} historyEntries={entries} sessions={sessions} />
-      {analysis ? <div className="flex flex-wrap gap-2">
-        <Link href={resource.href} className={buttonClass("primary")}>{t(resource.label)}</Link>
-        {resource.href !== "/timer" ? <Link href="/timer" className={buttonClass("soft")}>{t("coach.openTimer")}</Link> : null}
-        {(recommendation === "consistency" || recommendation === "penalty") ? <Link href="/history" className={buttonClass("soft")}>{t("coach.openHistory")}</Link> : null}
-      </div> : <Link href="/timer" className={buttonClass("soft")}>{t("coach.openTimer")}</Link>}
+      </> : <Link href="/timer" className={`${buttonClass("soft")} self-start`}>{t("coach.openTimer")}</Link>}
+      {/* Người chưa đủ dữ liệu và chưa luyện gì thì bài chuyên sâu được gấp lại cho gọn. */}
+      <details className="group min-w-0" data-testid="coach-drills" open={drillsOpen} onToggle={event => setDrillsOpen(event.currentTarget.open)}>
+        <summary className="flex min-h-11 cursor-pointer items-center rounded-panel bg-surface-2 px-3 text-sm font-semibold text-ink focus-visible:ring-4 focus-visible:ring-primary/20">
+          {t("coach.drills.optional")}
+        </summary>
+        <div className="mt-3 flex min-w-0 flex-col gap-4">
+          <CoachDrillCycleCard key={storageKey} recommendation={recommendation} entries={entries} sessions={sessions} now={now} storageKey={storageKey} onRefreshHistory={onRefreshHistory} />
+          <CoachCrossPractice key={crossKey} storageKey={crossKey} historyEntries={entries} sessions={sessions} />
+        </div>
+      </details>
     </Card>
   );
 }

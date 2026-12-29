@@ -16,7 +16,7 @@ test("History links directly to an exact local timed solve on mobile, leaving hi
   await page.goto("/history");
   const historyBefore = await page.evaluate(() => localStorage.getItem("cfop-solve-history-v1"));
   const draftBefore = await page.evaluate(() => localStorage.getItem("cfop-video-draft-v1"));
-  await page.getByRole("region", { name: /Danh sách lượt giải/ }).getByRole("button", { name: /12\.34/ }).click();
+  await page.getByRole("region", { name: /Danh sách lượt giải/ }).getByRole("button", { name: /^12\.34/ }).click();
   const preview = page.locator('[data-testid="history-video-preview"]:visible');
   await expect(preview).toBeVisible();
   await expect(preview).toHaveAttribute("href", "/video#solve=target");
@@ -141,7 +141,12 @@ test.describe("narrow touch video controls", () => {
     const controls = page.getByTestId("video-playback-controls");
     const editor = page.getByTestId("video-editor");
     const pad = editor.getByRole("group", { name: "Bàn phím nước xoay" });
-    await expect(controls.getByRole("button")).toHaveCount(9);
+    // Màn hẹp: ba nút bước/phát, còn tốc độ và fps gộp thành hai ô chọn hiện giá trị đang dùng.
+    await expect(controls.getByRole("button")).toHaveCount(3);
+    const choices = controls.getByRole("combobox");
+    await expect(choices).toHaveCount(2);
+    await expect(choices.nth(0)).toHaveText("1×");
+    await expect(choices.nth(1)).toHaveText("30 fps");
     await expect(pad.getByRole("button")).toHaveCount(18);
     await expect(pad.getByRole("radio")).toHaveCount(3);
     const input = editor.getByLabel(/Nhập nước xoay/);
@@ -149,7 +154,7 @@ test.describe("narrow touch video controls", () => {
     await input.press("Enter");
     const remove = editor.getByRole("button", { name: "Xóa nước 1" });
     await expect(remove).toBeVisible();
-    for (const button of [...await controls.getByRole("button").all(), ...await pad.getByRole("button").all(), ...await pad.getByRole("radio").all(), remove]) {
+    for (const button of [...await controls.getByRole("button").all(), ...await choices.all(), ...await pad.getByRole("button").all(), ...await pad.getByRole("radio").all(), remove]) {
       const rect = await button.boundingBox();
       expect(rect?.width).toBeGreaterThanOrEqual(44);
       expect(rect?.height).toBeGreaterThanOrEqual(44);

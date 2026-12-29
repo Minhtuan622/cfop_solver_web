@@ -7,7 +7,10 @@ import { useLanguage } from "@/contexts/LanguageContext";
 export function HistoryEmptyState({
   onImportCstimer,
   onImportJson,
+  importRef,
 }: {
+  /** Nhận focus khi mở trang từ liên kết sao lưu mà chưa có lượt nào. */
+  importRef?: (node: HTMLElement | null) => void;
   onImportCstimer: () => void;
   onImportJson: () => void;
 }) {
@@ -16,6 +19,7 @@ export function HistoryEmptyState({
     <section className="rounded-card bg-surface p-5 sm:p-6">
       <EmptyState
         flat
+        className="py-4 max-sm:py-2"
         icon={<BarChart3 />}
         title={t("history.emptyTitle")}
         description={t("history.emptyDetail")}
@@ -26,7 +30,7 @@ export function HistoryEmptyState({
               <Timer className="text-base" />
               {t("nav.timer")}
             </Link>
-            <div className="flex w-full flex-wrap justify-center gap-2">
+            <div ref={importRef} tabIndex={-1} role="group" aria-label={t("history.transferMenu")} className="flex w-full flex-wrap justify-center gap-2 rounded-panel focus-visible:ring-4 focus-visible:ring-primary/20">
               <button
                 type="button"
                 onClick={onImportCstimer}
@@ -44,6 +48,9 @@ export function HistoryEmptyState({
                 {t("history.importJson")}
               </button>
             </div>
+            <Link href="/history?view=ao5" className={buttonClass("link", "sm")}>
+              {t("history.ao5Estimate.title")}
+            </Link>
           </div>
         }
       />

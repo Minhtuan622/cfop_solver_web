@@ -85,7 +85,7 @@ export const VideoPlayer = forwardRef<
         controls
         playsInline
         preload="auto"
-        className="max-h-[60vh] w-full rounded-card bg-surface-2"
+        className="max-h-[60vh] w-full rounded-card bg-surface-2 max-sm:max-h-[36dvh] short:max-h-[42dvh]"
         onPlay={() => setPlaying(true)}
         onPause={() => {
           setPlaying(false);

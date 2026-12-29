@@ -1582,7 +1582,15 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Dải lượt gần đây trên máy tính chỉ hiện số lượt vừa một hàng, phần còn lại mở bằng Xem thêm.
 - Mất kết nối GAN Timer hay Smart Cube được báo ngay ở màn bấm giờ.
 
-## Đợt 33: Sửa UX phòng thi và thi đấu (29/12)
+## Đợt 33: Kết quả, xem lại, video và ghép tranh dễ dùng hơn (29/12)
+- Kết quả: chưa có lượt thì lời mời bấm giờ và nhập dữ liệu đứng đầu; chọn tất cả ghi rõ số lượt khớp bộ lọc, báo khi có lượt đang chọn bị ẩn; mỗi hàng có tên riêng cho trình đọc màn hình; liên kết sao lưu đưa thẳng tới vùng Nhập / Xuất; khôi phục và tệp chia sẻ báo rõ hơn.
+- Biểu đồ có câu tóm tắt, bảng giá trị và nét phân biệt; so sánh tuần ghi nhanh hơn/chậm hơn.
+- Coach đưa việc chính lên ngay dưới lý do, gấp bài chuyên sâu khi chưa đủ dữ liệu. Tổng kết tách báo cáo theo bộ lọc với ảnh tổng kết năm. Sổ khối hiện loại và lần bảo dưỡng.
+- Xem lại: thời gian dài không còn bị đè, khung 3D co lại được sau khi xoay máy.
+- Phân tích video: điện thoại gộp tốc độ và fps thành ô chọn, ô nhập nước nằm cạnh video khi nhập tay, không còn mất mốc khi thêm nước đầu; nước đáng ngờ được báo ngay đầu trang.
+- Ghép tranh: thứ tự Tab khớp các bước, chọn khối theo hàng/cột, dời khung bằng nút, nhảy qua lại giữa tranh và cách xếp.
+
+## Đợt 34: Sửa UX phòng thi và thi đấu (29/12)
 - Phòng thi: nút "Bảng điểm · Chat" không còn nằm dưới thanh điều hướng (điện thoại xoay ngang đưa lên hàng tiêu đề, màn dọc đứng phía trên thanh); thông báo nổi cũng không đè lên nút.
 - Phòng thi: chủ phòng được hỏi lại trước khi mở lượt mới khi còn người chưa nộp; báo khi mất kết nối; bảng chung cuộc ghi cách tính và đánh dấu dòng của bạn.
 - Sảnh: mã vào phòng bị từ chối có lối sang trang phòng để xem; thứ tự phím Tab khớp thứ tự nhìn.

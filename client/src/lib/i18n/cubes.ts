@@ -7,6 +7,10 @@ export const cubesWords: Dictionary = {
     "Thêm những con khối bạn đang chơi rồi chọn khi bấm giờ. Ao và PB sẽ tính riêng cho từng con.",
     "Add the cubes you use and pick one when timing. Averages and PBs are kept per cube.",
   ],
+  "cubes.care.never": ["chưa bảo dưỡng", "no maintenance yet"],
+  "cubes.care.last": ["bảo dưỡng {when}", "maintained {when}"],
+  "cubes.firstSaved": ["Đã lưu {name}. Ở Bấm giờ chọn {puzzle}, lượt mới sẽ tính cho con này; lượt cũ giữ nguyên.", "Saved {name}. Pick {puzzle} in the timer and new solves count for this cube; older solves stay as they are."],
+  "cubes.openTimer": ["Mở Bấm giờ", "Open Timer"],
   "cubes.add": ["Thêm khối", "Add cube"],
   "cubes.addHelp": [
     "Lượt giải sau đó ghi kèm khối đang chọn. Lượt cũ giữ nguyên.",

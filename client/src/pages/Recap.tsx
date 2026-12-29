@@ -96,13 +96,28 @@ export default function Recap() {
     <div className={pageContainerClass("compact", "flex flex-col items-center gap-4 text-center")}>
       <PageHeader quiet title={title} />
       <YearlyReport />
+      <div className="flex flex-col items-center gap-1">
+        <h2 className="m-0 text-lg font-semibold text-ink">{t("recap.imageTitle", { year: recap.year })}</h2>
+        <p className="m-0 max-w-sm text-xs text-muted">{t("recap.imageScope", { year: recap.year })}</p>
+      </div>
       {!recap.solves ? (
         <>
           <p className="m-0 font-display text-3xl font-bold text-ink">{title}</p>
           <p className="m-0 max-w-sm text-sm text-muted">{t("recap.empty", { year: recap.year })}</p>
         </>
       ) : failed ? (
-        <p className="m-0 text-sm text-muted">{t("recap.failed")}</p>
+        <>
+          <p className="m-0 text-sm text-muted" role="status">{t("recap.failed")}</p>
+          <dl className="m-0 grid w-full max-w-sm grid-cols-2 gap-2 text-left">
+            {stats.map(item => (
+              <div key={item.label} className="flex flex-col-reverse rounded-panel bg-surface p-3">
+                <dt className="text-xs text-muted">{item.label}</dt>
+                <dd className="m-0 font-display text-xl font-bold tabular-nums text-ink">{item.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <Button variant="soft" size="md" type="button" onClick={() => setData(readData())}>{t("recap.retry")}</Button>
+        </>
       ) : (
         <>
           {image ? (
@@ -110,6 +125,7 @@ export default function Recap() {
           ) : (
             <div role="status" aria-busy="true" aria-label={title} className="aspect-[4/5] w-full max-w-sm animate-pulse rounded-card bg-surface-2" />
           )}
+          <p className="m-0 -mb-2 text-xs font-semibold text-muted">{t("recap.imageTitle", { year: recap.year })}</p>
           <Button variant="primary" size="md" icon={<Share aria-hidden="true" />} disabled={!image} onClick={() => void share()}>
             {t("recap.share")}
           </Button>
