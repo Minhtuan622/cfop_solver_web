@@ -9,7 +9,8 @@ const KEEP = 30;
 let wentBack = false;
 
 if (typeof window !== "undefined") {
-  window.addEventListener("popstate", () => { wentBack = true; });
+  // Nghe ở pha capture để biết trước khi bộ định tuyến dựng lại trang (React vẽ xen giữa hai trình nghe).
+  window.addEventListener("popstate", () => { wentBack = true; }, true);
   // Điều hướng mới (bấm liên kết) thì trang sau mở từ đầu như thường.
   for (const type of ["pointerdown", "keydown"] as const) window.addEventListener(type, () => { wentBack = false; }, true);
 }
@@ -23,8 +24,8 @@ const read = () => frame()?.scrollTop ?? window.scrollY;
 
 function write(top: number) {
   const element = frame();
-  if (element) element.scrollTop = top;
-  else window.scrollTo({ top, left: 0 });
+  // Trang bật cuộn mượt (index.css); trả về chỗ cũ thì phải tới ngay.
+  (element ?? window).scrollTo({ top, left: 0, behavior: "instant" });
 }
 
 /** `path` là đường dẫn của trang chứa danh sách; `ready`: danh sách đã có nội dung để cuộn tới. */

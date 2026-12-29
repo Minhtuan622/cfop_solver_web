@@ -104,7 +104,7 @@ async function fixture(context: BrowserContext, { signedIn = true, competition =
 /** Điểm giữa nút nhận được chạm và cả nút nằm trong bề ngang của thẻ chứa nó. */
 const usable = (target: Locator) =>
   target.evaluate(element => {
-    element.scrollIntoView({ block: "center" });
+    element.scrollIntoView({ block: "center", behavior: "instant" });
     const box = element.getBoundingClientRect();
     const card = element.closest("article")!.getBoundingClientRect();
     const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
