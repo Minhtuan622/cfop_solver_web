@@ -31,7 +31,7 @@ Running 9 tests using 1 worker
 [WebServer]     at requireDb (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/core.ts:40:18)
 [WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
 [WebServer]     at async listAlertEvents (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/alerts.ts:33:14)
-  ✓  1 e2e/tmp-shots.spec.ts:41:3 › trang-chu-dt (4.5s)
+  ✓  1 e2e/tmp-shots.spec.ts:41:3 › trang-chu-dt (4.4s)
 [WebServer] [trpc] hidden error detail in "alerts.feed": Error: Database is unavailable
 [WebServer]     at requireDb (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/core.ts:40:18)
 [WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
@@ -41,12 +41,12 @@ Running 9 tests using 1 worker
 [WebServer]     at requireDb (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/core.ts:40:18)
 [WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
 [WebServer]     at async listAlertEvents (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/alerts.ts:33:14)
-  ✓  3 e2e/tmp-shots.spec.ts:41:3 › to-mau-dt320 (5.6s)
+  ✓  3 e2e/tmp-shots.spec.ts:41:3 › to-mau-dt320 (5.1s)
 [WebServer] [trpc] hidden error detail in "alerts.feed": Error: Database is unavailable
 [WebServer]     at requireDb (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/core.ts:40:18)
 [WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
 [WebServer]     at async listAlertEvents (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/alerts.ts:33:14)
-  ✓  4 e2e/tmp-shots.spec.ts:41:3 › lam-theo-dt320 (9.2s)
+  ✓  4 e2e/tmp-shots.spec.ts:41:3 › lam-theo-dt320 (9.1s)
 [WebServer] [trpc] hidden error detail in "alerts.feed": Error: Database is unavailable
 [WebServer]     at requireDb (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/core.ts:40:18)
 [WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
@@ -66,17 +66,15 @@ Running 9 tests using 1 worker
 [WebServer]     at requireDb (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/core.ts:40:18)
 [WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
 [WebServer]     at async listAlertEvents (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/alerts.ts:33:14)
-  ✓  8 e2e/tmp-shots.spec.ts:41:3 › to-mau-mt (5.0s)
+  ✓  8 e2e/tmp-shots.spec.ts:41:3 › to-mau-mt (5.1s)
 [WebServer] [trpc] hidden error detail in "alerts.feed": Error: Database is unavailable
 [WebServer]     at requireDb (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/core.ts:40:18)
 [WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
 [WebServer]     at async listAlertEvents (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/alerts.ts:33:14)
 [WebServer] [Podium] Sweep failed: Error: Database is unavailable
 [WebServer]     at requireDb (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/core.ts:40:18)
-[WebServer]     at runNextTicks (node:internal/process/task_queues:64:5)
-[WebServer]     at process.processTimers (node:internal/timers:518:9)
 [WebServer]     at async openPodiumContests (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/podium.ts:68:14)
 [WebServer]     at async settlePodiumContests (/home/runner/work/cfop_solver_web/cfop_solver_web/server/services/podium.ts:129:25)
-  ✓  9 e2e/tmp-shots.spec.ts:41:3 › lam-theo-mt (9.1s)
+  ✓  9 e2e/tmp-shots.spec.ts:41:3 › lam-theo-mt (9.2s)
 
   9 passed (1.2m)
