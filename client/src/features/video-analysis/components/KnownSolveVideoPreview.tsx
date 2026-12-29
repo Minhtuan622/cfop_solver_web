@@ -235,7 +235,7 @@ function SolvePreview({ entry }: { entry: SolveHistoryEntry }) {
                     }}>{t("video.nextFlagged", { count: flagged })}</Button> : null}
                   </>
                 ) : null}
-                <ManualEditor moves={session.moves} dispatch={dispatch} nowMs={() => player.current?.currentMs() ?? 0} onSelect={setSelected}
+                <ManualEditor moves={session.moves} dispatch={dispatch} nowMs={() => player.current?.currentMs() ?? 0} onSelect={setSelected} timeMs={timeMs} pointMarks={session}
                   moveInputDraft={{ text: moveInputText, onChange: setMoveInputText }} />
               </section>
             ) : null}

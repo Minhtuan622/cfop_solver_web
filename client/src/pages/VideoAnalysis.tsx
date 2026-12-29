@@ -399,7 +399,8 @@ function StandaloneVideoAnalysis() {
 
   const sideEditor = manual && Boolean(playerNode) && !reading;
   const editorNode = (hasResult || manual) && (editing || manual) && !reading
-    ? <ManualEditor moves={session.moves} dispatch={dispatch} nowMs={now} timeMs={playerNode && clockReady ? timeMs : null} onSelect={setSelected} />
+    ? <ManualEditor moves={session.moves} dispatch={dispatch} nowMs={now} timeMs={playerNode && clockReady && !videoError ? timeMs : null} onSelect={setSelected}
+        pointMarks={source?.kind === "file" ? session : undefined} />
     : null;
   const replayNode = hasResult && !reading
     ? <VideoReplayPanel session={session} selected={selected} timeMs={clockReady && !videoError ? timeMs : null} hasVideo={Boolean(playerNode)} onSelect={selectMove} />

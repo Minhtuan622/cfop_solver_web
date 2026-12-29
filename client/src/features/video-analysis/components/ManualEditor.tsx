@@ -2,11 +2,11 @@ import { ErrorNote } from "@/components/ui/ErrorNote";
 import { useState, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormControls";
-import { Undo2, X } from "@/components/ui/Icon";
+import { TimerReset, Undo2, X } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatSolveTime } from "@/lib/solveHistory";
 import { isFlagged } from "../lib/flaggedMoves";
-import { MAX_SESSION_MOVES, type SessionAction } from "../lib/manualSession";
+import { MAX_SESSION_MOVES, movePointAllowed, type ManualSession, type SessionAction } from "../lib/manualSession";
 import { parseMoveInput } from "../lib/moveInput";
 import type { ReconstructedMove } from "../lib/reconstruction";
 import { MovePad } from "./MovePad";
@@ -19,14 +19,26 @@ type Props = {
   /** Mốc đang xem, hiện cạnh ô nhập; null khi không có video. */
   timeMs?: number | null;
   onSelect: (index: number | null) => void;
+  /** Present only when a local player can supply an explicit review point. */
+  pointMarks?: Pick<ManualSession, "startMs" | "endMs">;
   /** A caller may retain uncommitted text while this editor is temporarily hidden. */
   moveInputDraft?: { text: string; onChange: (text: string) => void };
 };
 
 /** Sửa tay: sửa/xoá từng nước, thêm nước mới tại thời điểm đang xem. Ẩn mặc định, mở từ menu ⋯. */
-export function ManualEditor({ moves, dispatch, nowMs, timeMs = null, onSelect, moveInputDraft }: Props) {
+export function ManualEditor({ moves, dispatch, nowMs, timeMs = null, onSelect, moveInputDraft, pointMarks }: Props) {
   const { t } = useLanguage();
   const [localText, setLocalText] = useState("");
+  const [pointError, setPointError] = useState(false);
+  const canMarkPoint = pointMarks !== undefined && timeMs !== null && Number.isFinite(timeMs);
+  const markPoint = (index: number) => {
+    if (!canMarkPoint || !pointMarks) return;
+    const ms = nowMs();
+    if (!movePointAllowed(moves, pointMarks, index, ms)) { setPointError(true); return; }
+    const point = Math.round(ms);
+    if (moves[index].startMs === point && moves[index].endMs === point) { setPointError(false); return; }
+    setPointError(dispatch({ type: "markMovePoint", index, ms }) === false);
+  };
   const text = moveInputDraft?.text ?? localText;
   const setText = moveInputDraft?.onChange ?? setLocalText;
   const parsed = parseMoveInput(text);
@@ -62,6 +74,8 @@ export function ManualEditor({ moves, dispatch, nowMs, timeMs = null, onSelect, 
         {overCapacity ? <ErrorNote>{t("video.issue.tooManyMoves")}</ErrorNote> : null}
         <MovePad disabled={remaining <= 0} onMove={move => add([move])} />
       </div>
+      {canMarkPoint && moves.length > 0 ? <p className="text-xs text-muted">{t("video.markMovePointHint")}</p> : null}
+      {canMarkPoint && pointError ? <ErrorNote>{t("video.markMovePointError")}</ErrorNote> : null}
       <ol className="max-h-72 space-y-1 overflow-auto short:max-h-40">
         {moves.map((item, index) => (
           <li key={`${index}-${item.move}-${item.endMs}`} className={`flex items-center gap-2 rounded-field bg-surface px-2 py-1 ${isFlagged(item) ? "border-l-2 border-warning" : ""}`}>
@@ -81,7 +95,10 @@ export function ManualEditor({ moves, dispatch, nowMs, timeMs = null, onSelect, 
               }}
             />
             <span className="text-xs tabular-nums text-muted">{formatSolveTime(item.endMs)}</span>
-            <Button type="button" size="xs" variant="ghost" className="ml-auto min-h-11 min-w-11 shrink-0" aria-label={t("video.removeMove", { index: index + 1 })} onClick={() => dispatch({ type: "removeMove", index })}>
+            {canMarkPoint ? <Button type="button" size="xs" variant="ghost" className="ml-auto min-h-11 min-w-11 shrink-0"
+              aria-label={t("video.markMovePoint", { index: index + 1 })} title={t("video.markMovePoint", { index: index + 1 })}
+              onClick={() => markPoint(index)}><TimerReset className="h-4 w-4" aria-hidden /></Button> : null}
+            <Button type="button" size="xs" variant="ghost" className={`${canMarkPoint ? "" : "ml-auto"} min-h-11 min-w-11 shrink-0`} aria-label={t("video.removeMove", { index: index + 1 })} onClick={() => dispatch({ type: "removeMove", index })}>
               <X className="h-3.5 w-3.5" aria-hidden />
             </Button>
           </li>
