@@ -1,0 +1,68 @@
+name: QA ftc
+on:
+  push:
+    branches: [tmp/qa-ftc]
+permissions:
+  contents: read
+concurrency:
+  group: qa-ftc-${{ github.sha }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: plan
+        run: echo "matrix=$(node qa/plan.cjs)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@1.97
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/solver
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack@0.15.1
+      - run: node scripts/build-solver.mjs
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: tar czf dist.tgz dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist.tgz
+          retention-days: 3
+  qa:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.build.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+      - run: tar xzf dist.tgz
+      - run: pnpm exec playwright test --config=qa/playwright.qa.config.ts --project=${{ matrix.engine }} --shard=${{ matrix.shard }} ${{ matrix.files }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-${{ matrix.engine }}-${{ matrix.name }}
+          path: qa/out
+          retention-days: 14

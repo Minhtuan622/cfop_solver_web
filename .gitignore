@@ -122,3 +122,4 @@ client/public/__manus__/version.json
 
 # Bản dump khi chuyển database local
 cfop-local-data.sql
+qa/out
