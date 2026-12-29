@@ -328,7 +328,7 @@ function StandaloneVideoAnalysis() {
           </div>
         ) : null}
         {/* Trình phát luôn nằm cùng một chỗ trong cây để không bị dựng lại (mất mốc) khi thêm nước đầu tiên. */}
-        <div className={playerNode && (hasResult || manual) && !reading ? "grid grid-cols-1 items-start gap-4 md:grid-cols-2 short:grid-cols-2" : "space-y-4"}>
+        <div className={playerNode && (hasResult || manual) && !reading ? "grid grid-cols-1 items-start gap-4 md:grid-cols-2 short:grid-cols-2" : "space-y-4 empty:hidden"}>
           {playerNode ? <div className="min-w-0">{playerNode}</div> : null}
           {sideEditor ? (
             <div className="min-w-0 space-y-3">
@@ -374,7 +374,7 @@ function StandaloneVideoAnalysis() {
             {hasResult ? <SolveResult session={session} sourceKey={source?.kind === "file" ? `file:${source.url}` : source?.kind === "youtube" ? `youtube:${source.id}` : null} canReview={Boolean(entry)} groups={groups} selected={selected} onSelect={selectMove} /> : null}
             {!sideEditor ? editorNode : null}
             {/* Lý do chưa lưu được đứng sát nút, sau phần cần chỉnh. */}
-            {!entry ? <p id="video-save-reason" className="text-sm text-muted">{t(hasResult ? "video.result.cannotSave" : "video.save.needMove")}</p> : null}
+            {!entry ? <p id="video-save-reason" className="text-sm text-muted">{t(!hasResult ? "video.save.needMove" : manual && session.startMs === session.endMs ? "video.save.needTwoMarks" : "video.result.cannotSave")}</p> : null}
             <div className="flex flex-wrap items-center gap-2">
               <Button type="button" variant="primary" disabled={!entry || saved !== null} aria-describedby={entry ? undefined : "video-save-reason"} onClick={save}>
                 {t("video.save")}
