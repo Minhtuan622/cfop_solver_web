@@ -59,9 +59,9 @@ afterEach(() => cleanup());
 describe("SmartCubeHero", () => {
   it("renders the net, name, battery and a zeroed readout", () => {
     render(<SmartCubeHero smartCube={makeCube()} onDisconnect={() => undefined} />);
-    expect(screen.getByRole("status")).toHaveTextContent("00:00.00");
-    expect(screen.getByRole("status")).toHaveTextContent("FakeCube 9000");
-    expect(screen.getByRole("status")).toHaveTextContent("87%");
+    expect(screen.getByRole("timer")).toHaveTextContent("00:00.00");
+    expect(screen.getByRole("region")).toHaveTextContent("FakeCube 9000");
+    expect(screen.getByRole("region")).toHaveTextContent("87%");
     expect(screen.getByRole("button", { name: /ngắt kết nối/i })).toBeInTheDocument();
   });
 
@@ -72,8 +72,8 @@ describe("SmartCubeHero", () => {
         onDisconnect={() => undefined}
       />,
     );
-    expect(screen.getByRole("status")).toHaveTextContent(/2/);
-    expect(screen.getByRole("status")).toHaveTextContent("1.50 TPS");
+    expect(screen.getByRole("region")).toHaveTextContent(/2/);
+    expect(screen.getByRole("region")).toHaveTextContent("1.50 TPS");
   });
 
   it("mirrors the connected GAN Timer's live readout", () => {
@@ -86,8 +86,8 @@ describe("SmartCubeHero", () => {
       />,
     );
     act(() => emit(timer, "update", { currentTime: 12_340 }));
-    expect(screen.getByRole("status")).toHaveTextContent("00:12.34");
-    expect(screen.getByRole("status")).toHaveTextContent("GAN TIMER · GAN Timer Fake");
+    expect(screen.getByRole("timer")).toHaveTextContent("00:12.34");
+    expect(screen.getByRole("region")).toHaveTextContent("GAN TIMER · GAN Timer Fake");
   });
 
   it("disconnect button fires onDisconnect", () => {

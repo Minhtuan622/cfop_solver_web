@@ -3,7 +3,7 @@ import { isNativeApp } from "@/lib/nativeApp";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { ScrambleMoves } from "@/components/common/ScrambleMoves";
 import { ReportProblemLink } from "@/components/common/ReportProblemLink";
-import { formatNumber, localeOf } from "@/lib/locale";
+import { formatNumber, formatTime, localeOf } from "@/lib/locale";
 import { cn } from "@/lib/utils";
 import { SOLVE_HISTORY_LIMIT } from "@shared/solveHistoryLimits";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
@@ -135,6 +135,8 @@ import { recordMarks } from "@/features/history/lib/recordMarks";
 import { useTimerShortcuts } from "@/features/timer/lib/timerShortcuts";
 import { useTimerPreferences } from "@/features/timer/lib/useTimerPreferences";
 import { RelayTimer } from "@/features/timer/components/RelayTimer";
+import { FullScrambleSheet } from "@/features/timer/components/FullScrambleSheet";
+import { useDeviceLostNotice } from "@/features/timer/lib/useDeviceLostNotice";
 import { RELAY_OPTION, TimerModeSelect } from "@/features/timer/components/TimerModeSelect";
 import { parseRelayId, RELAY_LAST_KEY, RELAY_MODE_KEY } from "@/features/timer/lib/relay";
 import { TimerSolveEditDialog } from "@/features/timer/components/TimerSolveEditDialog";
@@ -329,6 +331,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
       toast.warning(t("timer.storageBlocked"), { id: "storage-blocked", duration: Number.POSITIVE_INFINITY });
   }, [t]);
   const [analyticsOpen, setAnalyticsOpen] = useState(false);
+  const [fullScrambleOpen, setFullScrambleOpen] = useState(false);
   const scrambleRequest = useRef(0);
 
   // Scramble của lượt đang giải: chốt lúc bắt đầu, vì scramble kế có thể về giữa chừng.
@@ -856,10 +859,19 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
       return false;
     }
   };
+  // Đổi phạt nói rõ lượt nào và cho hoàn tác; một id nên đổi liên tiếp không chồng thông báo.
+  const changePenalty = (entry: SolveHistoryEntry, next: SolvePenalty) => {
+    if (!saveHistoryChange(() => updateSolveHistory(entry.id, { penalty: next }))) return;
+    const penalty = next === "none" ? t("timer.shortcut.ok") : next;
+    toast(t("timer.penaltyChanged", { time: formatSolveResult({ ...entry, penalty: next }).replace(/^00:/, ""), penalty }), {
+      id: "timer-penalty",
+      duration: 8000,
+      action: { label: t("history.undo"), onClick: () => saveHistoryChange(() => updateSolveHistory(entry.id, { penalty: entry.penalty })) },
+    });
+  };
   const recentPenalty = (entry: SolveHistoryEntry, penalty: Exclude<SolvePenalty, "none">) => {
-    const next: SolvePenalty = entry.penalty === penalty ? "none" : penalty;
     haptic("penalty", haptics);
-    saveHistoryChange(() => updateSolveHistory(entry.id, { penalty: next }));
+    changePenalty(entry, entry.penalty === penalty ? "none" : penalty);
   };
   const removeSolve = (entry: SolveHistoryEntry) => {
     haptic("remove", haptics);
@@ -874,8 +886,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
       return;
     }
     if (latest.penalty === shortcut.penalty) return;
-    if (!saveHistoryChange(() => updateSolveHistory(latest.id, { penalty: shortcut.penalty }))) return;
-    toast(t("timer.shortcut.applied", { penalty: shortcut.penalty === "none" ? t("timer.shortcut.ok") : shortcut.penalty }));
+    changePenalty(latest, shortcut.penalty);
   });
   // Bộ nhớ trình duyệt đầy nên phải bỏ bớt lượt cũ nhất: báo để người dùng xuất bản lưu nếu cần.
   useEffect(() => {
@@ -889,6 +900,8 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
       window.removeEventListener(SOLVE_HISTORY_RESTORED_EVENT, onRestored);
     };
   }, [t]);
+  useDeviceLostNotice(bluetooth.lostConnection, t("timer.ble.lost"), () => setMoreOpen(true));
+  useDeviceLostNotice(smartCube.status === "lost", t("timer.smartCube.lost"), () => setMoreOpen(true));
   // Trình duyệt không kết nối được cả hai thì nói một câu, không chiếm hai khối.
   const deviceBars = isNativeApp() ? null : smartCube.status === "unsupported" && bluetooth.status === "unsupported" ? (
     <p className="m-0 px-1 text-xs text-muted">{t("timer.devicesUnsupported")}</p>
@@ -1083,7 +1096,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
       {/* Điện thoại không có danh sách lượt cạnh đồng hồ: phạt hoặc xóa lượt vừa giải ngay đầu bảng, khỏi đi qua "Lượt gần đây". */}
       {latestEntry ? (
         <div className="md:hidden">
-          <OptionsGroup title={t("timer.last.title", { time: formatSolveResult(latestEntry) })}>
+          <OptionsGroup title={t("timer.last.title", { time: `${formatSolveResult(latestEntry).replace(/^00:/, "")} · ${formatTime(latestEntry.createdAt, localeOf(language), { hour: "2-digit", minute: "2-digit" })}` })}>
             <div className="flex flex-wrap gap-2">
               {(["+2", "DNF"] as const).map(penalty => (
                 <Button
@@ -1240,6 +1253,18 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
         ) : null}
         <OptionsRow icon={<Settings aria-hidden="true" />} label={t("timer.openSettings")} hint={t("timer.openSettingsHint")} onClick={() => navigate("/settings?group=timer")} />
       </OptionsGroup>
+      {!isMultiBlind && !scrambleLoading && scramble ? (
+        <OptionsGroup title={t("timer.clock.scrambleView")}>
+          <OptionsRow
+            icon={<Eye aria-hidden="true" />}
+            label={t("timer.clock.viewScramble")}
+            onClick={() => {
+              setMoreOpen(false);
+              setFullScrambleOpen(true);
+            }}
+          />
+        </OptionsGroup>
+      ) : null}
       {!isMultiBlind && !isNativeApp() ? <OptionsGroup title={t("timer.devices")}>{deviceBars}</OptionsGroup> : null}
       {!isMultiBlind ? (
         <div className="max-lg:hidden">
@@ -1383,6 +1408,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
                     <SolveTimer
                       key={timerVersion}
                       header={stageScramble ? scrambleBlock : undefined}
+                      onExpandHeader={() => setFullScrambleOpen(true)}
                       fillOnPhone
                       hideTouchHint={entries.length >= 5}
                       keepTouchHint={entries.length === 0}
@@ -1434,6 +1460,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
                           onSelectMetric={setSelectedMetric}
                           entries={visibleEntries}
                           onEditEntry={entry => editor.open(entry)}
+                          onMore={() => setRecentOpen(true)}
                           dailyGoal={{ count: digest.todayCount, goal: dailyGoal }}
                         />
                       );
@@ -1472,6 +1499,12 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
                 {previewBlock}
               </section>
             </div>
+            <FullScrambleSheet
+              open={fullScrambleOpen}
+              onOpenChange={setFullScrambleOpen}
+              eventId={eventId}
+              scramble={scramble}
+            />
             <TimerRecentSheet
               marks={recordMarksById}
               open={recentOpen}

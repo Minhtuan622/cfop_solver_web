@@ -46,25 +46,25 @@ describe("BluetoothTimerHero", () => {
       />,
     );
 
-    expect(screen.getByRole("status")).toHaveTextContent("00:00.00");
+    expect(screen.getByRole("timer")).toHaveTextContent("00:00.00");
 
     act(() => emit(timer, "start"));
     expect(screen.getByRole("status")).toHaveTextContent(/đang tính giờ/i);
 
     act(() => emit(timer, "update", { currentTime: 12_340 }));
-    expect(screen.getByRole("status")).toHaveTextContent("00:12.34");
+    expect(screen.getByRole("timer")).toHaveTextContent("00:12.34");
 
     act(() => emit(timer, "update", { currentTime: 20_000 }));
-    expect(screen.getByRole("status")).toHaveTextContent("00:20.00");
+    expect(screen.getByRole("timer")).toHaveTextContent("00:20.00");
 
     act(() => emit(timer, "stop", { currentTime: 20_000 }));
     expect(onSolveComplete).toHaveBeenCalledTimes(1);
     expect(onSolveComplete).toHaveBeenCalledWith(20_000);
-    expect(screen.getByRole("status")).toHaveTextContent("00:20.00");
+    expect(screen.getByRole("timer")).toHaveTextContent("00:20.00");
     expect(screen.getByRole("status")).toHaveTextContent(/đã xong/i);
 
     act(() => emit(timer, "reset"));
-    expect(screen.getByRole("status")).toHaveTextContent("00:00.00");
+    expect(screen.getByRole("timer")).toHaveTextContent("00:00.00");
     expect(onSolveComplete).toHaveBeenCalledTimes(1);
   });
 
@@ -82,7 +82,7 @@ describe("BluetoothTimerHero", () => {
     act(() => emit(timer, "stop", undefined));
     act(() => emit(timer, "update", { currentTime: Number.NaN }));
     expect(onSolveComplete).not.toHaveBeenCalled();
-    expect(screen.getByRole("status")).toHaveTextContent("00:00.00");
+    expect(screen.getByRole("timer")).toHaveTextContent("00:00.00");
   });
 
   it("disconnect button fires onDisconnect", () => {

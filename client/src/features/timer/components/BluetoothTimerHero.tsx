@@ -76,10 +76,13 @@ export function BluetoothTimerHero({
 
   return (
     <section
-      aria-live="polite"
-      role="status"
+      aria-label={t("timer.ble.heroLabel")}
       className="relative rounded-card px-4 py-10 text-center transition-colors duration-150 @container bg-surface-2"
     >
+      {/* Số đang chạy ở role="timer"; chỉ câu trạng thái được đọc, kèm giờ khi đã dừng. */}
+      <p className="sr-only" role="status">
+        {mode === "completed" ? `${helper} · ${formatTimerReadout(elapsed)}` : helper}
+      </p>
       <div className="mb-4 flex items-center justify-center gap-2 text-xs font-semibold text-muted">
         <Bluetooth className="text-base text-muted" aria-hidden="true" />
         <span>{t("timer.ble.heroLabel")}</span>
@@ -88,6 +91,7 @@ export function BluetoothTimerHero({
       </div>
       <div className="flex flex-col items-center justify-center gap-4">
         <p
+          role="timer"
           className={`mb-0 max-w-full font-mono text-[clamp(1.25rem,11cqw,5.5rem)] font-bold leading-none tracking-tight tabular-nums ${
             mode === "completed" ? "text-success" : "text-ink"
           }`}
