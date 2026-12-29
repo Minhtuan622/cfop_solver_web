@@ -204,7 +204,7 @@ test("F10-3 | Lỗi gắn với trường, không xóa dữ liệu đã nhập (
   await mock(page, ME, { "competition.join": new ApiError("NOT_FOUND", 404, "Không tìm thấy phòng") }); await store(page, {});
   await page.goto("/rooms");
   const code = page.getByRole("textbox", { name: /Mã phòng/ }); await code.fill("zzzz9");
-  await page.getByRole("button", { name: "Vào phòng" }).click();
+  await page.getByRole("button", { name: "Tham gia thi" }).click();
   await expect(code).toHaveAttribute("aria-invalid", "true"); await expect(code).toHaveAccessibleDescription(/\S/); await expect(code).toHaveValue("ZZZZ9");
   await page.goto("/timer"); await page.getByRole("button", { name: "Tùy chọn", exact: true }).click();
   const own = page.getByRole("textbox", { name: "Scramble của bạn" }); await own.fill("abc xyz"); await page.getByRole("button", { name: "Dùng", exact: true }).click();

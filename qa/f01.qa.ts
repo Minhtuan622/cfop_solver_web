@@ -128,6 +128,7 @@ test("F01-4 | Chia giai đoạn: S và nút đánh dấu ghi mốc, không dừn
   await expect(page.getByText("Đã ghi 1/3 mốc")).toBeVisible();
   await tick(page, 3000);
   await page.keyboard.press("Tab");
+  if (!(await focusInfo(page)).name) await page.keyboard.press("Tab"); // WebKit dừng ở khung trang một nhịp
   expect((await focusInfo(page)).name).toBe("Xong F2L");
   await page.keyboard.press("Enter");
   await expect(page.getByText("Đã ghi 2/3 mốc")).toBeVisible();

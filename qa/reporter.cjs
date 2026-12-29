@@ -8,7 +8,9 @@ module.exports = class {
       const at = error.location ? `${error.location.file.split("/").pop()}:${error.location.line}` : "";
       return `${at} ${strip(error.message).replace(/\s+\n/g, "\n").slice(0, 900)}`;
     });
-    const row = { e: test.parent.project().name, f: test.location.file.split("/").pop(), t: test.title, s: result.status, r: result.retry, ms: result.duration, a: test.annotations.map(a => [a.type, String(a.description ?? "").slice(0, 1500)]).slice(-14), x: errors };
+    let page = "";
+    if (result.status !== "passed" && result.status !== "skipped") for (const file of result.attachments) if (file.name === "error-context" && file.path) try { page = require("fs").readFileSync(file.path, "utf8").split("# Page snapshot").pop().slice(0, 3500); } catch {}
+    const row = { p: page || undefined, e: test.parent.project().name, f: test.location.file.split("/").pop(), t: test.title, s: result.status, r: result.retry, ms: result.duration, a: test.annotations.map(a => [a.type, String(a.description ?? "").slice(0, 1500)]).slice(-14), x: errors };
     process.stdout.write(`\nQAROW|${JSON.stringify(row)}\n`);
   }
 };

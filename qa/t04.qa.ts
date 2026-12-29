@@ -60,7 +60,7 @@ test("T04-3 | Hai lượt cùng thời gian: sửa một lượt không đụng 
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox").first().click();
   await page.getByRole("option", { name: "+2", exact: false }).first().click();
-  await dialog.getByRole("button", { name: "Lưu", exact: true }).click();
+  await dialog.getByRole("button", { name: "Lưu thay đổi", exact: true }).click();
   await expect.poll(async () => (await solvesOf(page)).map(item => item.penalty)).toEqual(["none", "+2", "none"]);
 });
 
@@ -91,7 +91,7 @@ test("T04-5 | Ngoại tuyến vẫn đo, phạt, xóa và hoàn tác được", 
   await expect.poll(async () => (await solvesOf(page))[0].penalty).toBe("+2");
   await page.keyboard.press("Alt+KeyZ");
   await expect.poll(async () => (await solvesOf(page)).length).toBe(1);
-  await page.getByRole("button", { name: "Hoàn tác" }).last().click();
+  await page.getByRole("button", { name: "Hoàn tác" }).first().click();
   await expect.poll(async () => (await solvesOf(page)).length).toBe(2);
   // Đề kế tiếp vẫn có khi mất mạng.
   await expect(page.locator("[data-timer-header] p").first()).toContainText(/[RUFLDB]/);

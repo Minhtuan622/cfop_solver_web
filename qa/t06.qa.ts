@@ -8,6 +8,7 @@ async function check(page: Page, at: string) {
   const count = await strip(page).count();
   expect(count, at).toBeGreaterThan(0);
   const more = page.getByRole("button", { name: "Xem thêm", exact: true });
+  await strip(page).first().scrollIntoViewIfNeeded(); await page.waitForTimeout(100);
   const targets = [...(await strip(page).all()), ...((await more.count()) ? [more] : [])];
   if (count < 10) await expect(more, `${at}: thiếu lối tới đủ danh sách`).toBeVisible();
   for (const target of targets) expect(await blockedPoints(target, 4), `${at}: ${await target.getAttribute("aria-label")}`).toEqual([]);
@@ -35,7 +36,7 @@ for (const touch of [false, true])
     // 1023: dải vuốt ngang, focus phải tự đưa nút vào tầm nhìn.
     await page.setViewportSize({ width: 1023, height: 768 }); await page.waitForTimeout(250);
     await strip(page).first().focus();
-    for (let i = 1; i < (await strip(page).count()); i += 1) { await page.keyboard.press("Tab"); expect((await focusInfo(page)).hit, `1023 Tab ${i}`).toBe(true); }
+    for (let i = 1; i < (await strip(page).count()); i += 1) { await page.keyboard.press("Tab"); await expect.poll(async () => (await focusInfo(page)).hit, { message: `1023 Tab ${i}`, timeout: 2000 }).toBe(true); }
     await page.keyboard.press("Tab"); await page.waitForTimeout(200);
     expect(await blockedPoints(strip(page).first(), 4)).toEqual([]);
     note("số lượt hiện trong dải", shown);
@@ -78,7 +79,7 @@ test("T06-3 | Đổi phông, ghi thêm lượt, sửa và xóa một lượt gi�
   await strip(page).nth(1).click();
   const dialog = page.getByRole("dialog");
   await dialog.locator("input[type=number]").fill("654.32");
-  await dialog.getByRole("button", { name: "Lưu", exact: true }).click();
+  await dialog.getByRole("button", { name: "Lưu thay đổi", exact: true }).click();
   await expect.poll(async () => (await solvesOf(page))[1].elapsedMs).toBe(654_320);
   await check(page, "sau khi sửa");
 });

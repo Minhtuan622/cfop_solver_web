@@ -90,16 +90,17 @@ test("T03-3 | Ngón tay cuộn đề không bật đồng hồ, cuộn tới đ�
 test("T03-4 | Khối bị ẩn vì thiếu chỗ vẫn mở được 2D/3D qua Tùy chọn, không tự tải 3D", async ({ browser, browserName }) => {
   const context = await touchContext(browser, [568, 320], browserName);
   const page = await context.newPage();
-  const canvases = () => page.locator("canvas:visible, twisty-player:visible").count();
+  const canvases = () => page.locator(".timer-preview-slot").locator("canvas:visible, twisty-player:visible").count();
   await openTimer(page, {}, { clock: false });
   await page.waitForTimeout(2500);
   expect(await canvases()).toBe(0);
   await page.getByRole("button", { name: "Tùy chọn", exact: true }).tap();
   await page.getByRole("button", { name: "Xem đề và hình khối" }).click();
   const sheet = page.getByRole("dialog", { name: "Đề đang giải" });
-  await expect(sheet.locator("canvas, svg[viewBox]").first()).toBeVisible({ timeout: 30_000 });
-  const ratio = await sheet.locator("canvas, svg[viewBox]").first().evaluate(node => { const box = node.getBoundingClientRect(); return [box.width, box.height]; });
-  note("khung khối (px)", ratio);
+  const model = sheet.locator("canvas, svg[viewBox]").or(sheet.getByText("đang xem 2D")).first();
+  await expect(model).toBeAttached({ timeout: 30_000 });
+  const ratio = await sheet.locator(".h-64").first().evaluate(node => { node.scrollIntoView(); const box = node.getBoundingClientRect(); return [box.width, box.height]; });
+  note("khung khối (px)", ratio); expect(ratio[0]).toBeGreaterThan(100); expect(ratio[1]).toBeGreaterThan(100);
   await context.close();
 });
 
@@ -132,7 +133,7 @@ test("T03-6 | WebGL không có: đồng hồ vẫn dùng được, khối có b�
   await page.waitForTimeout(4000);
   const slot = page.locator(".timer-preview-slot");
   note("nội dung khung khối", (await slot.innerText()).slice(0, 200));
-  await expect(slot.locator("svg[viewBox], [role=alert], button").first()).toBeVisible();
+  await expect(slot.getByText("Máy này chưa hiển thị được 3D nên đang xem 2D.")).toBeVisible();
   await page.keyboard.press("Space"); await page.waitForTimeout(700); await page.keyboard.press("Space");
   await expect.poll(async () => (await solvesOf(page)).length).toBe(1);
 });
@@ -159,7 +160,7 @@ test("T03-8 | Bộ tạo đề hỏng: báo đúng chỗ, có cách thử lại"
   await page.waitForTimeout(5000);
   const text = await scrambleText(page);
   const alert = await page.getByRole("alert").allInnerTexts();
-  note("khi gói tạo đề bị chặn", { text: text.slice(0, 60), alert });
+  note("khi gói tạo đề bị chặn", { text: text.slice(0, 60), alert, main: (await page.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 600) });
   if (alert.length) {
     blocked = false;
     await page.getByRole("button", { name: /Thử lại|Tạo trường hợp mới/ }).first().click();

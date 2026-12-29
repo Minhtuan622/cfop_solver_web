@@ -2,7 +2,8 @@ import { chromiumOnly, digits, enableSplits, expect, history, note, openTimer, s
 
 /** Ghi mọi câu được đẩy vào vùng thông báo (role=status, aria-live) từ lúc gọi. */
 const watchLive = (page: Page) => page.evaluate(() => {
-  const state = window as unknown as { said: string[] }; state.said = [];
+  const state = window as unknown as { said: string[]; watching?: boolean }; state.said = [];
+  if (state.watching) return; state.watching = true;
   const last = new Map<Element, string>();
   const live = "[role=status],[role=alert],[aria-live=polite],[aria-live=assertive]";
   document.querySelectorAll(live).forEach(node => last.set(node, node.textContent ?? ""));
@@ -72,7 +73,7 @@ test("T02-4 | Đồng hồ có tên và hướng dẫn cho chạm, phím", async
   await expect(group).toHaveCount(1);
   const help = await group.evaluate(node => document.getElementById(node.getAttribute("aria-describedby") ?? "")?.textContent ?? "");
   note("hướng dẫn", help);
-  expect(help).toMatch(/Space/i);
+  expect(help).toMatch(/phím cách/i);
   expect(help).toMatch(/[Cc]hạm/);
 });
 
@@ -98,8 +99,10 @@ test("T02-6 | Tắt âm thì không phát tiếng, tắt rung thì không rung",
     Object.defineProperty(navigator, "vibrate", { configurable: true, value: () => { state.buzz += 1; return true; } });
   });
   await openTimer(page, { "cfop-timer-inspection": "on", "cfop-inspection-sound": "off", "cfop-timer-haptics": "off" });
-  await page.touchscreen.tap(195, 420); for (let i = 0; i < 13; i += 1) await tick(page, 1000);
-  await page.touchscreen.tap(195, 420); await tick(page, 2000); await page.touchscreen.tap(195, 420); await tick(page, 500);
+  const clock = page.locator("section[role=group]"); const at = (await clock.boundingBox())!; const spot = [at.x + at.width / 2, at.y + at.height - 30] as const;
+  await page.touchscreen.tap(...spot); await tick(page, 100); await expect(page.locator("body")).toHaveAttribute("data-timer-focus", /.*/);
+  for (let i = 0; i < 13; i += 1) await tick(page, 1000);
+  await page.touchscreen.tap(...spot); await tick(page, 2000); await page.touchscreen.tap(...spot); await tick(page, 500);
   expect(await page.evaluate(() => { const s = window as unknown as { beeps: number; buzz: number }; return [s.beeps, s.buzz]; })).toEqual([0, 0]);
   expect(await solvesOf(page)).toHaveLength(1);
   await context.close();

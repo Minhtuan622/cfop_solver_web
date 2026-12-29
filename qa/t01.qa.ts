@@ -26,7 +26,7 @@ for (const style of STYLES)
       const sweep = async (label: string) => {
         for (const [width, height] of sizes) {
           await page.setViewportSize({ width, height });
-          await tick(page, 60);
+          await page.waitForTimeout(150); await tick(page, 60);
           (table[`${width}×${height}`] ??= []).push(await fits(page, `${label} ${width}×${height}`));
         }
       };
@@ -57,7 +57,7 @@ for (const [height, touch] of [[844, true], [900, false]] as const)
     const bad: string[] = [];
     let narrow = 9999;
     for (let width = touch ? 280 : 768; width <= (touch ? 480 : 1440); width += touch ? 1 : 4) {
-      await page.setViewportSize({ width, height }); await tick(page, 40);
+      await page.setViewportSize({ width, height }); await page.waitForTimeout(browserName === "webkit" ? 60 : 20); await tick(page, 40);
       const box = await digits(page);
       narrow = Math.min(narrow, box.left, box.w - box.right);
       if (box.left < 0 || box.right > box.w) bad.push(`${width}: ${box.left.toFixed(1)}…${box.right.toFixed(1)}`);
@@ -88,6 +88,9 @@ test("T01-4 | Chữ gốc 200%, đang giữ và quan sát vẫn vừa khung", as
     const page = await context.newPage();
     await openTimer(page, { "cfop-timer-inspection": "on", "cfop-timer-hold-ms": "550" });
     await setFont(page, 200); await tick(page, 100);
+    await page.locator(".cfop-digits-text").evaluate(node => node.scrollIntoView({ block: "center" }));
+    const frame = await page.locator(".cfop-digits-text").evaluate(node => { const box = node.getBoundingClientRect(); for (let el = node.parentElement; el; el = el.parentElement) if (/(auto|scroll)/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight + 1) { const r = el.getBoundingClientRect(); return { số: [box.top, box.bottom], khung: [r.top, r.bottom] }; } return { số: [box.top, box.bottom], khung: null }; });
+    note(`chờ 200% ${width}×${height}`, frame);
     await fits(page, `chờ 200% ${width}`);
     await page.keyboard.press("Space"); await tick(page, 1000);
     await fits(page, `quan sát 200% ${width}`);
