@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   addRelayResult,
   customRelayId,
@@ -12,6 +12,7 @@ import {
   readRelayResults,
   relayStats,
   restoreRelayResult,
+  retryRelaySave,
   setRelayPenalty,
   writePendingRelay,
   type RelayResult,
@@ -88,5 +89,21 @@ describe("relay", () => {
     writePendingRelay({ relayId: "relay-2-4", scrambles: ["a", "b", "c"] });
     expect(readPendingRelay("relay-2-4")).toEqual(["a", "b", "c"]);
     expect(readPendingRelay("relay-2-5")).toBeNull();
+  });
+});
+
+describe("relay khi bộ nhớ trình duyệt đầy", () => {
+  it("giữ mọi lượt chưa lưu khi giải tiếp, thử lại thì ghi đủ", () => {
+    localStorage.clear();
+    const blocked = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    expect(addRelayResult(result("a", 60_000, { createdAt: 1 })).saved).toBe(false);
+    expect(addRelayResult(result("b", 61_000, { createdAt: 2 })).results.map(item => item.id)).toEqual(["b", "a"]);
+    expect(setRelayPenalty("a", "+2").map(item => item.penalty)).toEqual(["none", "+2"]);
+    expect(retryRelaySave()).toBe(false);
+    blocked.mockRestore();
+    expect(retryRelaySave()).toBe(true);
+    expect((JSON.parse(localStorage.getItem("cfop-relay-results-v1")!) as RelayResult[]).map(item => item.id)).toEqual(["b", "a"]);
   });
 });

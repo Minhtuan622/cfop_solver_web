@@ -134,6 +134,8 @@ export function SolveTimer({
   // Guard against two stop events before React renders the completed mode.
   const runningRef = useRef(false);
   const splitCompletionPendingRef = useRef(false);
+  /** Lúc nhấn Shift khi đang giải: chưa biết là phím dừng hay phần đầu của Shift+Tab. */
+  const shiftAt = useRef<number | null>(null);
   const splitRef = useRef<{ enabled: boolean; discarded: boolean; marks: readonly number[] }>({ enabled: false, discarded: false, marks: [] });
   const [splitState, setSplitState] = useState(splitRef.current);
   const [splitOutcome, setSplitOutcome] = useState<"saved" | "incomplete" | null>(null);
@@ -432,6 +434,9 @@ export function SolveTimer({
     releaseStart();
   };
   useEffect(() => {
+    if (mode !== "running") shiftAt.current = null;
+  }, [mode]);
+  useEffect(() => {
     const timerKey = (event: KeyboardEvent) =>
       event.code === "Space" || event.code === "Enter";
     const onKeyDown = (event: KeyboardEvent) => {
@@ -453,7 +458,17 @@ export function SolveTimer({
       // Đang giải thì phím nào cũng dừng, như Stackmat và csTimer. Trừ tổ hợp phím của
       // trình duyệt (Ctrl+R, Ctrl+W), phím chuyển cửa sổ và âm lượng, để bấm nhầm không lưu một lượt sai.
       if (mode === "running") {
-        if (event.altKey || event.metaKey || event.ctrlKey || /^(Alt|Meta|Control|Tab|Audio|Media)/.test(event.key)) return;
+        if (event.altKey || event.metaKey || event.ctrlKey || /^(Alt|Meta|Control|Tab|Audio|Media)/.test(event.key)) {
+          shiftAt.current = null;
+          return;
+        }
+        // Shift+Tab chỉ đi lùi giữa các nút đang thấy. Shift một mình vẫn dừng như mọi phím, tính từ lúc nhấn.
+        if (event.key === "Shift") {
+          if (!event.repeat) shiftAt.current ??= performance.now();
+          return;
+        }
+        const pressedAt = shiftAt.current ?? performance.now();
+        shiftAt.current = null;
         // Only an opted-in attempt reserves S for a mark. It never stops a
         // measured attempt, even after the last mark or discarding marks.
         if (splitRef.current.enabled && event.code === "KeyS") {
@@ -469,7 +484,7 @@ export function SolveTimer({
           return;
         }
         event.preventDefault();
-        if (!event.repeat) stopSolve();
+        if (!event.repeat) stopSolve(carried.current + pressedAt - startedAt.current);
         return;
       }
       if (!timerKey(event) || isInteractiveTarget(event.target) || isBehindDialog()) return;
@@ -487,11 +502,18 @@ export function SolveTimer({
       if (!event.repeat) armStart();
     };
     const onKeyUp = (event: KeyboardEvent) => {
+      if (event.key === "Shift" && shiftAt.current !== null) {
+        const pressedAt = shiftAt.current;
+        shiftAt.current = null;
+        if (mode === "running") stopSolve(carried.current + pressedAt - startedAt.current);
+        return;
+      }
       if (!timerKey(event) || isInteractiveTarget(event.target)) return;
       event.preventDefault();
       releaseStart();
     };
     const onWindowBlur = () => {
+      shiftAt.current = null;
       armedRef.current = false;
       setArmed(false);
     };

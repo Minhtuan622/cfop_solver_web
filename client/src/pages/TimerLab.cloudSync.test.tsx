@@ -59,9 +59,18 @@ describe("Timer sau khi đồng bộ cloud", () => {
     localStorage.setItem("cfop-language", "vi");
     render(<LanguageProvider><TimerLab /></LanguageProvider>);
     fireEvent.click(await screen.findByTestId("solve-timer"));
-    expect(failure).toHaveBeenCalledWith(expect.stringContaining("Không lưu được lịch sử"));
+    expect(failure).toHaveBeenCalledWith(expect.stringContaining("Không lưu được lịch sử"), expect.objectContaining({ duration: Number.POSITIVE_INFINITY }));
     expect(localStorage.getItem("cfop-solve-history-v1")).toBe(previous);
     expect(readSolveHistory().map(entry => entry.elapsedMs)).toEqual([12_340]);
+    // Lượt chưa lưu còn giữ trong trang: bộ nhớ dùng lại được thì "Thử lưu lại" ghi đúng một lượt.
+    const retry = (failure.mock.calls.at(-1)![1] as unknown as { action: { onClick: () => void } }).action.onClick;
+    act(() => retry());
+    expect(readSolveHistory()).toHaveLength(1);
+    vi.mocked(Storage.prototype.setItem).mockRestore();
+    act(() => retry());
+    expect(readSolveHistory()).toHaveLength(2);
+    act(() => retry());
+    expect(readSolveHistory()).toHaveLength(2);
   });
 
 });

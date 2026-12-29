@@ -30,6 +30,7 @@ import {
   relayTime,
   RELAY_SHORT_NAMES,
   restoreRelayResult,
+  retryRelaySave,
   setRelayPenalty,
   writePendingRelay,
   type RelayId,
@@ -117,6 +118,13 @@ export function RelayTimer({ relayId, onSelect, coachSetup, onCoachSwitch, onCoa
   const statText = (value: number | null | undefined) =>
     value === undefined ? "—" : value === null ? "DNF" : formatSolveTime(value).replace(/^00:/, "");
 
+  const warnUnsaved = () => {
+    toast.error(t("timer.historySaveFailed"), {
+      id: "relay-unsaved",
+      duration: Number.POSITIVE_INFINITY,
+      action: { label: t("timer.retrySave"), onClick: () => (retryRelaySave() ? toast.success(t("timer.retrySaveDone")) : warnUnsaved()) },
+    });
+  };
   const record = (completion: { elapsedMs: number; automaticPenalty: RelayPenalty }) => {
     const result: RelayResult = {
       id: crypto.randomUUID(),
@@ -130,7 +138,7 @@ export function RelayTimer({ relayId, onSelect, coachSetup, onCoachSwitch, onCoa
     const beaten = isRelayRecord(results, result);
     const next = addRelayResult(result);
     setResults(next.results);
-    if (!next.saved) toast.warning(t("timer.storageBlocked"), { id: "storage-blocked" });
+    if (!next.saved) warnUnsaved();
     else if (beaten) toast.success(t("timer.recordTitle"), { description: `${label} · ${formatSolveTime(relayTime(result) ?? 0)}` });
     void generate();
   };
