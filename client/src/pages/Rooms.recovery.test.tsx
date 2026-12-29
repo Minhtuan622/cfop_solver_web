@@ -472,3 +472,22 @@ describe("Phòng: rớt mạng và máy chủ lỗi không làm mất kết qu�
     }
   });
 });
+
+describe("Phòng: mở lượt mới khi còn người chưa nộp", () => {
+  it("hỏi lại và nêu tên người còn thiếu, chưa bấm xác nhận thì chưa mở", () => {
+    const start = idle.mutate;
+    start.mockClear();
+    roomState = {
+      ...baseRoomState, isHost: true, canStartRound: true,
+      members: [{ accountId: 1, displayName: "Fixture one", role: "player" }, { accountId: 2, displayName: "Fixture two", role: "player" }],
+      players: [
+        { accountId: 1, displayName: "Fixture one", currentResult: { elapsedMs: 10_000, penalty: "none" } },
+        { accountId: 2, displayName: "Fixture two", currentResult: null },
+      ],
+    };
+    open();
+    act(() => screen.getByRole("button", { name: /Lượt tiếp|Next round/i }).click());
+    expect(screen.getByRole("dialog")).toHaveTextContent("Fixture two");
+    expect(start).not.toHaveBeenCalled();
+  });
+});

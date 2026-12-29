@@ -5,11 +5,13 @@ import { Link } from "wouter";
 import { CUBE_AWARDS, PEOPLE_AWARDS, type VoteAward } from "@shared/awards";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { Input } from "@/components/ui/FormControls";
 import { Check, Trash2 } from "@/components/ui/Icon";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/StudioDialog";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
+import { formatDateTime, localeOf } from "@/lib/locale";
 import { requestSignIn } from "@/lib/signInRequest";
 import { useTRPC } from "@/lib/trpc";
 import { nomineeSuggestions, type NomineeSuggestion } from "../lib/wcaAwardFormat";
@@ -75,8 +77,8 @@ function NomineeDialog({ category, suggestions, pending, onClose, onSave }: {
 }
 
 /** Giải cộng đồng bầu: mỗi hạng mục một phiếu cho một đề cử. Quản trị viên thêm, bỏ đề cử ngay tại đây. */
-export function VoteAwards({ awards, canVote, isAdmin }: { awards: VoteAwardData[]; canVote: CanVote; isAdmin: boolean }) {
-  const { t } = useLanguage();
+export function VoteAwards({ awards, canVote, isAdmin, closesAt }: { awards: VoteAwardData[]; canVote: CanVote; isAdmin: boolean; closesAt?: number }) {
+  const { language, t } = useLanguage();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [adding, setAdding] = useState<VoteAward | null>(null);
@@ -115,6 +117,9 @@ export function VoteAwards({ awards, canVote, isAdmin }: { awards: VoteAwardData
     onError,
   }));
   const busy = vote.isPending || unvote.isPending;
+  const blocked = canVote === "tooNew" || canVote === "unverified";
+  // Lỗi gửi phiếu hiện ngay trong thẻ của hạng mục đó, không chỉ ở thông báo nổi.
+  const failed = vote.isError ? { category: vote.variables?.category, error: vote.error } : unvote.isError ? { category: unvote.variables?.category, error: unvote.error } : null;
   // Số liệu WCA chỉ để gợi ý đề cử nên chỉ tải cho quản trị viên.
   const wca = useQuery(trpc.awards.wca.queryOptions({}, { enabled: isAdmin, staleTime: 5 * 60_000 }));
 
@@ -134,7 +139,13 @@ export function VoteAwards({ awards, canVote, isAdmin }: { awards: VoteAwardData
                     <p className="m-0 break-words text-xs text-muted">
                       {nominee.note}
                       {nominee.url ? (
-                        <a href={nominee.url} target="_blank" rel="noreferrer" className="ml-1 font-semibold text-primary hover:underline">
+                        <a
+                          href={nominee.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={t("awards.vote.linkLabel", { name: nominee.name, category: t(`awards.${category}`) })}
+                          className="ml-1 inline-flex items-center justify-center font-semibold text-primary hover:underline coarse:min-h-11 coarse:min-w-11"
+                        >
                           {t("awards.vote.link")}
                         </a>
                       ) : null}
@@ -147,7 +158,9 @@ export function VoteAwards({ awards, canVote, isAdmin }: { awards: VoteAwardData
                     size="sm"
                     variant={chosen ? "selected" : "soft"}
                     aria-pressed={chosen}
-                    disabled={busy || canVote === "tooNew" || canVote === "unverified"}
+                    aria-label={t(chosen ? "awards.vote.pickedLabel" : "awards.vote.pickLabel", { name: nominee.name })}
+                    aria-describedby={blocked ? "awards-vote-status" : undefined}
+                    disabled={busy || blocked}
                     icon={chosen ? <Check aria-hidden="true" /> : undefined}
                     onClick={() => {
                       if (canVote === "signin") requestSignIn();
@@ -168,6 +181,14 @@ export function VoteAwards({ awards, canVote, isAdmin }: { awards: VoteAwardData
           })}
         </ul>
       )}
+      {mine !== null && canVote !== "notOpen" ? (
+        <p className="m-0 text-xs font-semibold text-ink">
+          {t("awards.vote.mine", { name: nominees.find(nominee => nominee.id === mine)?.name ?? "" })}
+        </p>
+      ) : blocked && nominees.length ? (
+        <p className="m-0 text-xs text-muted">{t("awards.vote.blocked")}</p>
+      ) : null}
+      {failed?.category === category ? <ErrorNote boxed className="m-0">{errorMessage(failed.error, t)}</ErrorNote> : null}
       {isAdmin ? (
         <Button type="button" variant="outline" size="sm" onClick={() => setAdding(category)}>{t("awards.admin.add")}</Button>
       ) : null}
@@ -176,7 +197,7 @@ export function VoteAwards({ awards, canVote, isAdmin }: { awards: VoteAwardData
 
   const group = (id: "people" | "cubes", categories: readonly VoteAward[]) => (
     <section aria-labelledby={`awards-group-${id}`} className="flex flex-col gap-3">
-      <h2 id={`awards-group-${id}`} className="m-0 px-1 font-display text-xl font-bold text-ink">{t(`awards.group.${id}`)}</h2>
+      <h2 id={`awards-group-${id}`} tabIndex={-1} className="m-0 scroll-mt-24 px-1 font-display text-xl font-bold text-ink">{t(`awards.group.${id}`)}</h2>
       <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4 lg:items-start">
         {awards.filter(award => categories.includes(award.category)).map(card)}
       </div>
@@ -185,7 +206,7 @@ export function VoteAwards({ awards, canVote, isAdmin }: { awards: VoteAwardData
 
   return (
     <div className="flex flex-col gap-4 sm:gap-6">
-      <p className="m-0 text-center text-sm text-muted">
+      <p id="awards-vote-status" className="m-0 text-center text-sm text-muted">
         {t(
           canVote === "notOpen"
             ? "awards.vote.notOpen"
@@ -196,6 +217,30 @@ export function VoteAwards({ awards, canVote, isAdmin }: { awards: VoteAwardData
                 : "awards.vote.note"
         )}
       </p>
+      {canVote !== "notOpen" && closesAt ? (
+        <p className="m-0 text-center text-sm font-semibold text-ink">
+          {t("awards.vote.closes", { time: formatDateTime(closesAt, localeOf(language), { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" }) })}
+        </p>
+      ) : null}
+      {/* Danh sách dài: nhảy thẳng tới nhóm cần xem. */}
+      <div role="group" aria-label={t("awards.vote.jump")} className="flex flex-wrap justify-center gap-2">
+        {(["people", "cubes"] as const).map(id => (
+          <Button
+            key={id}
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="coarse:min-h-11"
+            onClick={() => {
+              const heading = document.getElementById(`awards-group-${id}`);
+              heading?.scrollIntoView({ block: "start" });
+              heading?.focus({ preventScroll: true });
+            }}
+          >
+            {t(`awards.group.${id}`)}
+          </Button>
+        ))}
+      </div>
       {canVote === "signin" ? (
         <Button type="button" variant="primary" className="self-center" onClick={requestSignIn}>{t("awards.vote.signIn")}</Button>
       ) : null}

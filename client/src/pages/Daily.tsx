@@ -108,7 +108,8 @@ export default function Daily() {
       // Trình duyệt chặn bộ nhớ: lần sau mở lại ở 3x3.
     }
   }, [eventId]);
-  const [error, setError] = useState("");
+  /** Lỗi gắn với nội dung đã bấm nộp, đổi nội dung không mang theo. */
+  const [failure, setFailure] = useState<{ eventId: DailyEventId; message: string } | null>(null);
   const [copiedEvent, setCopiedEvent] = useState<DailyEventId | null>(null);
   const trpc = useTRPC();
   const account = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { staleTime: 30_000, retry: false }));
@@ -123,6 +124,10 @@ export default function Daily() {
   const stored = (current ?? late) as DailyDraft | null;
   const pending = stored ? { ...stored, dateKey: stored.dateKey ?? (current ? today.data?.dateKey : lateDay ?? undefined) } : null;
   const setPending = current || !late ? setCurrent : setLate;
+  const pendingKey = current || !late ? draftKeyFor(eventId) : account.data && lateDay ? `cfop-daily-pending:${account.data.id}:${lateDay}:${eventId}` : null;
+  // Lần nộp nhớ đúng bản nháp của nó: đổi nội dung trong lúc đang gửi không được xóa nhầm lượt khác.
+  const submitOrigins = useRef(new WeakMap<object, { key: string; clear: () => void }>());
+  const inFlight = useRef(new Set<string>());
   /** Ngày của scramble lúc bắt đầu bấm giờ: qua nửa đêm giữa chừng vẫn tính cho ngày đó. */
   const solveDay = useRef<string | null>(null);
   usePenaltyKeys(Boolean(pending), penalty => pending && setPending({ ...pending, penalty }));
@@ -168,22 +173,38 @@ export default function Daily() {
   const refreshResults = () =>
     Promise.all([queryClient.invalidateQueries(trpc.daily.today.queryFilter()), queryClient.invalidateQueries(trpc.daily.leaderboard.queryFilter()), queryClient.invalidateQueries(trpc.daily.me.queryFilter())]);
   const submit = useMutation(trpc.daily.submit.mutationOptions({
-    onSuccess: async () => {
-      setPending(null);
-      setError("");
+    onSuccess: async (_result, variables) => {
+      const origin = submitOrigins.current.get(variables);
+      if (origin) inFlight.current.delete(origin.key);
+      origin?.clear();
+      setFailure(null);
       await refreshResults();
     },
-    onError: async failure => {
-      setError(errorMessage(failure, t));
+    onError: async (next, variables) => {
+      const origin = submitOrigins.current.get(variables);
+      if (origin) inFlight.current.delete(origin.key);
+      setFailure({ eventId: variables.eventId, message: errorMessage(next, t) });
       // Đã nộp ở máy khác, hoặc đã quá hạn của ngày cũ: lượt này không nộp được nữa, bỏ để trang hiện đúng.
-      const code = (failure as { data?: { code?: string } | null }).data?.code;
+      const code = (next as { data?: { code?: string } | null }).data?.code;
       // Lỗi khác (ví dụ thời gian quá ngắn) thì giữ lượt để còn đổi sang DNF.
       if (code === "CONFLICT" || code === "PRECONDITION_FAILED") {
-        setPending(null);
+        origin?.clear();
         await refreshResults();
       }
     },
   }));
+  const submitPendingDraft = () => {
+    if (!pending || !pendingKey || inFlight.current.has(pendingKey)) return;
+    const variables = { eventId, elapsedMs: pending.elapsedMs, inspectionMs: pending.inspectionMs, penalty: pending.penalty, dateKey: pending.dateKey };
+    const set = setPending;
+    inFlight.current.add(pendingKey);
+    submitOrigins.current.set(variables, { key: pendingKey, clear: () => set(null, pendingKey) });
+    setFailure(null);
+    submit.mutate(variables);
+  };
+  const sending = Boolean(pendingKey && inFlight.current.has(pendingKey));
+  const sendPaused = sending && Boolean(submit.isPaused);
+  const error = failure?.eventId === eventId ? failure.message : "";
 
   const sharedKey = `cfop-daily-shared:${account.data?.id ?? ""}:${today.data?.dateKey ?? ""}:${eventId}`;
   const [sharedTick, setSharedTick] = useState(0);
@@ -203,9 +224,9 @@ export default function Daily() {
         // Trình duyệt chặn bộ nhớ: nút vẫn ẩn cho tới khi tải lại trang.
       }
       setSharedTick(tick => tick + 1);
-      setError("");
+      setFailure(null);
     },
-    onError: failure => setError(errorMessage(failure, t)),
+    onError: next => setFailure({ eventId, message: errorMessage(next, t) }),
   }));
 
   const layoutPrefs = useLayoutPrefs("daily", DAILY_LAYOUT_BLOCKS);
@@ -266,6 +287,15 @@ export default function Daily() {
     setCurrent(draft);
   };
 
+  const eventLabel = timerEventLabel(eventId as TimerEventId, language);
+  const viewedRange = viewedDay
+    ? t("daily.viewingDay", { date: shortDateKey(viewedDay) })
+    : period === "week"
+      ? t("daily.viewingWeek")
+      : t("daily.viewingDay", { date: shortDateKey(today.data?.dateKey ?? "") });
+  const viewedScope = boardScope === "group"
+    ? groups.find(group => group.id === activeGroupId)?.name ?? t("daily.scopeGroup")
+    : t(boardScope === "friends" ? "daily.scopeFriends" : "daily.scopeAll");
   const solvedToday = new Set((today.data?.events ?? []).filter(item => item.mine).map(item => item.eventId));
   const copyResult = useAsync(async () => {
     if (!entry?.mine || !scrambleQuery.data) return;
@@ -338,6 +368,15 @@ export default function Daily() {
                   {history.mean !== null ? <span>{t("daily.historyMean", { time: formatSolveTime(history.mean) })}</span> : null}
                   <span>{t("daily.historyDays", { count: history.rows.length })}</span>
                 </p>
+                {/* Cột chỉ hiện số khi rê chuột: bản chữ cho màn cảm ứng và trình đọc. */}
+                <details className="mt-2 text-center text-xs text-muted">
+                  <summary className="inline-flex cursor-pointer items-center font-semibold coarse:min-h-11">{t("daily.historyList")}</summary>
+                  <ul className="m-0 mt-1 flex list-none flex-col gap-1 p-0 tabular-nums">
+                    {[...history.rows].reverse().map(row => (
+                      <li key={row.dateKey}>{t("daily.historyBar", { date: shortDateKey(row.dateKey), result: resultLabel(row.elapsedMs, row.penalty) })}</li>
+                    ))}
+                  </ul>
+                </details>
               </div>
   ) : null;
   const attemptBody = (
@@ -361,6 +400,7 @@ export default function Daily() {
                 <div className="rounded-panel bg-success-soft px-4 py-3 text-sm text-ink lg:py-6 lg:text-2xl lg:font-semibold">
                   {t("daily.submitted", { result: resultLabel(entry.mine.elapsedMs, entry.mine.penalty) })}
                   {todayRank ? <span className="whitespace-nowrap"> · {todayRank}</span> : null}
+                  <span className="mt-0.5 block text-xs font-semibold lg:text-sm">{t("daily.resultContext", { event: eventLabel, date: shortDateKey(today.data?.dateKey ?? "") })}</span>
                   {/* Một dòng phụ: kỷ lục quan trọng nhất, rồi tới thứ hạng, rồi so với lần trước. */}
                   <span className="mt-0.5 block text-xs text-muted lg:mt-2 lg:text-sm lg:font-normal">
                     {today.data?.dateKey && isDailyBest(myHistory, today.data.dateKey, eventId)
@@ -401,11 +441,16 @@ export default function Daily() {
               </div>
             ) : pending ? (
               <div className="flex flex-col gap-3">
+                <p className="m-0 text-sm font-semibold text-ink">{t("daily.draftContext", { event: eventLabel, date: shortDateKey(pending.dateKey ?? "") })}</p>
+                {pending.dateKey && pending.dateKey !== today.data.dateKey ? (
+                  <p className="m-0 rounded-panel bg-surface-2 px-3 py-2 text-xs text-ink">{t("daily.draftLate")}</p>
+                ) : null}
                 <p className="m-0 text-3xl font-semibold tabular-nums text-ink">{resultLabel(pending.elapsedMs, pending.penalty)}</p>
                 <p className="m-0 text-xs text-muted">{t("daily.oneAttempt")}</p>
-                <div className="flex flex-wrap gap-2">
+                <div role="group" aria-label={t("daily.penalty")} className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-semibold text-muted">{t("daily.penalty")}</span>
                   {(["none", "+2", "DNF"] as const).map(option => (
-                    <Button key={option} variant={pending.penalty === option ? "selected" : "secondary"} size="sm" type="button" onClick={() => setPending({ ...pending, penalty: option })}>
+                    <Button key={option} variant={pending.penalty === option ? "selected" : "secondary"} size="sm" type="button" aria-pressed={pending.penalty === option} onClick={() => setPending({ ...pending, penalty: option })}>
                       {option === "none" ? t("timer.noPenalty") : option}
                     </Button>
                   ))}
@@ -414,15 +459,16 @@ export default function Daily() {
                 <div className="flex flex-wrap gap-2">
                   <PendingButton
                     variant="primary" size="md"
-                    pending={submit.isPending}
-                    onClick={() => submit.mutate({ eventId, elapsedMs: pending.elapsedMs, inspectionMs: pending.inspectionMs, penalty: pending.penalty, dateKey: pending.dateKey })}
+                    pending={sending}
+                    onClick={submitPendingDraft}
                   >
                     {t("daily.submit")}
                   </PendingButton>
-                  <Button variant="secondary" size="md" type="button" onClick={() => setPending(null)}>
+                  <Button variant="secondary" size="md" type="button" disabled={sending} onClick={() => setPending(null)}>
                     {t("daily.discard")}
                   </Button>
                 </div>
+                {sendPaused ? <p role="status" className="m-0 text-sm text-ink">{t("daily.offlinePending")}</p> : null}
               </div>
             ) : !scrambleQuery.data ? (
               <p className="m-0 text-center text-sm text-muted">{t("daily.needScramble")}</p>
@@ -524,6 +570,9 @@ export default function Daily() {
                 </label>
               ) : null}
             </div>
+            {today.data?.dateKey ? (
+              <p className="m-0 mb-3 px-1 text-xs text-muted">{t("daily.viewing", { event: eventLabel, range: viewedRange, scope: viewedScope })}</p>
+            ) : null}
             {viewedDay ? (
               <div className="mb-3 rounded-panel bg-surface-2 px-3 py-2.5 text-sm">
                 <p className="m-0 text-xs font-semibold text-muted">{t("daily.pastScramble", { date: shortDateKey(viewedDay) })}</p>
@@ -618,7 +667,8 @@ export default function Daily() {
     <div ref={pageRef} className={pageContainerClass("wide", "max-md:pb-2 desk:flex desk:h-full desk:flex-col")}>
       <PageHeader quiet compactOnMobile title={t("daily.title")} description={t("daily.description", { date: today.data?.dateKey ?? "" })} />
 
-      <div className="mb-3 flex w-full items-center gap-3 sm:mx-auto sm:mb-5 sm:max-w-xl desk:mb-4 desk:shrink-0">
+      <div className="@container mb-3 w-full sm:mx-auto sm:mb-5 sm:max-w-xl desk:mb-4 desk:shrink-0">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <label className="block min-w-0 flex-1">
         <span className="sr-only">{t("daily.events")}</span>
         <Select
@@ -627,7 +677,6 @@ export default function Daily() {
           value={eventId}
           onChange={event => {
             setEventId(event.target.value as DailyEventId);
-            setError("");
           }}
         >
           {DAILY_EVENTS.map(id => (
@@ -639,20 +688,21 @@ export default function Daily() {
         </Select>
       </label>
       {signedIn ? (
-        <p className={cn("m-0 flex shrink-0 items-center gap-3 text-sm text-muted", layoutPrefs.isVisible("streak") && "sm:hidden")}>
+        <p className={cn("order-last m-0 flex basis-full flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-muted @[34rem]:order-none @[34rem]:basis-auto @[34rem]:shrink-0", layoutPrefs.isVisible("streak") && "sm:hidden")}>
           <span className="inline-flex items-center gap-1 font-semibold text-primary">
             <Flame className="text-base" aria-hidden="true" />
-            {stats.data?.streak ?? "—"}
+            {t("daily.streakShort")} <b>{stats.data?.streak ?? "—"}</b>
           </span>
           <span>
             {t("daily.streakBest")} <b className="text-ink">{stats.data?.bestStreak ?? "—"}</b>
           </span>
-          <span className="short:inline max-[400px]:hidden">
+          <span>
             {t("daily.daysPlayed")} <b className="text-ink">{stats.data?.totalDays ?? "—"}</b>
           </span>
         </p>
       ) : null}
       <PageOptions layout={dailyLayout} className="shrink-0" />
+      </div>
       </div>
 
       {desk.custom ? (

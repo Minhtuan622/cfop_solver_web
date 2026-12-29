@@ -46,16 +46,52 @@ test("tải danh sách phòng lỗi thì không báo là chưa có phòng", asyn
 test.describe("điện thoại xoay ngang", () => {
   test.use({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
 
-  test("phòng thi vẫn thấy đủ đồng hồ, không bị thanh Chat đè", async ({ page }) => {
+  test("phòng thi vẫn thấy đủ đồng hồ, không bị nút Chat đè", async ({ page }) => {
     await mockApi(page, { "competition.state": room({ everyoneSubmitted: false }) });
     await page.goto("/rooms/ABCD");
     const clock = page.getByText(/^00\.00$/).first();
     await expect(clock).toBeInViewport({ ratio: 1 });
-    const chat = await page.getByRole("button", { name: /bảng điểm/i }).boundingBox();
-    const digits = await clock.boundingBox();
-    expect(chat!.x + chat!.width).toBeLessThan(digits!.x);
+    const chat = (await page.getByRole("button", { name: /bảng điểm/i }).boundingBox())!;
+    const digits = (await clock.boundingBox())!;
+    const overlaps = chat.x < digits.x + digits.width && digits.x < chat.x + chat.width && chat.y < digits.y + digits.height && digits.y < chat.y + chat.height;
+    expect(overlaps).toBe(false);
   });
 });
+
+// C01: nút "Bảng điểm · Chat" từng nằm dưới thanh điều hướng, chạm vào lại về Trang chủ.
+for (const [width, height] of [[320, 568], [390, 844], [480, 320], [568, 320], [640, 360], [667, 375], [844, 390]] as const) {
+  test.describe(`phòng thi ${width}×${height}`, () => {
+    test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
+
+    test("chạm nút Bảng điểm mở đúng bảng, không về Trang chủ", async ({ page }) => {
+      await mockApi(page, { "competition.state": room({ everyoneSubmitted: false }) });
+      await page.goto("/rooms/ABCD");
+      const button = page.getByRole("button", { name: /bảng điểm/i });
+      await expect(button).toBeVisible();
+      // Tâm và bốn điểm cách mép 6px đều phải trúng chính nút này (không tự cuộn, không ép bấm).
+      // Chờ thông báo nổi trượt vào chỗ; thanh điều hướng mà che thì chờ bao lâu cũng vẫn che.
+      await expect.poll(() => button.evaluate(element => {
+          const box = element.getBoundingClientRect();
+          const describe = (node: Element | null) => (node ? `${node.tagName}.${node.getAttribute("class") ?? ""}`.slice(0, 120) : "ngoài màn hình");
+          const points = [[box.width / 2, box.height / 2], [6, box.height / 2], [box.width - 6, box.height / 2], [box.width / 2, 6], [box.width / 2, box.height - 6]];
+          // Tổ tiên nào biến `fixed` thành định vị theo nó thì nêu ra, để lỗi tự nói nguyên nhân.
+          const anchors: string[] = [];
+          for (let node = element.parentElement; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (style.transform !== "none" || style.filter !== "none" || style.contain !== "none" || style.containerType !== "normal") anchors.push(describe(node));
+          }
+          return points
+            .map(([x, y]) => [box.left + x!, box.top + y!] as const)
+            .filter(([x, y]) => !element.contains(document.elementFromPoint(x, y)))
+            .map(([x, y]) => `(${Math.round(x)}, ${Math.round(y)}) / ${window.innerWidth}×${window.innerHeight}: ${describe(document.elementFromPoint(x, y))}; ${anchors.join(" | ")}`);
+      })).toEqual([]);
+      const box = (await button.boundingBox())!;
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(page.getByRole("dialog", { name: "Bảng điểm và chat" })).toBeVisible();
+      expect(new URL(page.url()).pathname).toBe("/rooms/ABCD");
+    });
+  });
+}
 
 test.describe("điện thoại dọc", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -118,4 +154,47 @@ test("rooms shows a retry, without a request storm, when the account cannot load
   expect(calls).toBeLessThan(30);
   await page.getByRole("main").getByRole("button", { name: /Thử lại|Try again/ }).click();
   await expect(page.getByRole("main").getByRole("button", { name: /Thử lại|Try again/ })).toBeVisible();
+});
+
+// C02: từ 400px hàng chọn nội dung từng bị số liệu ép còn 44px.
+for (const width of [280, 320, 399, 400, 412, 430, 448, 640]) {
+  test.describe(`thử thách ngày rộng ${width}px`, () => {
+    test.use({ viewport: { width, height: 869 }, hasTouch: true, isMobile: true });
+
+    test("ô chọn nội dung không bị số liệu ép", async ({ page }) => {
+      await mockApi(page, {
+        "daily.today": { dateKey: "2026-12-22", weekStart: "2026-12-21", events: [] },
+        "daily.scramble": { dateKey: "2026-12-22", scramble },
+        "daily.me": { streak: 0, bestStreak: 5, totalDays: 7, recent: [], history: [] },
+        "daily.leaderboard": { dateKey: "2026-12-22", period: "day", total: 0, top: [], myRank: null, scope: "all" },
+        "groups.mine": [],
+      });
+      await page.goto("/daily");
+      await expect(page.getByText(scramble)).toBeVisible();
+      const picker = page.getByRole("combobox", { name: "Chọn nội dung" });
+      const clipped = await picker.evaluate(element => element.scrollWidth - element.clientWidth);
+      expect(clipped).toBeLessThanOrEqual(1);
+    });
+  });
+}
+
+// C05: ở 280px lưới 12 cột của hồ sơ thi đấu từng rộng hơn thẻ.
+test.describe("hồ sơ thi đấu rất hẹp", () => {
+  test.use({ viewport: { width: 280, height: 653 }, hasTouch: true, isMobile: true });
+
+  test("bảng xếp hạng phòng nằm trọn trong thẻ", async ({ page }) => {
+    await mockApi(page, {
+      "competition.playerHistory": [{
+        room: { id: 1, code: "ABCD", name: "Phòng E2E", eventId: "333", format: "ao5", updatedAt: "2026-12-22T00:00:00.000Z" },
+        myRank: 1, myScore: 10870, roundLimit: 5,
+        results: [{ roundId: 1, accountId: 1, roundSequence: 1, elapsedMs: 10870, inspectionMs: 0, penalty: "none", submittedAt: "2026-12-22T00:00:00.000Z" }],
+        standings: [{ accountId: 1, displayName: "Minh", score: 10870 }],
+      }],
+    });
+    await page.goto("/competition/player/1");
+    const toggle = page.getByRole("button", { name: "Bảng xếp hạng phòng" });
+    await expect(toggle).toBeVisible();
+    const overflow = await toggle.evaluate(element => element.getBoundingClientRect().right - element.closest("section")!.getBoundingClientRect().right);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
 });

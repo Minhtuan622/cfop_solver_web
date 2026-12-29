@@ -17,6 +17,7 @@ import {
   competitionErrorText,
   competitionEventLabel,
   competitionResultLabel,
+  formatDescriptionKey,
   formatLabels,
   type RoomFormat,
 } from "@/features/competition";
@@ -99,7 +100,12 @@ export default function Rooms() {
   const [removalReason, setRemovalReason] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
+  /** Đang hỏi lại trước khi mở lượt mới vì còn người chưa nộp. */
+  const [confirmNext, setConfirmNext] = useState(false);
+  useEffect(() => setConfirmNext(false), [code]);
   const [inviting, setInviting] = useState(false);
+  // Chỗ trên hàng tiêu đề cho nút bảng điểm khi điện thoại xoay ngang.
+  const [sheetSlot, setSheetSlot] = useState<HTMLDivElement | null>(null);
   const layoutPrefs = useLayoutPrefs("rooms", ROOMS_LAYOUT_BLOCKS);
   const showSidebar = layoutPrefs.isVisible("sidebar");
   const copyInvite = useAsync(async () => {
@@ -436,6 +442,8 @@ export default function Rooms() {
           }}
           onJoin={() => join.mutate({ code: joinCode })}
           joinError={join.error ? competitionErrorText(join.error, t) : ""}
+          joinPaused={join.isPending && join.isPaused}
+          joinRoomHref={join.error && isRefusal(join.error) && join.variables?.code ? `/rooms/${join.variables.code}` : undefined}
           createError={create.error ? competitionErrorText(create.error, t) : ""}
         />
         </div>
@@ -502,6 +510,12 @@ export default function Rooms() {
   const playerCount = room.members.filter(member => member.role === "player").length;
   const submittedCount = room.players.filter(player => player.currentResult).length;
   const roomTitle = `${room.room.name} · ${competitionEventLabel(event, language)}`;
+  // Người còn chưa nộp lượt đang mở: mở lượt mới lúc này là bỏ họ lại, nên hỏi trước.
+  const unsubmitted = active ? room.players.filter(player => !player.currentResult) : [];
+  const startRound = () => {
+    if (unsubmitted.length) setConfirmNext(true);
+    else start.mutate({ code });
+  };
   const sidebar = (
     <RoomSidebar
       eventId={event}
@@ -575,13 +589,14 @@ export default function Rooms() {
               </Badge>
             ) : null}
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <div ref={setSheetSlot} className="contents" />
             {active && room.canStartRound && !draft && !(submitted && submittedCount >= playerCount) && (room.roundLimit === null || submitted || !myPlayer) && (room.roundLimit === null || active.sequence < room.roundLimit) ? (
               <PendingButton
                 type="button"
                 variant="soft" size="sm"
                 pending={start.isPending}
-                onClick={() => start.mutate({ code })}
+                onClick={startRound}
               >
                 {room.roundLimit === null ? t("rooms.round.newScramble") : t("rooms.round.next")}
               </PendingButton>
@@ -676,6 +691,11 @@ export default function Rooms() {
               : t("rooms.ability.spectator")}
           </StatusFeedback>
         ) : null}
+        {(roomQuery.isError && !accessError) || roomQuery.isPaused ? (
+          <StatusFeedback tone="info" className="mb-4" onRetry={() => void roomQuery.refetch()}>
+            {t("rooms.stale")}
+          </StatusFeedback>
+        ) : null}
         <div className="grid grid-cols-12 items-start gap-4">
           <section className={cn("flex flex-col gap-4", showSidebar ? "col-span-12 lg:col-span-8" : "col-span-12")}>
             {room.room.status === "finished" && room.standings.length ? null : (
@@ -725,7 +745,7 @@ export default function Rooms() {
                 waitingNames={room.players
                   .filter(player => !player.currentResult && player.accountId !== accountId)
                   .map(player => player.displayName)}
-                onStartRound={() => start.mutate({ code })}
+                onStartRound={startRound}
                 onFinish={() => finish.mutate({ code })}
                 onSubmitMultiBlind={() =>
                   submitDraftForRoom({
@@ -750,14 +770,11 @@ export default function Rooms() {
               />
             )}
             {room.room.status === "finished" && room.standings.length ? (
-              <FinalStandings eventId={event} standings={room.standings} accountId={accountId} title={roomTitle} />
+              <FinalStandings eventId={event} standings={room.standings} accountId={accountId} title={roomTitle} rule={t(isMultiBlind ? "rooms.sidebar.standingsRule" : formatDescriptionKey[room.room.format])} />
             ) : null}
           </section>
           {showSidebar ? <aside className="col-span-12 hidden lg:col-span-4 lg:block">{sidebar}</aside> : null}
         </div>
-        <RoomSidebarSheet submittedCount={submittedCount} playerCount={playerCount} finished={room.room.status === "finished"}>
-          {sidebar}
-        </RoomSidebarSheet>
         {message ? (
           <StatusFeedback tone="success" className="mt-6">
             {message}
@@ -768,6 +785,9 @@ export default function Rooms() {
             {error}
           </StatusFeedback>
         ) : null}
+        <RoomSidebarSheet submittedCount={submittedCount} playerCount={playerCount} finished={room.room.status === "finished"} inlineSlot={sheetSlot}>
+          {sidebar}
+        </RoomSidebarSheet>
       </div>
       <RemoveSpectatorDialog
         open={Boolean(removalTarget)}
@@ -797,6 +817,18 @@ export default function Rooms() {
         pending={leave.isPending}
         onConfirm={() => leave.mutate({ code })}
         onClose={() => setConfirmLeave(false)}
+      />
+      <ConfirmDialog
+        open={confirmNext && unsubmitted.length > 0}
+        title={t("rooms.nextConfirmTitle")}
+        description={t("rooms.nextConfirmDetail", { count: unsubmitted.length, names: unsubmitted.map(player => player.displayName).join(", ") })}
+        confirmLabel={room.roundLimit === null ? t("rooms.round.newScramble") : t("rooms.round.next")}
+        pending={start.isPending}
+        onConfirm={() => {
+          setConfirmNext(false);
+          start.mutate({ code });
+        }}
+        onClose={() => setConfirmNext(false)}
       />
       <ConfirmDialog
         open={confirmDelete}

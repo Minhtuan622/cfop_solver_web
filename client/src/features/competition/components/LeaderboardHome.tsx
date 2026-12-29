@@ -1,5 +1,5 @@
 import { PageHeader, pageContainerClass } from "@/components/ui/StudioUI";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import { ChevronDown } from "@/components/ui/Icon";
 import {
@@ -9,10 +9,10 @@ import {
   SkeletonTable,
   StatusFeedback,
 } from "@/components/ui/StudioUI";
-import { buttonClass } from "@/components/ui/Button";
+import { Button, buttonClass } from "@/components/ui/Button";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
-import { type TimerEventId } from "@/lib/timerEvents";
+import { isTimerEventId, type TimerEventId } from "@/lib/timerEvents";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { requestSignIn } from "@/lib/signInRequest";
 import { competitionEventLabel } from "../lib/competitionPresentation";
@@ -24,10 +24,33 @@ import {
 import { LeaderboardTable } from "./LeaderboardTable";
 import { EmptyState, OfflineNotice } from "@/components/ui/StudioFeedback";
 
+/**
+ * Kỳ, nội dung và người vừa mở được ghi vào chính mục lịch sử này: bấm Quay lại thì thấy đúng chỗ cũ,
+ * còn mở trang mới từ menu thì về mặc định.
+ */
+type BoardView = { period?: CompetitionPeriod; eventId?: TimerEventId | "all"; player?: number };
+
+function readBoardView(): BoardView {
+  const view = (window.history.state as { cfopBoard?: BoardView } | null)?.cfopBoard ?? {};
+  return {
+    period: view.period === "month" ? "month" : "week",
+    eventId: view.eventId && isTimerEventId(view.eventId) ? view.eventId : "all",
+    player: typeof view.player === "number" ? view.player : undefined,
+  };
+}
+
+function writeBoardView(view: BoardView) {
+  window.history.replaceState({ ...(window.history.state as object | null), cfopBoard: view }, "");
+}
+
 export function LeaderboardHome() {
   const { language, t } = useLanguage();
-  const [period, setPeriod] = useState<CompetitionPeriod>("week");
-  const [eventId, setEventId] = useState<TimerEventId | "all">("all");
+  const [initial] = useState(readBoardView);
+  const [period, setPeriod] = useState<CompetitionPeriod>(initial.period ?? "week");
+  const [eventId, setEventId] = useState<TimerEventId | "all">(initial.eventId ?? "all");
+  useEffect(() => writeBoardView({ ...readBoardView(), period, eventId }), [period, eventId]);
+  const boardRef = useRef<HTMLElement>(null);
+  const returnTo = useRef(initial.player);
   const input = useMemo(
     () => ({ period, eventId: eventId === "all" ? null : eventId }),
     [period, eventId]
@@ -46,6 +69,13 @@ export function LeaderboardHome() {
     retry: false,
   }));
   const players = leaderboardQuery.data?.players ?? [];
+  // Quay lại từ hồ sơ: đưa focus (và cuộn) về đúng dòng đã mở.
+  useEffect(() => {
+    if (!returnTo.current || !players.length) return;
+    boardRef.current?.querySelector<HTMLAnchorElement>(`a[href="/competition/player/${returnTo.current}"]`)?.focus();
+    returnTo.current = undefined;
+    writeBoardView({ period, eventId });
+  }, [players.length, period, eventId]);
   // Người đứng ngoài 50 dòng đầu vẫn được máy chủ trả dòng của mình.
   const mine = account ? players.find(player => player.accountId === account.id) ?? leaderboardQuery.data?.mine ?? undefined : undefined;
   return (
@@ -56,7 +86,7 @@ export function LeaderboardHome() {
         description={t("competition.leaderboard.lead")}
       />
       <div className="mt-3 grid grid-cols-1 gap-6 sm:mt-8 sm:gap-8 lg:grid-cols-12 lg:items-start">
-        <section className="rounded-card bg-surface p-4 sm:p-6 lg:col-span-8">
+        <section ref={boardRef} className="rounded-card bg-surface p-4 sm:p-6 lg:col-span-8">
           {account && players.length && !leaderboardQuery.isLoading && !leaderboardQuery.isError ? (
             mine ? (
               <section
@@ -107,9 +137,27 @@ export function LeaderboardHome() {
               {t("competition.loadFailedDetail")}
             </StatusFeedback>
           ) : players.length ? (
-            <LeaderboardTable players={players} myAccountId={account?.id} />
+            <LeaderboardTable players={players} myAccountId={account?.id} onOpenPlayer={player => writeBoardView({ period, eventId, player })} />
           ) : (
-            <EmptyState compact title={t("competition.emptyTitle")} description={t("competition.emptyDetail")} />
+            <EmptyState
+              compact
+              title={t("competition.emptyTitle")}
+              description={t("competition.emptyDetail")}
+              action={period === "week" || eventId !== "all" ? (
+                <div className="mt-2 flex flex-wrap justify-center gap-2">
+                  {period === "week" ? (
+                    <Button type="button" variant="soft" size="sm" className="coarse:min-h-11" onClick={() => setPeriod("month")}>
+                      {t("competition.empty.viewMonth")}
+                    </Button>
+                  ) : null}
+                  {eventId !== "all" ? (
+                    <Button type="button" variant="secondary" size="sm" className="coarse:min-h-11" onClick={() => setEventId("all")}>
+                      {t("competition.empty.clearEvent")}
+                    </Button>
+                  ) : null}
+                </div>
+              ) : undefined}
+            />
           )}
         </section>
         <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
