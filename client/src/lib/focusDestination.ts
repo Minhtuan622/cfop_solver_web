@@ -28,6 +28,7 @@ export function focusDestination(): void {
   let timer = 0;
   let seen: HTMLElement | null = null;
   const startedAt = Date.now();
+  const initialFocus = typeof document === "undefined" ? null : document.activeElement;
   // Người dùng đã tự thao tác tiếp thì không giật focus đi nơi khác.
   const events = ["keydown", "pointerdown"] as const;
   const stop = () => {
@@ -38,6 +39,11 @@ export function focusDestination(): void {
   const step = () => {
     if (typeof document === "undefined") return;
     if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return stop();
+    // The destination may already have received focus before the delayed
+    // heading handoff settles. Do not take it away from that control.
+    const main = document.getElementById("main-content");
+    const active = document.activeElement;
+    if (active && active !== initialFocus && main?.contains(active)) return stop();
     const heading = pageHeading();
     // Thấy cùng một tiêu đề hai lượt liền mới đặt, tránh tiêu đề của trang đang rời đi.
     if (heading && heading === seen) {
@@ -46,7 +52,6 @@ export function focusDestination(): void {
     }
     seen = heading;
     if (Date.now() - startedAt >= GIVE_UP_MS) {
-      const main = document.getElementById("main-content");
       if (main) move(main);
       return stop();
     }

@@ -47,6 +47,9 @@ function SolvePreview({ entry }: { entry: SolveHistoryEntry }) {
   const [fps, setFps] = useState(30);
   const [timeMs, setTimeMs] = useState<number | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
+  // Reading temporarily unmounts the editor. Keep the pending input with its
+  // exact clip/orientation until a different preview or replacement is accepted.
+  const [moveInputText, setMoveInputText] = useState("");
   const player = useRef<VideoPlayerHandle>(null);
   const picker = useRef<HTMLInputElement>(null);
   const abort = useRef<AbortController | null>(null);
@@ -73,6 +76,7 @@ function SolvePreview({ entry }: { entry: SolveHistoryEntry }) {
   const resetMoves = (nextInspection = inspection ?? "") => {
     dispatch({ type: "load", session: { ...EMPTY_SESSION, scramble: target.input, inspection: nextInspection } });
     setSelected(null);
+    setMoveInputText("");
     setMessage(null);
   };
 
@@ -145,6 +149,7 @@ function SolvePreview({ entry }: { entry: SolveHistoryEntry }) {
       }
       // Ignore any inferred scramble/orientation. The independently saved input remains fixed.
       setSelected(null);
+      setMoveInputText("");
       dispatch({ type: "load", session: {
         scramble: target.input, inspection, startMs: result.moves[0].startMs,
         endMs: result.moves.at(-1)!.endMs, moves: result.moves,
@@ -230,7 +235,8 @@ function SolvePreview({ entry }: { entry: SolveHistoryEntry }) {
                     }}>{t("video.nextFlagged", { count: flagged })}</Button> : null}
                   </>
                 ) : null}
-                <ManualEditor moves={session.moves} dispatch={dispatch} nowMs={() => player.current?.currentMs() ?? 0} onSelect={setSelected} />
+                <ManualEditor moves={session.moves} dispatch={dispatch} nowMs={() => player.current?.currentMs() ?? 0} onSelect={setSelected}
+                  moveInputDraft={{ text: moveInputText, onChange: setMoveInputText }} />
               </section>
             ) : null}
             {!reading && inspection !== null && session.moves.length > 0 ? (
