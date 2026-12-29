@@ -1610,7 +1610,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Cubing Awards: hiện giờ đóng bầu, người đang bầu, lỗi gửi ngay trong thẻ; nhảy nhanh giữa hai nhóm giải.
 - Đoán podium: xem thêm được hơn 8 người trùng tên, hiện WCA ID.
 
-## Đợt 37: Trang WCA trên màn hẹp, màn thấp và bằng bàn phím, mã W01–W05 (29/12)
+## Đợt 37: Trang WCA trên màn hẹp, màn thấp và bằng bàn phím, mã W01–W05 (#668, 29/12)
 - Kết quả trực tiếp trên điện thoại: mỗi người có nút riêng để xem từng lượt, dùng được bằng bàn phím; bảng chi tiết ghi bằng chữ lượt bị bỏ, DNF, DNS, kỷ lục và ai vào vòng sau.
 - Bảng trình chiếu tự đổi theo màn: màn hẹp hoặc thấp chỉ còn hạng, tên, kết quả với chữ dễ đọc; màn lớn vẫn đủ cột. Nút thoát không còn nằm dưới tai thỏ.
 - Bảng trình chiếu có tạm dừng, trang trước, trang sau; đổi kích thước hay có số mới giữa lúc lật trang không còn làm bảng trống. Tab không lọt ra trang phía sau.

@@ -216,9 +216,25 @@ test("Hộp kỷ lục 320px hiện trọn tên dài không khoảng trắng; xe
   expect(clipped).toBe(false);
   await link.click();
   await expect(page).toHaveURL(/\/wca\/persons\/2016ABCD01/);
+  await expect(page.getByRole("heading", { level: 1, name: "Hồ sơ WCA" })).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/tab=rankings/);
   await expect(page.getByRole("combobox", { name: "Loại kết quả" })).toHaveText(type!);
+});
+
+test("Mạng chậm, bấm Quay lại khi trang hồ sơ chưa mở xong thì hộp kỷ lục không còn che danh sách", async ({ page }) => {
+  await page.route("**/WcaPersonPage*", async route => {
+    await new Promise(resolve => setTimeout(resolve, 4_000));
+    await route.continue().catch(() => undefined);
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/wca?tab=rankings");
+  await page.getByRole("button", { name: "Xem chi tiết 5.00" }).click();
+  await page.getByRole("dialog").getByRole("link", { name: UNBROKEN_NAME }).click();
+  await expect(page).toHaveURL(/\/wca\/persons\/2016ABCD01/);
+  await page.goBack();
+  await expect(page.getByRole("combobox", { name: "Loại kết quả" })).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test("So sánh hai người ở 320px: danh sách định nghĩa hợp lệ, không tràn ngang, mỗi môn có tên hai bên", async ({ page }) => {

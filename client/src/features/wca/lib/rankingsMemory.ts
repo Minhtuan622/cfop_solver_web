@@ -1,3 +1,4 @@
+import { readHistoryView, writeHistoryView } from "@/lib/historyViewState";
 import type { RankingsFilterState } from "../components/RankingsFilters";
 
 /**
@@ -12,20 +13,14 @@ export type RankingsMemory = {
   scroll: { page: number; panel: number };
 };
 
-const historyState = (): Record<string, unknown> => {
-  const state: unknown = window.history.state;
-  return typeof state === "object" && state !== null ? (state as Record<string, unknown>) : {};
-};
-
 export function readRankingsMemory(): RankingsMemory | null {
-  const saved = historyState()[KEY] as Partial<RankingsMemory> | undefined;
-  if (!saved || typeof saved !== "object" || !saved.filters || !saved.scroll) return null;
-  return saved as RankingsMemory;
+  const { filters, limit, scroll } = readHistoryView<RankingsMemory>(KEY);
+  return filters && limit && scroll ? { filters, limit, scroll } : null;
 }
 
 export function writeRankingsMemory(memory: RankingsMemory) {
   try {
-    window.history.replaceState({ ...historyState(), [KEY]: memory }, "");
+    writeHistoryView<RankingsMemory>(KEY, memory);
   } catch {
     // Trình duyệt giới hạn số lần ghi lịch sử (gõ rất nhanh) thì lần ghi sau sẽ bù.
   }
