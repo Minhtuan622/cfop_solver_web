@@ -2,7 +2,9 @@ import { ScrambleMoves } from "@/components/common/ScrambleMoves";
 import { formatSeconds } from "@/lib/formatShortSolveTime";
 import { formatTime, localeOf } from "@/lib/locale";
 import { ProgressBar } from "@/components/ui/ProgressBar";
-import { useMemo, useState, type ReactNode } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useMediaQuery } from "@/lib/useMediaQuery";
+import { Button } from "@/components/ui/Button";
 import { Badge, PenaltyBadge } from "@/components/ui/Badge";
 import { RECORD_MARK_LABEL, type RecordMark } from "@/features/history/lib/recordMarks";
 import { SolveActionsMenu } from "@/components/common/SolveActionsMenu";
@@ -228,6 +230,7 @@ export function TimerFocusStats({
   onEditEntry,
   meanOfThree = false,
   dailyGoal,
+  onMore,
 }: Pick<TimerRecentProps, "isMultiBlind" | "pb" | "averages" | "formatMetric" | "onSelectMetric" | "meanOfThree"> & {
   /** Mục tiêu số lượt hôm nay (mọi loại Rubik); không có hoặc goal 0 thì không hiện. */
   dailyGoal?: { count: number; goal: number };
@@ -235,6 +238,8 @@ export function TimerFocusStats({
   entries?: SolveHistoryEntry[];
   /** Bấm một lượt trong dải gần đây là mở thẳng hộp chỉnh sửa lượt đó. */
   onEditEntry?: (entry: SolveHistoryEntry) => void;
+  /** Màn rộng không đủ chỗ cho cả dải: mở danh sách lượt gần đây. */
+  onMore?: () => void;
 }) {
   const { t } = useLanguage();
   const recent = entries.slice(0, 10);
@@ -276,28 +281,7 @@ export function TimerFocusStats({
         onClick={() => onSelectMetric("pb")}
       />
       <FocusStat area="[grid-area:count] max-lg:!hidden lg:!text-right" label={t("timer.focus.count")} value={String(count)} enabled={false} onClick={() => undefined} />
-      {recent.length ? (
-        // Màn rộng: chỉ hiện số lượt vừa một hàng, không thêm thanh cuộn ngang. Màn hẹp vẫn vuốt ngang.
-        <div className="scroll-fade-x-narrow min-w-0 overflow-x-auto [grid-area:strip] lg:self-end lg:overflow-hidden">
-          <ol className="m-0 flex w-max list-none gap-1.5 p-0 short:mx-auto lg:mx-auto lg:h-11 lg:w-auto lg:flex-wrap lg:justify-center lg:gap-2 lg:overflow-hidden">
-            {recent.map(entry => (
-              <li key={entry.id}>
-                <button
-                  type="button"
-                  onClick={() => onEditEntry?.(entry)}
-                  aria-label={`${t("timer.edit")} ${formatSolveResult(entry)}`}
-                  className={cn(
-                    "rounded-2xl px-3 py-2 font-display text-sm font-bold tabular-nums tracking-tight transition-colors lg:px-4 lg:py-2.5 lg:text-base",
-                    entry === pbEntry ? "bg-ink text-canvas" : "bg-surface text-ink hover:bg-surface-2"
-                  )}
-                >
-                  {formatSolveResult(entry).replace(/^00:/, "")}
-                </button>
-              </li>
-            ))}
-          </ol>
-        </div>
-      ) : null}
+      {recent.length ? <RecentStrip entries={recent} pbEntry={pbEntry} onEditEntry={onEditEntry} onMore={onMore} /> : null}
       {dailyGoal && dailyGoal.goal > 0 ? (
         <div className="col-span-full flex items-center gap-3 px-1">
           <ProgressBar
@@ -313,6 +297,97 @@ export function TimerFocusStats({
           </span>
         </div>
       ) : null}
+    </div>
+  );
+}
+
+function clockOf(entry: SolveHistoryEntry, language: "vi" | "en") {
+  return formatTime(entry.createdAt, localeOf(language), { hour: "2-digit", minute: "2-digit" });
+}
+
+/**
+ * Dải lượt gần đây. Màn hẹp vuốt ngang. Màn rộng chỉ dựng đúng số lượt vừa một hàng, phần còn lại mở
+ * qua "Xem thêm": không để nút bị che mà vẫn nhận Tab.
+ */
+function RecentStrip({
+  entries,
+  pbEntry,
+  onEditEntry,
+  onMore,
+}: {
+  entries: SolveHistoryEntry[];
+  pbEntry: SolveHistoryEntry | null;
+  onEditEntry?: (entry: SolveHistoryEntry) => void;
+  onMore?: () => void;
+}) {
+  const { language, t } = useLanguage();
+  const wide = useMediaQuery("(min-width: 1024px)");
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  const key = `${wide}:${width}:${entries.map(entry => `${entry.id}${entry.penalty}${entry.elapsedMs}`).join()}`;
+  const [measured, setMeasured] = useState<{ key: string; count: number } | null>(null);
+  const measuring = wide && Boolean(onMore) && measured?.key !== key;
+  const count = !wide || !onMore || measuring ? entries.length : Math.min(measured!.count, entries.length);
+
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
+    setWidth(box.clientWidth);
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => setWidth(box.clientWidth));
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!measuring) return;
+    const box = boxRef.current;
+    if (!box) return;
+    const gap = 8;
+    const items = Array.from(box.querySelectorAll<HTMLElement>("li[data-solve]"));
+    const moreWidth = box.querySelector<HTMLElement>("li[data-more]")?.offsetWidth ?? 0;
+    const widths = items.map(item => item.offsetWidth);
+    const total = widths.reduce((sum, item) => sum + item + gap, -gap);
+    let fit = widths.length;
+    if (box.clientWidth > 0 && total > box.clientWidth) {
+      let used = moreWidth;
+      fit = 0;
+      while (fit < widths.length && used + widths[fit]! + gap <= box.clientWidth) used += widths[fit++]! + gap;
+    }
+    setMeasured({ key, count: fit });
+  }, [key, measuring]);
+
+  return (
+    <div
+      ref={boxRef}
+      className="scroll-fade-x-narrow min-w-0 overflow-x-auto [grid-area:strip] lg:self-end lg:overflow-hidden"
+      // Rời dải thì trả về đầu, lượt mới nhất luôn nhìn thấy.
+      onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) event.currentTarget.scrollLeft = 0;
+      }}
+    >
+      <ol className="m-0 flex w-max list-none gap-1.5 p-0 short:mx-auto lg:mx-auto lg:gap-2">
+        {entries.slice(0, count).map((entry, index) => (
+          <li key={entry.id} data-solve className="shrink-0">
+            <button
+              type="button"
+              onClick={() => onEditEntry?.(entry)}
+              aria-label={`${t("timer.edit")} ${formatSolveResult(entry)} · ${clockOf(entry, language)}${index === 0 ? ` · ${t("timer.newest")}` : ""}`}
+              className={cn(
+                "rounded-2xl px-3 py-2 font-display text-sm font-bold tabular-nums tracking-tight transition-colors lg:px-4 lg:py-2.5 lg:text-base",
+                entry === pbEntry ? "bg-ink text-canvas" : "bg-surface text-ink hover:bg-surface-2"
+              )}
+            >
+              {formatSolveResult(entry).replace(/^00:/, "")}
+            </button>
+          </li>
+        ))}
+        {onMore && wide && (measuring || count < entries.length) ? (
+          <li data-more className="shrink-0">
+            <Button type="button" size="sm" variant="ghost" onClick={onMore}>{t("timer.moreSolves")}</Button>
+          </li>
+        ) : null}
+      </ol>
     </div>
   );
 }

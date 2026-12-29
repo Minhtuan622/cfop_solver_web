@@ -1567,3 +1567,12 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Cột bên trái hoặc phải: chuông và tài khoản luôn nằm trong màn hình, chỉ danh sách mục ở giữa cuộn; nhiều mục thì ô thấp lại.
 - Trang đã ghim hiện tên ngắn ở cột hẹp nên không bị cắt chữ. Thanh trên của máy tính bảng dọc thu chữ để đỡ xuống hàng.
 - Cột dọc không còn hiện thanh cuộn chen vào làm cắt chữ trên Windows.
+
+## Đợt 31: Bấm giờ, sửa theo đợt rà giao diện (29/12)
+- Đang quan sát hay đang giải thì Tab và phím không còn chạm vào menu, nút đang bị che; phím cách dừng lượt không mở menu nữa.
+- Số quá một phút tự thu cho vừa bề ngang, không còn cắt mất chữ số ở hai mép.
+- Trình đọc màn hình chỉ đọc khi đổi trạng thái (bắt đầu, mốc quan sát, dừng), không đọc liên tục số đang chạy.
+- Điện thoại thấp: chỉ phần đề cuộn, có nút Xem đủ đề (kèm hình khối); vuốt đề không làm đồng hồ chạy.
+- Đổi +2, DNF báo rõ lượt nào và có Hoàn tác; hộp chỉnh sửa ghi thời gian, giờ giải và phạt đang có.
+- Dải lượt gần đây trên máy tính chỉ hiện số lượt vừa một hàng, phần còn lại mở bằng Xem thêm.
+- Mất kết nối GAN Timer hay Smart Cube được báo ngay ở màn bấm giờ.

@@ -40,6 +40,8 @@ import { scrambleTextClass } from "../lib/scrambleText";
 import { useTimerShortcuts } from "../lib/timerShortcuts";
 import { useTimerPreferences } from "../lib/useTimerPreferences";
 import { BluetoothTimerBar } from "./BluetoothTimerBar";
+import { FullScrambleSheet } from "./FullScrambleSheet";
+import { useDeviceLostNotice } from "../lib/useDeviceLostNotice";
 import { BluetoothTimerHero } from "./BluetoothTimerHero";
 import { RelayPicker } from "./RelayPicker";
 import { RelayActions, RelayResultList, relayResultLabel } from "./RelayResults";
@@ -148,6 +150,8 @@ export function RelayTimer({ relayId, onSelect, coachSetup, onCoachSwitch, onCoa
   });
 
   const bluetooth = useBluetoothTimer();
+  const [fullScrambleOpen, setFullScrambleOpen] = useState(false);
+  useDeviceLostNotice(bluetooth.lostConnection, t("timer.ble.lost"), () => setOptionsOpen(true));
   const bleTimer = bluetooth.status === "connected" ? bluetooth.timer : null;
 
   const eventId = set.events[puzzle] ?? set.events[0];
@@ -263,6 +267,7 @@ export function RelayTimer({ relayId, onSelect, coachSetup, onCoachSwitch, onCoa
                   <SolveTimer
                     key={timerVersion}
                     header={scrambleBlock}
+                    onExpandHeader={() => setFullScrambleOpen(true)}
                     fillOnPhone
                     hideTouchHint={results.length >= 5}
                     keepTouchHint={results.length === 0}
@@ -312,6 +317,7 @@ export function RelayTimer({ relayId, onSelect, coachSetup, onCoachSwitch, onCoa
             </div>
           </section>
         </div>
+        <FullScrambleSheet open={fullScrambleOpen} onOpenChange={setFullScrambleOpen} eventId={eventId} scramble={scramble} />
         <Sheet open={historyOpen} onOpenChange={setHistoryOpen} title={`${t("timer.relay.history")} · ${label}`}>
           <RelayResultList relayId={relayId} results={setResultsForSet} onPenalty={changePenalty} onDelete={remove} />
         </Sheet>

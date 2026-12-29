@@ -18,7 +18,8 @@ import { useCubes } from "@/features/cubes";
 import { cubePuzzleOf } from "@/lib/cubes";
 import { hasSolutionPreview, supportsSolutionInput } from "@/lib/solutionNotation";
 import { normalizeTimerEventId } from "@/lib/timerEvents";
-import { isFmcEntry, type SolvePenalty } from "@/lib/solveHistory";
+import { formatSolveResult, isFmcEntry, type SolvePenalty } from "@/lib/solveHistory";
+import { formatTime, localeOf } from "@/lib/locale";
 import { recordedInWcaFrame, solutionStartState } from "@/lib/entrySolution";
 import type { TimerSolveEditor } from "../lib/useTimerSolveEditor";
 
@@ -48,6 +49,15 @@ export function TimerSolveEditDialog({
           <div>
             <DialogTitle>{t("timer.edit")}</DialogTitle>
             <DialogDescription>
+              {editing ? (
+                <span className="mb-1 block font-semibold tabular-nums text-ink">
+                  {[
+                    formatSolveResult(editing).replace(/^00:/, ""),
+                    formatTime(editing.createdAt, localeOf(language), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }),
+                    editing.penalty === "none" ? t("timer.noPenalty") : editing.penalty,
+                  ].join(" · ")}
+                </span>
+              ) : null}
               <span className="font-mono break-words">
                 {editor.editing?.input}
               </span>
