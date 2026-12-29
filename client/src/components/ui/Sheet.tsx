@@ -3,6 +3,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { keepOpenOnToast } from "./toastLayer";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useCloseRequest } from "@/lib/useCloseRequest";
+import { destinationFocusPending } from "@/lib/focusDestination";
 import { cn } from "@/lib/utils";
 import { Button } from "./Button";
 import { X } from "./Icon";
@@ -53,6 +54,11 @@ export function Sheet({
             (event.target as HTMLElement).focus();
           }}
           onCloseAutoFocus={event => {
+            // Đóng vì đã chọn một trang khác: focus đi theo trang đó, không quay về nút mở.
+            if (destinationFocusPending()) {
+              event.preventDefault();
+              return;
+            }
             const active = document.activeElement;
             // Bảng này đóng để mở hộp thoại khác thì để hộp thoại đó giữ focus.
             if (!opener.current?.isConnected || (active && active !== document.body)) return;
@@ -61,8 +67,8 @@ export function Sheet({
           }}
           className={cn(
             phone
-              ? "animate-sheet-up fixed inset-x-0 bottom-kb z-50 flex max-h-[calc(85dvh-var(--kb-inset))] flex-col rounded-t-[1.6rem] bg-surface pb-safe"
-              : "fixed left-1/2 top-1/2 z-50 flex max-h-[min(85vh,44rem)] w-full max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col rounded-[1.6rem] bg-surface pb-2",
+              ? "animate-sheet-up fixed inset-x-0 bottom-kb z-50 flex max-h-[calc(85dvh-var(--kb-inset))] flex-col rounded-t-[1.6rem] bg-surface pb-safe px-safe [html[data-kb=open]_&]:pb-0"
+              : "fixed left-1/2 top-[calc(50%-var(--kb-inset)/2)] z-50 flex max-h-[min(85vh,44rem,calc(100dvh-var(--kb-inset)-1rem))] w-full max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col rounded-[1.6rem] bg-surface pb-2",
             className
           )}
         >

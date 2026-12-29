@@ -15,6 +15,34 @@ import {
 } from "@/lib/navCustom";
 import { useNavMode, useNavStyle } from "@/lib/navLayout";
 import { cn } from "@/lib/utils";
+import { useLayoutEffect, useRef, useState } from "react";
+
+/**
+ * Nút vừa bấm có thể biến mất hoặc bị khoá; `focusNext` nhận danh sách đích theo thứ tự ưu tiên rồi đặt focus
+ * vào đích còn dùng được đầu tiên sau khi danh sách dựng lại, để Tab đi tiếp trong bảng.
+ */
+function useFocusAfterEdit() {
+  const root = useRef<HTMLDivElement>(null);
+  const pending = useRef<readonly string[] | null>(null);
+  const [announcement, setAnnouncement] = useState("");
+  useLayoutEffect(() => {
+    const selectors = pending.current;
+    if (!selectors) return;
+    pending.current = null;
+    for (const selector of selectors) {
+      const target = root.current?.querySelector<HTMLElement>(`${selector}:not(:disabled)`);
+      if (target) return target.focus();
+    }
+  });
+  const focusNext = (selectors: readonly string[], message = "") => {
+    pending.current = selectors;
+    setAnnouncement(message);
+  };
+  const status = <p className="sr-only" role="status">{announcement}</p>;
+  return { root, focusNext, status };
+}
+
+const tabButton = (href: string, action: string) => `[data-tab="${href}"] [data-act="${action}"]`;
 
 /** Chọn mục hiện trên thanh điều hướng của máy đang dùng: điện thoại chỉnh thanh dưới, máy lớn chỉnh navbar. */
 export function NavItemsEditor() {
@@ -31,6 +59,7 @@ function PageChoice({ page, pressed, disabled, onClick }: { page: NavDestination
   return (
     <button
       type="button"
+      data-page={page.href}
       aria-pressed={pressed}
       disabled={disabled}
       onClick={onClick}
@@ -62,14 +91,32 @@ function PhoneTabsEditor() {
   const hrefs = tabs.map(tab => tab.href);
   const full = tabs.length >= MAX_PHONE_TABS;
   const save = (next: string[]) => writeNavCustom({ ...readNavCustom(), tabs: next });
+  const { root, focusNext, status } = useFocusAfterEdit();
   const move = (from: number, to: number) => {
     const next = [...hrefs];
     [next[from], next[to]] = [next[to]!, next[from]!];
+    const moved = hrefs[from]!;
+    focusNext([tabButton(moved, to < from ? "up" : "down"), tabButton(moved, to < from ? "down" : "up")]);
     save(next);
+  };
+  const remove = (index: number) => {
+    const next = hrefs.filter((_, i) => i !== index);
+    // Còn một mục thì nút của hàng đó bị khoá: sang ô thêm trang.
+    focusNext([tabButton((next[index] ?? next[index - 1])!, "remove"), "[data-page]"]);
+    save(next);
+  };
+  const add = (href: string) => {
+    focusNext([tabButton(href, "remove"), tabButton(href, "up")]);
+    save([...hrefs, href]);
+  };
+  const reset = () => {
+    focusNext(['[data-act="down"]', '[data-act="up"]', "[data-page]"], t("nav.custom.resetDone"));
+    writeNavCustom({ ...readNavCustom(), tabs: null });
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div ref={root} className="flex flex-col gap-4">
+      {status}
       <p className={note}>{t("nav.custom.phoneHint", { max: MAX_PHONE_TABS })}</p>
       {/* Xem trước thanh dưới, vì bảng này đang che thanh thật. */}
       <div aria-hidden="true" data-nav-preview="" className="flex items-stretch rounded-card bg-surface-2 px-0.5 py-1.5">
@@ -81,16 +128,16 @@ function PhoneTabsEditor() {
           const Icon = tab.icon;
           const name = t(tab.labelKey);
           return (
-            <li key={tab.href} className="flex min-h-12 items-center gap-1 rounded-panel bg-surface-2 py-1 pl-3.5 pr-1">
+            <li key={tab.href} data-tab={tab.href} className="flex min-h-12 items-center gap-1 rounded-panel bg-surface-2 py-1 pl-3.5 pr-1">
               <Icon className="mr-2 shrink-0 text-lg" aria-hidden="true" />
               <span className="min-w-0 flex-1 text-sm font-semibold text-ink">{name}</span>
-              <Button variant="ghost" size="plain" className="size-11" aria-label={t("nav.custom.moveUp", { name })} disabled={index === 0} onClick={() => move(index, index - 1)}>
+              <Button variant="ghost" size="plain" className="size-11" data-act="up" aria-label={t("nav.custom.moveUp", { name })} disabled={index === 0} onClick={() => move(index, index - 1)}>
                 <ArrowUp aria-hidden="true" />
               </Button>
-              <Button variant="ghost" size="plain" className="size-11" aria-label={t("nav.custom.moveDown", { name })} disabled={index === tabs.length - 1} onClick={() => move(index, index + 1)}>
+              <Button variant="ghost" size="plain" className="size-11" data-act="down" aria-label={t("nav.custom.moveDown", { name })} disabled={index === tabs.length - 1} onClick={() => move(index, index + 1)}>
                 <ArrowDown aria-hidden="true" />
               </Button>
-              <Button variant="ghost" size="plain" className="size-11" aria-label={t("nav.custom.remove", { name })} disabled={tabs.length === 1} onClick={() => save(hrefs.filter(href => href !== tab.href))}>
+              <Button variant="ghost" size="plain" className="size-11" data-act="remove" aria-label={t("nav.custom.remove", { name })} disabled={tabs.length === 1} onClick={() => remove(index)}>
                 <X aria-hidden="true" />
               </Button>
             </li>
@@ -103,11 +150,12 @@ function PhoneTabsEditor() {
         {full ? <p className={note}>{t("nav.custom.full", { max: MAX_PHONE_TABS })}</p> : null}
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
           {PHONE_TAB_CHOICES.filter(page => !hrefs.includes(page.href)).map(page => (
-            <PageChoice key={page.href} page={page} disabled={full} onClick={() => save([...hrefs, page.href])} />
+            <PageChoice key={page.href} page={page} disabled={full} onClick={() => add(page.href)} />
           ))}
         </div>
       </section>
-      <ResetButton disabled={!custom.tabs} onClick={() => writeNavCustom({ ...readNavCustom(), tabs: null })} />
+      {tabs.length === 1 ? <p className={note}>{t("nav.custom.keepOne")}</p> : null}
+      <ResetButton disabled={!custom.tabs} onClick={reset} />
     </div>
   );
 }
@@ -145,9 +193,15 @@ function NavbarEditor() {
     { id: CHAT_NAV_ID, labelKey: "nav.custom.chat", icon: MessageCircle },
   ];
   const untouched = !custom.hidden.length && !custom.pinned.length;
+  const { root, focusNext, status } = useFocusAfterEdit();
+  const reset = () => {
+    focusNext(['[role="switch"]'], t("nav.custom.resetDone"));
+    writeNavCustom({ ...readNavCustom(), hidden: DEFAULT_NAV_CUSTOM.hidden, pinned: DEFAULT_NAV_CUSTOM.pinned });
+  };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div ref={root} className="flex flex-col gap-4">
+      {status}
       <section className="flex flex-col gap-2" aria-label={t("nav.custom.shown")}>
         <h3 className={sectionTitle}>{t("nav.custom.shown")}</h3>
         <div className="grid gap-1.5 sm:grid-cols-2">
@@ -174,6 +228,7 @@ function NavbarEditor() {
       </section>
       <section className="flex flex-col gap-2" aria-label={t("nav.custom.pin", { max: MAX_PINNED })}>
         <h3 className={sectionTitle}>{t("nav.custom.pin", { max: MAX_PINNED })}</h3>
+        {pinned.length >= MAX_PINNED ? <p className={note}>{t("nav.custom.pinFull", { max: MAX_PINNED })}</p> : null}
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
           {pinnable.map(page => {
             const pressed = custom.pinned.includes(page.href);
@@ -189,10 +244,7 @@ function NavbarEditor() {
           })}
         </div>
       </section>
-      <ResetButton
-        disabled={untouched}
-        onClick={() => writeNavCustom({ ...readNavCustom(), hidden: DEFAULT_NAV_CUSTOM.hidden, pinned: DEFAULT_NAV_CUSTOM.pinned })}
-      />
+      <ResetButton disabled={untouched} onClick={reset} />
     </div>
   );
 }

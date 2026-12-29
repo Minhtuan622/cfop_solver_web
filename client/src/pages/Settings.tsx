@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { toastWithUndo } from "@/lib/toastWithUndo";
 import { Link, useSearch } from "wouter";
 import { Check, ChevronDown, RotateCcw } from "@/components/ui/Icon";
@@ -18,10 +18,17 @@ import {
   SolverSettingsGroup,
   StudySettingsGroup,
   TimerSettingsGroup,
+  SettingsSignInNotice,
+  isSignedInOnlyGroup,
   useSettingsState,
   visibleSettingsGroups,
+  type SettingsAccountStatus,
   type SettingsGroupId,
 } from "@/features/settings";
+import { cn } from "@/lib/utils";
+
+/** Tiêu đề thẻ trùng tên với hàng đang mở ở màn hẹp nên chỉ để trình đọc màn hình thấy. */
+const STACKED_PANEL_CLASS = "mt-2 [&>section:first-child>div:first-child>div>h2]:sr-only [&>div>section:first-child>div:first-child>div>h2]:sr-only";
 
 export default function Settings() {
   const { t } = useLanguage();
@@ -36,31 +43,66 @@ export default function Settings() {
   const [openGroup, setOpenGroup] = useState<SettingsGroupId | null>(
     () => SETTINGS_GROUPS.find(group => group.id === linkedGroup)?.id ?? null
   );
+  // Nhóm cần đăng nhập mà liên kết trỏ tới vẫn nằm trong danh sách, kèm lời giải thích vì sao chưa mở được.
+  const [askedGroup, setAskedGroup] = useState<SettingsGroupId | null>(
+    () => SETTINGS_GROUPS.find(group => group.id === linkedGroup && isSignedInOnlyGroup(group.id))?.id ?? null
+  );
+  // Vừa bấm vào một hàng thì chỉ cuộn khi hàng đó bị đẩy khỏi màn hình; mở bằng liên kết thì đưa lên đầu.
+  const openedByTap = useRef(false);
   // Deep links from global navigation must also work when Settings is already mounted.
   useEffect(() => {
     const group = SETTINGS_GROUPS.find(item => item.id === linkedGroup);
     if (!group) return;
     setActiveGroup(group.id);
     setOpenGroup(group.id);
+    if (isSignedInOnlyGroup(group.id)) setAskedGroup(group.id);
   }, [linkedGroup]);
+  const writeGroupToUrl = (group: SettingsGroupId | null) => {
+    const url = new URL(window.location.href);
+    if (group) url.searchParams.set("group", group);
+    else url.searchParams.delete("group");
+    window.history.replaceState(window.history.state, "", url);
+  };
   const selectGroup = (group: SettingsGroupId) => {
+    openedByTap.current = true;
     setActiveGroup(group);
     setOpenGroup(group);
-    const url = new URL(window.location.href);
-    url.searchParams.set("group", group);
-    window.history.replaceState(window.history.state, "", url);
+    writeGroupToUrl(group);
+  };
+  const toggleGroup = (group: SettingsGroupId) => {
+    if (openGroup !== group) return selectGroup(group);
+    setOpenGroup(null);
+    writeGroupToUrl(null);
   };
   const state = useSettingsState();
   useEffect(() => {
-    if (stacked && openGroup) document.getElementById(`settings-panel-${openGroup}`)?.scrollIntoView({ block: "start" });
+    const tapped = openedByTap.current;
+    openedByTap.current = false;
+    if (!stacked || !openGroup) return;
+    const header = document.getElementById(`settings-header-${openGroup}`);
+    if (!header) return;
+    const { top, bottom } = header.getBoundingClientRect();
+    if (tapped && top >= 0 && bottom <= window.innerHeight) return;
+    header.scrollIntoView?.({ block: "start" });
   }, [stacked, openGroup]);
   const trpc = useTRPC();
-  const { data: signedInAccount } = useQuery(trpc.cfopAccount.me.queryOptions(undefined, {
+  const account = useQuery(trpc.cfopAccount.me.queryOptions(undefined, {
     staleTime: 60_000,
     retry: false,
   }));
+  const accountStatus: SettingsAccountStatus = account.data
+    ? "signedIn"
+    : account.isPending
+      ? "pending"
+      : account.isError
+        ? "error"
+        : "guest";
+  const signedIn = accountStatus === "signedIn";
 
-  const groups = visibleSettingsGroups(Boolean(signedInAccount));
+  const allowed = visibleSettingsGroups(signedIn);
+  const groups = SETTINGS_GROUPS.filter(
+    group => allowed.includes(group) || group.id === askedGroup || group.id === activeGroup
+  );
   const saveLabel =
     state.saveState === "saving"
       ? t("settings.saving")
@@ -98,20 +140,42 @@ export default function Settings() {
       >
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-2 lg:gap-0">
-          {groups.map(group => (
+          {groups.map(group => {
+            const open = openGroup === group.id;
+            const locked = !signedIn && isSignedInOnlyGroup(group.id);
+            return (
             <Fragment key={group.id}>
-            {stacked && openGroup !== group.id ? (
-              <button type="button" onClick={() => selectGroup(group.id)} aria-expanded="false" className="flex min-h-14 w-full items-center justify-between gap-3 rounded-card bg-surface px-4 text-left font-display text-lg font-bold text-ink">
+            {stacked ? (
+              <button
+                type="button"
+                id={`settings-header-${group.id}`}
+                onClick={() => toggleGroup(group.id)}
+                aria-expanded={open}
+                aria-controls={`settings-panel-${group.id}`}
+                className="flex min-h-14 w-full scroll-mt-3 items-center justify-between gap-3 rounded-card bg-surface px-4 text-left font-display text-lg font-bold text-ink"
+              >
                 {t(group.labelKey)}
-                <ChevronDown className="shrink-0 text-base text-muted" aria-hidden="true" />
+                <ChevronDown className={cn("shrink-0 text-base text-muted transition-transform", open && "rotate-180")} aria-hidden="true" />
               </button>
             ) : null}
             <div
-              role="tabpanel"
+              role={stacked ? "region" : "tabpanel"}
               id={`settings-panel-${group.id}`}
-              aria-labelledby={`settings-tab-${group.id}`}
-              hidden={stacked ? openGroup !== group.id : group.id !== activeGroup}
+              aria-labelledby={stacked ? `settings-header-${group.id}` : `settings-tab-${group.id}`}
+              hidden={stacked ? !open : group.id !== activeGroup}
+              className={stacked ? STACKED_PANEL_CLASS : undefined}
             >
+              {locked ? (
+                <SettingsSignInNotice
+                  status={accountStatus}
+                  groupLabel={t(group.labelKey)}
+                  onRetry={() => void account.refetch()}
+                  onLeave={() => {
+                    setAskedGroup(null);
+                    selectGroup(DEFAULT_SETTINGS_GROUP);
+                  }}
+                />
+              ) : null}
               {group.id === "solver" ? (
                 <SolverSettingsGroup
                   solver={state.solver}
@@ -152,8 +216,8 @@ export default function Settings() {
                 />
               ) : null}
               {group.id === "appearance" ? <AppearanceSettingsGroup /> : null}
-              {group.id === "privacy" ? <PrivacySettingsGroup /> : null}
-              {group.id === "account" ? (
+              {group.id === "privacy" && !locked ? <PrivacySettingsGroup /> : null}
+              {group.id === "account" && !locked ? (
                 <div className="flex flex-col gap-6">
                   <AccountIdentitiesCard />
                   <AccountSessionsCard />
@@ -162,7 +226,8 @@ export default function Settings() {
               ) : null}
             </div>
             </Fragment>
-          ))}
+            );
+          })}
           <div className="mt-6 flex flex-wrap items-center justify-center gap-x-2 lg:justify-start">
           {stacked || (activeGroup !== "account" && activeGroup !== "privacy") ? (<>
           <Button

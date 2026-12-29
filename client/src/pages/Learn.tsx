@@ -37,7 +37,8 @@ export default function Learn() {
 
   return (
     <div className="desk:flex desk:h-full desk:min-h-0 desk:flex-col">
-      {tab === "solve" ? null : <h1 className="sr-only">{t("learn.title")}</h1>}
+      {/* Bộ giải, ôn tập và thư viện đã có tiêu đề riêng. */}
+      {tab === "path" || tab === "keyhole" ? <h1 className="sr-only">{t("learn.title")}</h1> : null}
       <div className="desk:min-h-0 desk:flex-1">
       <Suspense fallback={<SkeletonCard />}>
         {tab === "path" ? (
