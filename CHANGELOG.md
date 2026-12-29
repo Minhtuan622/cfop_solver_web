@@ -1567,3 +1567,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Cột bên trái hoặc phải: chuông và tài khoản luôn nằm trong màn hình, chỉ danh sách mục ở giữa cuộn; nhiều mục thì ô thấp lại.
 - Trang đã ghim hiện tên ngắn ở cột hẹp nên không bị cắt chữ. Thanh trên của máy tính bảng dọc thu chữ để đỡ xuống hàng.
 - Cột dọc không còn hiện thanh cuộn chen vào làm cắt chữ trên Windows.
+
+## Đợt 31: Điều hướng, Cài đặt và hộp thoại (#660, 29/12)
+- Link tới nhóm Cài đặt cần đăng nhập vẫn mở đúng nhóm, kèm lời mời đăng nhập; bấm lại tiêu đề nhóm để thu gọn.
+- Đóng bảng tìm tính năng sau khi chuyển trang thì con trỏ bàn phím ở trang mới; tên tab trình duyệt và tiêu đề trang đúng với từng trang.
+- Bảng và hộp thoại chừa tai thỏ, bàn phím ảo; màn thấp vẫn cuộn tới được nút cuối, cả thanh điều hướng dọc.
