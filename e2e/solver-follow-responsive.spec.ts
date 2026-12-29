@@ -134,10 +134,57 @@ async function expectHittable(locator: import("@playwright/test").Locator, label
   }).toPass({ timeout: 10_000 });
 }
 
+// Diagnostic-only observability for an intermittent failure; assertions unchanged.
+async function installFollowTrace(page: Page) {
+  await page.addInitScript(() => {
+    const rows: unknown[] = [];
+    const describe = (el: Element | null) => el ? { tag: el.tagName, role: el.getAttribute("role"), aria: el.getAttribute("aria-label"), text: el.textContent?.trim().slice(0, 36) } : null;
+    const picker = () => document.querySelector('[data-follow-guide] [role="combobox"]');
+    const button = (name: string) => Array.from(document.querySelectorAll("[data-follow-guide] button")).find(el => el.textContent?.trim() === name) ?? null;
+    const rect = (el: Element | null) => { if (!el) return null; const { x, y, width, height } = el.getBoundingClientRect(); return { x, y, width, height, docY: y + scrollY }; };
+    const read = (event: string, detail: unknown = null) => {
+      const p = picker(), box = p?.getBoundingClientRect(), html = getComputedStyle(document.documentElement);
+      rows.push({ t: Math.round(performance.now()), event, detail, active: describe(document.activeElement), scrollY, docH: document.documentElement.scrollHeight,
+        viewport: { w: innerWidth, h: innerHeight, vvTop: visualViewport?.offsetTop, vvH: visualViewport?.height, scale: visualViewport?.scale },
+        root: rect(document.querySelector("[data-follow]")), guide: rect(document.querySelector("[data-follow-guide]")), picker: rect(p), next: rect(button("Tiếp")), back: rect(button("Lùi")), moves: rect(document.querySelector('[data-testid="follow-moves"]')),
+        hit: box ? describe(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)) : null,
+        behavior: html.scrollBehavior, padding: [html.scrollPaddingTop, html.scrollPaddingBottom], pickerMargin: p ? getComputedStyle(p).scrollMarginBottom : null });
+      if (rows.length > 160) rows.shift();
+    };
+    Object.assign(window, { __followTrace: rows, __followTraceRead: read });
+    let until = 0, scheduled = false, frame = 0;
+    const sample = () => { if (++frame % 3 === 0) read("frame"); if (performance.now() < until) requestAnimationFrame(sample); else scheduled = false; };
+    const around = () => { until = performance.now() + 800; if (!scheduled) { scheduled = true; requestAnimationFrame(sample); } };
+    for (const name of ["focusin", "focusout", "keydown", "keyup", "scroll", "scrollend", "resize"]) window.addEventListener(name, e => {
+      if (!document.querySelector("[data-follow]")) return;
+      read(name, { target: describe(e.target instanceof Element ? e.target : null), related: describe(e instanceof FocusEvent && e.relatedTarget instanceof Element ? e.relatedTarget : null), key: e instanceof KeyboardEvent ? e.key : null });
+      if (name === "focusin" || name === "keydown") around();
+    }, true);
+    const focus = HTMLElement.prototype.focus;
+    HTMLElement.prototype.focus = function(...args) {
+      if (this.closest("[data-follow]")) read("focus:before", { target: describe(this), options: args[0] });
+      try { return Reflect.apply(focus, this, args); }
+      finally { if (this.closest("[data-follow]")) read("focus:after", { target: describe(this) }); }
+    };
+    const into = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function(...args) {
+      if (document.querySelector("[data-follow]")) read("scrollIntoView", { target: describe(this), options: args[0] });
+      return Reflect.apply(into, this, args);
+    };
+    const scroll = window.scrollTo;
+    window.scrollTo = function(...args: [number, number] | [ScrollToOptions?]) {
+      if (document.querySelector("[data-follow]")) read("scrollTo", args);
+      return Reflect.apply(scroll, window, args);
+    } as typeof window.scrollTo;
+  });
+}
+
 for (const viewport of [{ width: 320, height: 568 }, { width: 568, height: 320 }, { width: 640, height: 360 }]) {
   test(`Follow controls stay reachable at ${viewport.width}x${viewport.height}`, async ({ page }) => {
     test.setTimeout(180_000);
     await page.setViewportSize(viewport);
+    const trace = viewport.width === 640 || viewport.width === 568;
+    if (trace) await installFollowTrace(page);
     await page.goto("/learn/solve?k=cfop&s=R+U+R%27+U%27+L2+D+F2+U+R2+B%27+L+F%27");
     await expect(page.getByTestId("follow-moves")).toBeVisible({ timeout: 120_000 });
     const guide = page.locator("[data-follow-guide]");
@@ -146,13 +193,25 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 568, height: 320 }
       back: guide.getByRole("button", { name: "Lùi", exact: true }),
       next: guide.getByRole("button", { name: "Tiếp", exact: true }),
     };
-    // Máy 320×568: vừa mở đã bấm được Tiếp cạnh khối, chưa cần cuộn hay Tab.
-    if (viewport.height === 568) await expectHittable(targets.next, "next khi vừa mở");
-    await targets.next.focus();
-    await targets.next.press("Enter");
-    for (const [name, target] of Object.entries(targets)) {
-      await target.focus();
-      await expectHittable(target, name);
+    try {
+      // Máy 320×568: vừa mở đã bấm được Tiếp cạnh khối, chưa cần cuộn hay Tab.
+      if (viewport.height === 568) await expectHittable(targets.next, "next khi vừa mở");
+      await targets.next.focus();
+      await targets.next.press("Enter");
+      for (const [name, target] of Object.entries(targets)) {
+        await target.focus();
+        await expectHittable(target, name);
+      }
+    } catch (error) {
+      if (trace) {
+        const observations = await page.evaluate(() => {
+          const traceWindow = window as Window & { __followTrace?: unknown[]; __followTraceRead?: (event: string) => void };
+          traceWindow.__followTraceRead?.("failure");
+          return traceWindow.__followTrace;
+        });
+        for (const row of observations ?? []) console.log("FOLLOW_TRACE", JSON.stringify(row));
+      }
+      throw error;
     }
   });
 }

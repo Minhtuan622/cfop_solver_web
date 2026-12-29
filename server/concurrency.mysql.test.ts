@@ -51,6 +51,28 @@ describe.skipIf(!url)("ghi đồng thời trên MySQL", () => {
   const save = (competitorId: number, attempts: CompAttempts, base: CompAttempts = empty) =>
     db.saveCompResult({ compId, competitorId, eventId: "333", format: "mo3", attempts, base });
 
+  it("keeps all 20 future practice sessions visible ahead of recent grace sessions", async () => {
+    const [owner, member] = accounts;
+    const groupId = await db.createGroup({ ownerId: owner!, name: `schedule-cap-${run}`, description: "", joinPolicy: "open" });
+    const now = new Date("2026-01-01T12:00:00.000Z"), hour = 3600000;
+    const make = (title: string, offset: number) => db.insertGroupEvent({ groupId, creatorId: owner!, title, place: "", startsAt: new Date(now.getTime() + offset) });
+    try {
+      await db.addGroupMember(groupId, member!);
+      const expired = await make("Expired", -4 * hour), recent = await make("Recent", -hour);
+      const future: number[] = [];
+      for (let i = 0; i < 20; i++) future.push(await make(`Future ${i+1}`, (i+1) * hour));
+      await db.setGroupEventRsvp(future[19]!, member!, true);
+      expect(await db.countUpcomingGroupEvents(groupId, now)).toBe(20);
+      const full = await db.listUpcomingGroupEvents(groupId, member!, now);
+      expect(full.map(row => row.id)).toEqual(future);
+      expect(full.at(-1)).toMatchObject({ id: future[19], going: true, goingCount: 2 });
+      expect(await db.deleteGroupEvent(future[0]!, {groupId, accountId: owner!})).toBe("ok");
+      const available = await db.listUpcomingGroupEvents(groupId, member!, now);
+      expect(available.map(row => row.id)).toEqual([recent, ...future.slice(1)]);
+      expect(available.some(row => row.id === expired)).toBe(false);
+    } finally { await db.deleteGroup(groupId); }
+  });
+
   it("hai trọng tài đổi tên hai người thành cùng một tên thì chỉ một người được đổi", async () => {
     for (let round = 0; round < ROUNDS; round++) {
       const a = await competitor(`rename-a-${round}`), b = await competitor(`rename-b-${round}`);
