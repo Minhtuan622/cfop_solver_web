@@ -37,13 +37,22 @@ export function CubeCard({
     const when = days === 0 ? t("cubes.today") : t("cubes.daysAgo", { count: days });
     return t(`cubes.${kind}.last`, { when, solves: solvesSince(cube.id, day, entries) });
   };
+  const careDays = LOG_KINDS.map(kind => lastLogDay(cube, kind)).filter(Boolean).sort();
+  const careDay = careDays.at(-1);
+  const careAge = careDay ? daysSince(careDay) : null;
+  const lastCare = careAge === null
+    ? t("cubes.care.never")
+    : t("cubes.care.last", { when: careAge === 0 ? t("cubes.today") : t("cubes.daysAgo", { count: careAge }) });
   return (
     <Card as="article" padded className="flex min-w-0 flex-col gap-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="m-0 truncate text-lg font-semibold tracking-tight text-ink">{cube.name}</h3>
-          <p className="m-0 text-xs text-muted">
-            {t("cubes.solves", { count: stats.reduce((sum, item) => sum + item.count, 0) })}
+          <h3 className="m-0 break-words text-lg font-semibold tracking-tight text-ink">{cube.name}</h3>
+          {/* Loại, số lượt và lần bảo dưỡng gần nhất đứng ngay dưới tên để lướt nhanh giữa các con. */}
+          <p className="m-0 flex flex-wrap gap-x-2 text-xs text-muted">
+            <span>{timerEventLabel(cube.puzzle, language)}</span>
+            <span>{t("cubes.solves", { count: stats.reduce((sum, item) => sum + item.count, 0) })}</span>
+            <span>{lastCare}</span>
           </p>
         </div>
         {active ? (

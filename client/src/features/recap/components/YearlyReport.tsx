@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Button } from "@/components/ui/Button";
+import { Link } from "wouter";
+import { Button, buttonClass } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 import { CFOP_CLOUD_APPLIED_EVENT, CFOP_CLOUD_SYNC_EVENT } from "@/lib/cloudSyncSignal";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -63,9 +64,17 @@ export function YearlyReport() {
   const eventProgress = useMemo(() => buildEventYearProgress(data.entries, year, data.now), [data, year]);
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
+  const periods = report ? (
+    <>
+      <YearPeriod title={t("recap.report.selected", { year })} stats={report.current} />
+      <YearPeriod title={t("recap.report.comparison", { year: year - 1 })} stats={report.previous} />
+    </>
+  ) : null;
+
   return (
     <section aria-label={t("recap.report.title")} className="min-w-0 w-full rounded-card bg-surface p-4 text-left sm:p-5">
       <h2 className="m-0 text-lg font-semibold text-ink">{t("recap.report.title")}</h2>
+      <p className="m-0 mt-1 text-xs font-semibold text-primary">{t("recap.report.scope")}</p>
       <p className="m-0 mt-2 text-sm text-muted">{t("recap.report.intro")}</p>
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="min-w-0">
@@ -98,10 +107,18 @@ export function YearlyReport() {
           <p className="m-0 mt-4 text-xs text-muted">
             {t(report.partial ? "recap.report.partial" : "recap.report.full", { timezone })}
           </p>
-          <div aria-live="polite" className="mt-3 grid grid-cols-1 items-start gap-2 sm:grid-cols-2">
-            <YearPeriod title={t("recap.report.selected", { year })} stats={report.current} />
-            <YearPeriod title={t("recap.report.comparison", { year: year - 1 })} stats={report.previous} />
-          </div>
+          {report.current.attempts || report.previous.attempts ? (
+            <div aria-live="polite" className="mt-3 grid grid-cols-1 items-start gap-2 sm:grid-cols-2">{periods}</div>
+          ) : (
+            <div className="mt-3 rounded-panel bg-surface-2 p-3">
+              <p className="m-0 text-sm text-ink" role="status">{t("recap.report.none", { year, prior: year - 1 })}</p>
+              <Link href="/timer" className={`${buttonClass("soft")} mt-2 min-h-11 bg-surface`}>{t("nav.timer")}</Link>
+              <details className="mt-2">
+                <summary className="flex min-h-11 cursor-pointer items-center text-xs font-semibold text-muted focus-visible:ring-4 focus-visible:ring-primary/20">{t("recap.report.details")}</summary>
+                <div className="mt-2 grid grid-cols-1 items-start gap-2 sm:grid-cols-2">{periods}</div>
+              </details>
+            </div>
+          )}
           <p className="m-0 mt-3 text-xs leading-relaxed text-muted">{t("recap.report.rules")}</p>
           <p className="m-0 mt-2 text-xs leading-relaxed text-muted">{t("recap.report.exportScope")}</p>
           <Button type="button" variant="soft" className="mt-3 min-h-11 w-full sm:w-auto" onClick={() =>

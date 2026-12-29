@@ -3,7 +3,9 @@ import { ErrorNote } from "@/components/ui/ErrorNote";
 import { toastWithUndo } from "@/lib/toastWithUndo";
 import { FilePicker } from "@/components/common/FilePicker";
 import { copyText } from "@/lib/copyText";
-import { formatDate, formatNumber, localeOf } from "@/lib/locale";
+import { formatDate, formatNumber, formatTime, localeOf } from "@/lib/locale";
+import { formatShortSolveResult } from "@/lib/formatShortSolveTime";
+import { solveRowNames } from "@/features/history/lib/rowNames";
 import { toast } from "sonner";
 import { SOLVE_HISTORY_RESTORED_EVENT } from "@/lib/solveHistoryEvents";
 import { Copy, Download, FileDown, FileUp, Flag, Layers, Tag, Trash2 } from "@/components/ui/Icon";
@@ -67,7 +69,7 @@ import {
 } from "@/features/history";
 import { deleteWithUndo } from "@/features/history/lib/deleteWithUndo";
 import { ListNotice } from "@/features/history/components/ListNotice";
-import { missingFromBackup } from "@/features/history/lib/backup";
+import { backupSize, missingFromBackup } from "@/features/history/lib/backup";
 import { readViewState, writeViewState } from "@/features/history/lib/viewState";
 
 const PHONE_PREVIEW_COUNT = 5;
@@ -146,6 +148,8 @@ function HistoryDashboard() {
   const [bulkSessionOpen, setBulkSessionOpen] = useState(false);
   const [importError, setImportError] = useState("");
   const [cstimerMessage, setCstimerMessage] = useState("");
+  /** Tệp chia sẻ vào không nhận được: kèm nút mở lại trình chọn tệp. */
+  const [pickAgain, setPickAgain] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const cstimerFileRef = useRef<HTMLInputElement>(null);
   const tags = useMemo(() => historyTags(entries), [entries]);
@@ -195,9 +199,24 @@ function HistoryDashboard() {
   // Liên kết "Sao lưu và khôi phục" ở Cài đặt mở sẵn bảng có các nút Nhập / Xuất.
   const historySearch = useSearch();
   const [toolsOpen, setToolsOpenState] = useState(() => new URLSearchParams(historySearch).has("backup"));
+  // Đi từ liên kết sao lưu thì đưa focus thẳng tới vùng Nhập / Xuất; bấm "Tùy chọn" thì giữ như cũ.
+  const backupIntent = useRef(new URLSearchParams(historySearch).has("backup"));
   useEffect(() => {
-    if (new URLSearchParams(historySearch).has("backup")) setToolsOpenState(true);
+    if (new URLSearchParams(historySearch).has("backup")) {
+      backupIntent.current = true;
+      setToolsOpenState(true);
+    }
   }, [historySearch]);
+  const focusTransfer = useCallback((node: HTMLElement | null) => {
+    if (!node || !backupIntent.current) return;
+    // Chờ hộp thoại đặt focus mặc định xong rồi mới chuyển.
+    window.setTimeout(() => {
+      if (!node.isConnected) return;
+      backupIntent.current = false;
+      node.focus({ preventScroll: true });
+      node.scrollIntoView?.({ block: "nearest" });
+    }, 60);
+  }, []);
   const setToolsOpen = (open: boolean) => {
     setToolsOpenState(open);
     // Remove the consumed intent so selecting the backup shortcut again reopens it.
@@ -293,8 +312,13 @@ function HistoryDashboard() {
         penalty: entry.penalty === penalty ? "none" : penalty,
       })
     );
+  const listHeading = useRef<HTMLHeadingElement>(null);
   const removeSolve = (entry: SolveHistoryEntry) => {
     if (!deleteWithUndo(entry, setEntries, t)) return;
+    // Hàng vừa mở chi tiết đã biến mất: đóng ngăn xong thì focus về tiêu đề danh sách thay vì rơi ra ngoài.
+    window.setTimeout(() => {
+      if (!document.activeElement || document.activeElement === document.body) listHeading.current?.focus();
+    }, 250);
     setSelectedIds(current => new Set(Array.from(current).filter(id => id !== entry.id)));
   };
   const lastChecked = useRef<string | null>(null);
@@ -317,6 +341,24 @@ function HistoryDashboard() {
       return next;
     });
   };
+  /** Lượt đang chọn nhưng bộ lọc hiện tại không còn hiện: phải nói rõ trước khi xuất, sửa hay xóa. */
+  const hiddenSelected = useMemo(() => {
+    if (!selectedIds.size) return 0;
+    const shown = new Set(listed.map(entry => entry.id));
+    return Array.from(selectedIds).filter(id => !shown.has(id)).length;
+  }, [listed, selectedIds]);
+  const hiddenSelectedNote = hiddenSelected ? t("history.selectedOutside", { count: hiddenSelected }) : "";
+  /** Tên riêng cho ô chọn và menu ⋯ của từng hàng; trùng nhau thì thêm ngày, vẫn trùng thì thêm số thứ tự. */
+  const rowNames = useMemo(() => {
+    const locale = localeOf(language);
+    const names = solveRowNames(visibleEntries, entry => [
+      formatShortSolveResult(entry),
+      formatTime(entry.createdAt, locale, { hour: "2-digit", minute: "2-digit" }),
+      timerEventLabel(normalizeTimerEventId(entry.eventId), language),
+    ].join(", "), entry => formatDate(entry.createdAt, locale, { day: "2-digit", month: "2-digit" }));
+    return names;
+  }, [visibleEntries, language]);
+  const clearSelection = () => setSelectedIds(new Set());
   const toggleVisible = () =>
     setSelectedIds(current => {
       const next = new Set(current);
@@ -372,7 +414,7 @@ function HistoryDashboard() {
     if (!saveHistoryChange(() => setSolvePenalties(new Map(Array.from(before.keys(), id => [id, penalty]))))) return;
     toastWithUndo(t, t("history.bulkPenalty.done", { count: before.size }), () => saveHistoryChange(() => setSolvePenalties(before)));
   };
-  const [pendingRestore, setPendingRestore] = useState<{ payload: unknown; missing: number } | null>(null);
+  const [pendingRestore, setPendingRestore] = useState<{ payload: unknown; missing: number; total: number } | null>(null);
   const restoreBackup = (payload: unknown) => {
     try {
       setEntries(importSolveHistory(payload));
@@ -381,23 +423,25 @@ function HistoryDashboard() {
       restoreCubes((payload as { cubes?: unknown } | null)?.cubes);
       setSelectedIds(new Set());
       setImportError("");
-      setCstimerMessage("");
+      setCstimerMessage(t("history.restored", { count: readSolveHistory().length }));
     } catch (error) {
       setImportError(t(error instanceof SolveHistoryStorageError ? "timer.historySaveFailed" : "history.importFailed"));
     }
   };
   const onImport = async (file: File) => {
+    setPickAgain(false);
     try {
       const payload: unknown = JSON.parse(await file.text());
       // Khôi phục là thay cả lịch sử: file cũ hơn thì hỏi trước khi bỏ các lượt nó không có.
       const missing = missingFromBackup(entries, payload);
-      if (missing) setPendingRestore({ payload, missing });
+      if (missing) setPendingRestore({ payload, missing, total: backupSize(payload) });
       else restoreBackup(payload);
     } catch {
       setImportError(t("history.importFailed"));
     }
   };
   const onImportCstimer = async (file: File) => {
+    setPickAgain(false);
     try {
       const payload = JSON.parse(await file.text());
       const summary = importCstimerSolveHistory(payload);
@@ -426,10 +470,15 @@ function HistoryDashboard() {
     window.history.replaceState(null, "", window.location.pathname);
     if (shared === "failed") {
       setImportError(t("history.sharedFailed"));
+      setPickAgain(true);
       return;
     }
     void takeSharedFile().then(text => {
-      if (text === null) return;
+      if (text === null) {
+        setImportError(t("history.sharedMissing"));
+        setPickAgain(true);
+        return;
+      }
       try {
         const summary = importSharedText(text);
         setEntries(readSolveHistory());
@@ -604,10 +653,11 @@ function HistoryDashboard() {
             {selectMode ? (
               <div className="flex items-center justify-between gap-2 rounded-panel bg-surface-2 px-3.5 py-2.5">
                 <div className="flex items-center gap-2">
-                  <Checkbox checked={allSelected} onChange={toggleVisible} ariaLabel={t("history.selectFiltered")} />
+                  <Checkbox checked={allSelected} onChange={toggleVisible} ariaLabel={t("history.selectFiltered", { count: listed.length })} />
                   <span className="text-sm text-ink">
-                    {selectedIds.size ? t("history.selectedCount", { count: selectedIds.size }) : t("history.selectAll")}
+                    {selectedIds.size ? t("history.selectedCount", { count: selectedIds.size }) : t("history.selectFiltered", { count: listed.length })}
                     {summaryText ? <span className="block text-xs tabular-nums text-muted">{summaryText}</span> : null}
+                    {hiddenSelectedNote ? <span className="block text-xs text-warning">{hiddenSelectedNote}</span> : null}
                   </span>
                 </div>
                 {bulkActions}
@@ -616,6 +666,7 @@ function HistoryDashboard() {
           </OptionsGroup>
         ) : null}
         </div>
+        <div ref={focusTransfer} tabIndex={-1} role="group" aria-label={t("history.transferMenu")} className="rounded-panel focus-visible:ring-4 focus-visible:ring-primary/20">
         <OptionsGroup title={t("history.transferMenu")}>
           <OptionsRow icon={<FileUp aria-hidden="true" />} label={t("history.importJson")} onClick={() => { setToolsOpen(false); fileRef.current?.click(); }} />
           <OptionsRow icon={<FileUp aria-hidden="true" />} label={t("history.importCstimer")} onClick={() => { setToolsOpen(false); cstimerFileRef.current?.click(); }} />
@@ -629,6 +680,7 @@ function HistoryDashboard() {
             <p className="m-0 px-1 text-xs text-warning">{t("history.storageNearLimit")}</p>
           ) : null}
         </OptionsGroup>
+        </div>
     </>
   );
   // Chưa có lượt nào ghi nhịp từng nước thì không chiếm chỗ.
@@ -644,7 +696,7 @@ function HistoryDashboard() {
               className={inlineDetail ? "col-span-12 lg:col-span-8" : "col-span-12"}
             >
               <div className="mb-3 flex items-center justify-between gap-2 px-2">
-                <h2 id="history-list-heading" className="m-0 font-display text-xl font-bold tracking-tight text-ink max-sm:text-lg">
+                <h2 ref={listHeading} tabIndex={-1} id="history-list-heading" className="m-0 font-display text-xl font-bold tracking-tight text-ink max-sm:text-lg">
                   {t("history.listLabel")}{" "}
                   <span className="ml-1 text-base font-semibold tabular-nums text-muted">{listed.length}</span>
                 </h2>
@@ -671,9 +723,11 @@ function HistoryDashboard() {
                 />
               ) : null}
               {phone && selectedIds.size ? (
-                <div className="sticky top-2 z-10 mb-2 flex items-center justify-between gap-2 rounded-panel bg-surface px-3 py-2 sm:hidden">
+                <div className="sticky top-2 z-10 mb-2 flex flex-wrap items-center justify-between gap-2 rounded-panel bg-surface px-3 py-2 sm:hidden">
                   <span className="text-sm text-ink">{t("history.selectedCount", { count: selectedIds.size })}</span>
+                  <Button variant="soft" size="sm" type="button" onClick={clearSelection}>{t("history.clearSelection")}</Button>
                   {bulkActions}
+                  {hiddenSelectedNote ? <span className="w-full text-xs text-warning">{hiddenSelectedNote}</span> : null}
                 </div>
               ) : null}
               <div id="history-tools" className="max-sm:hidden">
@@ -684,12 +738,16 @@ function HistoryDashboard() {
                     <Checkbox
                       checked={allSelected}
                       onChange={toggleVisible}
-                      ariaLabel={t("history.selectFiltered")}
+                      ariaLabel={t("history.selectFiltered", { count: listed.length })}
                     />
                     <span className="text-sm text-muted">
-                      {selectedIds.size ? t("history.selectedCount", { count: selectedIds.size }) : t("history.selectAll")}
+                      {selectedIds.size ? t("history.selectedCount", { count: selectedIds.size }) : t("history.selectFiltered", { count: listed.length })}
                       {summaryText ? <span className="ml-2 text-xs tabular-nums" role="status">{summaryText}</span> : null}
+                      {hiddenSelectedNote ? <span className="ml-2 text-xs text-warning" role="status">{hiddenSelectedNote}</span> : null}
                     </span>
+                    {selectedIds.size ? (
+                      <Button variant="soft" size="sm" type="button" onClick={clearSelection}>{t("history.clearSelection")}</Button>
+                    ) : null}
                   </div>
                   {bulkActions}
                 </div>
@@ -716,6 +774,7 @@ function HistoryDashboard() {
                           <HistorySolveRow
                             key={item.id}
                             item={item}
+                            name={rowNames.get(item.id)}
                             showEvent={showEvent}
                             active={activeItem?.id === item.id && (sidebarDetail || sheetOpen)}
                             checked={selectedIds.has(item.id)}
@@ -756,7 +815,22 @@ function HistoryDashboard() {
                 </>
               ) : (
                 <div className="mt-5">
-                  <EmptyState title={t("history.emptyFiltered")} />
+                  <EmptyState
+                    title={t("history.emptyFiltered")}
+                    action={
+                      <Button
+                        variant="soft"
+                        size="sm"
+                        type="button"
+                        onClick={() => {
+                          changeFilter(NO_FILTER);
+                          setDayFilter(null);
+                        }}
+                      >
+                        {t("history.clearFilters")}
+                      </Button>
+                    }
+                  />
                 </div>
               )}
             </section>
@@ -795,11 +869,19 @@ function HistoryDashboard() {
 
   return (
     <div className={pageContainerClass("wide", desk ? "flex h-full flex-col" : undefined)}>
-      <PageHeader quiet className={desk ? "mt-0 shrink-0" : "mt-6"} title={t("history.title")} description={t("history.lead")} actions={<Link href="/history?view=ao5" className={`${buttonClass("soft")} min-h-11`}>{t("history.ao5Estimate.title")}</Link>} />
+      {/* Chưa có lượt nào thì lời mời bấm giờ đứng đầu trang; ước tính Ao5 chuyển xuống dưới. */}
+      <PageHeader quiet className={desk ? "mt-0 shrink-0" : "mt-6"} title={t("history.title")} description={t("history.lead")} actions={entries.length ? <Link href="/history?view=ao5" className={`${buttonClass("soft")} min-h-11`}>{t("history.ao5Estimate.title")}</Link> : undefined} />
       <FilePicker ref={fileRef} accept="application/json,.json" label={t("history.importJson")} onFile={onImport} />
       <FilePicker ref={cstimerFileRef} accept="application/json,.json,.txt,text/plain" label={t("history.importCstimer")} onFile={onImportCstimer} />
       {importError ? (
-        <ErrorNote boxed as="div" className="mt-3 rounded-card">{importError}</ErrorNote>
+        <ErrorNote boxed as="div" className="mt-3 rounded-card">
+          {importError}
+          {pickAgain ? (
+            <Button variant="soft" size="sm" type="button" className="mt-2 block" onClick={() => cstimerFileRef.current?.click()}>
+              {t("history.pickFile")}
+            </Button>
+          ) : null}
+        </ErrorNote>
       ) : null}
       {cstimerMessage ? (
         <div className="mt-3 rounded-card bg-success-soft px-4 py-3 text-sm text-ink">{cstimerMessage}</div>
@@ -830,6 +912,7 @@ function HistoryDashboard() {
       ) : (
         <div className="mt-4">
           <HistoryEmptyState
+            importRef={focusTransfer}
             onImportCstimer={() => cstimerFileRef.current?.click()}
             onImportJson={() => fileRef.current?.click()}
           />
@@ -852,7 +935,7 @@ function HistoryDashboard() {
         open={Boolean(pendingRestore)}
         onOpenChange={open => !open && setPendingRestore(null)}
         title={t("history.restoreTitle")}
-        description={t("history.restoreDetail", { count: pendingRestore?.missing ?? 0 })}
+        description={t("history.restoreDetail", { count: pendingRestore?.missing ?? 0, total: pendingRestore?.total ?? 0 })}
         confirmLabel={t("history.restoreConfirm")}
         confirmIcon={<FileUp className="text-base" />}
         onConfirm={() => {
@@ -899,8 +982,8 @@ function HistoryDashboard() {
       <ConfirmDeleteDialog
         open={bulkDeleteOpen}
         onOpenChange={setBulkDeleteOpen}
-        title={t("history.bulkDeleteTitle")}
-        description={t("history.bulkDeleteDetail")}
+        title={t("history.bulkDeleteTitle", { count: selectedIds.size })}
+        description={[t("history.bulkDeleteDetail"), hiddenSelectedNote ? `${hiddenSelectedNote}.` : ""].filter(Boolean).join(" ")}
         confirmLabel={t("history.deleteSelected")}
         onConfirm={() => {
           const removed = entries.filter(entry => selectedIds.has(entry.id));

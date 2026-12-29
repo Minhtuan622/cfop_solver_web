@@ -5,6 +5,8 @@ for (const width of [390, 768, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/coach");
     const originalHistory = await page.evaluate(() => localStorage.getItem("cfop-solve-history-v1"));
+    // Chưa có dữ liệu nên bài chuyên sâu đang gấp: mở ra trước.
+    await page.getByText("Bài luyện chuyên sâu (tùy chọn)").click();
     const section = page.getByRole("region", { name: "Luyện Cross riêng" });
     const open = section.getByRole("button", { name: "Mở bài luyện Cross" });
     await expect(open).toBeVisible();

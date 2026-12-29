@@ -83,7 +83,7 @@ function saveVideo() {
 
 async function openDetails() {
   mountHistory();
-  fireEvent.click(within(screen.getByRole("region", { name: /Solve list/ })).getByRole("button", { name: /4\.00/ }));
+  fireEvent.click(within(screen.getByRole("region", { name: /Solve list/ })).getByRole("button", { name: /^4\.00/ }));
   return screen.findByRole("dialog", { name: "Solve details" });
 }
 

@@ -257,6 +257,10 @@ function StandaloneVideoAnalysis() {
     if (index === null) return;
     player.current?.seekMs(session.moves[index].endMs);
     setSelected(index + 1);
+    // Đưa đúng nước đang xét vào tầm nhìn (danh sách nước có thể nằm xa phía dưới).
+    window.requestAnimationFrame(() => {
+      document.querySelector('[data-testid="video-move-list"] [aria-current="step"]')?.scrollIntoView?.({ block: "center" });
+    });
   };
   const selectMove = (index: number) => {
     player.current?.seekMs(index < 0 ? Math.max(0, (session.moves[0]?.startMs ?? 0) - 1) : session.moves[index].endMs);
@@ -300,18 +304,40 @@ function StandaloneVideoAnalysis() {
     <VideoPlayer ref={player} src={source.url} fps={fps} onFpsChange={setFps} onTime={reportClock} onError={setVideoError} />
   ) : null;
 
+  const sideEditor = manual && Boolean(playerNode) && !reading;
+  const editorNode = (hasResult || manual) && (editing || manual) && !reading
+    ? <ManualEditor moves={session.moves} dispatch={dispatch} nowMs={now} timeMs={playerNode && clockReady ? timeMs : null} onSelect={setSelected} />
+    : null;
+  const replayNode = hasResult && !reading
+    ? <VideoReplayPanel session={session} selected={selected} timeMs={clockReady && !videoError ? timeMs : null} hasVideo={Boolean(playerNode)} onSelect={selectMove} />
+    : null;
+
   return (
     <div className={pageContainerClass("wide", "max-md:pb-2")}>
       <h1 className="sr-only">{t("video.title")}</h1>
       <div className="mx-auto max-w-5xl">
       <div className="space-y-4">
-        {playerNode && hasResult && !reading ? (
-          <div className="grid items-start gap-4 md:grid-cols-2">
-            {playerNode}
-            <VideoReplayPanel session={session} selected={selected} timeMs={clockReady && !videoError ? timeMs : null} hasVideo onSelect={selectMove} />
+        {/* Có nước đáng ngờ thì nói ngay đầu trang, trước mô hình và các chỉ số. */}
+        {flaggedCount && !reading ? (
+          <div className="flex flex-wrap items-center gap-2 rounded-card border-l-2 border-warning bg-surface-2 px-3 py-2">
+            <p className="min-w-0 text-sm">{t("video.result.flagged", { count: flaggedCount })}</p>
+            <Button type="button" size="xs" variant="soft" className="min-h-11" onClick={goToNextFlagged} data-testid="video-next-flagged">
+              {t("video.nextFlagged", { count: flaggedCount })}
+            </Button>
+            {!source ? <p className="w-full text-xs text-muted">{t("video.result.noSource")}</p> : null}
           </div>
-        ) : playerNode}
-        {hasResult && !reading && !playerNode ? <VideoReplayPanel session={session} selected={selected} timeMs={clockReady && !videoError ? timeMs : null} hasVideo={false} onSelect={selectMove} /> : null}
+        ) : null}
+        {/* Trình phát luôn nằm cùng một chỗ trong cây để không bị dựng lại (mất mốc) khi thêm nước đầu tiên. */}
+        <div className={playerNode && (hasResult || manual) && !reading ? "grid grid-cols-1 items-start gap-4 md:grid-cols-2 short:grid-cols-2" : "space-y-4 empty:hidden"}>
+          {playerNode ? <div className="min-w-0">{playerNode}</div> : null}
+          {sideEditor ? (
+            <div className="min-w-0 space-y-3">
+              {!hasResult ? <p className="text-sm text-muted">{t("video.manual.hint")}</p> : null}
+              {editorNode}
+            </div>
+          ) : replayNode}
+        </div>
+        {sideEditor ? replayNode : null}
         {videoError ? (
           <ErrorNote>
             {t(videoError === "long" ? "video.fileTooLong" : videoError === "youtube" ? "video.youtubeFailed" : "video.cannotPlay")}
@@ -344,11 +370,13 @@ function StandaloneVideoAnalysis() {
           </div>
         ) : hasResult || manual ? (
           <>
-            {manual && !hasResult ? <p className="text-sm text-muted">{t("video.manual.hint")}</p> : null}
-            {hasResult ? <SolveResult session={session} sourceKey={source?.kind === "file" ? `file:${source.url}` : source?.kind === "youtube" ? `youtube:${source.id}` : null} canReview={Boolean(entry)} groups={groups} selected={selected} flaggedCount={flaggedCount} onSelect={selectMove} onNextFlagged={goToNextFlagged} /> : null}
-            {hasResult && !entry ? <p className="text-sm text-muted">{t("video.result.cannotSave")}</p> : null}
+            {manual && !hasResult && !sideEditor ? <p className="text-sm text-muted">{t("video.manual.hint")}</p> : null}
+            {hasResult ? <SolveResult session={session} sourceKey={source?.kind === "file" ? `file:${source.url}` : source?.kind === "youtube" ? `youtube:${source.id}` : null} canReview={Boolean(entry)} groups={groups} selected={selected} onSelect={selectMove} /> : null}
+            {!sideEditor ? editorNode : null}
+            {/* Lý do chưa lưu được đứng sát nút, sau phần cần chỉnh. */}
+            {!entry ? <p id="video-save-reason" className="text-sm text-muted">{t(!hasResult ? "video.save.needMove" : manual && session.startMs === session.endMs ? "video.save.needTwoMarks" : "video.result.cannotSave")}</p> : null}
             <div className="flex flex-wrap items-center gap-2">
-              <Button type="button" variant="primary" disabled={!entry || saved !== null} onClick={save}>
+              <Button type="button" variant="primary" disabled={!entry || saved !== null} aria-describedby={entry ? undefined : "video-save-reason"} onClick={save}>
                 {t("video.save")}
               </Button>
               {saved ? (
@@ -378,7 +406,6 @@ function StandaloneVideoAnalysis() {
                 }}
               </PageOptions>
             </div>
-            {editing || manual ? <ManualEditor moves={session.moves} dispatch={dispatch} nowMs={now} onSelect={setSelected} /> : null}
             {session.endMs !== null && timeMs > 0 ? <p className="text-xs tabular-nums text-muted">{t("video.time", { time: formatSolveTime(timeMs) })}</p> : null}
           </>
         ) : recording ? (

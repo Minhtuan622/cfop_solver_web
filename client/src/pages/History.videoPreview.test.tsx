@@ -17,10 +17,10 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 it("offers a direct preview link in real History for the exact regular Timer solve, not a video-derived row", () => {
   render(<LanguageProvider><History /></LanguageProvider>);
   const list = screen.getByRole("region", { name: /Solve list/ });
-  fireEvent.click(within(list).getByRole("button", { name: /23\.45/ }));
+  fireEvent.click(within(list).getByRole("button", { name: /^23\.45/ }));
   expect(screen.queryByTestId("history-video-preview")).toBeNull();
   cleanup(); // close the modal detail drawer before the next independent selection
   render(<LanguageProvider><History /></LanguageProvider>);
-  fireEvent.click(within(screen.getByRole("region", { name: /Solve list/ })).getByRole("button", { name: /12\.34/ }));
+  fireEvent.click(within(screen.getByRole("region", { name: /Solve list/ })).getByRole("button", { name: /^12\.34/ }));
   expect(screen.getAllByTestId("history-video-preview").some(link => link.getAttribute("href") === "/video#solve=target")).toBe(true);
 });

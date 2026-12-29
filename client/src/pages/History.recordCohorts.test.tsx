@@ -35,7 +35,7 @@ describe("History record UI agrees with the stored-session detail averages",()=>
     expect.soft(trend.points.map(point=>point.ao5)).toEqual([null,null,null,null,null,null]);
     const list=within(screen.getByRole("region",{name:/Solve list/}));
     expect.soft(list.queryAllByText("PB ao5")).toHaveLength(0);
-    const row=list.getByRole("button",{name:/15\.00/});fireEvent.click(row);
+    const row=list.getByRole("button",{name:/^15\.00/});fireEvent.click(row);
     const detail=screen.getByRole("dialog",{name:"Solve details"});
     expect(within(detail).queryByText(/Ao5 in session at this solve/)).toBeNull();
     fireEvent.click(within(detail).getByRole("button",{name:"Close details"}));

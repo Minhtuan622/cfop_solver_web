@@ -23,5 +23,6 @@ export function CoachExactCaseButton({ phase, id, entries, sessions, now }: {
       else toast.error(t("coach.case.exactFailed"));
     }}>{t("coach.case.exactTimer", { id })}</Button>
     <p className="m-0 text-xs text-muted">{t("coach.case.exactProgress", { valid: count(progress.valid), attempts: count(progress.attempts) })}</p>
+    {progress.attempts > progress.valid ? <p className="m-0 text-xs text-muted">{t("coach.case.exactGap")}</p> : null}
   </div>;
 }

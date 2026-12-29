@@ -127,7 +127,7 @@ async function openHistoryEditor() {
   fireEvent.click(
     within(screen.getByRole("region", { name: /Solve list/ })).getByRole(
       "button",
-      { name: /4\.00/ }
+      { name: /^4\.00/ }
     )
   );
   const details = await screen.findByRole("dialog", { name: "Solve details" });
