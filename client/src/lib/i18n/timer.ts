@@ -236,6 +236,14 @@ export const timerWords: Dictionary = {
     "This solve has no per-move timing (only smart-cube solves do).",
   ],
   "timer.efficiency": ["HIỆU QUẢ LỜI GIẢI", "SOLUTION EFFICIENCY"],
+  "timer.efficiency.videoExcluded": [
+    "Không dùng lượt dựng từ video để đánh giá hiệu quả; hiển thị lời giải ngoài video gần nhất.",
+    "Video reconstructions are excluded from efficiency; showing the latest non-video notation.",
+  ],
+  "timer.efficiency.videoOnly": [
+    "Chưa có lời giải ngoài video để đánh giá hiệu quả.",
+    "No non-video solution is available for efficiency analysis.",
+  ],
   "timer.noSolutionToAnalyze": ["THÊM LỜI GIẢI ĐỂ PHÂN TÍCH", "ADD A SOLUTION TO ANALYZE"],
 
   "timer.crossLengths": ["Cross tối ưu", "Optimal cross"],

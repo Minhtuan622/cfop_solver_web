@@ -425,9 +425,10 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
     [selectedMetric, visibleStatEntries]
   );
   const latestSolution = useMemo(
-    () => visibleEntries.find(entry => entry.solution.trim()),
+    () => visibleEntries.find(entry => entry.source !== "video" && entry.solution.trim()),
     [visibleEntries]
   );
+  const hasVideoSolution = visibleEntries.some(entry => entry.source === "video" && entry.solution.trim());
   const latestEfficiency = useMemo(
     () => (latestSolution ? solutionEfficiency(latestSolution) : null),
     [latestSolution]
@@ -1009,6 +1010,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
         formatMetric={metric}
         latestSolution={latestSolution}
         latestEfficiency={latestEfficiency}
+        hasVideoSolution={hasVideoSolution}
       />
     </Suspense>
   );
