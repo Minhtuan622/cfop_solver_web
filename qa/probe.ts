@@ -11,7 +11,7 @@ export function probe(options: { hits: boolean; coarse: boolean }): Probe {
     const parts: string[] = [];
     for (let node: Element | null = el, i = 0; node && i < 3 && node !== document.body; node = node.parentElement, i += 1) {
       const cls = (node.getAttribute("class") ?? "").split(/\s+/).filter(Boolean).slice(0, 5).join(".");
-      const data = [...node.attributes].filter(a => /^data-(?!state|radix)/.test(a.name)).map(a => `[${a.name}]`).slice(0, 2).join("");
+      const data = [...node.attributes].filter(a => /^data-(?!state|radix|loc|focus-id)/.test(a.name)).map(a => `[${a.name}]`).slice(0, 2).join("");
       parts.unshift(node.tagName.toLowerCase() + (node.id && !/[:«»]|\d{2}/.test(node.id) ? `#${node.id}` : "") + data + (cls ? `.${cls}` : ""));
     }
     return parts.join(" > ").slice(0, 330);

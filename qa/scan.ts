@@ -226,11 +226,11 @@ if (MODE === "timer") for (const style of UI_STYLES) for (const [coarse, size] o
     const { context, page, errors } = await open(s, size, { engine: "chromium", coarse, style, theme: coarse ? "light" : "dark", store: { "cfop-timer-inspection": "off", "cfop-timer-hold-ms": "0", "cfop-timer-event": "333" } });
     const seenRows: unknown[] = []; let failure: string | undefined; let file: string | undefined; let applied: string | undefined;
     try {
-      await page.clock.install();
+      const T0 = Date.now(); await page.clock.install({ time: T0 });
       await page.goto(BASE + s.path);
       const digits = page.locator(".cfop-digits-text").first();
       await digits.waitFor();
-      await page.evaluate(() => document.fonts.ready); await page.clock.runFor(1500); await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() => document.fonts.ready); await page.clock.runFor(1500); await page.evaluate(() => document.fonts.ready); await page.clock.pauseAt(T0 + 600_000);
       applied = await page.evaluate(() => document.documentElement.dataset.style ?? "paper");
       const look = async (state: string) => {
         const box = await digits.evaluate(node => {
@@ -245,8 +245,11 @@ if (MODE === "timer") for (const style of UI_STYLES) for (const [coarse, size] o
       await look("chờ");
       await page.locator("body").click({ position: { x: 1, y: 1 }, force: true }).catch(() => undefined);
       await page.keyboard.down("Space"); await page.clock.runFor(100); await look("giữ"); await page.keyboard.up("Space");
-      let clock = 0;
-      for (const target of [59_900, 60_050, 599_900, 600_050, 6_000_050, 36_000_050]) { await page.clock.fastForward(target - clock); clock = target; await page.clock.runFor(60); clock += 60; await look(`chạy ${target}`); }
+      await page.clock.runFor(300);
+      // Ngày và phòng luôn có 15 giây quan sát: nhấn thêm lần nữa mới chạy.
+      if (/^0+[.,]0+$/.test((await digits.textContent()) ?? "")) { await look("quan sát"); await page.keyboard.press("Space"); await page.clock.runFor(300); }
+      let clock = 300;
+      for (const target of [59_900, 60_000, 599_900, 600_000, 6_000_000, 36_000_000]) { await page.clock.fastForward(target - clock); clock = target; await page.clock.runFor(40); clock += 40; await look(`chạy ${target}`); }
       await page.keyboard.press("Space"); await page.clock.runFor(700); await look("dừng");
       if (coarse && where === "timer") { await page.setViewportSize({ width: size[1], height: size[0] }); await page.clock.runFor(500); await look("xoay sau khi dừng"); }
     } catch (error) { failure = String(error).slice(0, 400); }
