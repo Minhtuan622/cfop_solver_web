@@ -288,13 +288,16 @@ for (const device of [{ width: 390, height: 844, touch: true }, { width: 1440, h
     await page.goto("/community/explore");
     const target = page.getByRole("link", { name: "Người viết 9", exact: true });
     await target.scrollIntoViewIfNeeded();
-    const before = (await target.boundingBox())!.y;
+    // Chỗ cuộn thật: khung riêng trên máy tính, cả trang trên điện thoại.
+    const scrolled = () => page.evaluate(() => Math.round(Math.max(window.scrollY, document.querySelector("[data-page-scroll]")!.scrollTop)));
+    await expect.poll(scrolled).toBeGreaterThan(300);
+    const before = await scrolled();
     await target.click();
     await expect(page).toHaveURL(/\/community\/u\/909$/);
-    await expect(target).toHaveCount(0);
+    await expect(page.getByText("Không tìm thấy người này")).toBeVisible();
     await page.goBack();
     await expect(target).toBeVisible();
-    await expect.poll(async () => Math.abs((await target.boundingBox())!.y - before)).toBeLessThanOrEqual(8);
+    await expect.poll(async () => Math.abs((await scrolled()) - before), { message: `chỗ cuộn trước đó ${before}` }).toBeLessThanOrEqual(8);
     await context.close();
   });
 }
