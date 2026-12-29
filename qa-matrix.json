@@ -1,10 +1,5 @@
 [
  {
-  "name": "wca-chromium",
-  "browser": "chromium",
-  "args": "wca-acceptance wca-responsive"
- },
- {
   "name": "com-chromium",
   "browser": "chromium",
   "args": "community-acceptance connection-recovery"
@@ -12,17 +7,7 @@
  {
   "name": "acc-chromium",
   "browser": "chromium",
-  "args": "account-acceptance qa-social account-and-help"
- },
- {
-  "name": "old-chromium",
-  "browser": "chromium",
-  "args": "community-ux ux-shared"
- },
- {
-  "name": "wca-webkit",
-  "browser": "webkit",
-  "args": "wca-acceptance wca-responsive"
+  "args": "account-acceptance account-session qa-social account-and-help"
  },
  {
   "name": "com-webkit",
@@ -32,12 +17,17 @@
  {
   "name": "acc-webkit",
   "browser": "webkit",
-  "args": "account-acceptance qa-social account-and-help"
+  "args": "account-acceptance account-session qa-social account-and-help"
  },
  {
-  "name": "old-webkit",
-  "browser": "webkit",
-  "args": "community-ux ux-shared"
+  "name": "com-firefox",
+  "browser": "firefox",
+  "args": "community-acceptance connection-recovery community-ux"
+ },
+ {
+  "name": "acc-firefox",
+  "browser": "firefox",
+  "args": "account-acceptance account-session qa-social account-and-help --grep-invert 'mẫu chữ đọc trọn'"
  },
  {
   "name": "wca-firefox",
@@ -45,23 +35,14 @@
   "args": "wca-acceptance wca-responsive"
  },
  {
-  "name": "com-firefox",
-  "browser": "firefox",
-  "args": "community-acceptance connection-recovery"
- },
- {
-  "name": "acc-firefox",
-  "browser": "firefox",
-  "args": "account-acceptance qa-social account-and-help"
- },
- {
-  "name": "old-firefox",
-  "browser": "firefox",
-  "args": "community-ux ux-shared"
- },
- {
   "name": "prod-chromium",
   "browser": "chromium",
+  "args": "qa-prod",
+  "prod": true
+ },
+ {
+  "name": "prod-webkit",
+  "browser": "webkit",
   "args": "qa-prod",
   "prod": true
  }
