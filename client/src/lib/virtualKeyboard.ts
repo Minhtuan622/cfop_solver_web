@@ -2,7 +2,8 @@
  * Bàn phím ảo trên điện thoại/tablet: đo phần viewport bị bàn phím chiếm (`--kb-inset`),
  * đặt `data-kb` trên <html> khi đang gõ, và cuộn ô nhập đang focus vào vùng nhìn thấy.
  * iOS Safari không co layout viewport theo bàn phím nên phần tử `fixed bottom-0` bị che;
- * Chrome Android đã co (interactive-widget=resizes-content) nên inset ≈ 0 ở đó.
+ * Chrome Android đã co (interactive-widget=resizes-content) nên inset ≈ 0 ở đó, phải so với chiều cao
+ * lớn nhất từng thấy ở cùng bề rộng mới biết bàn phím đang mở.
  */
 const TEXT_INPUT_TYPES = new Set(["text", "search", "email", "url", "tel", "password", "number", "date", "time", ""]);
 
@@ -23,11 +24,15 @@ export function installVirtualKeyboard(win: Window = window): () => void {
   const coarse = win.matchMedia?.("(pointer: coarse)").matches ?? false;
   if (!coarse) return () => undefined;
 
+  const tallest = new Map<number, number>();
   const update = () => {
     const inset = vv ? keyboardInset(vv, win.innerHeight) : 0;
+    const full = Math.max(tallest.get(win.innerWidth) ?? 0, win.innerHeight);
+    tallest.set(win.innerWidth, full);
+    const typing = isTextEntry(win.document.activeElement);
     root.style.setProperty("--kb-inset", `${inset}px`);
     // Ngưỡng 120px để thanh địa chỉ co giãn không bị tính là bàn phím.
-    const open = inset > 120 || (isTextEntry(win.document.activeElement) && inset > 0);
+    const open = inset > 120 || (typing && (inset > 0 || full - win.innerHeight > 120));
     if (open) root.dataset.kb = "open";
     else delete root.dataset.kb;
   };
