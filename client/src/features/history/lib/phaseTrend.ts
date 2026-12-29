@@ -88,10 +88,14 @@ export function phaseTrend(entries: readonly SolveHistoryEntry[]): PhaseTrendRow
 }
 
 /** Thời gian trung bình (giây, nhận diện cộng thực hiện) của một giai đoạn trên các lượt đang vẽ. */
-export function phaseAverage(rows: readonly PhaseTrendRow[], phase: SplitPhase): number | null {
+export function phaseSummary(rows: readonly PhaseTrendRow[], phase: SplitPhase): { mean: number | null; count: number } {
   const totals = rows.flatMap(row => {
     const execution = row[key(phase, "Execution")];
     return execution === null ? [] : [execution + (row[key(phase, "Recognition")] ?? 0)];
   });
-  return totals.length ? totals.reduce((sum, value) => sum + value, 0) / totals.length : null;
+  return { mean: totals.length ? totals.reduce((sum, value) => sum + value, 0) / totals.length : null, count: totals.length };
+}
+
+export function phaseAverage(rows: readonly PhaseTrendRow[], phase: SplitPhase): number | null {
+  return phaseSummary(rows, phase).mean;
 }

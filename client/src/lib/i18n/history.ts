@@ -142,13 +142,14 @@ export const historyWords: Dictionary = {
     "Recognition & execution trend",
   ],
   "history.phaseTrendHint": [
-    "30 lượt giải 3×3 gần nhất có nhịp từng nước, tách theo từng giai đoạn.",
-    "Last 30 timed 3×3 solves, split by phase.",
+    "Trong tối đa 30 lượt 3×3 gần nhất có nhịp từng nước, {count} lượt có thể phát lại tới trạng thái đã giải. Mỗi trung bình chỉ tính mẫu có nước được ghi thời gian ở giai đoạn đó; không tính giai đoạn bỏ qua bằng 0.",
+    "Of up to 30 recent 3×3 traces with move timings, {count} replay to a solved state. Each mean uses only phase samples with recorded turn timing; skipped phases do not count as zero.",
   ],
+  "history.phaseTrendSample": ["{count}/{total} mẫu", "{count}/{total} samples"],
   "history.phaseTrendSelect": ["Giai đoạn", "Phase"],
   "history.phaseTrendEmpty": [
-    "Chưa có lượt giải 3×3 nào có nhịp từng nước.",
-    "No timed 3×3 solves yet.",
+    "Chưa có chuỗi nước 3×3 ghi thời gian và phát lại tới trạng thái đã giải.",
+    "No timed 3×3 traces replay to a solved state yet.",
   ],
   "history.recognition": ["Nhận diện", "Recognition"],
   "history.execution": ["Thực hiện", "Execution"],

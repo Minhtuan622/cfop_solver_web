@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { CrossColor, SolverResult } from "@/lib/solverRuntime";
-import { alternativeOpening, rankDistinctCandidates, sameSolutionSequence, comparisonMeasures, comparisonDelta, type ComparisonMeasures, verifiedMultiSlotOutcomes } from "../lib/solutionComparison";
+import { alternativeOpening, rankDistinctCandidates, sameSolutionSequence, comparisonMeasures, comparisonDelta, type ComparisonMeasures, verifiedF2lPhaseOrder, verifiedMultiSlotOutcomes } from "../lib/solutionComparison";
 
 import { heldMoveFamilyProfile } from "../lib/moveFamilyProfile";
 import { MoveFamilyDetails } from "./MoveFamilyDetails";
@@ -73,11 +73,21 @@ export function SolutionComparison({
     sameOpening: sameOpening ? comparisonMeasures(sameOpening, original.initial_state, crossColor) : null,
   }), [original, alternative, sameOpening, crossColor]);
   // Candidate identities/hold change only on solve or selection, not playback ticks.
-  const multiSlot = useMemo(() => ({
-    original: verifiedMultiSlotOutcomes(original, original.initial_state, crossColor),
-    alternative: alternative ? verifiedMultiSlotOutcomes(alternative, original.initial_state, crossColor) : [],
-    sameOpening: sameOpening ? verifiedMultiSlotOutcomes(sameOpening, original.initial_state, crossColor) : [],
-  }), [original, alternative, sameOpening, crossColor]);
+  const phaseDetails = useMemo(() => {
+    const describe = (result: SolverResult) => {
+      const f2lOrder = verifiedF2lPhaseOrder(result, original.initial_state, crossColor);
+      // Reuse checked boundaries rather than replay twice in the normal case.
+      const multiSlot = f2lOrder
+        ? f2lOrder.phases.filter(phase => phase.gained.length >= 2).map(phase => ({ phase: `f2l_${phase.target}`, gained: phase.gained }))
+        : verifiedMultiSlotOutcomes(result, original.initial_state, crossColor);
+      return { f2lOrder, multiSlot };
+    };
+    return {
+      original: describe(original),
+      alternative: alternative ? describe(alternative) : null,
+      sameOpening: sameOpening ? describe(sameOpening) : null,
+    };
+  }, [original, alternative, sameOpening, crossColor]);
   return (
     <section aria-labelledby={titleId} className="flex min-w-0 flex-col gap-3 rounded-card bg-surface p-4 sm:p-6 short:sm:p-3">
       <h2 id={titleId} ref={headingRef} tabIndex={-1} className="mb-0 text-base font-semibold text-ink">{t("solverCompare.title")}</h2>
@@ -113,9 +123,9 @@ export function SolutionComparison({
         ) : null}
       </div>
       <MoveFamilyDetails entries={[
-        { label: t("solverCompare.original"), profile: heldMoveFamilyProfile(original, crossColor), multiSlot: multiSlot.original },
-        ...(alternative ? [{ label: t("solverCompare.alternative"), profile: heldMoveFamilyProfile(alternative, crossColor), multiSlot: multiSlot.alternative }] : []),
-        ...(sameOpening ? [{ label: t("solverCompare.sameOpening"), profile: heldMoveFamilyProfile(sameOpening, crossColor), multiSlot: multiSlot.sameOpening }] : []),
+        { label: t("solverCompare.original"), profile: heldMoveFamilyProfile(original, crossColor), ...phaseDetails.original },
+        ...(alternative ? [{ label: t("solverCompare.alternative"), profile: heldMoveFamilyProfile(alternative, crossColor), ...phaseDetails.alternative! }] : []),
+        ...(sameOpening ? [{ label: t("solverCompare.sameOpening"), profile: heldMoveFamilyProfile(sameOpening, crossColor), ...phaseDetails.sameOpening! }] : []),
       ]} />
       <p role="status" aria-live="polite" className={alternative || sameOpening || loading ? "mb-0 text-sm text-muted" : "sr-only"}>
         {loading ? t(slow ? "otherPuzzles.solvingLong" : "solverCompare.searching")
