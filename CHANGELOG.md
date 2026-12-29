@@ -1610,7 +1610,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Cubing Awards: hiện giờ đóng bầu, người đang bầu, lỗi gửi ngay trong thẻ; nhảy nhanh giữa hai nhóm giải.
 - Đoán podium: xem thêm được hơn 8 người trùng tên, hiện WCA ID.
 
-## Đợt 38: Tài khoản, cài đặt, trợ giúp và trang lỗi, mã A01–A09 (29/12)
+## Đợt 38: Tài khoản, cài đặt, trợ giúp và trang lỗi, mã A01–A09 (#667, 29/12)
 - Hồ sơ: thẻ liên kết WCA xếp theo bề rộng của chính nó nên chữ không còn bị ép thành cột hẹp trên máy tính. Đăng nhập WCA hỏng thì lý do và cách đi tiếp nằm ngay dưới tiêu đề.
 - Ô mật khẩu có nút hiện chữ đang gõ; gửi thư đặt lại mật khẩu xong thì chờ 60 giây mới gửi tiếp; cắt ảnh đại diện dời được bằng nút; hộp xóa tài khoản có đường tới bản sao lưu.
 - Cài đặt: mỗi nhóm ghi rõ lưu trên máy hay theo tài khoản và có nút đặt lại riêng; bộ nhớ đầy thì báo chưa lưu được; chỉnh màu có mẫu thời gian, scramble và chữ Việt.
