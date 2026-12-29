@@ -52,8 +52,9 @@ export function WcaCalendarFilters({
     onMonthChange(nextMonth);
   };
 
-  const defaultFilters = countryIso2 === "VN" && !query && year === currentYear && month === new Date().getMonth() + 1;
-  const activeCount = defaultFilters ? 0 : 1;
+  const activeCount = [countryIso2 !== "VN", Boolean(query), year !== currentYear || month !== new Date().getMonth() + 1].filter(Boolean).length;
+  const countryName = countryIso2 ? (countries.find(country => country.iso2 === countryIso2)?.name ?? countryIso2) : t("wca.allCountries");
+  const summary = `${month === 0 ? t("wca.allMonths") : monthNames[month - 1]} ${year} · ${countryName}`;
 
   return (
     <SearchFilterBar
@@ -67,6 +68,7 @@ export function WcaCalendarFilters({
       activeCount={activeCount}
       onReset={onReset}
       resetLabel={t("wca.resetFilters")}
+      summary={summary}
       sheetContent={
         <>
           <OptionsGroup title={t("wca.quickPeriods")}>

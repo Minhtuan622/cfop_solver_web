@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import WcaComparePage from "./WcaComparePage";
+import WcaComparePage, { sideNames } from "./WcaComparePage";
 
 const mocks = vi.hoisted(() => ({
   compare: {
@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
     error: null as unknown,
     refetch: vi.fn(),
   },
+  person: (_input: { wcaId: string }): unknown => ({}),
 }));
 
 vi.mock("wouter", () => ({
@@ -33,6 +34,7 @@ vi.mock("@/lib/trpc", async () =>
   (await import("@/test/trpcMock")).trpcModule({
     wca: {
       compare: { useQuery: () => mocks.compare },
+      person: { useQuery: (input: { wcaId: string }) => mocks.person(input) },
     },
   }),
 );
@@ -114,6 +116,59 @@ beforeEach(() => {
 });
 
 describe("WcaComparePage", () => {
+  const open = (a: string, b: string) => window.history.replaceState(null, "", `/wca/compare?a=${a}&b=${b}`);
+
+  it("tóm tắt huy chương nằm trong dd và đọc đủ từng loại", () => {
+    open("2016ABCD01", "2018EFGH02");
+    mocks.compare.data = sampleComparison();
+    const { container } = render(<WcaComparePage />);
+    for (const group of container.querySelectorAll("dl > div"))
+      expect([...group.children].map(child => child.tagName)).toEqual(["DT", "DD"]);
+    expect(screen.getByText("4 vàng, 3 bạc, 2 đồng")).toBeInTheDocument();
+  });
+
+  it("mỗi môn nhắc lại tên hai bên và nói bên nào tốt hơn, bằng hay thiếu kết quả", () => {
+    open("2016ABCD01", "2018EFGH02");
+    const sample = sampleComparison();
+    sample.events = [{ eventId: "333", single: { a: 625, b: 625 }, average: { a: 790, b: null as unknown as number } }];
+    mocks.compare.data = sample;
+    render(<WcaComparePage />);
+    const card = screen.getAllByRole("listitem").find(item => item.textContent?.includes("6.25"))!;
+    expect(card).toHaveTextContent("Nguyen An");
+    expect(card).toHaveTextContent("Tran Binh");
+    expect(card).toHaveTextContent("6.25 Bằng nhau");
+    expect(card).toHaveTextContent("7.90 Tốt hơn");
+    expect(card).toHaveTextContent("Chưa có kết quả");
+  });
+
+  it("ID không tồn tại thì báo ngay tại ô đó, ô kia giữ nguyên", () => {
+    open("2016ABCD01", "2018EFGH02");
+    const missing = { data: { code: "NOT_FOUND" } };
+    mocks.compare = { ...mocks.compare, isError: true, error: missing };
+    mocks.person = input => (input.wcaId === "2018EFGH02" ? { isError: true, error: missing } : { data: {} });
+    render(<WcaComparePage />);
+    expect(screen.getByRole("alert")).toHaveTextContent("WCA không có người nào mang ID này");
+    expect(screen.getByLabelText("WCA ID người B")).toHaveAccessibleDescription(/WCA không có người nào/);
+    expect(screen.getByLabelText("WCA ID người A")).not.toHaveAttribute("aria-invalid");
+    expect(screen.getByLabelText("WCA ID người A")).toHaveValue("2016ABCD01");
+  });
+
+  it("hai ô cùng một ID hoặc đường dẫn có ID sai thì nói rõ ở ô B", () => {
+    open("2016ABCD01", "2016ABCD01");
+    const { unmount } = render(<WcaComparePage />);
+    expect(screen.getByRole("alert")).toHaveTextContent("Hai ô đang cùng một WCA ID");
+    unmount();
+    open("2016ABCD01", "SAI");
+    render(<WcaComparePage />);
+    expect(screen.getByLabelText("WCA ID người B")).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText("WCA ID người A")).not.toHaveAttribute("aria-invalid");
+  });
+
+  it("hai người trùng tên rút gọn thì dùng nhãn phân biệt được", () => {
+    expect(sideNames({ name: "Nguyen Van An", wcaId: "2016AAAA01" }, { name: "Nguyen Thi An", wcaId: "2018BBBB02" })).toEqual({ a: "Nguyen Van An", b: "Nguyen Thi An" });
+    expect(sideNames({ name: "Nguyen An", wcaId: "2016AAAA01" }, { name: "Nguyen An", wcaId: "2018BBBB02" }).b).toContain("2018BBBB02");
+  });
+
   it("links to rankings to look up IDs", () => {
     render(<WcaComparePage />);
 

@@ -41,7 +41,7 @@ export function Field({
       </label>
       {children}
       {error ? (
-        <p className="mt-1.5 text-xs font-medium text-danger" role="alert">
+        <p id={`${id}-error`} className="mt-1.5 text-xs font-medium text-danger" role="alert">
           {error}
         </p>
       ) : null}
