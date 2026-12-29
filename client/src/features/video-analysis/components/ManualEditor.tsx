@@ -19,12 +19,16 @@ type Props = {
   /** Mốc đang xem, hiện cạnh ô nhập; null khi không có video. */
   timeMs?: number | null;
   onSelect: (index: number | null) => void;
+  /** A caller may retain uncommitted text while this editor is temporarily hidden. */
+  moveInputDraft?: { text: string; onChange: (text: string) => void };
 };
 
 /** Sửa tay: sửa/xoá từng nước, thêm nước mới tại thời điểm đang xem. Ẩn mặc định, mở từ menu ⋯. */
-export function ManualEditor({ moves, dispatch, nowMs, timeMs = null, onSelect }: Props) {
+export function ManualEditor({ moves, dispatch, nowMs, timeMs = null, onSelect, moveInputDraft }: Props) {
   const { t } = useLanguage();
-  const [text, setText] = useState("");
+  const [localText, setLocalText] = useState("");
+  const text = moveInputDraft?.text ?? localText;
+  const setText = moveInputDraft?.onChange ?? setLocalText;
   const parsed = parseMoveInput(text);
   const remaining = MAX_SESSION_MOVES - moves.length;
   const overCapacity = remaining <= 0 || parsed.moves.length > remaining;
