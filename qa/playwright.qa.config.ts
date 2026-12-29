@@ -8,7 +8,7 @@ export default defineConfig({
   retries: 1,
   timeout: 120_000,
   expect: { timeout: 10_000 },
-  reporter: [["list"], ["json", { outputFile: "./out/report.json" }]],
+  reporter: [["./reporter.cjs"], ["json", { outputFile: "./out/report.json" }]],
   use: {
     baseURL: "http://127.0.0.1:3105",
     locale: "vi-VN",

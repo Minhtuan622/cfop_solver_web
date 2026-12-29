@@ -1,4 +1,4 @@
-import { ApiError, ME, TIMER, chromiumOnly, digits, expect, focusInfo, history, mock, mouseContext, note, openTimer, pushPath, solvesOf, store, swipe, test, tick, touchContext, type Page } from "./h";
+import { ApiError, ME, TIMER, chromiumOnly, digits, enableSplits, expect, focusInfo, history, mock, mouseContext, note, openTimer, pushPath, solvesOf, store, swipe, test, tick, touchContext, type Page } from "./h";
 
 const RELAY = { "cfop-timer-relay": "relay-2-4", "cfop-timer-relay-last": "relay-2-4" };
 const relayResults = (page: Page) => page.evaluate(() => (JSON.parse(localStorage.getItem("cfop-relay-results-v1") ?? "[]") as unknown[]).length);
@@ -121,9 +121,7 @@ for (const [key, result] of [["Space", "none"], ["Enter", "none"], ["KeyA", "non
 test("F01-4 | Chia giai đoạn: S và nút đánh dấu ghi mốc, không dừng; Space mới dừng", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openTimer(page);
-  await page.getByRole("button", { name: "Tùy chọn", exact: true }).click();
-  await page.getByRole("button", { name: "Bật ghi mốc" }).click();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await enableSplits(page);
   await page.keyboard.press("Space");
   await tick(page, 2000);
   await page.keyboard.press("KeyS");

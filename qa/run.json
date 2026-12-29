@@ -1,1 +1,1 @@
-{ "files": ["f01", "t01"], "engines": ["chromium", "webkit", "firefox"], "shards": { "default": 2 } }
+{ "files": ["qa/f01", "qa/t0"], "engines": ["chromium", "webkit", "firefox"], "shards": { "default": 3 } }

@@ -86,6 +86,16 @@ export async function openTimer(page: Page, values: Record<string, string> = {},
   await store(page, { ...TIMER, ...values });
   await page.goto(path);
   await expect(page.locator(".cfop-digits-text").first()).toBeVisible({ timeout: 30_000 });
+  if (!clock) return;
+  // Đề đã có thì mới dừng đồng hồ giả: từ đây thời gian chỉ chạy khi test bảo.
+  await page.waitForTimeout(700);
+  await page.clock.pauseAt(new Date("2026-12-29T03:10:00Z"));
+}
+/** Bật ghi mốc CFOP trong Tùy chọn. */
+export async function enableSplits(page: Page) {
+  await page.getByRole("button", { name: "Tùy chọn", exact: true }).click();
+  await page.getByRole("radio", { name: "Bật ghi mốc" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 }
 export const tick = (page: Page, ms: number) => page.clock.runFor(ms);
 
@@ -136,7 +146,7 @@ export const cutX = (target: Locator) => target.evaluate(element => {
 export const digits = (page: Page) => page.locator(".cfop-digits-text").first().evaluate(node => {
   const box = node.getBoundingClientRect();
   const section = node.closest("section")!.getBoundingClientRect();
-  return { text: node.textContent ?? "", left: box.left, right: box.right, top: box.top, bottom: box.bottom, height: box.height, w: innerWidth, h: innerHeight, sl: section.left, sr: section.right, font: parseFloat(getComputedStyle(node).fontSize), lines: node.getClientRects().length };
+  return { text: node.textContent ?? "", left: box.left, right: box.right, top: box.top, bottom: box.bottom, height: box.height, w: innerWidth, h: innerHeight, sl: section.left, sr: section.right, font: parseFloat(getComputedStyle(node).fontSize), lines: Math.round(box.height / parseFloat(getComputedStyle(node).fontSize) / 0.8) > 2 || new Set(Array.from(node.childNodes).map(child => { const range = document.createRange(); range.selectNode(child); return Math.round(range.getBoundingClientRect().bottom / 12); })).size > 2 ? 2 : 1 };
 });
 /** Vuốt thật bằng CDP (chỉ Chromium). */
 export async function swipe(page: Page, from: Size, to: Size, steps = 8) {

@@ -1,4 +1,4 @@
-import { ME, chromiumOnly, digits, expect, mock, mouseContext, note, openTimer, setFont, solvesOf, test, tick, touchContext, type Page } from "./h";
+import { ME, chromiumOnly, digits, enableSplits, expect, mock, mouseContext, note, openTimer, setFont, solvesOf, test, tick, touchContext, type Page } from "./h";
 
 const STYLES = ["paper", "clean", "neon", "candy", "stackmat", "brutal", "sketch", "pixel", "blueprint", "editorial", "clay", "glass", "ios", "android", "win11", "macos", "winxp", "win95", "ubuntu", "kde"];
 const SIZES = [[320, 568, 1], [390, 844, 1], [568, 320, 1], [844, 390, 1], [768, 1024, 1], [1024, 768, 1], [1440, 900, 0], [1920, 1080, 0]] as const;
@@ -34,7 +34,7 @@ for (const style of STYLES)
       await page.keyboard.press("Space");
       let now = 0;
       for (const [ms, text] of STAGES) {
-        await page.clock.fastForward(ms - now); now = ms;
+        await page.clock.fastForward(Math.max(20, ms - now)); now = Math.max(ms, now + 20);
         await tick(page, 40); now += 40;
         await sweep(text); now += 60 * sizes.length;
       }
@@ -104,9 +104,7 @@ test("T01-5 | Tách giai đoạn: số và nút đánh dấu cùng vừa màn kh
     const context = await touchContext(browser, [width, height], browserName);
     const page = await context.newPage();
     await openTimer(page);
-    await page.getByRole("button", { name: "Tùy chọn", exact: true }).click();
-    await page.getByRole("button", { name: "Bật ghi mốc" }).click();
-    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await enableSplits(page);
     await page.keyboard.press("Space");
     await page.clock.fastForward(700_000); await tick(page, 60);
     await fits(page, `tách giai đoạn ${width}×${height}`);
