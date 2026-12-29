@@ -26,6 +26,20 @@ describe("applyPageMeta", () => {
     expect(document.title).toBe("Bấm giờ Rubik kiểu WCA · Cubivance");
   });
 
+  it("đặt tên tab theo việc đang làm mà vẫn giữ canonical và robots", () => {
+    applyPageMeta("/learn/review", "vi");
+    expect(document.title).toBe("Ôn công thức · Cubivance");
+    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute("href")).toMatch(/\/learn\/review$/);
+    expect(document.head.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe("index, follow");
+
+    applyPageMeta("/admin", "en");
+    expect(document.title).toBe("Admin · Cubivance");
+    applyPageMeta("/khong-co", "vi");
+    expect(document.title).toBe("Không tìm thấy trang · Cubivance");
+    applyPageMeta("/", "vi");
+    expect(document.title).toMatch(/^Cubivance: /);
+  });
+
   it("không cho lập chỉ mục trang riêng của người dùng", () => {
     for (const path of ["/history", "/coach"]) {
       applyPageMeta(path, "vi");

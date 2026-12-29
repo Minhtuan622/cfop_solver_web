@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/FormControls";
 import { Search } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { useTRPC } from "@/lib/trpc";
+import { focusDestination } from "@/lib/focusDestination";
 import { cn } from "@/lib/utils";
 import { filterFinderGroups, visibleFinderGroups } from "./featureFinderDestinations";
 
@@ -29,6 +30,11 @@ export function FeatureFinder({
   const groups = filterFinderGroups(visibleFinderGroups({ signedIn, admin, wide }), query, t);
   const results = groups.flatMap(group => group.entries);
   const currentHref = search ? `${location}?${search}` : location;
+  const follow = (href: string) => {
+    // Liên kết tới một mục (#…) thì để trang tự đưa tới mục đó.
+    if (!href.includes("#")) focusDestination();
+    onNavigate();
+  };
   return (
     <div className="flex min-w-0 flex-col gap-4" data-feature-finder>
       <div className="sticky top-0 z-10 flex min-w-0 items-center gap-2 bg-surface pb-2 pt-1">
@@ -44,7 +50,7 @@ export function FeatureFinder({
               if (event.key !== "Enter" || results.length !== 1 || event.nativeEvent.isComposing) return;
               event.preventDefault();
               navigate(results[0].href);
-              onNavigate();
+              follow(results[0].href);
             }}
             className="min-h-11"
           />
@@ -68,10 +74,11 @@ export function FeatureFinder({
                 <Link
                   key={item.href}
                   href={item.href}
-                  onClick={onNavigate}
+                  // Ctrl/⌘ bấm là mở tab mới, trang đang xem không đổi.
+                  onClick={event => (event.metaKey || event.ctrlKey || event.shiftKey ? onNavigate() : follow(item.href))}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex min-h-11 min-w-0 items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-semibold leading-snug focus-visible:ring-4 focus-visible:ring-primary/20 sm:text-sm",
+                    "flex min-h-11 min-w-0 scroll-mt-16 items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-semibold leading-snug focus-visible:ring-4 focus-visible:ring-primary/20 sm:text-sm",
                     active ? "bg-primary-soft text-primary" : "bg-surface-2 text-ink hover:bg-surface-3"
                   )}
                 >
