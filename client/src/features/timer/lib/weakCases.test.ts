@@ -76,6 +76,10 @@ describe("case sample replay evidence", () => {
     expect(isSolvedAnyOrientation(applyFastMoves(stateFromScramble(incomplete.input), incomplete.solution))).toBe(false);
     const complete = collectCaseSamples([full], catalog);
     expect(complete.some(sample => sample.family === "pll")).toBe(true);
+    const video = { ...full, source: "video" as const };
+    expect(collectCaseSamples([video], catalog)).toEqual([]);
+    const newestVideos = Array.from({ length: 150 }, (_, index) => ({ ...video, id: "v" + index, createdAt: full.createdAt + index + 1 }));
+    expect(collectCaseSamples([...newestVideos, full], catalog)).toEqual(complete);
     expect(deriveMarks(incomplete.input, moves)).toBeNull();
     expect(collectCaseSamples([incomplete], catalog)).toEqual([]);
     expect(collectCaseSamples([{ ...incomplete, phaseSplits: [] }], catalog)).toEqual([]);

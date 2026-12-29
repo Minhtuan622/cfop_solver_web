@@ -19,7 +19,7 @@ export function WeakCasesCard({ entries }: { entries: SolveHistoryEntry[] }) {
     () =>
       entries.filter(entry => {
         const event = normalizeTimerEventId(entry.eventId);
-        return (event === "333" || event === "333oh") && entry.moveTimes?.length;
+        return entry.source !== "video" && (event === "333" || event === "333oh") && entry.moveTimes?.length;
       }),
     [entries]
   );

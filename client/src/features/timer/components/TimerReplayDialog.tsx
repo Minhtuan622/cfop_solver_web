@@ -1,6 +1,6 @@
 import { publicOrigin } from "@/lib/nativeApp";
 import { formatSeconds } from "@/lib/formatShortSolveTime";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link2, Play, Timer } from "@/components/ui/Icon";
 import { recordedInWcaFrame } from "@/lib/entrySolution";
 import { buildReplayPath } from "@/lib/replayLink";
@@ -26,6 +26,7 @@ import { shareOrCopy } from "@/lib/share";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { SolveHistoryEntry } from "@/lib/solveHistory";
 import { normalizeTimerEventId } from "@/lib/timerEvents";
+import { videoEndpointEvidence } from "../lib/videoEndpointEvidence";
 import type { phaseTpsFromSolution } from "../lib/timerAnalysis";
 
 export function TimerReplayDialog({
@@ -49,6 +50,9 @@ export function TimerReplayDialog({
 }) {
   const { language, t } = useLanguage();
   const [linkCopied, setLinkCopied] = useState(false);
+  const isVideo = replay?.source === "video";
+  const evidence = useMemo(() => replay && isVideo ? videoEndpointEvidence(replay) : null, [replay, isVideo]);
+  const splits = isVideo ? evidence?.splits ?? [] : replay?.phaseSplits ?? [];
   const shareLink = () => {
     if (!replay) return;
     const url = `${publicOrigin()}${buildReplayPath({ ...replay, ...(recordedInWcaFrame(replay) ? { frame: "wca" as const } : {}) })}`;
@@ -106,21 +110,21 @@ export function TimerReplayDialog({
                 <div className="rounded-card bg-surface h-full">
                   <div className="p-5 sm:p-6">
                     <p className="text-sm font-semibold text-muted mb-1">
-                      {t("timer.moves")}
+                      {isVideo ? t("analysis.videoNotationLabel") : t("timer.moves")}
                     </p>
                     <p className="text-3xl font-bold tracking-tight sm:text-4xl font-mono">
                       {replay?.moves ?? 0}
                     </p>
                     <p className="text-sm text-muted">
-                      {t("timer.tps")} {replayTps.toFixed(2)}
+                      {isVideo && replay ? <>{t("analysis.videoMarkedDuration")}: {formatSeconds(replay.elapsedMs)}s · {t("analysis.videoEndpointNote")}</> : <>{t("timer.tps")} {replayTps.toFixed(2)}</>}
                     </p>
-                    {replay?.phaseSplits.length ? (
+                    {splits.length ? (
                       <div className="mt-4">
                         <p className="text-sm font-semibold mb-1">
-                          {t("timer.splitTimes")}
+                          {t(isVideo ? "analysis.videoPhaseTitle" : "timer.splitTimes")}
                         </p>
                         <div className="grid grid-cols-12 gap-1">
-                          {replay.phaseSplits.map(split => (
+                          {splits.map(split => (
                             <div
                               key={split.phase}
                               className="col-span-6"
@@ -136,7 +140,7 @@ export function TimerReplayDialog({
                         </div>
                       </div>
                     ) : null}
-                    {phaseTps.length ? (
+                    {isVideo ? null : phaseTps.length ? (
                       <div className="mt-4">
                         <p className="text-sm font-semibold mb-1">
                           {t("timer.tpsByPhase")}

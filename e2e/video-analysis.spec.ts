@@ -41,6 +41,25 @@ test("kết quả hiện thời gian, số nước, rồi lưu vào lịch sử 
   await expect(page.getByRole("dialog")).toBeVisible();
 });
 
+test("mốc cuối nước video được lưu chính xác nhưng không diễn giải thành nhịp xoay", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/video");
+  await importSession(page, { ...solvedSession, endMs: 1000, moves: [
+    { move: "U'", startMs: 100, endMs: 100, confidence: 0.8 },
+    { move: "R'", startMs: 600, endMs: 900, confidence: 0.9 },
+  ] });
+  await page.getByTestId("video-metrics").getByRole("button", { name: "Tôi đã đối chiếu các nước và mốc với video gốc" }).click();
+  await expect(page.getByText(/Mốc thời điểm đơn lẻ không đo được thời lượng nước/)).toBeVisible();
+  await page.getByRole("button", { name: "Lưu vào lịch sử" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByTestId("analysis-video-endpoints")).toBeVisible();
+  await expect(dialog.getByTestId("analysis-pauses")).toHaveCount(0);
+  await expect(dialog.getByText(/chỉ lưu mốc cuối nước/)).toBeVisible();
+  await expect(dialog.getByText("1.00s")).toBeVisible();
+  const record = await page.evaluate(() => JSON.parse(localStorage.getItem("cfop-solve-history-v1") ?? "[]")[0]);
+  expect(record).toMatchObject({ source: "video", elapsedMs: 1000, solution: "U' R'", moveTimes: [100, 900] });
+});
+
 test("gắn và gỡ video tham chiếu cục bộ cho bản nháp đã nhập", async ({ page }) => {
   await page.goto("/video");
   await importSession(page, solvedSession);

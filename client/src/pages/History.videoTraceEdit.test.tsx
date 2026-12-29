@@ -70,7 +70,7 @@ afterEach(() => {
   window.history.replaceState(null, "", "/");
 });
 
-function correctAndSaveVideo(totalMs = 4000) {
+async function correctAndSaveVideo(totalMs = 4000) {
   const inputSession = { ...session, endMs: session.startMs! + totalMs };
   writeVideoDraft({ session: inputSession });
   const page = mountVideo();
@@ -116,8 +116,9 @@ function correctAndSaveVideo(totalMs = 4000) {
   expect(stored.phaseSplits.reduce((sum, p) => sum + p.elapsedMs, 0)).toBe(
     3300
   );
-  expect(phaseTrend([stored])).toHaveLength(1);
+  expect(phaseTrend([stored])).toHaveLength(0);
   const raw = localStorage.getItem("cfop-video-draft-v1");
+  await waitFor(() => expect(within(screen.getByRole("dialog", { name: "Solve analysis" })).queryByText("Loading…")).toBeNull());
   page.unmount();
   return { stored, raw };
 }
@@ -143,7 +144,7 @@ it.each([
 ])(
   "invalidates detached timing evidence after a $kind in History",
   async ({ solution }) => {
-    const { stored, raw } = correctAndSaveVideo(4004);
+    const { stored, raw } = await correctAndSaveVideo(4004);
     const { page, dialog } = await openHistoryEditor();
     const warning = /Saving the changed moves removes the old move timestamps/;
     expect(within(dialog).queryByText(warning)).toBeNull();
@@ -189,7 +190,7 @@ it.each([
 );
 
 it("keeps a reviewed video trace and exact marked total through note-only, penalty and normalized exact-sequence edits", async () => {
-  const { stored, raw } = correctAndSaveVideo(4004);
+  const { stored, raw } = await correctAndSaveVideo(4004);
   const { page, dialog } = await openHistoryEditor();
   const warning = /Saving the changed moves removes the old move timestamps/;
   expect(within(dialog).queryByText(warning)).toBeNull();
@@ -219,13 +220,13 @@ it("keeps a reviewed video trace and exact marked total through note-only, penal
     note: "Review note",
     penalty: "+2",
   });
-  expect(phaseTrend([formatted])).toHaveLength(1);
+  expect(phaseTrend([formatted])).toHaveLength(0);
   expect(localStorage.getItem("cfop-video-draft-v1")).toBe(raw);
 });
 
 
 it("honors an actual base-time edit rather than retaining the old measured total", async () => {
-  const { stored } = correctAndSaveVideo(4004);
+  const { stored } = await correctAndSaveVideo(4004);
   const { dialog } = await openHistoryEditor();
   fireEvent.change(within(dialog).getByLabelText("Base time"), { target: { value: "4.25" } });
   fireEvent.click(within(dialog).getByRole("button", { name: "Save solve" }));
@@ -234,4 +235,22 @@ it("honors an actual base-time edit rather than retaining the old measured total
     id: stored.id, solution: stored.solution,
     moveTimes: stored.moveTimes, phaseSplits: stored.phaseSplits,
   });
+});
+
+it("keeps saved video notation and 3D playback without mislabeling endpoints as physical pauses or TPS", async () => {
+  const { stored } = await correctAndSaveVideo();
+  const raw = localStorage.getItem("cfop-solve-history-v1");
+  mountHistory();
+  fireEvent.click(within(screen.getByRole("region", { name: /Solve list/ })).getByRole("button", { name: /^4\.00/ }));
+  const detail = within(await screen.findByRole("dialog", { name: "Solve details" }));
+  expect(detail.queryByText("Pause before each phase")).toBeNull();
+  expect(detail.getByText("Estimated phase endpoint times")).toBeTruthy();
+  expect(detail.getByText(/Only move-end timestamps are retained/)).toBeTruthy();
+  fireEvent.click(detail.getByRole("button", { name: "Replay in 3D" }));
+  const replay = within(await screen.findByRole("dialog", { name: "SOLUTION PLAYBACK" }));
+  expect(replay.getByRole("button", { name: "Play solution" })).toBeTruthy();
+  expect(replay.queryByText(/TPS/)).toBeNull();
+  expect(replay.getByText("Estimated phase endpoint times")).toBeTruthy();
+  expect(readSolveHistory()[0]).toMatchObject({ solution: stored.solution, moveTimes: stored.moveTimes, phaseSplits: stored.phaseSplits });
+  expect(localStorage.getItem("cfop-solve-history-v1")).toBe(raw);
 });
