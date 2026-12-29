@@ -20,12 +20,12 @@ export const legalWords: Dictionary = {
     "How to delete your Cubivance account and all data tied to it, including when you sign in with Facebook.",
   ],
   "dataDeletion.status.title": [
-    "Đã nhận yêu cầu xóa",
-    "Deletion request received",
+    "Mã yêu cầu xóa",
+    "Deletion request code",
   ],
   "dataDeletion.status.body": [
-    "Yêu cầu có mã xác nhận {code} đã được xử lý ngay khi nhận: liên kết Facebook đã bị gỡ, và nếu tài khoản được tạo bằng Facebook mà không có cách đăng nhập nào khác thì toàn bộ tài khoản đã bị xóa. Giữ mã này nếu bạn cần liên hệ với chúng tôi về yêu cầu.",
-    "The request with confirmation code {code} was processed as soon as it arrived: the Facebook link was removed, and if the account was created with Facebook and has no other way to sign in, the whole account was deleted. Keep this code if you need to contact us about the request.",
+    "Đường dẫn này mang mã {code}. Trang chỉ đọc mã từ đường dẫn nên không tự kiểm tra được trạng thái. Yêu cầu xóa gửi từ Facebook được xử lý ngay khi máy chủ nhận: liên kết Facebook bị gỡ, và nếu tài khoản được tạo bằng Facebook mà không có cách đăng nhập nào khác thì toàn bộ tài khoản bị xóa. Giữ mã này nếu bạn cần liên hệ với chúng tôi về yêu cầu.",
+    "This link carries the code {code}. The page only reads the code from the link, so it cannot check the status itself. A deletion request sent from Facebook is processed as soon as the server receives it: the Facebook link is removed, and if the account was created with Facebook and has no other way to sign in, the whole account is deleted. Keep this code if you need to contact us about the request.",
   ],
   "dataDeletion.inApp.title": [
     "Xóa ngay trong ứng dụng",
@@ -37,8 +37,8 @@ export const legalWords: Dictionary = {
   ],
   "dataDeletion.inApp.step.2": ["Vào trang Hồ sơ.", "Go to the Profile page."],
   "dataDeletion.inApp.step.3": [
-    "Mở Menu ở góc trên của thẻ hồ sơ và chọn Xóa tài khoản.",
-    "Open the Menu at the top of the profile card and choose Delete account.",
+    "Bấm nút Tùy chọn ở góc trên của thẻ hồ sơ và chọn Xóa tài khoản.",
+    "Press the Options button at the top of the profile card and choose Delete account.",
   ],
   "dataDeletion.inApp.step.4": [
     "Nhập email của tài khoản để xác nhận.",
