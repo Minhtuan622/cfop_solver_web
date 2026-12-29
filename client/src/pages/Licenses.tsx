@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Search } from "@/components/ui/Icon";
+import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormControls";
 import { PageSplit, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -13,6 +14,7 @@ const OTHER_PARTS = ["solver", "blddb", "wca", "self"] as const;
 export default function Licenses() {
   const { t } = useLanguage();
   const [query, setQuery] = useState("");
+  const [license, setLicense] = useState<string | null>(null);
   const counts = useMemo(() => {
     const map = new Map<string, number>();
     for (const pkg of PACKAGES)
@@ -20,16 +22,16 @@ export default function Licenses() {
     return [...map.entries()].sort((a, b) => b[1] - a[1]);
   }, []);
   const needle = query.trim().toLowerCase();
-  const shown = needle
-    ? PACKAGES.filter(
-        pkg =>
-          pkg.name.toLowerCase().includes(needle) ||
-          pkg.license.toLowerCase().includes(needle)
-      )
-    : PACKAGES;
+  const shown = PACKAGES.filter(
+    pkg =>
+      (license === null || pkg.license === license) &&
+      (!needle ||
+        pkg.name.toLowerCase().includes(needle) ||
+        pkg.license.toLowerCase().includes(needle))
+  );
 
   return (
-    <div className={pageContainerClass("wide")}>
+    <div className={pageContainerClass("wide", "select-text")}>
       <PageSplit
         title={t("licenses.title")}
         description={t("licenses.subtitle", { count: PACKAGES.length })}
@@ -42,13 +44,19 @@ export default function Licenses() {
               >
                 {t("licenses.summary")}
               </h2>
+              <p className="m-0 mt-1 text-sm text-muted">{t("licenses.filterHint")}</p>
               <ul className="m-0 mt-3 flex list-none flex-wrap gap-2 p-0">
-                {counts.map(([license, count]) => (
-                  <li
-                    key={license}
-                    className="rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold text-ink"
-                  >
-                    {license} · {count}
+                {counts.map(([name, count]) => (
+                  <li key={name} className="max-w-full">
+                    <Button
+                      size="xs"
+                      variant={license === name ? "selected" : "soft"}
+                      aria-pressed={license === name}
+                      className="max-w-full !whitespace-normal text-left !leading-snug wrap-anywhere"
+                      onClick={() => setLicense(current => (current === name ? null : name))}
+                    >
+                      {name} · {count}
+                    </Button>
                   </li>
                 ))}
               </ul>
@@ -72,7 +80,7 @@ export default function Licenses() {
                 <h3 className="m-0 text-base font-semibold text-ink">
                   {t(`licenses.other.${id}.title`)}
                 </h3>
-                <p className="m-0 mt-2 text-sm leading-relaxed text-muted">
+                <p className="m-0 mt-2 text-sm leading-relaxed text-muted wrap-anywhere">
                   {t(`licenses.other.${id}.body`)}
                 </p>
               </div>
@@ -99,6 +107,9 @@ export default function Licenses() {
                 onChange={event => setQuery(event.target.value)}
               />
             </label>
+            <p role="status" className="m-0 text-sm text-muted">
+              {t("licenses.count", { shown: shown.length, total: PACKAGES.length })}
+            </p>
             {shown.length ? (
               <ul
                 className="m-0 flex list-none flex-col gap-1 p-0"
@@ -128,7 +139,7 @@ export default function Licenses() {
                         </span>
                       ) : null}
                     </span>
-                    <span className="shrink-0 text-xs font-semibold text-muted">
+                    <span className="min-w-0 text-xs font-semibold text-muted wrap-anywhere">
                       {pkg.license}
                     </span>
                   </li>

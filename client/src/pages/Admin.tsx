@@ -1,5 +1,5 @@
 import { ViewPicker, viewGroup } from "@/components/common/ViewPicker";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import type { inferRouterOutputs } from "@trpc/server";
 import type { AppRouter } from "../../../server/routers";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -23,7 +23,7 @@ import { PersonAvatar } from "@/features/community/components/PersonAvatar";
 import { feedRelativeTime } from "@/features/community/lib/feedFormat";
 import { errorMessage } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
-import { cn } from "@/lib/utils";
+import { useFocusAfterRemoval } from "@/lib/useFocusAfterRemoval";
 import { Badge } from "@/components/ui/Badge";
 
 const ADMIN_TABS = ["open", "resolved", "locked", "backup"] as const;
@@ -46,6 +46,12 @@ function LockDialog({ request, onClose }: { request: LockRequest | null; onClose
   const queryClient = useQueryClient();
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
+  // Mở cho người khác thì bắt đầu lại, không mang lý do hay lỗi của lần trước sang.
+  useEffect(() => {
+    if (!request) return;
+    setReason("");
+    setError("");
+  }, [request]);
   const done = () => {
     toast.success(t("admin.toast.locked"));
     void queryClient.invalidateQueries(trpc.admin.pathFilter());
@@ -57,7 +63,7 @@ function LockDialog({ request, onClose }: { request: LockRequest | null; onClose
   const lock = useMutation(trpc.admin.lockAccount.mutationOptions({ onSuccess: done, onError: next => setError(errorMessage(next, t)) }));
   const pending = resolve.isPending || lock.isPending;
   return (
-    <Dialog open={request !== null} onOpenChange={next => { if (!next) onClose(); }}>
+    <Dialog open={request !== null} onOpenChange={next => { if (!next && !pending) onClose(); }}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t("admin.lock.title", { name: request?.name ?? "" })}</DialogTitle>
@@ -67,7 +73,8 @@ function LockDialog({ request, onClose }: { request: LockRequest | null; onClose
           className="flex flex-col gap-4"
           onSubmit={event => {
             event.preventDefault();
-            if (!request) return;
+            if (!request || pending) return;
+            setError("");
             if (request.reportId) resolve.mutate({ reportId: request.reportId, action: "lock", reason: reason.trim() });
             else if (request.accountId) lock.mutate({ accountId: request.accountId, reason: reason.trim() });
           }}
@@ -124,9 +131,18 @@ function ReportCard({ report, onLock }: { report: AdminReport; onLock: (request:
   const hideable = (["post", "comment", "message", "algorithm", "roomMessage"] as string[]).includes(report.targetType) && !target.gone;
   const busy = resolve.isPending || unhide.isPending;
   // Tự ẩn vì nhiều người báo cáo: quản trị viên chọn hiện lại (không vi phạm) hay giữ ẩn.
+  const [imageFailed, setImageFailed] = useState(false);
   const autoHidden = open && report.autoHidden && Boolean(target.hiddenAt);
   return (
-    <article className="flex flex-col gap-3 rounded-card bg-surface p-4">
+    <article
+      data-focus-id={report.id}
+      tabIndex={-1}
+      aria-label={t("admin.reportLabel", {
+        type: t(`admin.target.${report.targetType}`),
+        reason: t(`community.report.reason.${report.reason}`),
+        name: author?.displayName ?? "–",
+      })}
+      className="flex flex-col gap-3 rounded-card bg-surface p-4">
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className="font-semibold text-ink">{t(`admin.target.${report.targetType}`)}</span>
         <span className="text-muted">·</span>
@@ -154,9 +170,11 @@ function ReportCard({ report, onLock }: { report: AdminReport; onLock: (request:
                 {target.recalledAt ? <Badge>{t("admin.recalledBadge")}</Badge> : null}
               </div>
             ) : null}
-            {target.imageUrl ? (
+            {target.imageUrl && imageFailed ? (
+              <p className="m-0 text-sm text-muted">{t("admin.imageFailed")}</p>
+            ) : target.imageUrl ? (
               <a href={target.imageUrl} target="_blank" rel="noreferrer" className="block w-40 overflow-hidden rounded-xl bg-surface-2">
-                <img src={target.imageUrl} alt={t("admin.messageImage")} loading="lazy" className="block max-h-48 w-full object-cover" />
+                <img src={target.imageUrl} alt={t("admin.messageImage")} loading="lazy" onError={() => setImageFailed(true)} className="block max-h-48 w-full object-cover" />
               </a>
             ) : null}
             {report.targetType !== "account" && (target.text || !target.imageUrl) ? (
@@ -210,11 +228,13 @@ function ReportList({ status, onLock }: { status: "open" | "resolved"; onLock: (
   const { t } = useLanguage();
   const trpc = useTRPC();
   const reports = useQuery(trpc.admin.reports.queryOptions({ status }));
+  const list = useFocusAfterRemoval(reports.data?.map(report => report.id) ?? []);
   if (reports.isPending) return <EmptyState flat title={t("admin.loading")} />;
   if (reports.isError) return <StatusFeedback tone="danger" onRetry={() => void reports.refetch()}>{errorMessage(reports.error, t)}</StatusFeedback>;
-  if (reports.data.length === 0) return <EmptyState flat title={t(`admin.empty.${status}`)} />;
   return (
-    <div className="flex flex-col gap-3">
+    <div {...list} className="flex flex-col gap-3">
+      {reports.data.length === 0 ? <EmptyState flat title={t(`admin.empty.${status}`)} /> : null}
+      {status === "open" && reports.data.length > 0 ? <p className="m-0 text-xs leading-relaxed text-muted">{t("admin.actionsHint")}</p> : null}
       {reports.data.map(report => <ReportCard key={report.id} report={report} onLock={onLock} />)}
     </div>
   );
@@ -232,17 +252,17 @@ function LockedRow({ account }: { account: LockedAccount }) {
     onError: error => toast.error(errorMessage(error, t)),
   }));
   return (
-    <li className="flex items-center gap-3 rounded-card bg-surface p-3">
+    <li data-focus-id={account.id} tabIndex={-1} className="flex flex-wrap items-center gap-3 rounded-card bg-surface p-3">
       <PersonAvatar name={account.displayName} url={account.avatarUrl} />
-      <div className="min-w-0 flex-1">
-        <p className="m-0 truncate text-sm font-semibold text-ink">{account.displayName}</p>
+      <div className="min-w-0 flex-1 basis-40">
+        <p className="m-0 truncate text-sm font-semibold text-ink" id={`locked-${account.id}`}>{account.displayName}</p>
         <p className="m-0 truncate text-xs text-muted">{account.email}</p>
         <p className="m-0 truncate text-xs text-muted">
           {account.lockedAt ? t("admin.lockedAt", { time: feedRelativeTime(account.lockedAt, language).replace(/^\p{Lu}/u, letter => letter.toLocaleLowerCase()) }) : null}
           {account.lockReason ? ` · ${account.lockReason}` : null}
         </p>
       </div>
-      <PendingButton type="button" variant="soft" size="sm" pending={unlock.isPending} onClick={() => unlock.mutate({ accountId: account.id })}>
+      <PendingButton type="button" variant="soft" size="sm" pending={unlock.isPending} aria-describedby={`locked-${account.id}`} onClick={() => unlock.mutate({ accountId: account.id })}>
         {t("admin.action.unlock")}
       </PendingButton>
     </li>
@@ -253,13 +273,16 @@ function LockedList() {
   const { t } = useLanguage();
   const trpc = useTRPC();
   const accounts = useQuery(trpc.admin.lockedAccounts.queryOptions());
+  const list = useFocusAfterRemoval(accounts.data?.map(account => account.id) ?? []);
   if (accounts.isPending) return <EmptyState flat title={t("admin.loading")} />;
   if (accounts.isError) return <StatusFeedback tone="danger" onRetry={() => void accounts.refetch()}>{errorMessage(accounts.error, t)}</StatusFeedback>;
-  if (accounts.data.length === 0) return <EmptyState flat title={t("admin.empty.locked")} />;
   return (
-    <ul className="m-0 flex list-none flex-col gap-2 p-0">
-      {accounts.data.map(account => <LockedRow key={account.id} account={account} />)}
-    </ul>
+    <div {...list}>
+      {accounts.data.length === 0 ? <EmptyState flat title={t("admin.empty.locked")} /> : null}
+      <ul className="m-0 flex list-none flex-col gap-2 p-0">
+        {accounts.data.map(account => <LockedRow key={account.id} account={account} />)}
+      </ul>
+    </div>
   );
 }
 
@@ -290,7 +313,10 @@ function AdminTabs() {
                 <>
                   {t(`admin.tab.${id}`)}
                   {id === "open" && waiting > 0 ? (
-                    <Badge tone="dangerSolid" className="ml-2">{waiting}</Badge>
+                    <Badge tone="dangerSolid" className="ml-2">
+                      <span aria-hidden="true">{waiting}</span>
+                      <span className="sr-only">, {t("admin.waitingCount", { count: waiting })}</span>
+                    </Badge>
                   ) : null}
                 </>
               ),
@@ -316,6 +342,8 @@ export default function Admin() {
       <PageHeader title={t("admin.title")} description={t("admin.description")} compactOnMobile />
       {account.isPending ? (
         <EmptyState flat title={t("admin.loading")} />
+      ) : account.isError && !account.data ? (
+        <StatusFeedback tone="danger" onRetry={() => void account.refetch()}>{errorMessage(account.error, t)}</StatusFeedback>
       ) : account.data?.isAdmin ? (
         <AdminTabs />
       ) : (

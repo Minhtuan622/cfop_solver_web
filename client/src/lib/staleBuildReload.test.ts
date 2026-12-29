@@ -53,4 +53,23 @@ describe("installStaleBuildReload", () => {
 
     expect(reload).toHaveBeenCalledTimes(1);
   });
+
+  it.each([
+    ["a solve is being timed", { document: { body: { dataset: { timerFocus: "true" } } } }],
+    ["the device is offline", { navigator: { onLine: false } }],
+  ])("never reloads while %s", (_name, extra) => {
+    const reload = vi.fn();
+    uninstall = installStaleBuildReload(
+      {
+        addEventListener: window.addEventListener.bind(window),
+        removeEventListener: window.removeEventListener.bind(window),
+        sessionStorage: window.sessionStorage,
+        location: { reload },
+        ...(extra as object),
+      },
+      () => 100_000
+    );
+    window.dispatchEvent(preloadError());
+    expect(reload).not.toHaveBeenCalled();
+  });
 });

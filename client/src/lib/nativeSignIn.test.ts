@@ -57,9 +57,11 @@ describe("đăng nhập OAuth trong app", () => {
     const fetchMock = vi.fn(async () => new Response("{}", { status: 400 }));
     vi.stubGlobal("fetch", fetchMock);
     const onSignedIn = vi.fn();
-    await listenForNativeSignIn(onSignedIn);
+    const onFailed = vi.fn();
+    await listenForNativeSignIn(onSignedIn, onFailed);
     await deliver("https://evil.example/auth?code=x");
     await deliver("com.other.app://auth?code=x");
+    expect(onFailed).not.toHaveBeenCalled();
     await deliver("com.minhtuan622.cubivance://auth");
     expect(fetchMock).not.toHaveBeenCalled();
     await deliver("com.minhtuan622.cubivance://auth?code=bad");
@@ -71,9 +73,11 @@ describe("đăng nhập OAuth trong app", () => {
   it("lỗi mạng khi đổi mã không làm app sập và không lưu token", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new Error("offline"))));
     const onSignedIn = vi.fn();
-    await listenForNativeSignIn(onSignedIn);
+    const onFailed = vi.fn();
+    await listenForNativeSignIn(onSignedIn, onFailed);
     await deliver("com.minhtuan622.cubivance://auth?code=abc");
     expect(readNativeToken()).toBeNull();
+    expect(onFailed).toHaveBeenCalledTimes(1);
     expect(onSignedIn).not.toHaveBeenCalled();
   });
 });

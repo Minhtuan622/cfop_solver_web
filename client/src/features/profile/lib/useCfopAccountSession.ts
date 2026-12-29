@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
-import { clearNativeSession, isNativeApp, startNativeSignIn } from "@/lib/nativeApp";
+import { NATIVE_SIGN_IN_FAILED_EVENT, clearNativeSession, isNativeApp, startNativeSignIn } from "@/lib/nativeApp";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import { registeredPushEndpoint } from "@/lib/devicePush";
@@ -18,6 +18,12 @@ export function useCfopAccountSession() {
   const [displayName, setDisplayName] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  // App native: quay về từ trình duyệt mà không lấy được phiên thì nói rõ, đừng im lặng.
+  useEffect(() => {
+    const onFailed = () => setError(t("account.nativeFailed"));
+    window.addEventListener(NATIVE_SIGN_IN_FAILED_EVENT, onFailed);
+    return () => window.removeEventListener(NATIVE_SIGN_IN_FAILED_EVENT, onFailed);
+  }, [t]);
 
   const trpc = useTRPC();
   const accountQuery = useQuery(trpc.cfopAccount.me.queryOptions(undefined, {

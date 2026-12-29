@@ -7,7 +7,7 @@ import { errorMessage } from "@/lib/apiError";
 import { pageContainerClass } from "@/components/ui/StudioUI";
 import { StatusFeedback } from "@/components/ui/StudioFeedback";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/FormControls";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 /** Màn đặt mật khẩu mới, mở từ liên kết trong email (/profile?reset=…). */
 export function ResetPasswordCard({ token }: { token: string }) {
@@ -31,19 +31,15 @@ export function ResetPasswordCard({ token }: { token: string }) {
       <form onSubmit={submit} className="mx-auto flex max-w-sm flex-col gap-3 py-6 sm:py-12">
         <h1 className="m-0 font-display text-3xl font-bold tracking-tight text-ink">{t("account.reset.title")}</h1>
         <p className="m-0 text-sm text-muted">{t("account.reset.detail")}</p>
-        <label className="block text-sm font-medium text-ink">
-          {t("account.reset.newPassword")}
-          <Input
-            className="mt-1"
-            required
-            type="password"
-            minLength={10}
-            maxLength={128}
-            autoComplete="new-password"
-            value={password}
-            onChange={event => setPassword(event.target.value)}
-          />
-        </label>
+        <PasswordInput
+          label={t("account.reset.newPassword")}
+          required
+          minLength={10}
+          maxLength={128}
+          autoComplete="new-password"
+          value={password}
+          onChange={event => setPassword(event.target.value)}
+        />
         <p className="m-0 text-sm text-muted">{t("account.dialog.passwordHint")}</p>
         {reset.error ? (
           <StatusFeedback tone="danger">{errorMessage(reset.error, t)}</StatusFeedback>

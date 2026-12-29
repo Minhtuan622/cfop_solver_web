@@ -51,4 +51,5 @@ export const contactWords: Dictionary = {
   "contact.error.incomplete": ["Tin nhắn cần email và nội dung ít nhất 10 ký tự.", "A message needs an email and at least 10 characters."],
   "contact.error.notConfigured": ["Gửi tin nhắn qua email đang tạm tắt, bạn thử lại sau nhé.", "Sending messages is off for now, please try again later."],
   "contact.error.failed": ["Chưa gửi được tin nhắn, bạn thử lại sau nhé.", "The message couldn't be sent. Please try again later."],
+  "contact.channel": ["Tin này gửi qua email tới người làm app, không công khai.", "This goes by email to the developer, not public."],
 };

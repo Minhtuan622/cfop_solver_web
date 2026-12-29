@@ -111,4 +111,8 @@ export const adminWords: Dictionary = {
   "admin.error.noAuthor": ["Không tìm thấy người đứng sau nội dung này.", "Couldn't find who posted this."],
   "admin.error.cannotLockAdmin": ["Không thể khóa tài khoản quản trị.", "Admin accounts can't be locked."],
   "admin.error.reasonTooLong": ["Lý do tối đa 200 ký tự.", "The reason can be at most 200 characters."],
+  "admin.waitingCount": ["{count} báo cáo", "reports: {count}"],
+  "admin.actionsHint": ["Bỏ qua: đóng báo cáo, nội dung giữ nguyên. Ẩn nội dung: cả cộng đồng không thấy nữa, có thể hiện lại sau. Khóa tài khoản: người đó bị đăng xuất và mọi bài bị ẩn.", "Dismiss: closes the report and leaves the content. Hide content: nobody in the community sees it, and you can show it again later. Lock account: signs the person out and hides everything they posted."],
+  "admin.reportLabel": ["{type}: báo cáo {reason}, của {name}", "{type}: reported for {reason}, by {name}"],
+  "admin.imageFailed": ["Ảnh không tải được.", "The photo did not load."],
 };

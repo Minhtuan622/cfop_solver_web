@@ -1,7 +1,8 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button, buttonClass } from "@/components/ui/Button";
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { Input, Textarea } from "@/components/ui/FormControls";
 import { ExternalLink, Mail, Send } from "@/components/ui/Icon";
 import { Select } from "@/components/ui/Select";
@@ -29,6 +30,12 @@ export default function Contact() {
   const [message, setMessage] = useState("");
   const [sent, setSent] = useState(false);
   const [tried, setTried] = useState(false);
+  // Gửi hỏng thì lời giải thích ở lại ngay cạnh nút, nội dung đã viết vẫn còn để gửi lại.
+  const [failure, setFailure] = useState("");
+  const sentRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (sent) sentRef.current?.focus();
+  }, [sent]);
   const emailRef = useRef<HTMLInputElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
   const trpc = useTRPC();
@@ -43,7 +50,7 @@ export default function Contact() {
         setMessage("");
         setTried(false);
       },
-      onError: error => toast.error(errorMessage(error, t)),
+      onError: error => setFailure(errorMessage(error, t)),
     })
   );
   const wide = useMediaQuery("(min-width: 1024px)");
@@ -59,6 +66,7 @@ export default function Contact() {
       (emailBad ? emailRef.current : messageRef.current)?.focus();
       return;
     }
+    setFailure("");
     mail.mutate({ topic, name: name.trim(), email: email.trim(), message: message.trim() });
   };
 
@@ -79,7 +87,7 @@ export default function Contact() {
   if (sent) {
     main = (
       <section aria-live="polite" className="flex flex-col items-start gap-3 rounded-card bg-success-soft p-5 sm:p-7">
-        <h2 className="m-0 font-display text-2xl font-bold tracking-tight text-ink">{t("contact.sentTitle")}</h2>
+        <h2 ref={sentRef} tabIndex={-1} className="m-0 font-display text-2xl font-bold tracking-tight text-ink">{t("contact.sentTitle")}</h2>
         <p className="m-0 text-sm text-muted">{t("contact.sentBody")}</p>
         <Button variant="secondary" onClick={() => setSent(false)}>
           {t("contact.another")}
@@ -136,6 +144,7 @@ export default function Contact() {
                 type="email"
                 autoComplete="email"
                 aria-invalid={emailError ? true : undefined}
+                aria-describedby="contact-email-note"
                 maxLength={320}
                 value={email}
                 onChange={event => setEmail(event.target.value)}
@@ -147,14 +156,17 @@ export default function Contact() {
               ref={messageRef}
               id="contact-message"
               aria-invalid={messageError ? true : undefined}
+              aria-describedby="contact-message-note"
               rows={6}
               maxLength={CONTACT_MESSAGE_MAX}
               value={message}
               onChange={event => setMessage(event.target.value)}
             />
           </Field>
+          {failure ? <ErrorNote boxed>{failure}</ErrorNote> : null}
+          <p id="contact-channel" className="m-0 text-sm text-muted">{t("contact.channel")}</p>
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" variant="primary" loading={mail.isPending} icon={<Send aria-hidden="true" />}>
+            <Button type="submit" aria-describedby="contact-channel" variant="primary" loading={mail.isPending} icon={<Send aria-hidden="true" />}>
               {t("contact.submit")}
             </Button>
           </div>
@@ -164,7 +176,7 @@ export default function Contact() {
   }
 
   return (
-    <div className={pageContainerClass("wide")}>
+    <div className={pageContainerClass("wide", "select-text")}>
       <PageSplit title={t("contact.title")} description={t("contact.subtitle")} side={wide ? side : undefined}>
         <div className="flex flex-col gap-6">
           {main}

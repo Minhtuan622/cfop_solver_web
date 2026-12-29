@@ -1,6 +1,6 @@
 import { pickOption } from "@/test/pickView";
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "@/contexts/LanguageContext";
@@ -45,11 +45,11 @@ describe("DonateQrPanel", () => {
     const user = userEvent.setup();
     renderPanel(ITEMS);
     expect(screen.getByRole("combobox").textContent).toContain("Ngân hàng");
-    expect(screen.getByRole("button", { name: "Chép số" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Chép số tài khoản" })).toBeTruthy();
 
     pickOption(/.*/, "MoMo");
     expect(screen.getByRole("img", { name: "Mã QR ủng hộ: MoMo" }).getAttribute("src")).toBe("/donate/momo.png");
-    expect(screen.queryByRole("button", { name: "Chép số" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Chép số tài khoản" })).toBeNull();
   });
 
   it("sao chép số tài khoản vào clipboard và báo đã sao chép", async () => {
@@ -57,8 +57,24 @@ describe("DonateQrPanel", () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     renderPanel(ITEMS.slice(0, 1));
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
-    await user.click(screen.getByRole("button", { name: "Chép số" }));
+    await user.click(screen.getByRole("button", { name: "Chép số tài khoản" }));
     expect(writeText).toHaveBeenCalledWith("0123456789");
-    expect(await screen.findByText("Đã sao chép")).toBeTruthy();
+    expect(await screen.findByText("Đã chép số tài khoản")).toBeTruthy();
+  });
+
+  it("trình duyệt từ chối chép thì chỉ cách chọn tay, không báo đã chép", async () => {
+    const user = userEvent.setup();
+    renderPanel(ITEMS.slice(0, 1));
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: vi.fn().mockRejectedValue(new Error("denied")) }, configurable: true });
+    await user.click(screen.getByRole("button", { name: "Chép số tài khoản" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("nhấn giữ vào số");
+    expect(screen.queryByText("Đã chép số tài khoản")).toBeNull();
+  });
+
+  it("ảnh QR không tải được thì thay bằng lời báo", () => {
+    renderPanel(ITEMS.slice(0, 1));
+    fireEvent.error(screen.getByRole("img"));
+    expect(screen.queryByRole("img")).toBeNull();
+    expect(screen.getByText(/Chưa tải được ảnh QR/)).toBeTruthy();
   });
 });

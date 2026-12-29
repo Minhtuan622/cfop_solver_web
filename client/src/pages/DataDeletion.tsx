@@ -1,6 +1,7 @@
-import { useSearch } from "wouter";
+import { Link, useSearch } from "wouter";
 import { PageSplit, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { INLINE_LINK_CLASS } from "@/features/info/lib/inlineLink";
 
 const IN_APP_STEPS = 5;
 const FACEBOOK_STEPS = 5;
@@ -25,7 +26,7 @@ export default function DataDeletion() {
   const code =
     new URLSearchParams(useSearch()).get("code")?.trim().slice(0, 40) ?? "";
   return (
-    <div className={pageContainerClass("wide")}>
+    <div className={pageContainerClass("wide", "select-text")}>
       <PageSplit
         title={t("dataDeletion.title")}
         description={t("dataDeletion.subtitle")}
@@ -43,7 +44,7 @@ export default function DataDeletion() {
               >
                 {t("dataDeletion.status.title")}
               </h2>
-              <p className="m-0 mt-3 text-base leading-relaxed text-ink">
+              <p className="m-0 mt-3 text-base leading-relaxed text-ink wrap-anywhere">
                 {t("dataDeletion.status.body", { code })}
               </p>
             </section>
@@ -53,6 +54,9 @@ export default function DataDeletion() {
               {t("dataDeletion.inApp.title")}
             </h2>
             <Steps prefix="dataDeletion.inApp.step" count={IN_APP_STEPS} />
+            <Link href="/profile" className={INLINE_LINK_CLASS}>
+              {t("dataDeletion.openProfile")}
+            </Link>
           </section>
           <section>
             <h2 className="m-0 font-display text-2xl font-bold tracking-tight text-ink">
@@ -78,6 +82,9 @@ export default function DataDeletion() {
             <p className="m-0 mt-3 text-base leading-relaxed text-ink">
               {t("dataDeletion.help.body")}
             </p>
+            <Link href="/contact" className={INLINE_LINK_CLASS}>
+              {t("dataDeletion.openContact")}
+            </Link>
           </section>
         </article>
       </PageSplit>

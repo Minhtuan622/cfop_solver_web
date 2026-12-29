@@ -634,7 +634,8 @@ html {
 }
 
 /* Bấm, chạm đúp hay giữ chuột trên giao diện không bôi đen chữ như trang tài liệu.
- * Ô nhập vẫn chọn chữ được, chỗ nào cần cho chép tay thì thêm class `select-text`. */
+ * Ô nhập vẫn chọn chữ được, chỗ nào cần cho chép tay thì thêm class `select-text`: trang hướng dẫn,
+ * pháp lý, giấy phép và phản hồi đều bật ở khung nội dung, trừ nút bấm bên trong. */
 body {
   -webkit-user-select: none;
   user-select: none;
@@ -644,6 +645,10 @@ textarea,
 [contenteditable]:not([contenteditable="false"]) {
   -webkit-user-select: text;
   user-select: text;
+}
+.select-text :is(button, summary, [role="button"], [role="combobox"]) {
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 a,

@@ -64,8 +64,13 @@ export async function startNativeSignIn(provider: NativeProvider) {
   await Browser.open({ url: `${apiBaseUrl()}/api/native-auth/start?provider=${provider}` });
 }
 
+export const NATIVE_SIGN_IN_FAILED_EVENT = "cfop:native-sign-in-failed";
+const announceNativeSignInFailed = () => {
+  window.dispatchEvent(new Event(NATIVE_SIGN_IN_FAILED_EVENT));
+};
+
 /** Nhận deep link `com.minhtuan622.cubivance://auth?code=…`, đổi mã lấy token phiên rồi gọi `onSignedIn`. */
-export async function listenForNativeSignIn(onSignedIn: () => void) {
+export async function listenForNativeSignIn(onSignedIn: () => void, onFailed: () => void = announceNativeSignInFailed) {
   if (!isNativeApp()) return;
   await App.addListener("appUrlOpen", async ({ url }) => {
     let parsed: URL;
@@ -77,7 +82,7 @@ export async function listenForNativeSignIn(onSignedIn: () => void) {
     if (parsed.protocol !== "com.minhtuan622.cubivance:" || parsed.hostname !== "auth") return;
     await Browser.close().catch(() => undefined);
     const code = parsed.searchParams.get("code");
-    if (!code) return;
+    if (!code) return onFailed();
     try {
       const response = await globalThis.fetch(`${apiBaseUrl()}/api/native-auth/exchange`, {
         method: "POST",
@@ -85,13 +90,14 @@ export async function listenForNativeSignIn(onSignedIn: () => void) {
         body: JSON.stringify({ code }),
         credentials: "omit",
       });
-      if (!response.ok) return;
+      if (!response.ok) return onFailed();
       const body = (await response.json()) as { token?: unknown };
-      if (typeof body.token !== "string") return;
+      if (typeof body.token !== "string") return onFailed();
       writeNativeToken(body.token);
       onSignedIn();
     } catch {
-      /* mạng lỗi: người dùng bấm đăng nhập lại */
+      // Mạng lỗi: báo ngay trong hộp đăng nhập để người dùng bấm lại.
+      onFailed();
     }
   });
 }

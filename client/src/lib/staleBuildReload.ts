@@ -9,10 +9,20 @@ const RETRY_WINDOW_MS = 30_000;
 
 type ReloadTarget = Pick<Window, "addEventListener" | "removeEventListener" | "sessionStorage"> & {
   location: Pick<Location, "reload">;
+  document?: Pick<Document, "body">;
+  navigator?: Pick<Navigator, "onLine">;
 };
+
+/** Lỗi do không tải được một phần mã của web (mạng rớt, bản mới vừa lên), khác với lỗi khi vẽ trang. */
+export function isChunkLoadError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error ?? "");
+  return /dynamically imported module|importing a module script failed|unable to preload css/i.test(message);
+}
 
 export function installStaleBuildReload(target: ReloadTarget = window, now: () => number = Date.now): () => void {
   const onPreloadError = (event: Event) => {
+    // Đang bấm giờ mà tải lại là mất lượt; mất mạng thì tải lại cũng không có bản mới.
+    if (target.document?.body.dataset.timerFocus === "true" || target.navigator?.onLine === false) return;
     let last = 0;
     try {
       last = Number(target.sessionStorage.getItem(STALE_BUILD_RELOAD_KEY) ?? 0) || 0;

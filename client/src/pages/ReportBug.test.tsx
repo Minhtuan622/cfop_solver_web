@@ -131,4 +131,40 @@ describe("trang báo lỗi", () => {
     fireEvent.click(screen.getByRole("button", { name: "Gửi báo lỗi" }));
     expect(state.mutate).toHaveBeenCalledTimes(1);
   });
+
+  it("nói rõ kênh gửi trước khi điền, và mở GitHub chưa phải là đã gửi", () => {
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    render(<LanguageProvider><ReportBug /></LanguageProvider>);
+    expect(screen.getByText(/báo lỗi đi qua GitHub: ai cũng đọc được/)).toBeTruthy();
+    fill();
+    fireEvent.click(screen.getByRole("button", { name: /Gửi báo lỗi/ }));
+    expect(screen.getByText(/chưa được gửi cho tới khi/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Mở bản nháp/ }).getAttribute("href")).toContain("/issues/new?");
+    expect(screen.queryByText("Đã nhận báo lỗi của bạn")).toBeNull();
+    open.mockRestore();
+  });
+
+  it("chọn đính kèm thì thấy đúng những gì sẽ gửi, bỏ chọn là hết", () => {
+    render(<LanguageProvider><ReportBug /></LanguageProvider>);
+    expect(screen.queryByText("Sẽ gửi kèm")).toBeNull();
+    fireEvent.click(screen.getByRole("checkbox"));
+    expect(screen.getByText(navigator.userAgent.slice(0, 200))).toBeTruthy();
+    fireEvent.click(screen.getByRole("checkbox"));
+    expect(screen.queryByText("Sẽ gửi kèm")).toBeNull();
+  });
+
+  it("lỗi của ô nối với ô bằng aria-describedby", () => {
+    render(<LanguageProvider><ReportBug /></LanguageProvider>);
+    fireEvent.click(screen.getByRole("button", { name: /Gửi báo lỗi/ }));
+    const title = screen.getByLabelText(/Tóm tắt/);
+    expect(document.getElementById(title.getAttribute("aria-describedby")!)!.textContent).toContain("ít nhất 5 ký tự");
+  });
+
+  it("chép không được thì đưa sẵn chữ để chọn tay", async () => {
+    render(<LanguageProvider><ReportBug /></LanguageProvider>);
+    fill();
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: vi.fn().mockRejectedValue(new Error("denied")) }, configurable: true });
+    fireEvent.click(screen.getByRole("button", { name: "Sao chép nội dung" }));
+    expect(((await screen.findByLabelText("Nội dung để chép tay")) as HTMLTextAreaElement).value).toContain("Timer không dừng");
+  });
 });

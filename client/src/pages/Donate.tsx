@@ -20,7 +20,7 @@ export default function Donate() {
   };
 
   return (
-    <div className={pageContainerClass("wide")}>
+    <div className={pageContainerClass("wide", "select-text")}>
       <PageSplit
         title={t("donate.title")}
         side={

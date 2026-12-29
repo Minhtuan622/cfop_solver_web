@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormControls";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/StudioDialog";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { INLINE_LINK_CLASS } from "@/features/info/lib/inlineLink";
+import { Link } from "wouter";
 
 export function ProfileDeleteDialog({
   open,
@@ -35,6 +37,9 @@ export function ProfileDeleteDialog({
           <DialogDescription>{t("profile.deleteHint")}</DialogDescription>
         </DialogHeader>
         <form id="profile-delete-form" onSubmit={submit} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-2 sm:px-6">
+          <Link href="/history?backup" onClick={() => onOpenChange(false)} className={INLINE_LINK_CLASS}>
+            {t("profile.deleteBackup")}
+          </Link>
           <label className="block text-sm font-medium text-ink">
             {t("profile.deleteEmail")}
             <Input
@@ -57,7 +62,7 @@ export function ProfileDeleteDialog({
           <Button variant="soft" onClick={() => onOpenChange(false)}>
             {t("profile.cancel")}
           </Button>
-          <Button variant="primary" type="submit" form="profile-delete-form" loading={pending}>
+          <Button variant="dangerSolid" type="submit" form="profile-delete-form" loading={pending}>
             {pending ? t("profile.deletePending") : t("profile.deleteConfirm")}
           </Button>
         </DialogFooter>
