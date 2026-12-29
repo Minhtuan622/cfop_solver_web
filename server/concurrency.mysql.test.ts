@@ -4,7 +4,7 @@ import { drizzle } from "drizzle-orm/mysql2";
 import { migrate } from "drizzle-orm/mysql2/migrator";
 import mysql from "mysql2/promise";
 import { beforeAll, describe, expect, it } from "vitest";
-import { cfopAccounts, cfopAccountSessions, cfopGroupEvents, cfopGroups, cfopCompetitionRounds, cfopWcaCompetitionLinks, cfopGroupMembers } from "../drizzle/schema";
+import { cfopAccounts, cfopAccountSessions, cfopGroupEvents, cfopGroupEventRsvps, cfopGroupInvites, cfopGroups, cfopCompetitionRounds, cfopWcaCompetitionLinks, cfopGroupMembers } from "../drizzle/schema";
 import type { CompAttempt, CompAttempts } from "../shared/groupComp";
 import * as db from "./db";
 
@@ -788,5 +788,83 @@ describe.skipIf(!url)("ghi đồng thời trên MySQL", () => {
       await handle.delete(cfopAccounts).where(eq(cfopAccounts.id, id));
     }
   });
+
+  // Disposable test only: prove actual group/account FK lifecycle, not directory consent or restore readiness.
+  it("owner account erasure cascades owned clubs but preserves transferred and independent clubs", async () => {
+    const handle = await db.requireDb();
+    const created: number[] = [];
+    const fresh = async (suffix: string) => {
+      const [r] = await handle.insert(cfopAccounts).values({ email: `owner-gate-${suffix}-${run}@example.test`, displayName: `Fixture ${suffix}`, passwordHash: "x" });
+      const id = Number(r.insertId);
+      created.push(id);
+      return id;
+    };
+    const create = (ownerId: number, suffix: string) => db.createGroup({ ownerId, name: `Owner gate ${suffix} ${run}`, description: "Synthetic", joinPolicy: "open" });
+    const seed = async (groupId: number, creatorId: number, invitedId: number) => {
+      const eventId = await db.insertGroupEvent({ groupId, creatorId, title: "Fixture practice", place: "", startsAt: new Date(Date.now() + 86_400_000) });
+      await db.saveGroupInvite(groupId, creatorId, invitedId);
+      const compId = await db.insertGroupComp({ groupId, name: "Fixture competition", heldOn: "2026-12-26", events: [{ eventId: "333", format: "mo3" }] });
+      expect(await db.addCompCompetitors(compId, ["Fixture cuber"], 10)).toBe(1);
+      const [competitor] = await db.listCompCompetitors(compId);
+      expect(await db.saveCompResult({ compId, competitorId: competitor!.id, eventId: "333", format: "mo3", attempts: [time(10_000), null, null], base: empty })).toBe(true);
+      return { groupId, eventId, compId };
+    };
+    type Fixture = Awaited<ReturnType<typeof seed>>;
+    const rsvps = (f: Fixture) => handle.select().from(cfopGroupEventRsvps).where(eq(cfopGroupEventRsvps.eventId, f.eventId));
+    const invites = (f: Fixture) => handle.select().from(cfopGroupInvites).where(eq(cfopGroupInvites.groupId, f.groupId));
+    const gone = async (f: Fixture) => {
+      expect(await db.findGroup(f.groupId)).toBeNull();
+      expect(await db.groupMemberIds(f.groupId)).toEqual([]);
+      expect(await db.findGroupEvent(f.eventId)).toBeNull();
+      expect(await rsvps(f)).toEqual([]);
+      expect(await invites(f)).toEqual([]);
+      expect(await db.findGroupComp(f.compId)).toBeNull();
+      expect(await db.listCompCompetitors(f.compId)).toEqual([]);
+      expect(await db.listCompResults(f.compId)).toEqual([]);
+    };
+    const alive = async (f: Fixture, ownerId: number, members: number, going: number) => {
+      expect(await db.findGroup(f.groupId)).toMatchObject({ ownerId, memberCount: members });
+      expect(await db.groupRole(f.groupId, ownerId)).toBe("owner");
+      expect(await db.findGroupEvent(f.eventId)).toMatchObject({ goingCount: going });
+      expect(await rsvps(f)).toHaveLength(going);
+      expect(await invites(f)).toHaveLength(1);
+      expect(await db.findGroupComp(f.compId)).not.toBeNull();
+      expect(await db.listCompCompetitors(f.compId)).toHaveLength(1);
+      expect(await db.listCompResults(f.compId)).toHaveLength(1);
+    };
+    try {
+      const original = await fresh("original"), successor = await fresh("successor"), independent = await fresh("independent"), invited = await fresh("invitee");
+      const ownedId = await create(original, "owned"), transferredId = await create(original, "transfer"), controlId = await create(independent, "control");
+      await db.addGroupMember(ownedId, successor);
+      await db.addGroupMember(transferredId, successor);
+      const owned = await seed(ownedId, successor, invited), transferred = await seed(transferredId, successor, invited), control = await seed(controlId, independent, invited);
+      await db.setGroupEventRsvp(transferred.eventId, original, true);
+      await alive(owned, original, 2, 1);
+      await alive(transferred, original, 2, 2);
+      await alive(control, independent, 1, 1);
+      await db.transferGroupOwnership(transferredId, original, successor);
+      expect(await db.groupRole(transferredId, original)).toBe("admin");
+      await alive(transferred, successor, 2, 2);
+      await db.deleteCfopAccount(original);
+      expect(await db.findCfopAccountById(original)).toBeUndefined();
+      expect(await db.findCfopAccountById(successor)).toBeDefined();
+      expect(await db.findCfopAccountById(invited)).toBeDefined();
+      await gone(owned);
+      await alive(transferred, successor, 1, 1);
+      await alive(control, independent, 1, 1);
+      expect(await db.groupRole(transferredId, original)).toBeNull();
+      expect(await db.groupMemberIds(transferredId)).toEqual([successor]);
+      await db.deleteCfopAccount(original);
+      await alive(transferred, successor, 1, 1);
+      await db.deleteCfopAccount(successor);
+      expect(await db.findCfopAccountById(successor)).toBeUndefined();
+      await gone(transferred);
+      await alive(control, independent, 1, 1);
+      expect(await db.findCfopAccountById(independent)).toBeDefined();
+      expect(await db.findCfopAccountById(invited)).toBeDefined();
+    } finally {
+      for (const id of created) await db.deleteCfopAccount(id);
+    }
+  }, 30_000);
 
 });
