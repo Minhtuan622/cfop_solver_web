@@ -38,6 +38,9 @@ jobs:
         env:
           QA_BROWSER: ${{ matrix.browser }}
           QA_PROD: ${{ matrix.prod && '1' || '' }}
+          QA_SHOTS: '1'
+          VITE_GOOGLE_CLIENT_ID: qa-gia
+          VITE_FACEBOOK_APP_ID: qa-gia
       - if: always()
         uses: actions/upload-artifact@v4
         with:

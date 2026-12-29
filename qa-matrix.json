@@ -1,6 +1,53 @@
 [
- {"name":"base-wca-webkit","browser":"webkit","args":"wca-responsive account-and-help"},
- {"name":"base-wca-firefox","browser":"firefox","args":"wca-responsive account-and-help"},
- {"name":"base-com-webkit","browser":"webkit","args":"community-ux ux-shared"},
- {"name":"base-com-firefox","browser":"firefox","args":"community-ux ux-shared"}
+ {
+  "name": "wca-chromium",
+  "browser": "chromium",
+  "args": "wca-acceptance"
+ },
+ {
+  "name": "com-chromium",
+  "browser": "chromium",
+  "args": "community-acceptance connection-recovery"
+ },
+ {
+  "name": "acc-chromium",
+  "browser": "chromium",
+  "args": "account-acceptance qa-social"
+ },
+ {
+  "name": "wca-webkit",
+  "browser": "webkit",
+  "args": "wca-acceptance"
+ },
+ {
+  "name": "com-webkit",
+  "browser": "webkit",
+  "args": "community-acceptance connection-recovery"
+ },
+ {
+  "name": "acc-webkit",
+  "browser": "webkit",
+  "args": "account-acceptance qa-social"
+ },
+ {
+  "name": "wca-firefox",
+  "browser": "firefox",
+  "args": "wca-acceptance"
+ },
+ {
+  "name": "com-firefox",
+  "browser": "firefox",
+  "args": "community-acceptance connection-recovery"
+ },
+ {
+  "name": "acc-firefox",
+  "browser": "firefox",
+  "args": "account-acceptance qa-social"
+ },
+ {
+  "name": "prod-chromium",
+  "browser": "chromium",
+  "args": "qa-prod",
+  "prod": true
+ }
 ]
