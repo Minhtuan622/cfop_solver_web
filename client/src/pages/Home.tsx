@@ -1,4 +1,5 @@
 import { publicOrigin } from "@/lib/nativeApp";
+import { readExperience } from "@/lib/experience";
 import { copyText } from "@/lib/copyText";
 import { readStateDraft, writeStateDraft } from "@/features/solver/lib/stateDraft";
 import { stateMessage } from "@/features/solver/lib/stateMessage";
@@ -53,6 +54,7 @@ import {
   useSolverPlayback,
   useSolverSettingsState,
   useStateValidation,
+  unsupportedMove,
 } from "@/features/solver";
 import { SmartCubeStateButton } from "@/features/timer/components/SmartCubeStateButton";
 import {
@@ -143,6 +145,11 @@ export default function Home() {
   const [puzzleResult, setPuzzleResult] = useState<PuzzleSolveResult | null>(null);
   // Phương pháp giải lấy từ bảng đăng ký (`solveMethods.ts`), không gắn cứng theo tên.
   const [methodId, setMethodId] = useState(() => sharedMethod?.id ?? DEFAULT_SOLVE_METHOD_ID);
+  // Trang chủ đã hỏi trình độ thì màn chọn cách giải gắn nhãn gợi ý theo đúng câu trả lời đó.
+  const [recommendedId] = useState(() => {
+    const experience = readExperience();
+    return experience === "new" ? "lbl" : experience === "fast" ? "cfop" : undefined;
+  });
   const method = solveMethodById(methodId);
   const usesPuzzleEngine = method.engine === "puzzle";
   /** Chỉ còn dùng cho bộ giải CFOP/BLD và giao diện cũ của BLD. */
@@ -339,12 +346,16 @@ export default function Home() {
         setError(t("home.solverTimeout"));
       else if (reason instanceof SolverLimitError)
         setError(t("home.solverLimit"));
-      else
+      else {
+        const bad = mode === "scramble" && reason instanceof Error ? unsupportedMove(value, reason.message) : null;
         setError(
-          reason instanceof Error
-            ? reason.message
-            : t("home.solverFailedDetail")
+          bad
+            ? t("solverWizard.badMove", bad)
+            : reason instanceof Error
+              ? reason.message
+              : t("home.solverFailedDetail")
         );
+      }
     } finally {
       run.end();
     }
@@ -1079,6 +1090,7 @@ export default function Home() {
   const wizardBody =
     step === "choose" ? (
       <SolverChooseStep
+        recommendedId={recommendedId}
         methods={SOLVE_METHODS}
         selectedId={methodId}
         onSelect={selectMethod}

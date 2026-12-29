@@ -44,7 +44,18 @@ export function FaceletStatePainter({
     };
   }, []);
 
-  useUndoRedoKeys({ canUndo, canRedo, disabled, onUndo, onRedo });
+  // Đọc lại hoàn tác/làm lại cho trình đọc màn hình; đếm để hai lần liền nhau vẫn được đọc.
+  const [notice, setNotice] = useState({ key: "", count: 0 });
+  const announce = (key: string) => setNotice(last => ({ key, count: last.count + 1 }));
+  const undo = () => {
+    announce("otherPuzzles.state.undone");
+    onUndo();
+  };
+  const redo = () => {
+    announce("otherPuzzles.state.redone");
+    onRedo();
+  };
+  useUndoRedoKeys({ canUndo, canRedo, disabled, onUndo: undo, onRedo: redo });
 
   // Vẽ và tô theo cách cầm U trắng F xanh; giá trị lưu vẫn ở khung studio của bộ giải.
   const shown = useMemo(
@@ -77,6 +88,7 @@ export function FaceletStatePainter({
         }
         brush={brush}
         hideHint
+        notice={notice.key ? t(notice.key) + (notice.count % 2 ? "\u00a0" : "") : ""}
         onBrushChange={setBrush}
         onReset={reset}
         lockedOrbits={["CENTERS"]}
@@ -89,14 +101,14 @@ export function FaceletStatePainter({
               label={t("otherPuzzles.state.undo")}
               icon={<Undo2 />}
               disabled={!canUndo || disabled}
-              onClick={onUndo}
+              onClick={undo}
             />
             <RoundButton
               size="sm"
               label={t("otherPuzzles.state.redo")}
               icon={<Redo2 />}
               disabled={!canRedo || disabled}
-              onClick={onRedo}
+              onClick={redo}
             />
             {/* Điện thoại ở luồng từng bước có "Về khối đã giải" trong menu. */}
             {compact ? null : (

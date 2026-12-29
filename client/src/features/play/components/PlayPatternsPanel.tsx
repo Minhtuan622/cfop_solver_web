@@ -20,12 +20,14 @@ export function PlayPatternsPanel({
   onSelect,
   onPractice,
   stageHeight,
+  fitStage = false,
 }: {
   filter: PatternFilter;
   selectedId: string | null;
   onSelect: (id: string | null) => void;
   onPractice: (pattern: PlayPattern) => void;
   stageHeight: number;
+  fitStage?: boolean;
 }) {
   const { t, language } = useLanguage();
   const rows = useMemo(
@@ -42,7 +44,7 @@ export function PlayPatternsPanel({
     <div className="mt-3">
       {selected ? (
         <div className="mt-3">
-          <PlayPatternDetail pattern={selected} stageHeight={stageHeight} onPractice={onPractice} />
+          <PlayPatternDetail pattern={selected} stageHeight={stageHeight} fitStage={fitStage} onPractice={onPractice} />
           <button
             type="button"
             className="mt-2 text-sm font-semibold text-primary hover:underline"

@@ -48,7 +48,7 @@ export function SolutionStage({
   // landscape phone viewport. Only Follow opts into this lower short stage.
   const stageHeight = cn(
     "h-64 sm:h-80",
-    compactOnPhone && "h-48 short:sm:!h-36",
+    compactOnPhone && "h-48 short:sm:!h-36 [@media(max-width:639px)_and_(max-height:699px)]:!h-36",
     compactOnDesk && "desk:h-60"
   );
   const playable = puzzle === "square1" ? isSquareOneAlgorithm(setup) : isPlayableAlgorithm(setup);

@@ -53,6 +53,7 @@ export const welcomeWords: Dictionary = {
   "welcome.stat.days": ["{count} ngày", "{count} days"],
   "welcome.path.new.short": ["Mình mới chơi", "I'm new"],
   "welcome.path.fast.short": ["Mình muốn nhanh hơn", "I want to be faster"],
+  "welcome.path.skip": ["Bỏ qua", "Skip"],
   "welcome.tile.keepLearning": ["Học tiếp", "Keep learning"],
   "welcome.tile.startLearning": ["Bắt đầu học", "Start learning"],
   "welcome.tile.keepTiming": ["Luyện tiếp", "Keep practising"],

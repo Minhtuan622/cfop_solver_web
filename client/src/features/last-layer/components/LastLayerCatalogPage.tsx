@@ -69,6 +69,8 @@ function LibrarySetPicker({
           </option>
         ))}
       </Select>
+      {/* Điện thoại: ô chọn cắt bớt tên dài, nên ghi đủ tên ở dòng dưới. */}
+      <p className="col-span-2 m-0 text-xs text-muted sm:hidden">{labelOf(value)}</p>
     </div>
   );
 }

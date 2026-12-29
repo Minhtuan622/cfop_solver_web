@@ -1,8 +1,10 @@
 import { CUBE_COLORS } from "@/features/puzzle-3d/lib/cubeColors";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { PaintPalette } from "./PaintPalette";
+import { StickerNet } from "./StickerNet";
 import {
   colorCountsMatch,
   type KPuzzleId,
@@ -29,6 +31,7 @@ export function PuzzleStatePainter({
   compact = false,
   corner,
   hideHint = false,
+  notice,
 }: {
   kpuzzleId: KPuzzleId;
   model: StateModel;
@@ -45,10 +48,18 @@ export function PuzzleStatePainter({
   corner?: ReactNode;
   /** Trang đã tự hướng dẫn cách tô thì không nhắc lại; lỗi đếm màu vẫn hiện. */
   hideHint?: boolean;
+  /** Câu trang muốn đọc cho trình đọc màn hình (hoàn tác, làm lại). */
+  notice?: string;
 }) {
   const { t } = useLanguage();
   const fills = new Map(model.faces.map(face => [face.name, face.fill]));
   const orbitOf = new Map(model.stickers.map(sticker => [sticker.id, sticker.orbit]));
+  const [message, setMessage] = useState("");
+  const [seenNotice, setSeenNotice] = useState(notice);
+  if (notice !== seenNotice) {
+    setSeenNotice(notice);
+    setMessage(notice ?? "");
+  }
   const paint = (id: string) => {
     if (disabled || lockedOrbits.includes(orbitOf.get(id) ?? "")) return;
     const next = { ...painting };
@@ -59,60 +70,41 @@ export function PuzzleStatePainter({
 
   return (
     <div>
-      <div
-        role="group"
-        aria-label={t("otherPuzzles.state.palette")}
-        className={cn("mb-3 flex items-center gap-2", compact ? "flex-nowrap justify-between" : "flex-wrap")}
-      >
-        {model.faces.map(face => (
-          <button
-            key={face.name}
-            type="button"
-            aria-pressed={brush === face.name}
-            aria-label={t("otherPuzzles.state.color", { face: face.name })}
-            disabled={disabled}
-            onClick={() => onBrushChange(face.name)}
-            className={cn(
-              "size-9 rounded-full transition focus-visible:ring-4 focus-visible:ring-primary/20",
-              compact && "shrink-0",
-              brush === face.name ? "ring-4 ring-primary/60" : "ring-2 ring-line"
-            )}
-            style={{ background: stateColor(kpuzzleId, face.name, face.fill) }}
-          />
-        ))}
-        {compact || corner ? null : (
+      <PaintPalette
+        faces={model.faces.map(face => ({ name: face.name, color: stateColor(kpuzzleId, face.name, face.fill) }))}
+        brush={brush}
+        onBrushChange={onBrushChange}
+        disabled={disabled}
+        spread={compact}
+      />
+      {compact || corner ? null : (
+        <div className="mb-3 flex justify-end">
           <Button variant="soft" size="sm" onClick={onReset} disabled={disabled}>
             {t("otherPuzzles.state.reset")}
           </Button>
-        )}
-      </div>
-      <div className="relative">
-      <svg
+        </div>
+      )}
+      <StickerNet
         viewBox={model.viewBox}
-        role="group"
-        aria-label={t("otherPuzzles.state.net")}
-        className="mx-auto block max-h-96 w-full rounded-panel bg-surface-2"
-      >
-        {model.stickers.map(sticker => {
+        stickers={model.stickers.map(sticker => {
           const face = painting[sticker.id] ?? sticker.face;
-          return (
-            <polygon
-              key={sticker.id}
-              data-sticker={sticker.id}
-              points={sticker.points}
-              fill={stateColor(kpuzzleId, face, fills.get(face) ?? sticker.fill)}
-              strokeWidth={1.5}
-              className={cn(
-                "stroke-canvas",
-                !disabled && !lockedOrbits.includes(sticker.orbit) && "cursor-pointer"
-              )}
-              onClick={() => paint(sticker.id)}
-            />
-          );
+          return {
+            id: sticker.id,
+            face: sticker.face,
+            points: sticker.points,
+            color: face,
+            fill: stateColor(kpuzzleId, face, fills.get(face) ?? sticker.fill),
+            locked: lockedOrbits.includes(sticker.orbit),
+          };
         })}
-      </svg>
-      {corner ? <div className="absolute right-2 top-2 flex gap-1">{corner}</div> : null}
-      </div>
+        disabled={disabled}
+        brush={brush}
+        onPaint={paint}
+        message={message}
+        onAnnounce={setMessage}
+        corner={corner}
+        zoomInNet={kpuzzleId === "2x2x2" || kpuzzleId === "3x3x3"}
+      />
       {((compact || hideHint) && counted) || (corner && !counted) ? null : (
         <p
           role="status"

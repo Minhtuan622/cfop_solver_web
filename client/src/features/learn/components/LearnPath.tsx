@@ -160,11 +160,15 @@ export function LearnPath() {
     setOpenStages(current => new Set(current).add(lesson.stage));
     setDeskStage(lesson.stage);
     scrollToLesson(lesson.id);
+    // Đưa tiêu điểm tới tên bài vừa mở, không phải tự dò lại trong danh sách.
+    window.requestAnimationFrame(() =>
+      document.querySelector<HTMLElement>(`#lesson-${lesson.id} > button`)?.focus({ preventScroll: true })
+    );
   };
 
   return (
     <div className={pageGutterClass("wide", "py-3 pb-24 sm:py-6 lg:pb-12 desk:h-full desk:!pb-0 desk:!pt-4")}>
-      <div className="grid gap-3 sm:gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 xl:gap-24 desk:h-full desk:grid-rows-[minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 xl:gap-24 desk:h-full desk:grid-rows-[minmax(0,1fr)]">
       <div className="flex flex-col gap-3 sm:gap-6 lg:sticky lg:top-24 lg:self-start desk:!top-0 desk:max-h-full desk:overflow-y-auto desk:scroll-hidden">
       <header className="relative flex flex-col items-start gap-2 pr-12 text-left">
         <PageOptions layout={learnLayout} className="absolute right-0 top-0">
@@ -185,7 +189,7 @@ export function LearnPath() {
             </>
           )}
         </PageOptions>
-        <h2 className="m-0 text-balance font-display text-3xl font-bold leading-[1.02] tracking-tight text-ink sm:text-5xl xl:text-6xl desk:!text-5xl max-md:text-xl max-md:leading-tight short:!text-xl">
+        <h2 className="m-0 min-w-0 max-w-full break-words text-balance font-display text-3xl font-bold leading-[1.02] tracking-tight text-ink sm:text-5xl xl:text-6xl desk:!text-5xl max-md:text-xl max-md:leading-tight short:!text-xl">
           {/* "Square-1" không được gãy đôi ở dấu gạch nối khi xuống dòng. */}
           {t(track === "333" ? "learn.path.title" : `learn.path.title.${track}`)
             .split(/(Square-1)/)
@@ -219,7 +223,9 @@ export function LearnPath() {
         {upNext ? (
           <>
             <div className="min-w-0">
-              <p className="m-0 text-xs font-semibold">{t(overallDone ? "learn.path.next" : "learn.path.first")}</p>
+              <p className="m-0 text-xs font-semibold">
+                {t(overallDone ? "learn.path.next" : "learn.path.first")} · {t(`learn.track.${track}`)} · {t("learn.path.overallDone", { done: overallDone, total: trackLessons.length })}
+              </p>
               <p className="m-0 mt-1 font-display text-lg font-bold tracking-tight sm:text-2xl lg:text-4xl">{t(`learn.${upNext.id}.title`)}</p>
               <p className="m-0 mt-1 text-sm max-sm:hidden">{t(`learn.${upNext.id}.summary`)}</p>
             </div>
