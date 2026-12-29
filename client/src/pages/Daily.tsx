@@ -120,11 +120,14 @@ export default function Daily() {
   // Giải xong trước nửa đêm mà chưa kịp nộp: sang ngày mới vẫn hiện lượt đó trong lúc còn hạn.
   const lateDay = today.data?.dateKey && dailySubmitDay(previousDateKey(today.data.dateKey)) ? previousDateKey(today.data.dateKey) : null;
   const [late, setLate] = useSolveDraft(account.data && lateDay ? `cfop-daily-pending:${account.data.id}:${lateDay}:${eventId}` : null);
+  // Hôm nay đã nộp thì bản nháp của hôm nay hết chỗ dùng, nhưng lượt hôm qua chưa gửi vẫn phải còn đường nộp.
+  const todayDraft = today.data?.events.find(item => item.eventId === eventId)?.mine ? null : current;
+  const showLate = !todayDraft && Boolean(late);
   // Lượt do bản web cũ lưu chưa ghi ngày: lấy theo ngày của khóa đang giữ nó.
-  const stored = (current ?? late) as DailyDraft | null;
-  const pending = stored ? { ...stored, dateKey: stored.dateKey ?? (current ? today.data?.dateKey : lateDay ?? undefined) } : null;
-  const setPending = current || !late ? setCurrent : setLate;
-  const pendingKey = current || !late ? draftKeyFor(eventId) : account.data && lateDay ? `cfop-daily-pending:${account.data.id}:${lateDay}:${eventId}` : null;
+  const stored = (todayDraft ?? late) as DailyDraft | null;
+  const pending = stored ? { ...stored, dateKey: stored.dateKey ?? (todayDraft ? today.data?.dateKey : lateDay ?? undefined) } : null;
+  const setPending = showLate ? setLate : setCurrent;
+  const pendingKey = showLate && account.data && lateDay ? `cfop-daily-pending:${account.data.id}:${lateDay}:${eventId}` : draftKeyFor(eventId);
   // Lần nộp nhớ đúng bản nháp của nó: đổi nội dung trong lúc đang gửi không được xóa nhầm lượt khác.
   const submitOrigins = useRef(new WeakMap<object, { key: string; clear: () => void }>());
   const inFlight = useRef(new Set<string>());
@@ -379,6 +382,38 @@ export default function Daily() {
                 </details>
               </div>
   ) : null;
+  const draftNode = pending && today.data ? (
+              <div className="flex flex-col gap-3">
+                <p className="m-0 text-sm font-semibold text-ink">{t("daily.draftContext", { event: eventLabel, date: shortDateKey(pending.dateKey ?? "") })}</p>
+                {pending.dateKey && pending.dateKey !== today.data.dateKey ? (
+                  <p className="m-0 rounded-panel bg-surface-2 px-3 py-2 text-xs text-ink">{t("daily.draftLate")}</p>
+                ) : null}
+                <p className="m-0 text-3xl font-semibold tabular-nums text-ink">{resultLabel(pending.elapsedMs, pending.penalty)}</p>
+                <p className="m-0 text-xs text-muted">{t("daily.oneAttempt")}</p>
+                <div role="group" aria-label={t("daily.penalty")} className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-semibold text-muted">{t("daily.penalty")}</span>
+                  {(["none", "+2", "DNF"] as const).map(option => (
+                    <Button key={option} variant={pending.penalty === option ? "selected" : "secondary"} size="sm" type="button" aria-pressed={pending.penalty === option} onClick={() => setPending({ ...pending, penalty: option })}>
+                      {option === "none" ? t("timer.noPenalty") : option}
+                    </Button>
+                  ))}
+                </div>
+                <p className="m-0 text-xs text-muted max-lg:hidden coarse:hidden">{t("daily.penaltyKeys")}</p>
+                <div className="flex flex-wrap gap-2">
+                  <PendingButton
+                    variant="primary" size="md"
+                    pending={sending}
+                    onClick={submitPendingDraft}
+                  >
+                    {t("daily.submit")}
+                  </PendingButton>
+                  <Button variant="secondary" size="md" type="button" disabled={sending} onClick={() => setPending(null)}>
+                    {t("daily.discard")}
+                  </Button>
+                </div>
+                {sendPaused ? <p role="status" className="m-0 text-sm text-ink">{t("daily.offlinePending")}</p> : null}
+              </div>
+  ) : null;
   const attemptBody = (
     <>
             {!signedIn ? (
@@ -438,38 +473,10 @@ export default function Daily() {
                     </Button>
                   </div>
                 ) : null}
+                {draftNode ? <div className="mt-3">{draftNode}</div> : null}
               </div>
-            ) : pending ? (
-              <div className="flex flex-col gap-3">
-                <p className="m-0 text-sm font-semibold text-ink">{t("daily.draftContext", { event: eventLabel, date: shortDateKey(pending.dateKey ?? "") })}</p>
-                {pending.dateKey && pending.dateKey !== today.data.dateKey ? (
-                  <p className="m-0 rounded-panel bg-surface-2 px-3 py-2 text-xs text-ink">{t("daily.draftLate")}</p>
-                ) : null}
-                <p className="m-0 text-3xl font-semibold tabular-nums text-ink">{resultLabel(pending.elapsedMs, pending.penalty)}</p>
-                <p className="m-0 text-xs text-muted">{t("daily.oneAttempt")}</p>
-                <div role="group" aria-label={t("daily.penalty")} className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-semibold text-muted">{t("daily.penalty")}</span>
-                  {(["none", "+2", "DNF"] as const).map(option => (
-                    <Button key={option} variant={pending.penalty === option ? "selected" : "secondary"} size="sm" type="button" aria-pressed={pending.penalty === option} onClick={() => setPending({ ...pending, penalty: option })}>
-                      {option === "none" ? t("timer.noPenalty") : option}
-                    </Button>
-                  ))}
-                </div>
-                <p className="m-0 text-xs text-muted max-lg:hidden coarse:hidden">{t("daily.penaltyKeys")}</p>
-                <div className="flex flex-wrap gap-2">
-                  <PendingButton
-                    variant="primary" size="md"
-                    pending={sending}
-                    onClick={submitPendingDraft}
-                  >
-                    {t("daily.submit")}
-                  </PendingButton>
-                  <Button variant="secondary" size="md" type="button" disabled={sending} onClick={() => setPending(null)}>
-                    {t("daily.discard")}
-                  </Button>
-                </div>
-                {sendPaused ? <p role="status" className="m-0 text-sm text-ink">{t("daily.offlinePending")}</p> : null}
-              </div>
+            ) : draftNode ? (
+              draftNode
             ) : !scrambleQuery.data ? (
               <p className="m-0 text-center text-sm text-muted">{t("daily.needScramble")}</p>
             ) : (

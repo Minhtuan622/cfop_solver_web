@@ -650,7 +650,7 @@ export function SolveTimer({
             isInspection ? "text-warning" : "text-ink",
             isRunning && splitState.enabled && "!text-[clamp(3rem,min(23cqw,36dvh),20rem)]",
             compact && !isFullscreen && "!text-6xl",
-            fillOnPhone && !isFullscreen && "short:max-md:!text-[3.5rem]"
+            fillOnPhone && !isFullscreen && "short:max-md:!text-[min(3.5rem,20dvh)]"
           )}
         >
           {/* data-ghost: nền số 8 mờ của màn LCD ở phong cách Stackmat. */}
@@ -740,7 +740,9 @@ export function SolveTimer({
         )}
       </div>
       {(mode === "ready" || mode === "completed") && !armed && !hideTouchHint ? (
-        <p className={cn("mt-4 mb-0 hidden text-sm text-muted coarse:block pad:landscape:!hidden", compact && "!mt-2 !text-xs", fillOnPhone && !keepTouchHint && "max-md:[@media(max-height:46rem)]:!hidden")}>
+        <p className={cn("mt-4 mb-0 hidden text-sm text-muted coarse:block pad:landscape:!hidden", compact && "!mt-2 !text-xs", fillOnPhone && !keepTouchHint && "max-md:[@media(max-height:46rem)]:!hidden",
+          // T03: xoay ngang màn nhỏ thì hướng dẫn nằm cạnh số, không đẩy đồng hồ thành thêm một vùng cuộn.
+          fillOnPhone && keepTouchHint && "short:max-md:absolute short:max-md:bottom-1 short:max-md:left-2 short:max-md:!m-0 short:max-md:max-w-[30%] short:max-md:text-left short:max-md:!text-[min(0.75rem,5dvh)] short:max-md:leading-tight")}>
           {language === "vi"
             ? "Chạm giữ vào vùng này, thả tay để bắt đầu. Chạm lần nữa để dừng."
             : "Touch and hold here, release to start. Tap again to stop."}

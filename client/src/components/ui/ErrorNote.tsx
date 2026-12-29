@@ -6,9 +6,9 @@ import { cn } from "@/lib/utils";
  * tự đọc lên. `boxed` là khung nền đỏ nhạt cho lỗi của cả một biểu mẫu.
  * Lỗi tải trang có nút thử lại thì dùng `StatusFeedback`.
  */
-export function ErrorNote({ children, boxed = false, as: Tag = "p", className }: { children: ReactNode; boxed?: boolean; as?: "p" | "span" | "div"; className?: string }) {
+export function ErrorNote({ children, boxed = false, as: Tag = "p", className, id }: { children: ReactNode; boxed?: boolean; as?: "p" | "span" | "div"; className?: string; id?: string }) {
   return (
-    <Tag role="alert" className={cn("m-0 text-sm", boxed ? "rounded-panel bg-danger-soft px-4 py-3 text-ink" : "text-danger", className)}>
+    <Tag id={id} role="alert" className={cn("m-0 text-sm", boxed ? "rounded-panel bg-danger-soft px-4 py-3 text-ink" : "text-danger", className)}>
       {children}
     </Tag>
   );
