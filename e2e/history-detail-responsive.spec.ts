@@ -20,7 +20,7 @@ test.describe("History detail access on touch devices", () => {
       await seedHistory(page, true);
       await page.goto("/history");
       const before = await page.evaluate(() => localStorage.getItem("cfop-solve-history-v1"));
-      const row = page.getByRole("region", { name: /Danh sách lượt giải/ }).getByRole("button", { name: /12\.34/ });
+      const row = page.getByRole("region", { name: /Danh sách lượt giải/ }).getByRole("button", { name: /^12\.34/ });
       await expect(row).toHaveAttribute("aria-haspopup", "dialog");
       await row.tap();
       const dialog = page.getByRole("dialog", { name: "Chi tiết lượt giải" });
@@ -51,7 +51,7 @@ test.describe("History detail access on touch devices", () => {
     await seedHistory(page, false);
     await page.goto("/history");
     const list = page.getByRole("region", { name: /Danh sách lượt giải/ });
-    const row = list.getByRole("button", { name: /12\.34/ });
+    const row = list.getByRole("button", { name: /^12\.34/ });
     await expect(row).not.toHaveAttribute("aria-haspopup", "dialog");
     await row.tap();
     const panel = page.getByRole("region", { name: "Chi tiết lượt giải" });

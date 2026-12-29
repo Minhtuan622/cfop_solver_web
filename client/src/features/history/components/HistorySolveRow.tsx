@@ -25,8 +25,11 @@ export function HistorySolveRow({
   onEdit,
   onDelete,
   marks,
+  name,
 }: {
   item: SolveHistoryEntry;
+  /** Tên phân biệt hàng cho trình đọc màn hình, vd "15.32, 16:42, 3×3". */
+  name?: string;
   /** Lượt này từng là kỷ lục single, hoặc chốt một ao5 kỷ lục, lúc giải. */
   marks?: RecordMark[];
   /** Hiện nhãn loại Rubik khi đang xem mọi loại. */
@@ -58,7 +61,7 @@ export function HistorySolveRow({
       )}
     >
       <span className={showCheck ? undefined : "max-sm:hidden"} onClickCapture={event => { shift.current = event.shiftKey; }}>
-        <Checkbox checked={checked} onChange={() => onCheck(shift.current)} ariaLabel={t("history.selectSolve")} />
+        <Checkbox checked={checked} onChange={() => onCheck(shift.current)} ariaLabel={name ? t("history.selectSolveNamed", { name }) : t("history.selectSolve")} />
       </span>
       <button
         type="button"
@@ -92,7 +95,7 @@ export function HistorySolveRow({
           {item.penalty === "+2" ? <PenaltyBadge penalty="+2" /> : null}
         </span>
       </button>
-      <SolveActionsMenu entry={item} onPenalty={onPenalty} onEdit={onEdit} onDelete={onDelete} />
+      <SolveActionsMenu label={name ? t("history.solveOptionsNamed", { name }) : undefined} entry={item} onPenalty={onPenalty} onEdit={onEdit} onDelete={onDelete} />
     </li>
   );
 }

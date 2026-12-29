@@ -5,3 +5,9 @@ export function missingFromBackup(current: readonly { id: string }[], payload: u
   const ids = new Set(list.map(item => (item as { id?: unknown } | null)?.id));
   return current.filter(entry => !ids.has(entry.id)).length;
 }
+
+/** Số lượt có trong tệp sao lưu, để nói trước khi khôi phục. */
+export function backupSize(payload: unknown): number {
+  const list = Array.isArray(payload) ? payload : (payload as { entries?: unknown } | null)?.entries;
+  return Array.isArray(list) ? list.length : 0;
+}

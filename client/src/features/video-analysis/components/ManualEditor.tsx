@@ -16,11 +16,13 @@ type Props = {
   dispatch: (action: SessionAction) => void;
   /** Thời điểm hiện tại của video, dùng khi thêm nước mới. */
   nowMs: () => number;
+  /** Mốc đang xem, hiện cạnh ô nhập; null khi không có video. */
+  timeMs?: number | null;
   onSelect: (index: number | null) => void;
 };
 
 /** Sửa tay: sửa/xoá từng nước, thêm nước mới tại thời điểm đang xem. Ẩn mặc định, mở từ menu ⋯. */
-export function ManualEditor({ moves, dispatch, nowMs, onSelect }: Props) {
+export function ManualEditor({ moves, dispatch, nowMs, timeMs = null, onSelect }: Props) {
   const { t } = useLanguage();
   const [text, setText] = useState("");
   const parsed = parseMoveInput(text);
@@ -42,7 +44,22 @@ export function ManualEditor({ moves, dispatch, nowMs, onSelect }: Props) {
   };
   return (
     <div className="space-y-4 rounded-card bg-surface-2 p-4" data-testid="video-editor">
-      <ol className="max-h-72 space-y-1 overflow-auto">
+      <div className="space-y-2">
+        <label className="block text-sm font-medium" htmlFor="video-moves">
+          {t("video.moveInput")}
+        </label>
+        {timeMs !== null ? <p className="m-0 text-xs tabular-nums text-muted">{t("video.addAt", { time: formatSolveTime(timeMs) })}</p> : null}
+        <div className="flex gap-2">
+          <Input id="video-moves" value={text} placeholder={t("video.moveInputPlaceholder")} autoComplete="off" autoCapitalize="off" spellCheck={false} onChange={event => setText(event.target.value)} onKeyDown={onKey} />
+          <Button type="button" variant="primary" className="min-h-11 min-w-11" disabled={!parsed.moves.length || parsed.invalid.length > 0 || overCapacity} onClick={commit}>
+            {t("video.add")}
+          </Button>
+        </div>
+        {parsed.invalid.length ? <ErrorNote>{t("video.invalidMoves", { moves: parsed.invalid.join(" ") })}</ErrorNote> : null}
+        {overCapacity ? <ErrorNote>{t("video.issue.tooManyMoves")}</ErrorNote> : null}
+        <MovePad disabled={remaining <= 0} onMove={move => add([move])} />
+      </div>
+      <ol className="max-h-72 space-y-1 overflow-auto short:max-h-40">
         {moves.map((item, index) => (
           <li key={`${index}-${item.move}-${item.endMs}`} className={`flex items-center gap-2 rounded-field bg-surface px-2 py-1 ${isFlagged(item) ? "border-l-2 border-warning" : ""}`}>
             <span className="w-6 text-right text-xs tabular-nums text-muted">{index + 1}</span>
@@ -67,19 +84,7 @@ export function ManualEditor({ moves, dispatch, nowMs, onSelect }: Props) {
           </li>
         ))}
       </ol>
-      <div className="space-y-2">
-        <label className="block text-sm font-medium" htmlFor="video-moves">
-          {t("video.moveInput")}
-        </label>
-        <div className="flex gap-2">
-          <Input id="video-moves" value={text} placeholder={t("video.moveInputPlaceholder")} autoComplete="off" autoCapitalize="off" spellCheck={false} onChange={event => setText(event.target.value)} onKeyDown={onKey} />
-          <Button type="button" variant="primary" className="min-h-11 min-w-11" disabled={!parsed.moves.length || parsed.invalid.length > 0 || overCapacity} onClick={commit}>
-            {t("video.add")}
-          </Button>
-        </div>
-        {parsed.invalid.length ? <ErrorNote>{t("video.invalidMoves", { moves: parsed.invalid.join(" ") })}</ErrorNote> : null}
-        {overCapacity ? <ErrorNote>{t("video.issue.tooManyMoves")}</ErrorNote> : null}
-        <MovePad disabled={remaining <= 0} onMove={move => add([move])} />
+      <div>
         <Button type="button" size="sm" variant="soft" className="min-h-11" disabled={!moves.length} onClick={() => dispatch({ type: "removeLast" })}>
           <Undo2 className="h-4 w-4" aria-hidden />
           {t("video.undoMove")}
