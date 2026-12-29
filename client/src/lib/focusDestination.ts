@@ -6,6 +6,17 @@ const SETTLE_MS = 120;
 const STEP_MS = 60;
 const GIVE_UP_MS = 4000;
 
+// Controls with a negative tabindex can still receive intentional focus
+// (for example a roving tab). Passive groups may be auto-focused as the
+// destination mounts and must not cancel its primary heading handoff.
+const INTERACTIVE_TARGET = [
+  "button", 'input:not([type="hidden"])', "select", "textarea", "a[href]", "area[href]", "summary",
+  "iframe", "audio[controls]", "video[controls]", '[contenteditable]:not([contenteditable="false"])',
+  ...["button", "checkbox", "combobox", "gridcell", "link", "listbox", "menuitem",
+    "menuitemcheckbox", "menuitemradio", "option", "radio", "searchbox", "slider",
+    "spinbutton", "switch", "tab", "textbox", "treeitem"].map(role => `[role~="${role}"]`),
+].join(",");
+
 let cancelCurrent: (() => void) | null = null;
 
 export function destinationFocusPending(): boolean {
@@ -28,6 +39,7 @@ export function focusDestination(): void {
   let timer = 0;
   let seen: HTMLElement | null = null;
   const startedAt = Date.now();
+  const initialFocus = typeof document === "undefined" ? null : document.activeElement;
   // Người dùng đã tự thao tác tiếp thì không giật focus đi nơi khác.
   const events = ["keydown", "pointerdown"] as const;
   const stop = () => {
@@ -38,6 +50,12 @@ export function focusDestination(): void {
   const step = () => {
     if (typeof document === "undefined") return;
     if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return stop();
+    // The destination may already have received focus before the delayed
+    // heading handoff settles. Do not take it away from that control.
+    const main = document.getElementById("main-content");
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && active !== initialFocus && main?.contains(active)
+      && (active.tabIndex >= 0 || active.matches(INTERACTIVE_TARGET))) return stop();
     const heading = pageHeading();
     // Thấy cùng một tiêu đề hai lượt liền mới đặt, tránh tiêu đề của trang đang rời đi.
     if (heading && heading === seen) {
@@ -46,7 +64,6 @@ export function focusDestination(): void {
     }
     seen = heading;
     if (Date.now() - startedAt >= GIVE_UP_MS) {
-      const main = document.getElementById("main-content");
       if (main) move(main);
       return stop();
     }
