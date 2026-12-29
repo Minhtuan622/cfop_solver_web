@@ -56,8 +56,8 @@ export function CubeFaceNav({
               <Link
                 href={tile.href}
                 className={cn(
-                  "group flex h-full flex-col justify-between overflow-hidden transition-transform duration-200 hover:-translate-y-1 focus-visible:-translate-y-1 motion-reduce:transition-none short:!rounded-2xl short:!p-2.5 @max-[15rem]:!p-1.5",
-                  big ? "rounded-2xl p-2.5 sm:rounded-[1.5rem] sm:p-4 sm:@max-[40rem]:!p-2.5" : "rounded-[1.25rem] p-3 sm:rounded-[1.75rem] sm:p-5",
+                  "group flex h-full flex-col justify-between overflow-hidden transition-transform duration-200 hover:-translate-y-1 focus-visible:-translate-y-1 motion-reduce:transition-none short:!rounded-2xl short:!px-[min(0.625rem,3.6cqw)] short:!py-[min(0.625rem,3.6cqw)] @max-[15rem]:!p-[6px]",
+                  big ? "rounded-2xl px-[min(0.625rem,1.6cqw)] py-[min(0.625rem,2.4cqw)] sm:rounded-[1.5rem] sm:p-4 sm:@max-[40rem]:!p-2.5" : "rounded-[1.25rem] p-[min(0.75rem,3.6cqw)] sm:rounded-[1.75rem] sm:p-5",
                   TONE[tile.tone]
                 )}
               >
@@ -65,8 +65,8 @@ export function CubeFaceNav({
                 <span className="min-w-0">
                   <span
                     className={cn(
-                      // Mặt khối rất nhỏ (điện thoại ngang hẹp): chữ nhỏ lại để tên hành động không vỡ ba dòng.
-                      "block font-display font-bold leading-tight tracking-tight short:!text-sm @max-[15rem]:!text-xs",
+                      // Mặt khối nhỏ (điện thoại ngang hẹp, hay phóng chữ to): cỡ chữ theo bề rộng ô để tên hành động không bị cắt.
+                      "block font-display font-bold leading-tight tracking-tight short:!text-[min(0.875rem,max(11px,5.4cqw))] @max-[15rem]:!text-[12px]",
                       big
                         ? "text-[min(0.8125rem,max(12px,3.6cqw))] sm:text-[min(1.125rem,3.4cqw)] lg:text-[min(1.25rem,3.4cqw)] sm:@max-[34rem]:!text-[min(1rem,3.6cqw)]"
                         : center

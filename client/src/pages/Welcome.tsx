@@ -275,7 +275,7 @@ export default function Welcome() {
         ) : null}
         {/* Người lần đầu vào (không tên, chưa có lượt giải) cần biết trang này làm gì hơn là biết ngày. */}
         <p className={cn("m-0 text-sm font-semibold text-muted first-letter:uppercase", mascotBeside)}>{!name && !statItems.length ? t("welcome.title") : today}</p>
-        <h1 className="mt-3 text-balance font-display text-4xl font-bold leading-[0.95] tracking-tight text-ink sm:text-7xl xl:text-8xl sm:portrait:!text-5xl lg:portrait:!text-6xl short:!text-4xl">
+        <h1 className="mt-3 text-balance font-display text-4xl font-bold leading-[0.95] tracking-tight text-ink sm:text-7xl xl:text-8xl sm:portrait:!text-5xl lg:portrait:!text-6xl short:!text-4xl short:max-sm:!text-3xl">
           <span className={cn("block", mascotBeside)}>{name ? t("welcome.greeting.named", { name }) : t("welcome.greeting")}</span>
           <span className="block text-muted">{t("welcome.greeting.question")}</span>
         </h1>
@@ -298,7 +298,7 @@ export default function Welcome() {
         {askExperience ? (
           <div className="mt-3 flex flex-wrap items-center gap-2 short:mt-2" role="group" aria-label={t("welcome.paths.label")}>
             {(["new", "fast"] as const).map(id => (
-              <Button key={id} variant="soft" size="sm" className="min-h-11 min-w-0 shrink !whitespace-normal text-center !leading-tight max-[359px]:!px-2.5" onClick={() => choose(id)}>
+              <Button key={id} variant="soft" size="sm" className="min-h-11 min-w-0 shrink !whitespace-normal text-center !leading-tight max-[359px]:!px-2.5 short:max-sm:!px-2.5" onClick={() => choose(id)}>
                 {t(`welcome.path.${id}.short`)}
               </Button>
             ))}
