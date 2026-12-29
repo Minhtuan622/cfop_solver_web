@@ -1,0 +1,74 @@
+import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
+
+/** Chừa khoảng thở hai bên để nét chữ (và phần đệm của phông) không chạm mép. */
+const ROOM = 0.96;
+
+/**
+ * Thu cỡ số của đồng hồ khi chuỗi dài (quá một phút, mười phút…) không vừa bề ngang.
+ * CSS vẫn quyết định cỡ lớn nhất theo khung và chiều cao; hook này chỉ hạ xuống khi tràn.
+ * Đo theo chuỗi mẫu (mọi chữ số là 8) nên chỉ đo lại khi độ dài đổi, không đo theo từng phần trăm giây.
+ */
+export function useFitDigits(
+  box: RefObject<HTMLElement | null>,
+  line: RefObject<HTMLElement | null>,
+  shape: string,
+  layout: string,
+) {
+  const shapeRef = useRef(shape);
+  shapeRef.current = shape;
+  const fitRef = useRef(() => {
+    const container = box.current;
+    const text = line.current;
+    const digits = text?.querySelector<HTMLElement>(".cfop-digits-text");
+    if (!container || !text || !digits) return;
+    text.style.removeProperty("font-size");
+    const size = Number.parseFloat(getComputedStyle(text).fontSize);
+    const probe = digits.cloneNode(false) as HTMLElement;
+    probe.textContent = shapeRef.current;
+    probe.setAttribute("data-ghost", shapeRef.current);
+    probe.setAttribute("aria-hidden", "true");
+    probe.style.cssText = "position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap";
+    text.appendChild(probe);
+    const width = probe.offsetWidth;
+    probe.remove();
+    const style = getComputedStyle(container);
+    const available =
+      (container.clientWidth - (Number.parseFloat(style.paddingLeft) || 0) - (Number.parseFloat(style.paddingRight) || 0)) * ROOM;
+    if (width > 0 && available > 0 && width > available) {
+      text.style.setProperty("font-size", `${Math.floor((size * available) / width)}px`, "important");
+    }
+  });
+
+  useLayoutEffect(() => {
+    fitRef.current();
+  }, [shape, layout]);
+
+  useEffect(() => {
+    const fit = () => fitRef.current();
+    const container = box.current;
+    let width = container?.clientWidth;
+    const resize =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(() => {
+            // Chỉ bề ngang mới cần đo lại; chiều cao đổi do chính cỡ chữ.
+            if (!container || container.clientWidth === width) return;
+            width = container.clientWidth;
+            fit();
+          });
+    if (container) resize?.observe(container);
+    // Đổi phong cách, phông hay cỡ chữ đều đi qua thẻ <html>.
+    const theme = new MutationObserver(fit);
+    theme.observe(document.documentElement, { attributes: true });
+    window.addEventListener("resize", fit);
+    const fonts = document.fonts;
+    void fonts?.ready.then(fit);
+    fonts?.addEventListener?.("loadingdone", fit);
+    return () => {
+      resize?.disconnect();
+      theme.disconnect();
+      window.removeEventListener("resize", fit);
+      fonts?.removeEventListener?.("loadingdone", fit);
+    };
+  }, [box]);
+}
