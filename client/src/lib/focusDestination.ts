@@ -36,6 +36,7 @@ export function focusDestination(): void {
     if (cancelCurrent === stop) cancelCurrent = null;
   };
   const step = () => {
+    if (typeof document === "undefined") return;
     if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return stop();
     const heading = pageHeading();
     // Thấy cùng một tiêu đề hai lượt liền mới đặt, tránh tiêu đề của trang đang rời đi.
@@ -53,6 +54,8 @@ export function focusDestination(): void {
   };
   cancelCurrent = stop;
   timer = window.setTimeout(() => {
+    // Trang đã gỡ (vd. môi trường test đóng) thì không còn gì để đặt focus.
+    if (typeof window === "undefined") return;
     for (const type of events) window.addEventListener(type, stop, true);
     step();
   }, SETTLE_MS);
