@@ -70,6 +70,11 @@ export function CoachWeeklyPlan({ analysis, entries, sessions, owner, drillKey, 
   const goalText=plan.goal===null?null:plan.goal.remaining>0
     ? t("coach.weekly.goalMore",{target:`Sub-${plan.goal.target/1000}`,count:count(plan.goal.remaining)})
     : t(plan.goal.met?"coach.weekly.goalMet":"coach.weekly.goalNotMet",{target:`Sub-${plan.goal.target/1000}`});
+  const needs=plan.goal?.blockers;
+  const goalHits=needs?.hits?t("coach.weekly.goalHits",{
+    hit:count(needs.hits.actual),total:count(needs.hits.total),required:count(needs.hits.required),
+  }):null;
+  const goalMean=needs?.mean?t(needs.mean==="missing"?"coach.weekly.goalMeanMissing":"coach.weekly.goalMeanNotBelow"):null;
   return (
     <section aria-label={t("coach.weekly.title")} className="flex min-w-0 flex-col gap-2 rounded-panel bg-surface-2 p-3 sm:p-4">
       <h3 className="m-0 text-sm font-semibold text-ink">{t("coach.weekly.title")}</h3>
@@ -77,7 +82,7 @@ export function CoachWeeklyPlan({ analysis, entries, sessions, owner, drillKey, 
       {cycles.length>0?<p className="m-0 text-xs text-muted">{t("coach.weekly.keepCycle")}</p>:null}
       {action.kind==="focus"&&action.caseId?<Link href={`/learn/review?lane=cfop&case=${encodeURIComponent(action.caseId)}`}
         className={`${buttonClass("soft")} !min-h-[48px] !whitespace-normal !transition-none self-start`}>{t("coach.weekly.openCase",{id:action.caseId})}</Link>:null}
-      {goalText?<p className="m-0 text-sm text-muted">{goalText}</p>:null}
+      {goalText?<p className="m-0 text-sm text-muted">{[goalText,goalHits,goalMean].filter(Boolean).join(" ")}</p>:null}
       {!goalSelection.persisted && <p className="m-0 text-xs text-muted">{t("coach.weekly.goalTemporary")}</p>}
       <p className="m-0 text-xs text-muted">{t("coach.weekly.scope")}</p>
     </section>

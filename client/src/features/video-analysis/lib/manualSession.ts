@@ -49,6 +49,19 @@ export function compactInferredScramble(scramble: string, moves: readonly Recons
   return stateFromScramble(compact) === stateFromScramble(scramble) ? compact : scramble;
 }
 
+/** Manual capture has no known scramble. Keep its inferred setup within the
+ * same restoration contract while retaining the original move evidence. */
+export function inferManualSession(session: ManualSession): ManualSession | null {
+  if (!session.moves.length) return session;
+  try {
+    const scramble = compactInferredScramble(invertAlgorithm(session.moves.map(x => x.move).join(" ")), session.moves);
+    const next = { ...session, scramble, inspection: "", startMs: session.moves[0].startMs, endMs: session.moves.at(-1)!.endMs };
+    return manualSessionSchema.safeParse(next).success ? next : null;
+  } catch {
+    return null;
+  }
+}
+
 export type SessionAction =
   | { type: "setScramble"; scramble: string }
   | { type: "setInspection"; inspection: string }

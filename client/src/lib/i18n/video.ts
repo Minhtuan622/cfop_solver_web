@@ -161,6 +161,7 @@ export const videoWords: Dictionary = {
   "video.auto.failed": ["Không đọc được video này.", "This video could not be read."],
   "video.auto.compactScramble": ["Dùng ký hiệu scramble suy ngược tương đương, ngắn hơn. Trạng thái khối và các nước đã ghi đều giữ nguyên.", "Using a shorter equivalent inferred scramble. The cube state and all logged moves are unchanged."],
   "video.auto.invalidDraft": ["Không thể lưu kết quả đọc thành bản nháp. Scramble tối đa 400 ký tự, ký hiệu nước xoay và thời điểm phải hợp lệ. Hãy thử video ngắn hơn hoặc nhập tay.", "The read result cannot be saved as a draft. Scramble can contain at most 400 characters, and move notation and timestamps must be valid. Try a shorter video or enter moves manually."],
+  "video.manual.invalidDraft": ["Không thể áp dụng thay đổi: scramble suy ngược tối đa 400 ký tự và thời điểm phải hợp lệ. Bản nháp cũ được giữ nguyên. Hãy sửa hoặc rút ngắn chuỗi nước xoay.", "This edit cannot be applied: the inferred scramble must fit 400 characters and timestamps must be valid. The previous draft is preserved. Edit or shorten the move sequence."],
   "video.auto.needScramble": ["Nhập scramble hợp lệ trước khi đọc tự động.", "Enter a valid scramble before reading automatically."],
   "video.auto.youtubeHint": [
     "YouTube: trình duyệt sẽ hỏi chia sẻ tab này (chỉ Chrome trên máy tính). Chọn tab hiện tại; video được phát từ đầu ở tốc độ thường nên cần chờ bằng độ dài video. Không có video nào được tải về hay gửi đi.",

@@ -520,9 +520,10 @@ export default function Rooms() {
   const roomTitle = `${room.room.name} · ${competitionEventLabel(event, language)}`;
   // Người còn chưa nộp lượt đang mở: mở lượt mới lúc này là bỏ họ lại, nên hỏi trước.
   const unsubmitted = active ? room.players.filter(player => !player.currentResult) : [];
+  const startRoundRequest = { code, expectedRound: { roomId: room.room.id, sequence: active?.sequence ?? room.room.currentRound } };
   const startRound = () => {
     if (unsubmitted.length) setConfirmNext(confirmNextScope);
-    else start.mutate({ code });
+    else start.mutate(startRoundRequest);
   };
   const sidebar = (
     <RoomSidebar
@@ -834,7 +835,7 @@ export default function Rooms() {
         pending={start.isPending}
         onConfirm={() => {
           setConfirmNext(null);
-          if (confirmNext !== null && confirmNext === confirmNextScope && unsubmitted.length > 0) start.mutate({ code });
+          if (confirmNext !== null && confirmNext === confirmNextScope && unsubmitted.length > 0) start.mutate(startRoundRequest);
         }}
         onClose={() => setConfirmNext(null)}
       />

@@ -4,7 +4,6 @@ import { FilePicker } from "@/components/common/FilePicker";
 import { copyText } from "@/lib/copyText";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from "react";
 import { ProgressBar } from "@/components/ui/ProgressBar";
-import { invertAlgorithm } from "@/lib/fastCube";
 import { Button } from "@/components/ui/Button";
 import { PageOptions } from "@/components/common/PageOptions";
 import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
@@ -42,12 +41,19 @@ import {
   type VideoPlayerHandle,
 } from "@/features/video-analysis";
 import { SolveAnalysisDialog } from "@/features/timer";
+import { inferManualSession, type ManualSession } from "@/features/video-analysis/lib/manualSession";
 import { LocalVideoError, mediaAbortError } from "@/features/video-analysis/lib/localMedia";
 import { autoReadVideo } from "@/features/video-analysis/engine/autoRead";
 import { CAPTURE_DENIED, CAPTURE_LAGGED, CAPTURE_STALLED, captureReadVideo, captureSupported } from "@/features/video-analysis/engine/captureRead";
 import { downloadFile } from "@/lib/browserDownload";
 import { isVideoSolvePreviewHash, readVideoSolveTarget, videoSolveIdFromHash } from "@/lib/videoSolveLink";
 import { addSolveHistory, SolveHistoryStorageError, formatSolveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
+
+type StandaloneEdit = { action: SessionAction; infer: boolean };
+function updateStandaloneSession(state: ManualSession, { action, infer }: StandaloneEdit): ManualSession {
+  const next = sessionReducer(state, action);
+  return infer ? inferManualSession(next) ?? state : next;
+}
 
 const EXPORT_SCHEMA = "cfop-video-session";
 const AUTO_NOT_READY = "auto-not-ready";
@@ -84,7 +90,7 @@ function StandaloneVideoAnalysis() {
     // Đã nạp phiên từ link thì bỏ phần `#s=…` để tải lại trang không đè lên bản đang sửa.
     if (shared) window.history.replaceState(null, "", window.location.pathname + window.location.search);
   }, [shared]);
-  const [session, rawDispatch] = useReducer(sessionReducer, shared ?? draft?.session ?? EMPTY_SESSION);
+  const [session, rawDispatch] = useReducer(updateStandaloneSession, shared ?? draft?.session ?? EMPTY_SESSION);
   const [source, setSource] = useState<Source | null>(null);
   const [recording, setRecording] = useState(false);
   const [videoError, setVideoError] = useState<"play" | "long" | "youtube" | null>(null);
@@ -105,10 +111,21 @@ function StandaloneVideoAnalysis() {
 
   /** Mọi thay đổi phiên làm kết quả đã lưu hết còn đúng. */
   const dispatch = useCallback((action: SessionAction) => {
-    rawDispatch(action);
+    const infer = manual && ["addMoves", "editMove", "retimeMove", "removeMove", "removeLast", "clearMoves"].includes(action.type);
+    if (infer) {
+      const candidate = sessionReducer(session, action);
+      if (action.type === "addMoves" && candidate === session) return false;
+      if (!inferManualSession(candidate)) {
+        setMessage({ tone: "error", text: t("video.manual.invalidDraft") });
+        return false;
+      }
+      setMessage(null);
+    }
+    rawDispatch({ action, infer });
     setSaved(null);
     if (action.type !== "markStart" && action.type !== "markEnd") setSelected(null);
-  }, []);
+    return true;
+  }, [manual, session, t]);
 
   useEffect(() => () => {
     if (source?.kind === "file") URL.revokeObjectURL(source.url);
@@ -119,20 +136,6 @@ function StandaloneVideoAnalysis() {
     if (isEmptyDraft(next)) clearVideoDraft();
     else writeVideoDraft(next);
   }, [session]);
-
-  useEffect(() => {
-    // Nhập tay không có scramble: coi lời giải là đúng, scramble là nghịch đảo của nó, mốc là nước đầu và nước cuối.
-    if (!manual || !session.moves.length) return;
-    try {
-      const scramble = invertAlgorithm(session.moves.map(item => item.move).join(" "));
-      const startMs = session.moves[0].startMs;
-      const endMs = session.moves[session.moves.length - 1].endMs;
-      if (scramble !== session.scramble || startMs !== session.startMs || endMs !== session.endMs || session.inspection !== "")
-        rawDispatch({ type: "load", session: { ...session, scramble, inspection: "", startMs, endMs } });
-    } catch {
-      // nước chưa hợp lệ: giữ nguyên, nút Lưu sẽ bị khoá
-    }
-  }, [manual, session]);
 
   const reading = progress !== null;
   const hasResult = session.moves.length > 0;
@@ -290,6 +293,7 @@ function StandaloneVideoAnalysis() {
       const payload = JSON.parse(await file.text()) as { schema?: string; session?: unknown };
       if (payload.schema !== EXPORT_SCHEMA) throw new Error("schema");
       dispatch({ type: "load", session: manualSessionSchema.parse(payload.session) });
+      setManual(false);
       setMessage(null);
     } catch {
       setMessage({ tone: "error", text: t("video.importFailed") });
