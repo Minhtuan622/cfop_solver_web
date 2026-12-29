@@ -1,0 +1,46 @@
+name: tmp shots
+on:
+  push:
+    branches: [tmp/ux4-shots]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@1.97
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/solver
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack@0.15.1
+      - name: Build WASM solver
+        run: node scripts/build-solver.mjs
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm licenses:gen
+      - name: Shots
+        run: |
+          mkdir -p shots
+          SHOTS=sau pnpm exec playwright test e2e/tmp-shots.spec.ts > shots/report-sau.txt 2>&1 || true
+          rm -rf client/src && git checkout 78a728ea198c2f70994829656c378211b0cdb990 -- client/src
+          SHOTS=truoc pnpm exec playwright test e2e/tmp-shots.spec.ts > shots/report-truoc.txt 2>&1 || true
+          git checkout HEAD -- client/src
+      - name: Commit shots
+        run: |
+          git config user.name "shots-bot"; git config user.email "shots@users.noreply.github.com"
+          git reset -q
+          git add -f shots
+          git commit -m "shots" && git push origin HEAD:tmp/ux4-shots
