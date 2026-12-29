@@ -1,0 +1,6 @@
+[
+ {"name":"base-wca-webkit","browser":"webkit","args":"wca-responsive account-and-help"},
+ {"name":"base-wca-firefox","browser":"firefox","args":"wca-responsive account-and-help"},
+ {"name":"base-com-webkit","browser":"webkit","args":"community-ux ux-shared"},
+ {"name":"base-com-firefox","browser":"firefox","args":"community-ux ux-shared"}
+]

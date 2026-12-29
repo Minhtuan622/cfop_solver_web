@@ -1,0 +1,46 @@
+name: QA wsa
+on:
+  push:
+    branches: [tmp/qa-wsa]
+permissions:
+  contents: read
+concurrency:
+  group: qa-wsa
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: m
+        run: echo "matrix=$(jq -c . qa-matrix.json)" >> "$GITHUB_OUTPUT"
+  e2e:
+    needs: plan
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os || 'ubuntu-latest' }}
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install ${{ matrix.browser }} --with-deps
+      - if: ${{ matrix.prod }}
+        run: pnpm build
+      - run: mkdir -p qa-out/shots && pnpm exec playwright test --config=playwright.qa.config.ts ${{ matrix.args }}
+        env:
+          QA_BROWSER: ${{ matrix.browser }}
+          QA_PROD: ${{ matrix.prod && '1' || '' }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: out-${{ matrix.name }}
+          path: qa-out
+          retention-days: 5
