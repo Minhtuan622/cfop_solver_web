@@ -569,6 +569,23 @@ html[data-kb="open"] [data-kb-hide] {
 /* Máy tính dùng chuột, màn từ 1024px: trang phải vừa một màn hình, không thêm khoảng trống thừa trên dưới. */
 @custom-variant desk (@media (min-width: 64rem) and (pointer: fine));
 
+/* Cọ tô màu khi hệ thống bật tương phản cao: màu nền và box-shadow bị xoá, nên cần viền hệ thống,
+ * dấu chọn là viền kép và giữ màu gốc trong một mẫu nhỏ ở góc (chữ mặt do PaintPalette hiện). */
+@media (forced-colors: active) {
+  .paint-brush {
+    border: 2px solid ButtonText;
+  }
+  .paint-brush[aria-pressed="true"] {
+    border: 5px double Highlight;
+  }
+  .paint-swatch {
+    forced-color-adjust: none;
+    inset: auto 0 0 auto;
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+}
+
 /* Vùng cuộn không hiện thanh cuộn (vẫn cuộn bằng chuột, bàn phím, cảm ứng). */
 @utility scroll-hidden {
   scrollbar-width: none;

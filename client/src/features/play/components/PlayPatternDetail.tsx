@@ -20,10 +20,12 @@ type Frame = { state: string; previousState: string; move: string | undefined; i
 export function PlayPatternDetail({
   pattern,
   stageHeight,
+  fitStage = false,
   onPractice,
 }: {
   pattern: PlayPattern;
   stageHeight: number;
+  fitStage?: boolean;
   onPractice: (pattern: PlayPattern) => void;
 }) {
   const { t, language } = useLanguage();
@@ -118,6 +120,7 @@ export function PlayPatternDetail({
           initialOrbit={0.55}
           initialPitch={0.3}
           stageHeight={stageHeight}
+          fitStage={fitStage}
         />
       </div>
 

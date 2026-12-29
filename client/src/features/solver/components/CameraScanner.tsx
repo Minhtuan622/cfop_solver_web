@@ -178,6 +178,7 @@ export function CameraScanner({
               {t("camera.title")}
             </p>
             <p className="font-semibold mb-0">{t("camera.help")}</p>
+            <p className="text-sm text-muted mt-1 mb-0">{t("camera.guide")}</p>
           </div>
           <Camera className="text-lg text-success shrink-0" />
         </div>

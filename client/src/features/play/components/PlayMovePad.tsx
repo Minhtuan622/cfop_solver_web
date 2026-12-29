@@ -46,14 +46,17 @@ export function PlayMovePad({
     </button>
   );
   return (
-    <div className="flex flex-col gap-2" role="group" aria-label={t("play.padLabel")}>
-      {[...FACE_ROWS, ...(puzzle === "444" ? [...WIDE_ROWS, ...INNER_ROWS] : [])].map(row => (
-        <div key={row[0]} className="grid grid-cols-6 gap-2">
-          {row.map(move => button(move, false))}
+    // Khung hẹp hơn sáu nút 44px thì mỗi hàng chia thành hai nhóm ba, giữ nguyên thứ tự.
+    <div className="@container">
+      <div className="flex flex-col gap-2" role="group" aria-label={t("play.padLabel")}>
+        {[...FACE_ROWS, ...(puzzle === "444" ? [...WIDE_ROWS, ...INNER_ROWS] : [])].map(row => (
+          <div key={row[0]} className="grid grid-cols-3 gap-2 @min-[16.5rem]:grid-cols-6">
+            {row.map(move => button(move, false))}
+          </div>
+        ))}
+        <div className="grid grid-cols-3 gap-2 @min-[16.5rem]:grid-cols-6">
+          {ROTATIONS.map(move => button(move, true))}
         </div>
-      ))}
-      <div className="grid grid-cols-6 gap-2">
-        {ROTATIONS.map(move => button(move, true))}
       </div>
     </div>
   );

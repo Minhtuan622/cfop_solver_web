@@ -1567,3 +1567,13 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Cột bên trái hoặc phải: chuông và tài khoản luôn nằm trong màn hình, chỉ danh sách mục ở giữa cuộn; nhiều mục thì ô thấp lại.
 - Trang đã ghim hiện tên ngắn ở cột hẹp nên không bị cắt chữ. Thanh trên của máy tính bảng dọc thu chữ để đỡ xuống hàng.
 - Cột dọc không còn hiện thanh cuộn chen vào làm cắt chữ trên Windows.
+
+## Sửa UX/UI đa thiết bị: học và giải, mã L01–L09 (29/12)
+- Trang chủ: câu hỏi trình độ nằm ngay dưới lời chào, có nút Bỏ qua; chữ phóng to thì linh vật nhường chỗ.
+- Lộ trình và bài học: thẻ bài kế tiếp ghi môn và số bài đã xong, mở bài thì tiêu điểm tới đúng bài; có cách cầm khối, bảng ký hiệu và câu giải thích khi trả lời sai.
+- Tô màu khối: bảng màu không còn tràn trên máy hẹp, dùng được ở chế độ tương phản cao, tô được bằng bàn phím và phóng từng mặt.
+- Chọn cách giải: gắn nhãn gợi ý theo trình độ đã chọn, khối khác gom theo loại, báo rõ ký hiệu scramble bị lỗi và có hướng dẫn quét camera.
+- Làm theo từng bước ở màn thấp: ô chọn bước, Lùi và Tiếp không còn bị che.
+- Keyhole, so sánh lời giải, thư viện và ôn tập: bước đang làm nằm dưới lưới, ghi cách xếp hạng, hiện đủ tên bộ, số đã thuộc và lần ôn tới.
+- BLD: tải danh mục lỗi thì báo chưa có dữ liệu, không còn hiện "0 chờ học" hay "Hết trường hợp".
+- Rubik ảo: màn ngang thấp thì khối và bàn phím xoay nằm cạnh nhau; màn rất hẹp chia nút thành hai hàng ba.

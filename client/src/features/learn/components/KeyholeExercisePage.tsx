@@ -43,6 +43,11 @@ function F2LExercise({ pseudo }: { pseudo: boolean }) {
         <section aria-label={t(`${prefix}.replay`)} className="grid min-w-0 items-start gap-4 rounded-card bg-surface p-3 sm:p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div className="flex min-w-0 flex-col gap-3">
             <CubeNet state={checkpoint.state} className="mx-auto" />
+            {/* Bước đang làm và lý do đứng ngay dưới lưới, không bị đẩy xuống sau hàng nút. */}
+            <div className="rounded-panel bg-surface-2 p-3" role="status" aria-live="polite">
+              <h3 className="mb-1 text-sm font-semibold text-ink">{t("learn.keyhole.stepOf", { step: cursor, total: KEYHOLE_MOVES.length })}</h3>
+              <p className="mb-0 text-sm text-ink">{t(`${prefix}.checkpoint.${cursor}`)}</p>
+            </div>
             <div className="flex flex-wrap gap-2" role="group" aria-label={t(`${prefix}.moves`)}>
               {KEYHOLE_MOVES.map((move, index) => (
                 <MoveChip key={index} size="lg" state={moveStateAt(index + 1, cursor)} onClick={() => setCursor(index + 1)}>
@@ -57,10 +62,6 @@ function F2LExercise({ pseudo }: { pseudo: boolean }) {
             </div>
           </div>
           <div className="flex min-w-0 flex-col gap-3">
-            <div className="rounded-panel bg-surface-2 p-3" role="status" aria-live="polite">
-              <h3 className="mb-1 text-sm font-semibold text-ink">{t("learn.keyhole.stepOf", { step: cursor, total: KEYHOLE_MOVES.length })}</h3>
-              <p className="mb-0 text-sm text-ink">{t(`${prefix}.checkpoint.${cursor}`)}</p>
-            </div>
             <dl className="m-0 grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2 text-sm text-ink">
               <dt>{t("learn.keyhole.cross")}</dt>
               <dd className="m-0 font-semibold">{t(checkpoint.cross ? "learn.keyhole.aligned" : "learn.keyhole.offset")}</dd>

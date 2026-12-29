@@ -47,6 +47,16 @@ import { lessonsOfTrack } from "@/features/learn/lib/curriculum";
 import { cn } from "@/lib/utils";
 import { featureScores, sortByUsage } from "@/lib/featureUsage";
 
+/** Người lần đầu bấm "Bỏ qua" câu hỏi trình độ; chọn lại được trong nút Tùy chọn. */
+const EXPERIENCE_SKIP_KEY = "cfop-experience-skipped-v1";
+function readExperienceSkipped() {
+  try {
+    return window.localStorage.getItem(EXPERIENCE_SKIP_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 // A non-solved example, computed by the real shared-input solver on demand.
 // Directly open the solver route, avoiding a redirect through the landing page.
 const EXAMPLE_SOLVE_HREF = `/learn/solve?${new URLSearchParams({
@@ -80,6 +90,15 @@ export default function Welcome() {
   const dailyDone = Boolean(daily.data?.events.some(event => event.mine));
   const [, navigate] = useLocation();
   const [experience, setExperience] = useState<Experience | null>(readExperience);
+  const [skipped, setSkipped] = useState(readExperienceSkipped);
+  const skipExperience = () => {
+    try {
+      window.localStorage.setItem(EXPERIENCE_SKIP_KEY, "1");
+    } catch {
+      // Trình duyệt chặn lưu trữ: chỉ ẩn trong phiên này.
+    }
+    setSkipped(true);
+  };
   const choose = (value: Experience) => {
     writeExperience(value);
     setExperience(value);
@@ -194,7 +213,7 @@ export default function Welcome() {
   const showStats = layoutPrefs.isVisible("stats");
   const showMascot = layoutPrefs.isVisible("mascot");
   // Linh vật nằm góc phải: khung chào chừa thêm khoảng phía trên và hai dòng đầu chừa bên phải; máy tính thì nó đứng riêng.
-  const mascotBeside = showMascot ? "pr-28 max-[379px]:pr-24 short:pr-20 lg:landscape:pr-0" : "";
+  const mascotBeside = showMascot ? "pr-28 max-[379px]:pr-24 short:pr-20 lg:landscape:pr-0 @max-[16rem]:!pr-0" : "";
   const mascotRoom = showMascot ? "pt-10 max-[379px]:pt-6 short:pt-0 lg:landscape:pt-0" : "";
 
   const statItems = [
@@ -205,7 +224,7 @@ export default function Welcome() {
   ].filter((item): item is { label: string; value: string } => item.value !== null);
 
   // Hỏi "đang ở đâu" chỉ cần cho người chưa chọn và chưa dùng gì; sau đó câu trả lời đổi được trong nút Tùy chọn.
-  const askExperience = !experience && stats.count < 5 && learn.done === 0;
+  const askExperience = !experience && !skipped && stats.count < 5 && learn.done === 0;
   const showExample = !experience && stats.count === 0 && learn.done === 0;
   const welcomeLayout: PageLayoutOptions = {
     title: t("welcome.layout.title"),
@@ -248,9 +267,11 @@ export default function Welcome() {
         "max-md:pb-2 grid content-center gap-4 max-sm:gap-3 sm:gap-8 lg:landscape:min-h-[calc(100dvh-9rem-var(--season-space,0px))] lg:landscape:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:landscape:grid-rows-[auto_auto] lg:landscape:gap-x-16 lg:landscape:gap-y-0 sm:portrait:grid-cols-[minmax(min(16rem,100%),1fr)_minmax(min(14rem,100%),auto)] sm:portrait:gap-x-8 sm:portrait:gap-y-6 short:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] short:grid-rows-[auto_auto] short:gap-x-8 short:gap-y-0"
       )}
     >
-      <section className={cn("relative min-w-0 lg:landscape:self-end sm:portrait:self-end short:self-end", mascotRoom)}>
+      {/* Khung chào tự đo bề rộng: chữ phóng to quá thì bỏ linh vật để lời chào và nút bắt đầu dùng đủ chiều ngang. */}
+      <section className="@container relative min-w-0 lg:landscape:self-end sm:portrait:self-end short:self-end">
+        <div className={cn(mascotRoom, showMascot && "@max-[16rem]:!pt-0")}>
         {showMascot ? (
-          <Mascot animal={mascotAnimal(new Date())} state={stats.mascot} className="absolute right-0 top-0 w-28 max-[379px]:w-24 short:w-20 lg:landscape:static lg:landscape:mb-2 lg:landscape:flex lg:landscape:w-[min(12rem,23dvh)]" />
+          <Mascot animal={mascotAnimal(new Date())} state={stats.mascot} className="absolute right-0 top-0 @max-[16rem]:hidden w-28 max-[379px]:w-24 short:w-20 lg:landscape:static lg:landscape:mb-2 lg:landscape:flex lg:landscape:w-[min(12rem,23dvh)]" />
         ) : null}
         {/* Người lần đầu vào (không tên, chưa có lượt giải) cần biết trang này làm gì hơn là biết ngày. */}
         <p className={cn("m-0 text-sm font-semibold text-muted first-letter:uppercase", mascotBeside)}>{!name && !statItems.length ? t("welcome.title") : today}</p>
@@ -268,11 +289,25 @@ export default function Welcome() {
               <Play aria-hidden="true" className="shrink-0" />
               {t("welcome.example.cta")}
             </Link>
-            <p id="welcome-example-hint" className="mb-0 mt-1.5 text-xs text-muted">
+            <p id="welcome-example-hint" className="mb-0 mt-1.5 text-xs text-muted short:sr-only">
               {t("welcome.example.hint")}
             </p>
           </div>
         ) : null}
+        {/* Câu hỏi trình độ đứng ngay dưới lời chào để thấy được ở màn đầu, không nằm dưới thanh điều hướng. */}
+        {askExperience ? (
+          <div className="mt-3 flex flex-wrap items-center gap-2 short:mt-2" role="group" aria-label={t("welcome.paths.label")}>
+            {(["new", "fast"] as const).map(id => (
+              <Button key={id} variant="soft" size="sm" className="min-h-11 min-w-0 shrink !whitespace-normal text-center !leading-tight max-[359px]:!px-2.5" onClick={() => choose(id)}>
+                {t(`welcome.path.${id}.short`)}
+              </Button>
+            ))}
+            <Button variant="ghost" size="sm" className="min-h-11" onClick={skipExperience}>
+              {t("welcome.path.skip")}
+            </Button>
+          </div>
+        ) : null}
+        </div>
       </section>
 
       <div className="mx-auto w-full max-w-[min(100%,calc(100dvh-10rem-var(--season-space,0px)))] max-sm:max-w-[min(100%,max(17rem,calc(100dvh-25rem-var(--season-space,0px))))] sm:portrait:col-span-2 sm:portrait:row-start-2 sm:portrait:max-w-[min(100%,calc(100dvh-16rem-var(--season-space,0px)))] lg:landscape:col-start-2 lg:landscape:row-span-2 lg:landscape:row-start-1 lg:landscape:max-w-[min(100%,calc(100dvh-9rem))] desk:landscape:!max-w-[min(100%,calc(100dvh-11rem-var(--season-space,0px)))] lg:landscape:-rotate-3 lg:landscape:self-center lg:landscape:p-4 motion-reduce:rotate-0 short:col-start-2 short:row-span-2 short:row-start-1 short:max-w-[calc(100dvh-6rem)] short:self-center">
@@ -317,12 +352,7 @@ export default function Welcome() {
         )}
 
         {optionsInStats ? null : (
-        <div className="mt-8 flex flex-wrap items-center gap-2 sm:portrait:mt-4 short:mt-4 max-sm:mt-3 max-sm:flex-nowrap" role="group" aria-label={askExperience ? t("welcome.paths.label") : undefined}>
-          {askExperience ? (["new", "fast"] as const).map(id => (
-            <Button key={id} variant="soft" size="sm" className="min-w-0 shrink !whitespace-normal text-center !leading-tight max-[359px]:!px-2.5" onClick={() => choose(id)}>
-              {t(`welcome.path.${id}.short`)}
-            </Button>
-          )) : null}
+        <div className="mt-8 flex flex-wrap items-center gap-2 sm:portrait:mt-4 short:mt-4 max-sm:mt-3">
           {options}
         </div>
         )}

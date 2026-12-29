@@ -8,6 +8,15 @@ import { SolverDetails } from "./SolverDetails";
 
 export type SolverOtherOption = { id: string; label: string };
 
+const OTHER_GROUPS: ReadonlyArray<{ id: string; label?: string }> = [
+  { id: "222", label: "2×2" },
+  { id: "444", label: "4×4" },
+  { id: "555", label: "5×5" },
+  { id: "666", label: "6×6" },
+  { id: "777", label: "7×7" },
+  { id: "other" },
+];
+
 /**
  * Màn 1: chọn phương pháp giải. Thẻ phương pháp lấy từ `SOLVE_METHODS` (thêm phương pháp mới
  * không cần sửa màn này); khối khác và phương pháp có giao diện riêng nằm ở phần mở rộng.
@@ -15,6 +24,7 @@ export type SolverOtherOption = { id: string; label: string };
 export function SolverChooseStep({
   methods,
   selectedId,
+  recommendedId,
   onSelect,
   otherOptions,
   onPickOther,
@@ -22,6 +32,8 @@ export function SolverChooseStep({
 }: {
   methods: readonly SolveMethod[];
   selectedId: string;
+  /** Cách giải hợp với trình độ đã chọn ở trang chủ. */
+  recommendedId?: string;
   onSelect: (id: string) => void;
   otherOptions: readonly SolverOtherOption[];
   onPickOther: (id: string) => void;
@@ -29,6 +41,25 @@ export function SolverChooseStep({
 }) {
   const { t } = useLanguage();
   const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
+
+  // Khối khác nhiều lựa chọn (hơn 20): gom theo loại khối để dò nhanh.
+  const otherGroups = OTHER_GROUPS.map(group => ({
+    ...group,
+    options: otherOptions.filter(option => (/^(222|444|555|666|777)/.exec(option.id)?.[1] ?? "other") === group.id),
+  })).filter(group => group.options.length);
+  const others = otherGroups.map(group => (
+    <div key={group.id} role="group" aria-label={group.label ?? t("solverWizard.other.more")} className="mb-3 last:mb-0">
+      <p className="m-0 mb-1 text-xs font-semibold text-muted">{group.label ?? t("solverWizard.other.more")}</p>
+      <div className="flex flex-wrap gap-2">
+        {group.options.map(option => (
+          <Button key={option.id} type="button" variant="soft" size="md" onClick={() => onPickOther(option.id)}>
+            {option.label}
+          </Button>
+        ))}
+      </div>
+    </div>
+  ));
+  const recommended = <span className="text-xs font-semibold text-primary">{t("solverWizard.recommended")}</span>;
 
   // Điện thoại: mỗi phương pháp một dòng (tên + nhãn), chạm là chọn và sang bước nhập luôn.
   if (phone)
@@ -55,19 +86,22 @@ export function SolverChooseStep({
                   active ? "bg-primary-soft" : "bg-surface hover:bg-surface-2"
                 )}
               >
-                <span className="min-w-0 flex-1 text-base font-semibold tracking-tight text-ink">
-                  {t(method.labelKey)}
+                {/* Nhãn và mô tả nằm dưới tên, chữ phóng to cũng không đè lên nhau. */}
+                <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
+                  <span className="text-base font-semibold tracking-tight text-ink">{t(method.labelKey)}</span>
+                  {method.badgeKey ? (
+                    <span
+                      className={cn(
+                        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
+                        active ? "bg-ink text-canvas" : "bg-surface-2 text-muted"
+                      )}
+                    >
+                      {t(method.badgeKey)}
+                    </span>
+                  ) : null}
+                  <span className="line-clamp-2 text-xs text-muted">{t(method.hintKey)}</span>
+                  {recommendedId === method.id ? recommended : null}
                 </span>
-                {method.badgeKey ? (
-                  <span
-                    className={cn(
-                      "inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
-                      active ? "bg-ink text-canvas" : "bg-surface-2 text-muted"
-                    )}
-                  >
-                    {t(method.badgeKey)}
-                  </span>
-                ) : null}
                 {active ? (
                   <Check aria-hidden="true" className="shrink-0 text-base text-primary" />
                 ) : (
@@ -78,19 +112,7 @@ export function SolverChooseStep({
           })}
         </div>
         <SolverDetails summary={t("solverWizard.other.title")} className="bg-surface open:bg-surface">
-          <div className="flex flex-wrap gap-2">
-            {otherOptions.map(option => (
-              <Button
-                key={option.id}
-                type="button"
-                variant="soft"
-                size="md"
-                onClick={() => onPickOther(option.id)}
-              >
-                {option.label}
-              </Button>
-            ))}
-          </div>
+          {others}
         </SolverDetails>
       </div>
     );
@@ -134,6 +156,7 @@ export function SolverChooseStep({
                 ) : null}
               </span>
               <span className="text-sm text-muted max-sm:line-clamp-2 lg:order-3 lg:mt-auto">{t(method.hintKey)}</span>
+              {recommendedId === method.id ? <span className="lg:order-4">{recommended}</span> : null}
             </button>
           );
         })}
@@ -141,19 +164,7 @@ export function SolverChooseStep({
 
       <SolverDetails summary={t("solverWizard.other.title")} className="bg-surface open:bg-surface">
         <p className="mb-3 text-sm text-muted">{t("solverWizard.other.hint")}</p>
-        <div className="flex flex-wrap gap-2">
-          {otherOptions.map(option => (
-            <Button
-              key={option.id}
-              type="button"
-              variant="soft"
-              size="md"
-              onClick={() => onPickOther(option.id)}
-            >
-              {option.label}
-            </Button>
-          ))}
-        </div>
+        {others}
       </SolverDetails>
     </div>
   );
