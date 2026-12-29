@@ -19,6 +19,6 @@ describe("FinalStandings", () => {
     );
     const rows = screen.getAllByRole("listitem");
     expect(rows[0]).toHaveTextContent("Nam00:12.50");
-    expect(rows[1]).toHaveTextContent("BảoDNF");
+    expect(rows[1]).toHaveTextContent("Bảo(bạn)DNF");
   });
 });

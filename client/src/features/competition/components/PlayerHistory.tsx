@@ -135,8 +135,9 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
                     <strong className="text-ink">{entry.roundLimit === null ? mine.length : `${mine.length}/${entry.roundLimit}`}</strong>
                   </span>
                 </p>
-                <div className="grid grid-cols-12 gap-6">
-                  <div className="col-span-12 xl:col-span-7">
+                {/* Một cột co được dưới xl: lưới 12 cột với khe 24px tự rộng hơn 264px nên cắt thẻ ở màn hẹp. */}
+                <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+                  <div className="min-w-0 xl:col-span-7">
                     <h3 className="mb-2 text-sm font-semibold tracking-tight">
                       {t("competition.player.roundTitle")}
                     </h3>
@@ -171,6 +172,10 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
                                     entry.room.eventId,
                                     t
                                   )}
+                                  {/* Màn hẹp không có cột giờ nộp: ghi ngay dưới kết quả. */}
+                                  <span className="block text-xs text-muted sm:hidden">
+                                    {t("competition.player.submitted")} {formatDate(result.submittedAt, language)}
+                                  </span>
                                 </td>
                                 {inspected ? (
                                   <td>
@@ -193,7 +198,7 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
                       <EmptyState compact title={t("competition.player.noResults")} />
                     )}
                   </div>
-                  <div className="col-span-12 xl:col-span-5">
+                  <div className="min-w-0 xl:col-span-5">
                     <PhoneCollapse title={t("competition.player.roomStandings")}>                    <h3 className="mb-2 text-sm font-semibold tracking-tight">
                       {t("competition.player.roomStandings")}
                     </h3>
@@ -203,7 +208,7 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
                           key={player.accountId}
                           className="block px-4 py-3 text-sm flex justify-between gap-2"
                         >
-                          <span className="truncate">{player.displayName}</span>
+                          <span className="min-w-0 truncate">{player.displayName}</span>
                           <span className="whitespace-nowrap">
                             {entry.room.eventId === "333mbf"
                               ? competitionResultLabel(player.lastResult, entry.room.eventId, t)

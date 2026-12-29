@@ -32,10 +32,12 @@ function PlayerAvatar({ player, size }: { player: LeaderboardPlayer; size: numbe
 export function LeaderboardTable({
   players,
   myAccountId,
+  onOpenPlayer,
 }: {
   players: LeaderboardPlayer[];
   /** Tô sáng dòng của người đang đăng nhập. */
   myAccountId?: number | null;
+  onOpenPlayer?: (accountId: number) => void;
 }) {
   const { t } = useLanguage();
   return (
@@ -47,6 +49,7 @@ export function LeaderboardTable({
             <li key={player.accountId}>
               <Link
                 href={`/competition/player/${player.accountId}`}
+                onClick={() => onOpenPlayer?.(player.accountId)}
                 className={
                   "flex flex-wrap items-center gap-x-2 gap-y-1 rounded-panel px-2 py-2.5 sm:gap-3 sm:px-3 text-sm no-underline transition-colors " +
                   (mine ? "bg-primary-soft" : "hover:bg-surface-2")

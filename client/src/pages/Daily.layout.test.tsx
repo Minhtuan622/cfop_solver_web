@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { translate } from "@/lib/i18n";
@@ -7,7 +7,7 @@ import Daily from "./Daily";
 
 vi.mock("@/components/common/SolveTimer", () => ({ SolveTimer: () => <div>timer</div> }));
 vi.mock("@/components/common/PuzzleScramblePreview", () => ({ PuzzleScramblePreview: () => null }));
-const mocks = vi.hoisted(() => ({ signedIn: false, events: [] as unknown[], todayLoading: false, submit: vi.fn() }));
+const mocks = vi.hoisted(() => ({ signedIn: false, events: [] as unknown[], todayLoading: false, submit: vi.fn(), submitOptions: null as null | { onSuccess: (result: unknown, variables: unknown) => Promise<void> } }));
 vi.mock("@/lib/trpc", async () =>
   (await import("@/test/trpcMock")).trpcModule({
     cfopAccount: { me: { useQuery: () => ({ data: mocks.signedIn ? { id: 7, displayName: "Nam" } : undefined }) } },
@@ -17,7 +17,7 @@ vi.mock("@/lib/trpc", async () =>
       leaderboard: { useQuery: () => ({ data: { top: [], total: 0, myRank: null }, isLoading: false, isError: false }) },
       me: { useQuery: () => ({ data: undefined }) },
       pastScramble: { useQuery: () => ({ data: { dateKey: "2026-12-07", scramble: "F2 B2 L" }, isLoading: false }) },
-      submit: { useMutation: () => ({ mutate: mocks.submit, isPending: false }) },
+      submit: { useMutation: (options: NonNullable<typeof mocks.submitOptions>) => { mocks.submitOptions = options; return { mutate: mocks.submit, isPending: false }; } },
     },
     feed: { create: { useMutation: () => ({ mutate: vi.fn(), isPending: false, isSuccess: false }) } },
     groups: { mine: { useQuery: () => ({ data: undefined }) } },
@@ -128,5 +128,25 @@ describe("Daily qua nửa đêm", () => {
     screen.getByRole("button", { name: translate("vi", "daily.submit") }).click();
     expect(mocks.submit.mock.calls[0]?.[0]).toMatchObject({ dateKey: "2026-12-07", elapsedMs: 12340 });
     vi.useRealTimers();
+  });
+});
+
+describe("Daily đổi nội dung khi đang nộp", () => {
+  it("nộp xong chỉ xóa đúng lượt đã gửi, lượt của nội dung đang xem còn nguyên", async () => {
+    const user = userEvent.setup();
+    mocks.signedIn = true;
+    mocks.submit.mockClear();
+    const draft = JSON.stringify({ elapsedMs: 12_340, inspectionMs: 0, automaticPenalty: "none", penalty: "none" });
+    localStorage.setItem("cfop-daily-pending:7:2026-12-08:333", draft);
+    localStorage.setItem("cfop-daily-pending:7:2026-12-08:222", draft);
+    render(<Daily />);
+    await user.click(screen.getByRole("button", { name: translate("vi", "daily.submit") }));
+    const variables = mocks.submit.mock.calls[0]![0];
+    await user.click(screen.getByRole("combobox", { name: translate("vi", "daily.events") }));
+    await user.click(screen.getByRole("option", { name: /^2[x×]2/ }));
+    await act(() => mocks.submitOptions!.onSuccess({}, variables));
+    expect(localStorage.getItem("cfop-daily-pending:7:2026-12-08:333")).toBeNull();
+    expect(localStorage.getItem("cfop-daily-pending:7:2026-12-08:222")).not.toBeNull();
+    expect(screen.getByRole("button", { name: translate("vi", "daily.submit") })).toBeInTheDocument();
   });
 });

@@ -21,6 +21,8 @@ export const competitionWords: Dictionary = {
     "Chưa có đủ phòng đã hoàn tất với từ hai người chơi trong khoảng thời gian đã chọn.",
     "No finished room with at least two players exists for the selected period yet.",
   ],
+  "competition.empty.viewMonth": ["Xem tháng này", "Show this month"],
+  "competition.empty.clearEvent": ["Bỏ lọc nội dung", "Clear the event filter"],
   "competition.period": ["Khoảng thời gian: {start} – {end}", "Period: {start} – {end}"],
 
   "competition.myHistory.title": ["Lịch sử của tôi", "My history"],

@@ -49,6 +49,10 @@ type Props = {
   /** Lỗi hiện ngay dưới form vừa bấm, không để trôi xuống cuối trang. */
   joinError?: string;
   createError?: string;
+  /** Mất mạng: yêu cầu vào phòng đang được giữ lại. */
+  joinPaused?: boolean;
+  /** Phòng có thật nhưng không vào thi được (đầy, đã bắt đầu): lối sang trang phòng để xem. */
+  joinRoomHref?: string;
 };
 
 const MY_ROOMS_SHOWN = 5;
@@ -78,6 +82,8 @@ export function RoomLobby({
   onJoin,
   joinError,
   createError,
+  joinPaused,
+  joinRoomHref,
 }: Props) {
   const { language, t } = useLanguage();
   // Trên điện thoại, form tạo phòng gấp lại sau một nút để màn này nằm gọn.
@@ -90,7 +96,8 @@ export function RoomLobby({
     status ? t(`rooms.lobby.status.${status}`) : null;
   return (
     <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12 lg:grid-rows-[auto_1fr]">
-        <section data-theme="light" className="flex flex-col rounded-card bg-tile-yellow p-5 text-on-tile-light sm:p-7 max-lg:order-1 lg:col-span-5">
+        {/* Thứ tự trong DOM trùng thứ tự nhìn trên điện thoại (vào mã, phòng của bạn, tạo phòng) để Tab không nhảy. */}
+        <section data-theme="light" className="flex flex-col rounded-card bg-tile-yellow p-5 text-on-tile-light sm:p-7 lg:col-span-5 lg:col-start-1 lg:row-start-1">
           <h2 className="mb-2 font-display text-2xl font-bold tracking-tight sm:text-4xl">{t("rooms.lobby.joinByCode")}</h2>
           <p className="mb-5 mt-0 text-sm max-sm:hidden">{t("rooms.lobby.joinHint")}</p>
           <form
@@ -106,6 +113,8 @@ export function RoomLobby({
                 id="room-join-code"
                 required
                 minLength={4}
+                aria-invalid={joinError ? true : undefined}
+                aria-describedby={joinError ? "room-join-error" : undefined}
                 value={joinCode}
                 onChange={input => onJoinCodeChange(roomCodeFrom(input.target.value))}
                 placeholder="ABC123"
@@ -115,10 +124,78 @@ export function RoomLobby({
               {t("rooms.lobby.join")}
             </PendingButton>
           </form>
-          {joinError ? <ErrorNote boxed as="div" className="mt-3">{joinError}</ErrorNote> : null}
+          {joinPaused ? <p role="status" className="mb-0 mt-3 text-sm font-semibold">{t("rooms.lobby.joinOffline")}</p> : null}
+          {joinError ? (
+            <ErrorNote boxed as="div" className="mt-3">
+              <span id="room-join-error">{joinError}</span>
+              {joinRoomHref ? (
+                <Link href={joinRoomHref} className="mt-1 flex items-center font-semibold underline coarse:min-h-11">{t("rooms.lobby.openRoomPage")}</Link>
+              ) : null}
+            </ErrorNote>
+          ) : null}
         </section>
-        <div className="flex flex-col gap-5 max-lg:contents lg:col-span-7 lg:row-span-2">
-        <section className="rounded-card bg-surface p-5 sm:p-7 max-lg:order-3 max-sm:py-4">
+      <section aria-labelledby="rooms-mine-heading" className="rounded-card bg-surface p-2 sm:p-4 lg:col-span-5 lg:col-start-1 lg:row-start-2 lg:self-start">
+        <h2 id="rooms-mine-heading" className="mb-2 px-3 pt-2 font-display text-xl font-bold tracking-tight">
+          {t("rooms.lobby.myRooms")}
+        </h2>
+        {myRoomsPending ? (
+          <SkeletonList rows={3} label={t("rooms.lobby.loadingRooms")} />
+        ) : myRoomsFailed ? (
+          <StatusFeedback tone="danger" onRetry={onRetryMyRooms}>{t("rooms.lobby.loadFailed")}</StatusFeedback>
+        ) : myRooms.length ? (
+          <LoadingTransition>
+            <ul className="m-0 list-none p-0">
+              {visibleRooms.map(room => {
+                const status = statusLabel(room.status);
+                const formatLabel = room.format && room.format in formatLabels ? formatLabels[room.format as RoomFormat] : null;
+                return (
+                  <li key={room.id}>
+                    <Link
+                      href={`/rooms/${room.code}`}
+                      className="flex items-center gap-3 rounded-panel px-3 py-3 text-sm no-underline transition-colors hover:bg-surface-2"
+                    >
+                      <span
+                        className={cn(
+                          "grid size-10 shrink-0 place-items-center rounded-full",
+                          room.status === "active" ? "bg-primary-soft text-primary" : "bg-surface-2 text-muted"
+                        )}
+                      >
+                        <Swords aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <strong className="block truncate text-ink">{room.name}</strong>
+                        <small className="block truncate text-muted">
+                          {[competitionEventLabel(room.eventId, language), formatLabel, room.status !== "active" ? status : null]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </small>
+                      </span>
+                      {room.status === "active" ? (
+                        <Badge tone="soft">
+                          {status}
+                        </Badge>
+                      ) : null}
+                      <Badge className="hidden font-mono sm:inline">
+                        {room.code}
+                      </Badge>
+                      <ChevronRight className="shrink-0 text-base text-muted" aria-hidden="true" />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            {hiddenRooms > 0 ? (
+              <Button variant="ghost" size="sm" type="button" className="mt-1" onClick={() => setShowAllRooms(true)}>
+                {t("rooms.lobby.showMore", { count: hiddenRooms })}
+              </Button>
+            ) : null}
+          </LoadingTransition>
+        ) : (
+          <EmptyState compact title={t("rooms.lobby.emptyTitle")} description={t("rooms.lobby.emptyDetail")} />
+        )}
+      </section>
+        <div className="flex flex-col gap-5 max-lg:contents lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1">
+        <section className="rounded-card bg-surface p-5 sm:p-7 max-sm:py-4">
           <h2 className="mb-4 font-display text-xl font-bold tracking-tight max-sm:hidden">{t("rooms.lobby.createTitle")}</h2>
           <button
             type="button"
@@ -234,68 +311,8 @@ export function RoomLobby({
             {createError ? <ErrorNote boxed as="div" className="mt-3">{createError}</ErrorNote> : null}
           </form>
         </section>
-        <LeaderboardTeaser className="max-sm:hidden max-lg:order-4" />
+        <LeaderboardTeaser className="max-sm:hidden" />
         </div>
-      <section aria-labelledby="rooms-mine-heading" className="rounded-card bg-surface p-2 sm:p-4 max-lg:order-2 lg:col-span-5 lg:self-start">
-        <h2 id="rooms-mine-heading" className="mb-2 px-3 pt-2 font-display text-xl font-bold tracking-tight">
-          {t("rooms.lobby.myRooms")}
-        </h2>
-        {myRoomsPending ? (
-          <SkeletonList rows={3} label={t("rooms.lobby.loadingRooms")} />
-        ) : myRoomsFailed ? (
-          <StatusFeedback tone="danger" onRetry={onRetryMyRooms}>{t("rooms.lobby.loadFailed")}</StatusFeedback>
-        ) : myRooms.length ? (
-          <LoadingTransition>
-            <ul className="m-0 list-none p-0">
-              {visibleRooms.map(room => {
-                const status = statusLabel(room.status);
-                const formatLabel = room.format && room.format in formatLabels ? formatLabels[room.format as RoomFormat] : null;
-                return (
-                  <li key={room.id}>
-                    <Link
-                      href={`/rooms/${room.code}`}
-                      className="flex items-center gap-3 rounded-panel px-3 py-3 text-sm no-underline transition-colors hover:bg-surface-2"
-                    >
-                      <span
-                        className={cn(
-                          "grid size-10 shrink-0 place-items-center rounded-full",
-                          room.status === "active" ? "bg-primary-soft text-primary" : "bg-surface-2 text-muted"
-                        )}
-                      >
-                        <Swords aria-hidden="true" />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <strong className="block truncate text-ink">{room.name}</strong>
-                        <small className="block truncate text-muted">
-                          {[competitionEventLabel(room.eventId, language), formatLabel, room.status !== "active" ? status : null]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </small>
-                      </span>
-                      {room.status === "active" ? (
-                        <Badge tone="soft">
-                          {status}
-                        </Badge>
-                      ) : null}
-                      <Badge className="hidden font-mono sm:inline">
-                        {room.code}
-                      </Badge>
-                      <ChevronRight className="shrink-0 text-base text-muted" aria-hidden="true" />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-            {hiddenRooms > 0 ? (
-              <Button variant="ghost" size="sm" type="button" className="mt-1" onClick={() => setShowAllRooms(true)}>
-                {t("rooms.lobby.showMore", { count: hiddenRooms })}
-              </Button>
-            ) : null}
-          </LoadingTransition>
-        ) : (
-          <EmptyState compact title={t("rooms.lobby.emptyTitle")} description={t("rooms.lobby.emptyDetail")} />
-        )}
-      </section>
     </div>
   );
 }
