@@ -134,11 +134,84 @@ async function expectHittable(locator: import("@playwright/test").Locator, label
   }).toPass({ timeout: 10_000 });
 }
 
-for (const viewport of [{ width: 320, height: 568 }, { width: 568, height: 320 }, { width: 640, height: 360 }]) {
-  test(`Follow controls stay reachable at ${viewport.width}x${viewport.height}`, async ({ page }) => {
-    test.setTimeout(180_000);
-    await page.setViewportSize(viewport);
-    await page.goto("/learn/solve?k=cfop&s=R+U+R%27+U%27+L2+D+F2+U+R2+B%27+L+F%27");
+/** Isolated diagnostic, never a product change. Log only synthetic geometry and target categories. */
+async function installReachabilityTrace(page: Page) {
+  await page.addInitScript(() => {
+    const rows: unknown[] = [];
+    const find = (text: string) => Array.from(document.querySelectorAll('[data-follow-guide] button'))
+      .find(el => el.textContent?.trim() === text) ?? null;
+    const picker = () => document.querySelector('[data-follow-guide] [role="combobox"]');
+    const category = (el: EventTarget | null): string => {
+      if (el === window || el === document || el === document.documentElement) return "viewport";
+      if (el === document.body) return "body";
+      if (!(el instanceof Element)) return "none";
+      const p = picker(), next = find("Tiếp"), back = find("Lùi");
+      if (p?.contains(el)) return "picker";
+      if (next?.contains(el)) return "next";
+      if (back?.contains(el)) return "back";
+      if (el.closest('[data-testid="follow-moves"]')) return "moves";
+      if (el.closest("[data-follow]")) return "follow";
+      return "outside";
+    };
+    const rect = (el: Element | null) => {
+      if (!el) return null;
+      const b = el.getBoundingClientRect();
+      return [b.x,b.y,b.width,b.height,b.y+scrollY].map(Math.round);
+    };
+    const read = (event: string, detail: unknown = null) => {
+      if (!document.querySelector("[data-follow]")) return;
+      const p = picker(), box = p?.getBoundingClientRect(), css = getComputedStyle(document.documentElement);
+      rows.push({
+        t: Math.round(performance.now()), event, detail, active: category(document.activeElement),
+        y: Math.round(scrollY), docH: document.documentElement.scrollHeight,
+        viewport: [innerWidth, innerHeight, visualViewport?.offsetTop, visualViewport?.height, visualViewport?.scale],
+        root: rect(document.querySelector("[data-follow]")), guide: rect(document.querySelector("[data-follow-guide]")),
+        picker: rect(p), next: rect(find("Tiếp")), back: rect(find("Lùi")),
+        moves: rect(document.querySelector('[data-testid="follow-moves"]')),
+        hit: box ? category(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)) : "none",
+        css: [css.scrollBehavior,css.scrollPaddingTop,css.scrollPaddingBottom,p ? getComputedStyle(p).scrollMarginBottom : null],
+      });
+      if(rows.length>100) rows.splice(1,1); // retain mount marker and newest 99 rows
+    };
+    Object.assign(window,{__followTrace:rows,__followTraceRead:read});
+    let until=0, scheduled=false, frame=0;
+    const sample=()=>{if(++frame%4===0)read("frame");if(performance.now()<until)requestAnimationFrame(sample);else scheduled=false;};
+    const around=()=>{until=performance.now()+800;if(!scheduled){scheduled=true;requestAnimationFrame(sample);}};
+    for(const name of ["focusin","focusout","keydown","keyup","scroll","scrollend","resize"]) {
+      window.addEventListener(name,e=>{
+        read(name,{target:category(e.target),related:category(e instanceof FocusEvent ? e.relatedTarget:null),
+          key:e instanceof KeyboardEvent ? (e.key==="Enter" ? "enter":"other"):null});
+        if(name==="focusin" || name==="keydown")around();
+      },true);
+    }
+    const focus=HTMLElement.prototype.focus;
+    HTMLElement.prototype.focus=function(...args){
+      if(this.closest("[data-follow]"))read("focus:before",{target:category(this),preventScroll:args[0]?.preventScroll??false});
+      try{return Reflect.apply(focus,this,args);}finally{if(this.closest("[data-follow]"))read("focus:after",{target:category(this)});}
+    };
+    const into=Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView=function(...args){
+      const o=args[0];
+      read("scrollIntoView",{target:category(this),behavior:typeof o==="object"?o.behavior:null,block:typeof o==="object"?o.block:null});
+      return Reflect.apply(into,this,args);
+    };
+  });
+}
+
+async function printReachabilityTrace(page:Page,label:string) {
+  const rows=await page.evaluate(()=>{
+    const w=window as Window & {__followTrace?:unknown[];__followTraceRead?:(event:string)=>void};
+    w.__followTraceRead?.("result");
+    return w.__followTrace;
+  });
+  console.log("FOLLOW_TRACE",label,JSON.stringify(rows));
+}
+
+async function exerciseReachability(page: Page, viewport: {width:number;height:number}, label: string, trace: boolean) {
+  await page.setViewportSize(viewport);
+  if(trace) await installReachabilityTrace(page);
+  await page.goto("/learn/solve?k=cfop&s=R+U+R%27+U%27+L2+D+F2+U+R2+B%27+L+F%27");
+  try {
     await expect(page.getByTestId("follow-moves")).toBeVisible({ timeout: 120_000 });
     const guide = page.locator("[data-follow-guide]");
     const targets = {
@@ -154,5 +227,33 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 568, height: 320 }
       await target.focus();
       await expectHittable(target, name);
     }
+    if(trace) await printReachabilityTrace(page,label+":pass").catch(()=>undefined);
+  } catch(error) {
+    if(trace) await printReachabilityTrace(page,label+":fail").catch(()=>undefined);
+    throw error;
+  }
+}
+
+for (const viewport of [{ width: 320, height: 568 }, { width: 568, height: 320 }, { width: 640, height: 360 }]) {
+  test(`Follow controls stay reachable at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    test.setTimeout(180_000);
+    await exerciseReachability(page,viewport,`suite:${viewport.width}x${viewport.height}`,viewport.width===640 || viewport.width===568);
   });
+}
+
+// DIAGNOSTIC BRANCH ONLY, NEVER MERGE: same test actions/assertions, one baseline and one controlled CPU rate.
+{
+  for(const rate of [1,4]) {
+    test(`Follow diagnostic 640x360 CPU ${rate}x`,async({page})=>{
+      test.setTimeout(180_000);
+      const session=await page.context().newCDPSession(page);
+      await session.send("Emulation.setCPUThrottlingRate",{rate});
+      try {
+        await exerciseReachability(page,{width:640,height:360},`cpu:${rate}x`,true);
+      } finally {
+        await session.send("Emulation.setCPUThrottlingRate",{rate:1}).catch(()=>undefined);
+        await session.detach().catch(()=>undefined);
+      }
+    });
+  }
 }
