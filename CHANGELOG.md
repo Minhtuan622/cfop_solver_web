@@ -1646,3 +1646,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Dòng ghi nguồn hình ở hai nhánh FTO đậm hơn, dễ đọc.
 - Tên mục ở trang WCA (ví dụ "Bảng xếp hạng") không còn bị xuống hai dòng khi còn thừa chỗ.
 - Ô báo cáo bài viết và ô nhập công thức riêng gắn lỗi với đúng ô nhập cho trình đọc màn hình.
+
+## Đợt 40: Trang Xóa dữ liệu nói đúng hơn (29/12)
+- Mở đường dẫn có mã yêu cầu thì trang gọi đó là mã tham chiếu, không còn khẳng định đã nhận và xử lý xong.
+- Bước xóa trong ứng dụng gọi đúng tên nút Tùy chọn.

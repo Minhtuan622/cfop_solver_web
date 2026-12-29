@@ -11,7 +11,7 @@ afterEach(() => {
 describe("trang xóa dữ liệu", () => {
   it("không có mã thì chỉ hướng dẫn, kèm đường tới Hồ sơ và Liên hệ", () => {
     render(<DataDeletion />);
-    expect(screen.queryByRole("heading", { name: "Đã nhận yêu cầu xóa" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Mã yêu cầu xóa" })).toBeNull();
     expect(screen.getByRole("link", { name: "Mở Hồ sơ" }).getAttribute("href")).toBe("/profile");
     expect(screen.getByRole("link", { name: "Mở trang Liên hệ" }).getAttribute("href")).toBe("/contact");
   });
