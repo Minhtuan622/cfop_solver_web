@@ -88,6 +88,11 @@ export function MosaicBoard({
         className="pointer-events-none absolute inset-0 size-full"
         aria-hidden="true"
       >
+        {/* Vạch hàng và cột đang chọn: nhìn hình là biết mình đang ở đâu, kể cả khi ô rất nhỏ. */}
+        <g stroke="#ffffff" strokeWidth={1} strokeDasharray="4 3" vectorEffect="non-scaling-stroke" fill="none">
+          <rect x={0} y={Math.floor(selected / columns)} width={columns} height={1} vectorEffect="non-scaling-stroke" />
+          <rect x={selected % columns} y={0} width={1} height={rows} vectorEffect="non-scaling-stroke" />
+        </g>
         {["#000000", "#ffffff"].map((color, i) => (
           <rect
             key={color}

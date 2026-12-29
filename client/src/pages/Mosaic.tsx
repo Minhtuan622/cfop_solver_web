@@ -1,6 +1,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
+import { Select } from "@/components/ui/Select";
 import { ChevronLeftIcon, ChevronRight, Download } from "@/components/ui/Icon";
 import { PageHeader, pageContainerClass } from "@/components/ui/StudioUI";
 import { FilePicker } from "@/components/common/FilePicker";
@@ -79,6 +80,15 @@ export default function Mosaic() {
   useEffect(() => setSelected(0), [picture, columns]);
 
   const cube = cubes[selected];
+  const row = Math.floor(selected / columns) + 1;
+  const column = (selected % columns) + 1;
+  const board = useRef<HTMLDivElement>(null);
+  const guide = useRef<HTMLHeadingElement>(null);
+  /** Nhảy giữa tranh và cách xếp: chỉ chuyển chỗ nhìn và focus, khối đang chọn giữ nguyên. */
+  const jump = (target: HTMLElement | null | undefined) => {
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView?.({ block: "center" });
+  };
   const moves = useMemo(
     () => (cube ? solveFace(faceTarget(cube)) : []),
     [cube]
@@ -184,86 +194,111 @@ export default function Mosaic() {
           <p className="m-0 text-sm text-muted">
             {t("mosaic.count", { count: cubes.length, columns, rows })}
           </p>
-          <div className="flex w-full flex-col items-center gap-4 lg:flex-row lg:items-start lg:justify-center">
-            {/* Máy tính: tranh bên trái, khung cắt và cách xếp bên phải. Điện thoại: khung cắt, tranh, cách xếp. */}
-            <div className="flex w-full min-w-0 max-w-xl justify-center max-lg:order-2">
+          {/* Thứ tự trong DOM (và Tab) đúng với các bước: khung cắt, tranh, cách xếp. Máy tính đặt tranh sang trái. */}
+          <div className="flex w-full flex-col items-center gap-4 lg:grid lg:grid-cols-[minmax(0,36rem)_20rem] lg:items-start lg:justify-center">
+            <div className="flex w-full justify-center lg:col-start-2 lg:row-start-1">
+              <MosaicFrame
+                image={picture}
+                columns={columns}
+                rows={rows}
+                view={view}
+                onChange={setView}
+              />
+            </div>
+            <div ref={board} className="flex w-full min-w-0 max-w-xl flex-col items-center gap-2 lg:col-start-1 lg:row-span-2 lg:row-start-1">
               <MosaicBoard
                 cubes={cubes}
                 columns={columns}
                 selected={selected}
-                label={`${t("mosaic.title")}. ${t("mosaic.cube", { index: selected + 1, row: Math.floor(selected / columns) + 1, column: (selected % columns) + 1 })}`}
+                label={`${t("mosaic.title")}. ${t("mosaic.cube", { index: selected + 1, row, column })}`}
                 onSelect={setSelected}
               />
-            </div>
-            <div className="contents lg:flex lg:w-80 lg:shrink-0 lg:flex-col lg:items-center lg:gap-4">
-              <div className="flex w-full justify-center max-lg:order-1">
-                <MosaicFrame
-                  image={picture}
-                  columns={columns}
-                  rows={rows}
-                  view={view}
-                  onChange={setView}
-                />
+              <p className="m-0 text-sm tabular-nums text-muted" role="status">
+                {t("mosaic.position", { index: selected + 1, total: cubes.length, row, rows, column, columns })}
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                {(
+                  [
+                    ["mosaic.row", rows, row, (next: number) => (next - 1) * columns + column - 1],
+                    ["mosaic.column", columns, column, (next: number) => (row - 1) * columns + next - 1],
+                  ] as const
+                ).map(([key, count, value, indexOf]) => (
+                  <label key={key} className="flex items-center gap-1 text-sm text-ink">
+                    {t(key)}
+                    <Select
+                      aria-label={t(key)}
+                      value={String(value)}
+                      onChange={event => setSelected(Math.min(cubes.length - 1, indexOf(Number(event.target.value))))}
+                      buttonClassName="min-h-11"
+                    >
+                      {Array.from({ length: count }, (_, i) => (
+                        <option key={i} value={i + 1}>{i + 1}</option>
+                      ))}
+                    </Select>
+                  </label>
+                ))}
+                <Button variant="soft" size="sm" className="min-h-11 lg:hidden" onClick={() => jump(guide.current)}>
+                  {t("mosaic.toGuide")}
+                </Button>
               </div>
-              {cube ? (
-                <section
-                  className="flex w-full max-w-sm flex-col max-lg:order-3 items-center gap-3 rounded-card bg-surface p-5"
-                  aria-live="polite"
-                >
-                  <h2 className="m-0 text-base font-semibold text-ink">
-                    {t("mosaic.cube", {
-                      index: selected + 1,
-                      row: Math.floor(selected / columns) + 1,
-                      column: (selected % columns) + 1,
-                    })}
-                  </h2>
-                  <svg
-                    viewBox="-0.1 -0.1 3.2 3.2"
-                    className="size-40"
-                    aria-hidden="true"
-                  >
-                    <rect
-                      x={-0.1}
-                      y={-0.1}
-                      width={3.2}
-                      height={3.2}
-                      rx={0.2}
-                      fill="var(--cube-body)"
-                    />
-                    <FaceCells cells={cube} />
-                  </svg>
-                  <p className="m-0 text-sm text-muted">
-                    {t("mosaic.hold", {
-                      top: t(`mosaic.color.${cube[4]}`),
-                      front: t(`mosaic.color.${HOLDINGS[cube[4]!][2]}`),
-                    })}
-                  </p>
-                  <p className="m-0 break-words font-mono text-xl font-semibold tracking-wide text-ink">
-                    {moves.length ? moves.join(" ") : t("mosaic.none")}
-                  </p>
-                  <div className="flex gap-2">
-                    <Button
-                      variant="soft"
-                      size="sm"
-                      icon={<ChevronLeftIcon aria-hidden="true" />}
-                      disabled={selected === 0}
-                      onClick={() => setSelected(selected - 1)}
-                    >
-                      {t("mosaic.previous")}
-                    </Button>
-                    <Button
-                      variant="soft"
-                      size="sm"
-                      iconRight={<ChevronRight aria-hidden="true" />}
-                      disabled={selected === cubes.length - 1}
-                      onClick={() => setSelected(selected + 1)}
-                    >
-                      {t("mosaic.next")}
-                    </Button>
-                  </div>
-                </section>
-              ) : null}
             </div>
+            {cube ? (
+              <section
+                className="flex w-full max-w-sm flex-col items-center gap-3 rounded-card bg-surface p-5 lg:col-start-2 lg:row-start-2"
+                aria-live="polite"
+              >
+                <h2 ref={guide} tabIndex={-1} className="m-0 rounded-panel text-base font-semibold text-ink focus-visible:ring-4 focus-visible:ring-primary/20">
+                  {t("mosaic.cube", { index: selected + 1, row, column })}
+                </h2>
+                <svg
+                  viewBox="-0.1 -0.1 3.2 3.2"
+                  className="size-40"
+                  aria-hidden="true"
+                >
+                  <rect
+                    x={-0.1}
+                    y={-0.1}
+                    width={3.2}
+                    height={3.2}
+                    rx={0.2}
+                    fill="var(--cube-body)"
+                  />
+                  <FaceCells cells={cube} />
+                </svg>
+                <p className="m-0 text-sm text-muted">
+                  {t("mosaic.hold", {
+                    top: t(`mosaic.color.${cube[4]}`),
+                    front: t(`mosaic.color.${HOLDINGS[cube[4]!][2]}`),
+                  })}
+                </p>
+                <p className="m-0 break-words font-mono text-xl font-semibold tracking-wide text-ink">
+                  {moves.length ? moves.join(" ") : t("mosaic.none")}
+                </p>
+                <div className="flex gap-2">
+                  <Button
+                    variant="soft"
+                    size="sm"
+                    icon={<ChevronLeftIcon aria-hidden="true" />}
+                    disabled={selected === 0}
+                    onClick={() => setSelected(selected - 1)}
+                  >
+                    {t("mosaic.previous")}
+                  </Button>
+                  <Button
+                    variant="soft"
+                    size="sm"
+                    iconRight={<ChevronRight aria-hidden="true" />}
+                    disabled={selected === cubes.length - 1}
+                    onClick={() => setSelected(selected + 1)}
+                  >
+                    {t("mosaic.next")}
+                  </Button>
+                </div>
+                <Button variant="soft" size="sm" className="min-h-11 lg:hidden" onClick={() => jump(board.current?.querySelector("canvas"))}>
+                  {t("mosaic.toBoard")}
+                </Button>
+              </section>
+            ) : null}
           </div>
           <Button
             variant="secondary"

@@ -6,6 +6,8 @@ import {
   type PointerEvent,
 } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { Button } from "@/components/ui/Button";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "@/components/ui/Icon";
 import {
   MAX_MOSAIC_ZOOM,
   cropRect,
@@ -15,6 +17,12 @@ import {
 /** Cạnh dài của khung xem trước, theo điểm ảnh canvas. */
 const SIDE = 480;
 const KEY_STEP = 16;
+const NUDGES = [
+  { key: "ArrowLeft", label: "mosaic.nudge.left", Icon: ArrowLeft },
+  { key: "ArrowUp", label: "mosaic.nudge.up", Icon: ArrowUp },
+  { key: "ArrowDown", label: "mosaic.nudge.down", Icon: ArrowDown },
+  { key: "ArrowRight", label: "mosaic.nudge.right", Icon: ArrowRight },
+] as const;
 
 /** Chọn phần ảnh sẽ ghép: kéo để dời khung, thanh trượt để phóng to. */
 export function MosaicFrame({
@@ -100,16 +108,18 @@ export function MosaicFrame({
     );
     drag.current = { x: event.clientX, y: event.clientY };
   };
-  const onKeyDown = (event: KeyboardEvent<HTMLCanvasElement>) => {
+  const nudge = (key: string) => {
     const step = {
       ArrowLeft: [KEY_STEP, 0],
       ArrowRight: [-KEY_STEP, 0],
       ArrowUp: [0, KEY_STEP],
       ArrowDown: [0, -KEY_STEP],
-    }[event.key];
-    if (!step) return;
-    event.preventDefault();
-    move(step[0]!, step[1]!, width, height);
+    }[key];
+    if (step) move(step[0]!, step[1]!, width, height);
+    return Boolean(step);
+  };
+  const onKeyDown = (event: KeyboardEvent<HTMLCanvasElement>) => {
+    if (nudge(event.key)) event.preventDefault();
   };
 
   return (
@@ -128,6 +138,14 @@ export function MosaicFrame({
         onPointerCancel={() => (drag.current = null)}
         onKeyDown={onKeyDown}
       />
+      {/* Chỉnh khung không cần kéo: mỗi nút dời một nấc, giống phím mũi tên. */}
+      <div role="group" aria-label={t("mosaic.nudge")} className="flex gap-1">
+        {NUDGES.map(({ key, label, Icon }) => (
+          <Button key={key} variant="soft" size="sm" className="min-h-11 min-w-11" aria-label={t(label)} onClick={() => nudge(key)}>
+            <Icon aria-hidden="true" />
+          </Button>
+        ))}
+      </div>
       <label className="flex w-full items-center gap-3 text-sm font-medium text-ink">
         {t("mosaic.zoom")}
         <input

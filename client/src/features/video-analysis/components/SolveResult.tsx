@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatSolveTime } from "@/lib/solveHistory";
 import { isFlagged } from "../lib/flaggedMoves";
@@ -14,25 +13,15 @@ type Props = {
   groups: MoveGroup[];
   /** Số thứ tự (từ 1) của nước đang chọn, 0 hoặc null nếu không có. */
   selected: number | null;
-  flaggedCount: number;
   onSelect: (index: number) => void;
-  onNextFlagged: () => void;
 };
 
-/** Trạng thái kết quả: chỉ số theo notation đang xem, lời giải chia theo giai đoạn và nhắc các nước chưa chắc. */
-export function SolveResult({ session, sourceKey, canReview, groups, selected, flaggedCount, onSelect, onNextFlagged }: Props) {
+/** Trạng thái kết quả: chỉ số theo notation đang xem, lời giải chia theo giai đoạn. */
+export function SolveResult({ session, sourceKey, canReview, groups, selected, onSelect }: Props) {
   const { t } = useLanguage();
   return (
     <div className="space-y-4" data-testid="video-result">
       <VideoMetricsPanel session={session} sourceKey={sourceKey} canReview={canReview} onSelect={onSelect} />
-      {flaggedCount ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-card border-l-2 border-warning bg-surface-2 px-3 py-2">
-          <p className="text-sm">{t("video.result.flagged", { count: flaggedCount })}</p>
-          <Button type="button" size="xs" variant="soft" onClick={onNextFlagged} data-testid="video-next-flagged">
-            {t("video.nextFlagged", { count: flaggedCount })}
-          </Button>
-        </div>
-      ) : null}
       {groups.some(group => group.phase) ? <p className="text-xs text-muted">{t("video.metrics.phaseDraft")}</p> : null}
       <ol className="space-y-3" data-testid="video-move-list">
         {groups.map(group => (
