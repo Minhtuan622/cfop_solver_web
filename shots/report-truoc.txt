@@ -1,0 +1,49 @@
+[WebServer] ◇ injected env (0) from .env
+[WebServer] ◇ injected env (0) from .env.local
+[WebServer] [trpc] hidden error detail in "alerts.feed": Error: Database is unavailable
+[WebServer]     at requireDb (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/core.ts:40:18)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+[WebServer]     at async listAlertEvents (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/alerts.ts:33:14)
+[WebServer] [trpc] hidden error detail in "alerts.feed": Error: Database is unavailable
+[WebServer]     at requireDb (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/core.ts:40:18)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+[WebServer]     at async listAlertEvents (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/alerts.ts:33:14)
+[WebServer] [trpc] hidden error detail in "alerts.feed": Error: Database is unavailable
+[WebServer]     at requireDb (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/core.ts:40:18)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+[WebServer]     at async listAlertEvents (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/alerts.ts:33:14)
+[WebServer] [trpc] hidden error detail in "alerts.feed": Error: Database is unavailable
+[WebServer]     at requireDb (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/core.ts:40:18)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+[WebServer]     at async listAlertEvents (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/alerts.ts:33:14)
+[WebServer] [trpc] hidden error detail in "alerts.feed": Error: Database is unavailable
+[WebServer]     at requireDb (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/core.ts:40:18)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+[WebServer]     at async listAlertEvents (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/alerts.ts:33:14)
+
+Running 3 tests using 1 worker
+
+[WebServer] [trpc] hidden error detail in "alerts.feed": Error: Database is unavailable
+[WebServer]     at requireDb (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/core.ts:40:18)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+[WebServer]     at async listAlertEvents (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/alerts.ts:33:14)
+[WebServer] [WcaAlerts] Sweep failed: Error: Database is unavailable
+[WebServer]     at requireDb (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/core.ts:40:18)
+[WebServer]     at async countAlertEvents (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/alerts.ts:21:14)
+[WebServer]     at async runAlertDetection (/home/runner/work/cfop_solver_web/cfop_solver_web/server/services/wcaAlerts.ts:203:19)
+SCROLL truoc 500x900 ["DIV h=285 content=290 mt-5 pad:mt-2 short:mt-1 desk:!mt-0 max-md:mt-1 max-md:flex max-md:min-h-0 max-md:flex-[0_"]
+  ✓  1 e2e/tmp-shots.spec.ts:6:3 › do cuon 500x900 (7.2s)
+[WebServer] [trpc] hidden error detail in "alerts.feed": Error: Database is unavailable
+[WebServer]     at requireDb (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/core.ts:40:18)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+[WebServer]     at async listAlertEvents (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/alerts.ts:33:14)
+SCROLL truoc 390x844 ["DIV h=310 content=311 mt-5 pad:mt-2 short:mt-1 desk:!mt-0 max-md:mt-1 max-md:flex max-md:min-h-0 max-md:flex-[0_"]
+  ✓  2 e2e/tmp-shots.spec.ts:6:3 › do cuon 390x844 (7.2s)
+[WebServer] [trpc] hidden error detail in "alerts.feed": Error: Database is unavailable
+[WebServer]     at requireDb (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/core.ts:40:18)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+[WebServer]     at async listAlertEvents (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/alerts.ts:33:14)
+SCROLL truoc 320x568 ["DIV h=256 content=288 mt-5 pad:mt-2 short:mt-1 desk:!mt-0 max-md:mt-1 max-md:flex max-md:min-h-0 max-md:flex-[0_"]
+  ✓  3 e2e/tmp-shots.spec.ts:6:3 › do cuon 320x568 (7.2s)
+
+  3 passed (33.5s)
