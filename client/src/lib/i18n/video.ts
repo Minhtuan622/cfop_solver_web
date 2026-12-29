@@ -206,6 +206,7 @@ export const videoWords: Dictionary = {
   "video.splits": ["Tách giai đoạn", "Phase splits"],
   "video.result": ["Kết quả: {time} · {moves} nước · {tps} TPS", "Result: {time} · {moves} moves · {tps} TPS"],
   "video.save.needMove": ["Nhập ít nhất một nước để lưu.", "Enter at least one move to save."],
+  "video.save.needTwoMarks": ["Nhập nước ở ít nhất hai mốc video khác nhau để tính được thời gian rồi lưu.", "Enter moves at two or more different video times so the solve time can be worked out."],
   "video.addAt": ["Nước mới lấy mốc {time}", "New moves are stamped {time}"],
   "video.result.noSource": ["Phiên này không kèm video gốc. Hãy đối chiếu từng nước trên mô hình trước khi lưu.", "No source video is attached. Check each move on the model before saving."],
   "video.save": ["Lưu vào lịch sử và phân tích", "Save to history and analyse"],

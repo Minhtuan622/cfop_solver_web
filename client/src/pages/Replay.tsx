@@ -226,7 +226,7 @@ export default function Replay() {
         >
           <h2 className="sr-only">{t("replay.cube")}</h2>
           {/* Hàng/cột minmax(0,1fr) để khung 3D co lại được sau khi phóng to rồi thu nhỏ (canvas không được đẩy giãn lưới). */}
-          <div className="grid h-72 w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden rounded-panel sm:h-80 lg:h-96">
+          <div className="grid h-72 w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden rounded-panel sm:h-80 lg:h-96 [&>*]:w-full">
             {checked.status === "ok" ? (
               <PuzzleScramblePreview
                 eventId={link.eventId}
