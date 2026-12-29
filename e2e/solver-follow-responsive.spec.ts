@@ -146,6 +146,8 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 568, height: 320 }
       back: guide.getByRole("button", { name: "Lùi", exact: true }),
       next: guide.getByRole("button", { name: "Tiếp", exact: true }),
     };
+    // Máy 320×568: vừa mở đã bấm được Tiếp cạnh khối, chưa cần cuộn hay Tab.
+    if (viewport.height === 568) await expectHittable(targets.next, "next khi vừa mở");
     await targets.next.focus();
     await targets.next.press("Enter");
     for (const [name, target] of Object.entries(targets)) {
