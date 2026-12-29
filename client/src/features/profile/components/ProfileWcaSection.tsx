@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/StudioDialog";
 import { RefreshIndicator, SkeletonCard } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { cn } from "@/lib/utils";
 import type { SolveHistoryEntry } from "@/lib/solveHistory";
 import type { WcaProfileData } from "../lib/profilePresentation";
 import { WcaProfileDetails } from "./WcaProfileDetails";
@@ -49,16 +48,17 @@ export function ProfileWcaSection({
     );
   }
   return (
-    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-panel bg-surface-2 p-4 max-md:mt-3 max-md:p-3">
-      {/* Đủ rộng cho chữ thì nút đứng bên cạnh, không thì nút xuống dòng (chữ lớn, máy hẹp). */}
-      <div className="flex min-w-[9rem] flex-1 items-start gap-3">
+    <div className="@container mt-5 rounded-panel bg-surface-2 p-4 max-md:mt-3 max-md:p-3">
+      {/* Xếp theo bề rộng của chính thẻ: đủ rộng thì nút đứng bên cạnh, hẹp thì chữ chiếm trọn hàng và nút xuống dưới. */}
+      <div className="flex flex-col gap-3 @md:flex-row @md:items-center">
+      <div className="flex min-w-0 flex-1 items-start gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary max-md:size-8 max-md:rounded-xl">
           <Globe aria-hidden="true" className="text-xl max-md:text-base" />
         </span>
         <div className="min-w-0">
           <h2 className="m-0 text-base font-semibold tracking-tight text-ink">{t("profile.wcaLinkTitle")}</h2>
           <p className="m-0 mt-0.5 text-sm text-muted max-md:hidden">{t("profile.wcaLinkHint")}</p>
-          <p className={cn("m-0 mt-1 text-xs text-muted", oauthConfigured !== false && "max-md:hidden")}>
+          <p className="m-0 mt-1 text-xs text-muted">
             {oauthConfigured === false ? t("profile.wcaOauthOffTitle") : t("profile.wcaLinkPrivacy")}
           </p>
         </div>
@@ -68,13 +68,12 @@ export function ProfileWcaSection({
         type="button"
         disabled={oauthConfigured !== true || oauthPending}
         onClick={onStartOAuth}
-        aria-label={oauthPending ? undefined : t("profile.wcaOauthLink")}
-        className="shrink-0"
+        className="w-full shrink-0 @md:w-auto"
       >
         <LogIn aria-hidden="true" />
-        <span className="max-md:hidden">{oauthPending ? t("profile.wcaOauthLinkPending") : t("profile.wcaOauthLink")}</span>
-        <span className="md:hidden">{oauthPending ? t("profile.wcaOauthLinkPending") : t("profile.wcaOauthLinkShort")}</span>
+        {oauthPending ? t("profile.wcaOauthLinkPending") : t("profile.wcaOauthLink")}
       </Button>
+      </div>
     </div>
   );
 }

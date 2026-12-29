@@ -28,7 +28,7 @@ function DeskPolicy({ ns, sections }: PolicyPageProps) {
   const ids = [...sections, "contact"];
   const [active, setActive] = useState(ids[0]);
   return (
-    <div className={pageContainerClass("wide", "grid h-full grid-cols-[minmax(0,5fr)_minmax(0,7fr)] grid-rows-[minmax(0,1fr)] gap-16 xl:gap-24")}>
+    <div className={pageContainerClass("wide", "grid h-full select-text grid-cols-[minmax(0,5fr)_minmax(0,7fr)] grid-rows-[minmax(0,1fr)] gap-16 xl:gap-24")}>
       <header className="flex min-h-0 flex-col pt-4">
         <p className="m-0 mb-3 text-sm font-semibold text-muted">{t(`${ns}.updated`)}</p>
         <h1 className="m-0 text-balance font-display text-5xl font-bold leading-[0.98] tracking-tight text-ink">
@@ -55,7 +55,7 @@ function DeskPolicy({ ns, sections }: PolicyPageProps) {
           </ul>
         </nav>
       </header>
-      <article className="min-h-0 self-start overflow-y-auto rounded-card bg-surface p-8 scroll-hidden max-h-full">
+      <article className="min-h-0 self-start wrap-anywhere overflow-y-auto rounded-card bg-surface p-8 scroll-hidden max-h-full">
         <h2 className="m-0 font-display text-3xl font-bold tracking-tight text-ink">{t(`${ns}.${active}.title`)}</h2>
         {active === "contact" ? (
           <ContactBlock ns={ns} />
@@ -72,9 +72,9 @@ export function PolicyPage({ ns, sections }: PolicyPageProps) {
   const desk = useDesk();
   if (desk) return <DeskPolicy ns={ns} sections={sections} />;
   return (
-    <div className={pageContainerClass("wide")}>
+    <div className={pageContainerClass("wide", "select-text")}>
       <PageSplit title={t(`${ns}.title`)} description={t(`${ns}.subtitle`)} eyebrow={t(`${ns}.updated`)}>
-        <article className="max-w-3xl">
+        <article className="max-w-3xl wrap-anywhere">
           <div className="flex flex-col gap-10">
             {sections.map(id => (
               <section key={id}>

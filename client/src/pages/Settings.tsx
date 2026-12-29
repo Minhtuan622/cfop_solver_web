@@ -30,6 +30,24 @@ import { cn } from "@/lib/utils";
 /** Tiêu đề thẻ trùng tên với hàng đang mở ở màn hẹp nên chỉ để trình đọc màn hình thấy. */
 const STACKED_PANEL_CLASS = "mt-2 [&>section:first-child>div:first-child>div>h2]:sr-only [&>div>section:first-child>div:first-child>div>h2]:sr-only";
 
+type ResettableGroup = "solver" | "timer" | "study";
+const isResettable = (group: SettingsGroupId): group is ResettableGroup => group === "solver" || group === "timer" || group === "study";
+
+/** Cuối mỗi nhóm: thay đổi được lưu ở đâu, và nút đặt lại riêng nhóm này. */
+function GroupFooter({ group, label, onReset }: { group: SettingsGroupId; label: string; onReset: (group: ResettableGroup) => () => void }) {
+  const { t } = useLanguage();
+  return (
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 sm:px-6">
+      <p className="m-0 min-w-0 flex-1 basis-60 text-xs leading-relaxed text-muted">{t(`settings.scope.${group}`)}</p>
+      {isResettable(group) ? (
+        <Button size="xs" variant="ghost" className="coarse:min-h-11" onClick={() => toastWithUndo(t, t("settings.resetGroupDone", { group: label }), onReset(group))}>
+          {t("settings.resetGroup", { group: label })}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
 export default function Settings() {
   const { t } = useLanguage();
   // ?group=timer: nơi khác (vd. Tùy chọn của Bấm giờ) mở thẳng đúng nhóm.
@@ -108,6 +126,8 @@ export default function Settings() {
       ? t("settings.saving")
       : state.saveState === "saved"
         ? t("settings.saved")
+        : state.saveState === "failed"
+          ? t("settings.saveFailed")
         : t("settings.autoSave");
 
   return (
@@ -117,7 +137,7 @@ export default function Settings() {
         title={t("settings.title")}
         actions={
           <span
-            className={`text-sm text-muted inline-flex items-center gap-1${state.saveState === "idle" ? " hidden" : ""}`}
+            className={`text-sm inline-flex items-center gap-1 ${state.saveState === "failed" ? "text-danger" : "text-muted"}${state.saveState === "idle" ? " hidden" : ""}`}
             role="status"
             aria-live="polite"
           >
@@ -224,6 +244,7 @@ export default function Settings() {
                   <Link href="/profile?action=password" className={buttonClass("soft")}>{t("profile.changePassword")}</Link>
                 </div>
               ) : null}
+              {locked ? null : <GroupFooter group={group.id} label={t(group.labelKey)} onReset={state.reset} />}
             </div>
             </Fragment>
             );
@@ -235,6 +256,7 @@ export default function Settings() {
             size="sm"
             className="bg-transparent p-0 text-primary hover:underline px-3 py-1.5 text-xs text-muted "
             type="button"
+            aria-describedby="settings-restore-scope"
             onClick={() => toastWithUndo(t, t("settings.restoreDone"), state.reset())}
           >
             <RotateCcw className="text-base mr-1" />
@@ -243,6 +265,7 @@ export default function Settings() {
           <Link href="/history?backup" className="inline-flex items-center px-3 py-1.5 coarse:min-h-11 text-xs font-medium text-primary hover:underline">
             {t("settings.backupLink")}
           </Link>
+          <p id="settings-restore-scope" className="m-0 basis-full px-3 text-xs leading-relaxed text-muted max-lg:text-center">{t("settings.restoreScope")}</p>
           </>) : null}
           </div>
         </div>

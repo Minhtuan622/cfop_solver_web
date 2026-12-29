@@ -14,6 +14,7 @@ import {
   styleColors,
 } from "@/lib/themeColors";
 import { Badge } from "@/components/ui/Badge";
+import { TextSample } from "./TextSample";
 
 type ColorField = "primary" | "accent";
 
@@ -130,6 +131,8 @@ export function ColorCustomizer() {
           {t("settings.colors.previewChip")}
         </Badge>
       </div>
+
+      <TextSample />
 
       {isDefaultColors(colors) ? null : (
         <div className="flex flex-wrap items-center justify-between gap-3">

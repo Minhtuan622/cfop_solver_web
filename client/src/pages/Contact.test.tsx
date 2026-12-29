@@ -1,17 +1,18 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 
 const mocks = vi.hoisted(() => ({
   status: { data: { email: true } } as { data?: { email: boolean } },
   mutate: vi.fn(),
+  options: undefined as { onError: (error: Error) => void } | undefined,
 }));
 
 vi.mock("@/lib/trpc", async () => (await import("@/test/trpcMock")).trpcModule({
   feedback: {
     bugReportStatus: { useQuery: () => mocks.status },
-    contact: { useMutation: () => ({ mutate: mocks.mutate, isPending: false }) },
+    contact: { useMutation: (options: typeof mocks.options) => ((mocks.options = options), { mutate: mocks.mutate, isPending: false }) },
   },
 }));
 vi.mock("@tanstack/react-query", async importOriginal => (await import("@/test/trpcMock")).reactQueryModule(await importOriginal<typeof import("@tanstack/react-query")>()));
@@ -55,5 +56,15 @@ describe("trang Liên hệ", () => {
     expect(screen.getByText(/issue ai cũng đọc được/)).toBeTruthy();
     const internal = screen.queryAllByRole("link").filter(link => link.getAttribute("href")?.startsWith("/"));
     expect(internal).toHaveLength(0);
+  });
+
+  it("nói rõ kênh gửi, và gửi hỏng thì giữ nội dung kèm lời giải thích cạnh nút", () => {
+    renderPage();
+    expect(screen.getByText(/gửi qua email tới người làm app, không công khai/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/Email của bạn/), { target: { value: "lan@example.test" } });
+    fireEvent.change(screen.getByLabelText(/Nội dung/), { target: { value: "Mình muốn hỏi cách dùng." } });
+    act(() => mocks.options?.onError(new Error("contact.error.failed")));
+    expect(screen.getByRole("alert").textContent).not.toBe("");
+    expect((screen.getByLabelText(/Nội dung/) as HTMLTextAreaElement).value).toBe("Mình muốn hỏi cách dùng.");
   });
 });

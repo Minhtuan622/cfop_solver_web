@@ -1,4 +1,4 @@
-import type { FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "wouter";
 import { StatusFeedback } from "@/components/ui/StudioFeedback";
 import { X } from "@/components/ui/Icon";
@@ -13,11 +13,15 @@ import {
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormControls";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { IconButton } from "@/components/ui/StudioUI";
 import { GoogleSignInButton } from "./GoogleSignInButton";
 import { FacebookSignInButton } from "./FacebookSignInButton";
 
 export type AuthMode = "login" | "register" | "forgot";
+
+/** Giây phải chờ giữa hai lần gửi thư đặt lại mật khẩu. */
+const RESEND_SECONDS = 60;
 
 type Props = {
   open: boolean;
@@ -65,6 +69,16 @@ export function CfopAuthDialog({
   onWcaSignIn,
 }: Props) {
   const { t } = useLanguage();
+  const [wait, setWait] = useState(0);
+  // Vừa gửi thư đặt lại mật khẩu: đếm lùi rồi mới cho gửi tiếp, tránh bấm liên tục trong lúc chờ thư.
+  useEffect(() => {
+    setWait(notice ? RESEND_SECONDS : 0);
+    if (!notice) return;
+    const id = window.setInterval(() => setWait(current => Math.max(0, current - 1)), 1000);
+    return () => window.clearInterval(id);
+  }, [notice]);
+  const waiting = mode === "forgot" && wait > 0;
+  const errorId = error ? "auth-error" : undefined;
   return (
     <Dialog
       open={open}
@@ -136,28 +150,25 @@ export function CfopAuthDialog({
                 required
                 type="email"
                 autoComplete="email"
-
+                aria-describedby={errorId}
                 value={email}
                 onChange={event => onEmailChange(event.target.value)}
               />
             </label>
             {mode !== "forgot" ? (
-            <label className="mb-1.5 block text-sm font-medium text-ink w-full mt-2">
-              {t("account.dialog.password")}
-              <Input
-                className="mt-1"
-                required
-                type="password"
-                minLength={10}
-                maxLength={128}
-                autoComplete={
-                  mode === "login" ? "current-password" : "new-password"
-                }
-
-                value={password}
-                onChange={event => onPasswordChange(event.target.value)}
-              />
-            </label>
+            <PasswordInput
+              label={t("account.dialog.password")}
+              className="mb-1.5 mt-2 w-full"
+              required
+              minLength={10}
+              maxLength={128}
+              autoComplete={
+                mode === "login" ? "current-password" : "new-password"
+              }
+              aria-describedby={errorId}
+              value={password}
+              onChange={event => onPasswordChange(event.target.value)}
+            />
             ) : null}
             {mode === "login" ? (
               <div className="flex justify-end">
@@ -226,9 +237,11 @@ export function CfopAuthDialog({
                 </StatusFeedback>
               ) : null}
               {error ? (
-                <StatusFeedback tone="danger" className="m-0">
-                  {error}
-                </StatusFeedback>
+                <div id="auth-error">
+                  <StatusFeedback tone="danger" className="m-0">
+                    {error}
+                  </StatusFeedback>
+                </div>
               ) : null}
             </div>
           ) : null}
@@ -247,13 +260,13 @@ export function CfopAuthDialog({
               variant="primary"
               size="md"
               type="submit"
-
+              disabled={waiting}
               loading={pending}
             >
               {pending
                 ? t("account.dialog.pending")
                 : mode === "forgot"
-                  ? t("account.reset.send")
+                  ? waiting ? t("account.reset.wait", { seconds: wait }) : t("account.reset.send")
                   : mode === "login"
                   ? t("account.signIn")
                   : t("account.dialog.createAccount")}

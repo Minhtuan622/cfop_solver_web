@@ -120,4 +120,8 @@ export const legalWords: Dictionary = {
   "licenses.packages.title": ["Gói mã nguồn mở", "Open-source packages"],
   "licenses.search": ["Tìm gói hoặc giấy phép", "Search packages or licenses"],
   "licenses.empty": ["Không có gói nào khớp.", "No package matches."],
+  "dataDeletion.openProfile": ["Mở Hồ sơ", "Open Profile"],
+  "dataDeletion.openContact": ["Mở trang Liên hệ", "Open the Contact page"],
+  "licenses.filterHint": ["Chọn một giấy phép để lọc danh sách gói.", "Pick a license to filter the package list."],
+  "licenses.count": ["{shown} trên {total} gói", "{shown} of {total} packages"],
 };

@@ -31,7 +31,7 @@ export default function About() {
     </section>
   );
   return (
-    <div className={pageContainerClass("wide", "flex flex-col gap-6 sm:gap-10 desk:gap-4")}>
+    <div className={pageContainerClass("wide", "flex select-text flex-col gap-6 sm:gap-10 desk:gap-4")}>
       <header className="grid items-center gap-8 py-6 sm:py-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:py-16 desk:!py-2">
         <div className="flex flex-col items-start">
         <span className="inline-flex rounded-full bg-surface-2 px-3.5 py-1.5 text-xs font-semibold text-muted">
