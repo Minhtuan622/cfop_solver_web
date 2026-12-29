@@ -99,3 +99,57 @@ test("compare two real WASM CFOP solutions, keep the original and switch only on
   expect(await moveTokens()).toEqual(initialMoves);
   await expect(moves.locator('[aria-current="step"]')).toHaveCount(0);
 });
+
+test("optional extra F2L orders keep the selected real WASM replay and copy only verified candidates", async ({ page, context }) => {
+  test.setTimeout(180_000);
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.addInitScript(() => {
+    localStorage.setItem("cfop-language", "vi");
+    localStorage.setItem("cfop-app-solver-settings-v1", JSON.stringify({
+      crossColor: "D", opening: "cross", lastLayer: "auto", openingDepth: 8, directNodeBudget: 5000,
+    }));
+  });
+  const raw = "U' R B2 U2 L F2 R' D2 L B R' F' L U' L D' B' R' U R2 F' U' F' U2 F2";
+  await page.goto("/learn/solve?" + new URLSearchParams({ k: "cfop", s: `z2 ${raw} z2` }));
+  const compare = page.getByRole("region", { name: "So sánh lời giải CFOP" });
+  const moves = page.getByTestId("follow-moves");
+  await expect(moves).toBeVisible({ timeout: 120_000 });
+  await expect(compare.getByRole("button", { name: "Tìm thêm thứ tự F2L", exact: true })).toHaveCount(0);
+  await compare.getByRole("button", { name: "Tìm thêm: đổi thứ tự F2L" }).tap();
+  const first = compare.getByRole("button", { name: "Làm theo: Cùng mở đầu, thứ tự F2L khác" });
+  await expect(first).toBeVisible({ timeout: 60_000 });
+  await first.tap();
+  await page.getByRole("region", { name: "Làm theo" }).getByRole("button", { name: "Tiếp", exact: true }).tap();
+  const cursor = await moves.locator('[aria-current="step"]').innerText();
+  const tokens = await moves.getByRole("button").allTextContents();
+  const more = compare.getByRole("button", { name: "Tìm thêm thứ tự F2L", exact: true });
+  await expect(more).toBeVisible();
+  expect((await more.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await more.tap();
+  const additional = compare.getByRole("button", { name: /^Làm theo: Cùng mở đầu: F2L (FR|FL|BR|BL)$/ });
+  await expect(additional).toHaveCount(2, { timeout: 120_000 });
+  await expect(compare.getByRole("button", { name: "Dừng", exact: true })).toHaveCount(0);
+  await expect(more).toHaveCount(0);
+  await expect(compare.getByRole("article")).toHaveCount(4);
+  await expect(first).toHaveAttribute("aria-pressed", "true");
+  await expect(moves.locator('[aria-current="step"]')).toHaveText(cursor);
+  expect(await moves.getByRole("button").allTextContents()).toEqual(tokens);
+  await compare.getByRole("button", { name: "Sao chép bảng so sánh" }).tap();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain("So sánh lời giải đã kiểm chứng");
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied.match(/Toàn bộ \(/g)).toHaveLength(4);
+  expect(copied.match(/Cùng mở đầu: F2L (FR|FL|BR|BL)/g)).toHaveLength(2);
+  await expect(first).toHaveAttribute("aria-pressed", "true");
+  await expect(moves.locator('[aria-current="step"]')).toHaveText(cursor);
+  expect(await moves.getByRole("button").allTextContents()).toEqual(tokens);
+  await additional.first().tap();
+  await expect(additional.first()).toHaveAttribute("aria-pressed", "true");
+  await expect(moves.locator('[aria-current="step"]')).toHaveCount(0);
+  for (const viewport of [{ width: 320, height: 700 }, { width: 844, height: 390 }, { width: 820, height: 1180 }, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(viewport);
+    await expect(async () => {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+      expect((await compare.boundingBox())!.width).toBeGreaterThan(0);
+    }).toPass({ timeout: 10_000 });
+  }
+});

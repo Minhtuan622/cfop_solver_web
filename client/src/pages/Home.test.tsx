@@ -3,10 +3,10 @@ import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Home from "./Home";
-import type { BldResult, SolverResult } from "@/lib/solverRuntime";
+import type { BldResult, F2LSlot, SolverResult } from "@/lib/solverRuntime";
 import { applyFastMoves, invertAlgorithm } from "@/lib/fastCube";
 import { sameOpeningFixture } from "@/features/solver/lib/sameOpeningCandidate.fixture";
-import { isVerifiedOpeningCandidate } from "@/features/solver/lib/solutionComparison";
+import { isVerifiedOpeningCandidate, verifiedF2lPhaseOrder, sameOpeningSlotOrder, sameSolutionSequence } from "@/features/solver/lib/solutionComparison";
 import { heldNotationResult, orientForCross, scrambledState, solutionSetupRotation } from "@/lib/scrambleOrientation";
 import { readStateDraft, writeStateDraft } from "@/features/solver/lib/stateDraft";
 import { toast } from "sonner";
@@ -684,6 +684,229 @@ describe("the Rubik solver workspace", () => {
     expect(JSON.stringify(localStorage)).toBe(storedBefore);
     expect(JSON.stringify(sessionStorage)).toBe(draftBefore);
   });
+
+  // Real WASM fixtures, then mock only request timing/ownership at the actual Home route.
+  let moreFixturePromise: Promise<{ input: string; original: SolverResult; orders: F2LSlot[][]; variants: SolverResult[] }> | undefined;
+  function moreFixture() {
+    return moreFixturePromise ??= (async () => {
+      const wasm = await import("@solver-wasm/solver_wasm.js");
+      const { readFileSync } = await import("node:fs");
+      const path = await import("node:path");
+      wasm.initSync({ module: readFileSync(path.resolve(import.meta.dirname, "../../../packages/solver/solver-wasm/pkg/solver_wasm_bg.wasm")) });
+      const raw = "U' R B2 U2 L F2 R' D2 L B R' F' L U' L D' B' R' U R2 F' U' F' U2 F2";
+      const input = `z2 ${raw} z2`;
+      const state = scrambledState(input);
+      expect(state).toBe(wasm.scrambleToStickers(raw));
+      const { handleWasmRequest } = await import("@/lib/wasmSolverCore");
+      const request = { id: 1, kind: "state", value: state, crossColor: "D", opening: "cross", lastLayer: "auto", openingDepth: 8, openingFindResult: false, directNodeBudget: 5000, excludedSlots: [] };
+      const solve = (order?: F2LSlot[]): SolverResult => {
+        const reply = handleWasmRequest(wasm, { ...request, ...(order ? { f2lSlotOrder: order } : {}) }, () => {});
+        if (!("ok" in reply)) throw new Error("Unexpected progress reply");
+        if (!reply.ok || typeof reply.output !== "string") throw new Error(reply.error ?? "Missing Solver output");
+        // The actual worker serializes the generated WASM result; use the same
+        // transport shape consumed by SolverRuntime rather than a mock result.
+        return JSON.parse(reply.output) as SolverResult;
+      };
+      const original = solve();
+      const details = verifiedF2lPhaseOrder(original, state, "D")!;
+      const slots: F2LSlot[] = ["FR", "FL", "BR", "BL"];
+      const orders = slots.filter(slot => slot !== details.phases[0]!.target && !details.openingSlots.includes(slot)).map(first => [first, ...slots.filter(slot => slot !== first)]);
+      expect(orders).toHaveLength(3);
+      expect(orders[0]).toEqual(sameOpeningSlotOrder(original, "D"));
+      const variants = orders.map(order => solve(order));
+      for (const [index, candidate] of variants.entries()) {
+        expect(isVerifiedOpeningCandidate(candidate, state, "D", "cross", { lastLayer: "auto" })).toBe(true);
+        expect(verifiedF2lPhaseOrder(candidate, state, "D")?.phases[0]?.target).toBe(orders[index]?.[0]);
+        expect([original, ...variants.slice(0, index)].some(other => sameSolutionSequence(other, candidate))).toBe(false);
+      }
+      return { input, original, orders, variants };
+    })();
+  }
+  async function openMoreComparison() {
+    const fixture = await moreFixture();
+    mocks.solve.mockResolvedValueOnce(fixture.original).mockResolvedValueOnce(fixture.variants[0]);
+    render(<Home />);
+    goToInput();
+    pickView("Ký hiệu scramble");
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: fixture.input } });
+    fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
+    const panel = within(await screen.findByRole("region", { name: "So sánh lời giải CFOP" }));
+    expect(panel.queryByRole("button", { name: "Tìm thêm thứ tự F2L" })).toBeNull();
+    fireEvent.click(panel.getByRole("button", { name: "Tìm thêm: đổi thứ tự F2L" }));
+    const deterministic = await panel.findByRole("button", { name: "Làm theo: Cùng mở đầu, thứ tự F2L khác" });
+    return { ...fixture, panel, deterministic };
+  }
+
+  it("searches at most two additional orders sequentially, keeps playback and copies the verified distinct shortlist", async () => {
+    const { panel, deterministic, orders, variants } = await openMoreComparison();
+    fireEvent.click(deterministic);
+    fireEvent.click(within(screen.getByRole("region", { name: "Làm theo" })).getByRole("button", { name: "Tiếp" }));
+    const cursor = screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')?.textContent;
+    const storage = JSON.stringify(localStorage), draft = JSON.stringify(sessionStorage);
+    let resolve!: (value: SolverResult) => void;
+    mocks.solve.mockReturnValueOnce(new Promise<SolverResult>(done => { resolve = done; })).mockResolvedValueOnce(variants[2]);
+    fireEvent.click(panel.getByRole("button", { name: "Tìm thêm thứ tự F2L" }));
+    await waitFor(() => expect(mocks.solve).toHaveBeenCalledTimes(3));
+    expect(mocks.solve.mock.calls[2]).toEqual([...mocks.solve.mock.calls[0]!, undefined, orders[1]]);
+    expect(panel.getByRole("button", { name: "Dừng" })).toBeVisible();
+    await act(async () => { resolve(variants[1]!); });
+    const extra = await panel.findByRole("button", { name: `Làm theo: Cùng mở đầu: F2L ${orders[2]![0]}` });
+    expect(mocks.solve).toHaveBeenCalledTimes(4);
+    expect(mocks.solve.mock.calls[3]).toEqual([...mocks.solve.mock.calls[0]!, undefined, orders[2]]);
+    expect(panel.getAllByRole("article")).toHaveLength(4);
+    expect(panel.queryByRole("button", { name: "Tìm thêm thứ tự F2L" })).toBeNull();
+    expect(deterministic).toHaveAttribute("aria-pressed", "true");
+    expect(extra).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')?.textContent).toBe(cursor);
+    fireEvent.click(panel.getByRole("button", { name: "Sao chép bảng so sánh" }));
+    await waitFor(() => expect((mocks.copy.mock.lastCall![0] as string).match(/Toàn bộ \(/g)).toHaveLength(4));
+    const report = mocks.copy.mock.lastCall![0] as string;
+    expect(report).toContain(`Cùng mở đầu: F2L ${orders[1]![0]}`);
+    expect(report).toContain(`Cùng mở đầu: F2L ${orders[2]![0]}`);
+    expect(JSON.stringify(localStorage)).toBe(storage);
+    expect(JSON.stringify(sessionStorage)).toBe(draft);
+    fireEvent.click(extra);
+    expect(extra).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')).toBeNull();
+  }, 30_000);
+
+  it("cancels an in-flight extra target without accepting it or retrying it, leaving only the unstarted target", async () => {
+    const { panel, deterministic, orders, variants } = await openMoreComparison();
+    let resolve!: (value: SolverResult) => void;
+    mocks.solve.mockReturnValueOnce(new Promise<SolverResult>(done => { resolve = done; }));
+    const search = panel.getByRole("button", { name: "Tìm thêm thứ tự F2L" });
+    search.focus();
+    fireEvent.click(search);
+    const cancel = await panel.findByRole("button", { name: "Dừng" });
+    fireEvent.click(cancel);
+    await act(async () => { resolve(variants[1]!); });
+    expect(panel.queryByRole("button", { name: `Làm theo: Cùng mở đầu: F2L ${orders[1]![0]}` })).toBeNull();
+    expect(mocks.solve).toHaveBeenCalledTimes(3);
+    const remaining = await panel.findByRole("button", { name: "Tìm thêm thứ tự F2L" });
+    expect(remaining).toHaveFocus();
+    mocks.solve.mockResolvedValueOnce(variants[2]);
+    fireEvent.click(remaining);
+    await panel.findByRole("button", { name: `Làm theo: Cùng mở đầu: F2L ${orders[2]![0]}` });
+    expect(mocks.solve).toHaveBeenCalledTimes(4);
+    expect(mocks.solve.mock.calls[3]?.[10]).toEqual(orders[2]);
+    expect(panel.queryByRole("button", { name: "Tìm thêm thứ tự F2L" })).toBeNull();
+    expect(deterministic).toHaveAttribute("aria-pressed", "false");
+    expect(panel.getByRole("button", { name: "Làm theo: Phương án gốc" })).toHaveAttribute("aria-pressed", "true");
+  }, 30_000);
+
+  it("preserves a verified first extra when stopping the second and ignores the late second response", async () => {
+    const { panel, orders, variants } = await openMoreComparison();
+    let resolve!: (value: SolverResult) => void;
+    mocks.solve.mockResolvedValueOnce(variants[1]).mockReturnValueOnce(new Promise<SolverResult>(done => { resolve = done; }));
+    fireEvent.click(panel.getByRole("button", { name: "Tìm thêm thứ tự F2L" }));
+    await panel.findByRole("button", { name: `Làm theo: Cùng mở đầu: F2L ${orders[1]![0]}` });
+    await waitFor(() => expect(mocks.solve).toHaveBeenCalledTimes(4));
+    fireEvent.click(panel.getByRole("button", { name: "Dừng" }));
+    await act(async () => { resolve(variants[2]!); });
+    expect(panel.getByRole("button", { name: `Làm theo: Cùng mở đầu: F2L ${orders[1]![0]}` })).toBeVisible();
+    expect(panel.queryByRole("button", { name: `Làm theo: Cùng mở đầu: F2L ${orders[2]![0]}` })).toBeNull();
+    expect(panel.queryByRole("button", { name: "Tìm thêm thứ tự F2L" })).toBeNull();
+    expect(mocks.solve).toHaveBeenCalledTimes(4);
+  }, 30_000);
+
+  it("rejects a duplicate or invalid extra but retains the other verified target without selecting it", async () => {
+    const { panel, orders, variants } = await openMoreComparison();
+    mocks.solve.mockResolvedValueOnce(variants[0]).mockResolvedValueOnce(variants[2]);
+    fireEvent.click(panel.getByRole("button", { name: "Tìm thêm thứ tự F2L" }));
+    await panel.findByRole("button", { name: `Làm theo: Cùng mở đầu: F2L ${orders[2]![0]}` });
+    expect(panel.queryByRole("button", { name: `Làm theo: Cùng mở đầu: F2L ${orders[1]![0]}` })).toBeNull();
+    expect(panel.getByRole("alert")).toHaveTextContent("1/2");
+    expect(panel.getAllByRole("article")).toHaveLength(3);
+    expect(panel.getByRole("button", { name: "Làm theo: Phương án gốc" })).toHaveAttribute("aria-pressed", "true");
+  }, 30_000);
+
+  function asXCross(candidate: SolverResult): SolverResult {
+    const [opening, pair, ...after] = candidate.phases;
+    const slot = pair!.name.slice(4);
+    const name = `xcross_${slot}`;
+    const result: SolverResult = {
+      ...candidate,
+      opening: { requested: "xcross", target: "xcross", achieved: "xcross", attempts: ["xcross"], fallback_count: 0, did_fallback: false },
+      phases: [{ ...pair!, name, algorithm: [opening!.algorithm, pair!.algorithm].filter(Boolean).join(" "),
+        moves: [...opening!.moves, ...pair!.moves], start: opening!.start }, ...after],
+      trace: candidate.trace.map((step, index) => index < pair!.end ? { ...step, phase: name } : step),
+    };
+    expect(isVerifiedOpeningCandidate(result, candidate.initial_state, "D", "xcross", { lastLayer: "auto" })).toBe(true);
+    expect(sameSolutionSequence(result, candidate)).toBe(true);
+    return result;
+  }
+
+  it("rejects an otherwise verified extra that duplicates an admitted XCross solution", async () => {
+    const { panel, orders, variants } = await openMoreComparison();
+    mocks.solve.mockResolvedValueOnce(asXCross(variants[1]!));
+    fireEvent.click(panel.getByRole("button", { name: "Tìm thêm: XCROSS" }));
+    await panel.findByRole("button", { name: "Làm theo: Phương án khác" });
+    mocks.solve.mockResolvedValueOnce(variants[1]).mockResolvedValueOnce(variants[2]);
+    fireEvent.click(panel.getByRole("button", { name: "Tìm thêm thứ tự F2L" }));
+    await panel.findByRole("button", { name: `Làm theo: Cùng mở đầu: F2L ${orders[2]![0]}` });
+    expect(panel.queryByRole("button", { name: `Làm theo: Cùng mở đầu: F2L ${orders[1]![0]}` })).toBeNull();
+    expect(panel.getByRole("alert")).toHaveTextContent("1/2");
+    expect(panel.getAllByRole("article")).toHaveLength(4);
+    expect(mocks.solve).toHaveBeenCalledTimes(5);
+  }, 30_000);
+
+  it("keeps an admitted extra if a later XCross query returns its identical sequence", async () => {
+    const { panel, orders, variants } = await openMoreComparison();
+    mocks.solve.mockResolvedValueOnce(variants[1]).mockResolvedValueOnce(variants[2]);
+    fireEvent.click(panel.getByRole("button", { name: "Tìm thêm thứ tự F2L" }));
+    const follow = await panel.findByRole("button", { name: `Làm theo: Cùng mở đầu: F2L ${orders[2]![0]}` });
+    fireEvent.click(follow);
+    mocks.solve.mockResolvedValueOnce(asXCross(variants[2]!));
+    fireEvent.click(panel.getByRole("button", { name: "Tìm thêm: XCROSS" }));
+    expect(await panel.findByRole("alert")).toHaveTextContent(/cùng chuỗi nước/);
+    expect(panel.getAllByRole("article")).toHaveLength(4);
+    expect(follow).toHaveAttribute("aria-pressed", "true");
+    expect(panel.queryByRole("button", { name: "Làm theo: Phương án khác" })).toBeNull();
+  }, 30_000);
+
+  it("retains the original if both extra requests fail verification or the engine rejects them, and does not retry automatically", async () => {
+    const { panel, variants } = await openMoreComparison();
+    mocks.solve.mockRejectedValueOnce(new Error("test engine failure"))
+      .mockResolvedValueOnce({ ...variants[2]!, initial_state: SOLVED });
+    fireEvent.click(panel.getByRole("button", { name: "Tìm thêm thứ tự F2L" }));
+    expect(await panel.findByRole("alert")).toHaveTextContent(/Không tìm được thêm phương án F2L khác biệt đã kiểm chứng/);
+    expect(panel.getAllByRole("article")).toHaveLength(2);
+    expect(panel.getByRole("button", { name: "Làm theo: Phương án gốc" })).toHaveAttribute("aria-pressed", "true");
+    expect(panel.queryByRole("button", { name: "Tìm thêm thứ tự F2L" })).toBeNull();
+    expect(mocks.solve).toHaveBeenCalledTimes(4);
+  }, 30_000);
+
+  it("does not start another target or restore the comparison after changing the input during the first extra request", async () => {
+    const { panel, variants } = await openMoreComparison();
+    let resolve!: (result: SolverResult) => void;
+    mocks.solve.mockReturnValueOnce(new Promise<SolverResult>(done => { resolve = done; }));
+    fireEvent.click(panel.getByRole("button", { name: "Tìm thêm thứ tự F2L" }));
+    await waitFor(() => expect(mocks.solve).toHaveBeenCalledTimes(3));
+    const steps = within(screen.getByRole("navigation", { name: "Các bước giải" }));
+    fireEvent.click(steps.getByRole("button", { name: /Nhập khối/ }));
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "R" } });
+    await act(async () => { resolve(variants[1]!); });
+    expect(screen.queryByRole("region", { name: "So sánh lời giải CFOP" })).toBeNull();
+    expect(steps.getByRole("button", { name: /Làm theo/ })).toBeDisabled();
+    expect(mocks.solve).toHaveBeenCalledTimes(3);
+  }, 30_000);
+
+  it("does not commit a second response after leaving Follow while keeping the already verified first", async () => {
+    const { panel, orders, variants } = await openMoreComparison();
+    let resolve!: (result: SolverResult) => void;
+    mocks.solve.mockResolvedValueOnce(variants[1]).mockReturnValueOnce(new Promise<SolverResult>(done => { resolve = done; }));
+    fireEvent.click(panel.getByRole("button", { name: "Tìm thêm thứ tự F2L" }));
+    await panel.findByRole("button", { name: `Làm theo: Cùng mở đầu: F2L ${orders[1]![0]}` });
+    await waitFor(() => expect(mocks.solve).toHaveBeenCalledTimes(4));
+    const steps = within(screen.getByRole("navigation", { name: "Các bước giải" }));
+    fireEvent.click(steps.getByRole("button", { name: /Nhập khối/ }));
+    await act(async () => { resolve(variants[2]!); });
+    fireEvent.click(steps.getByRole("button", { name: /Làm theo/ }));
+    const restored = within(await screen.findByRole("region", { name: "So sánh lời giải CFOP" }));
+    expect(restored.getByRole("button", { name: `Làm theo: Cùng mở đầu: F2L ${orders[1]![0]}` })).toBeVisible();
+    expect(restored.queryByRole("button", { name: `Làm theo: Cùng mở đầu: F2L ${orders[2]![0]}` })).toBeNull();
+    expect(mocks.solve).toHaveBeenCalledTimes(4);
+  }, 30_000);
 
   it("allows a cancelled same-opening search to be retried without ranking a late result", async () => {
     const original = sameOpeningFixture("D"), alternate = sameOpeningFixture("D", true);
