@@ -1,9 +1,11 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import VideoAnalysis from "./VideoAnalysis";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { viewSession, type ManualSession } from "@/features/video-analysis/lib/manualSession";
 import { autoReadVideo } from "@/features/video-analysis/engine/autoRead";
+import { probeDurationMs } from "@/features/video-analysis/lib/detectFps";
+import { readVideoDraft, writeVideoDraft } from "@/features/video-analysis/lib/sessionDraft";
 import { VideoReplayPanel } from "@/features/video-analysis/components/VideoReplayPanel";
 
 vi.mock("@/features/video-analysis/engine/autoRead", () => ({ autoReadVideo: vi.fn() }));
@@ -91,4 +93,166 @@ it("falls back to explicit step review for invalid or tied marks without fabrica
   result.rerender(<LanguageProvider><VideoReplayPanel session={session} selected={2} timeMs={null} hasVideo={false} onSelect={select} /></LanguageProvider>);
   expect(cursor()).toBe("2");
   expect(screen.getByText(/No attached video/)).toBeTruthy();
+});
+
+
+function openRestoredReview(value:ManualSession = session) {
+  writeVideoDraft({session:value});
+  const page = mount();
+  expect(screen.getByText(/No attached video/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", {name:"Options"}));
+  fireEvent.click(screen.getByRole("button", {name:/Attach reference video for review/}));
+  return page;
+}
+
+it("reattaches a user-selected original clip for review without rereading or writing the restored reconstruction", async () => {
+  vi.mocked(probeDurationMs).mockResolvedValueOnce(1000);
+  const page = openRestoredReview();
+  fireEvent.click(screen.getByRole("button", {name:"I reviewed the moves and timestamps against the footage"}));
+  expect(screen.getByTestId("video-metrics-rate").textContent).not.toContain("—");
+  const raw=localStorage.getItem("cfop-video-draft-v1");
+  file("video-review-file");
+  await screen.findByLabelText("Solve video");
+  expect(autoReadVideo).not.toHaveBeenCalled();
+  expect(probeDurationMs).toHaveBeenCalled();
+  expect(screen.getByText(/cannot verify that it is the original footage/i)).toBeTruthy();
+  expect(screen.getByTestId("video-metrics-rate").textContent).toContain("—");
+  clock(200);
+  expect(cursor()).toBe("1");
+  clock(500);
+  expect(cursor()).toBe("2");
+  expect(readVideoDraft()?.session).toEqual(session);
+  expect(localStorage.getItem("cfop-video-draft-v1")).toBe(raw);
+  expect(localStorage.getItem("cfop-solve-history-v1")).toBe(history);
+  fireEvent.click(screen.getByRole("button", {name:"I reviewed the moves and timestamps against the footage"}));
+  expect(screen.getByTestId("video-metrics-rate").textContent).not.toContain("—");
+  fireEvent.click(screen.getByRole("button", {name:"Options"}));
+  fireEvent.click(screen.getByRole("button", {name:"Detach reference video"}));
+  expect(screen.queryByLabelText("Solve video")).toBeNull();
+  expect(screen.getByText(/No attached video/)).toBeTruthy();
+  expect(screen.getByTestId("video-metrics-rate").textContent).toContain("—");
+  expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:test");
+  expect(localStorage.getItem("cfop-video-draft-v1")).toBe(raw);
+  page.unmount();
+  mount();
+  expect(screen.getByText(/No attached video/)).toBeTruthy();
+  expect(readVideoDraft()?.session).toEqual(session);
+});
+
+it.each(["short", "long", "metadata-error"])("refuses a review file with %s duration, keeping the old draft", async outcome => {
+  if (outcome === "metadata-error") vi.mocked(probeDurationMs).mockRejectedValueOnce(new Error("cannot probe"));
+  else vi.mocked(probeDurationMs).mockResolvedValueOnce(outcome === "short" ? 499 : 61000);
+  openRestoredReview();
+  const raw=localStorage.getItem("cfop-video-draft-v1");
+  file("video-review-file");
+  await screen.findByRole("alert");
+  expect(screen.queryByLabelText("Solve video")).toBeNull();
+  expect(screen.getByText(/No attached video/)).toBeTruthy();
+  expect(autoReadVideo).not.toHaveBeenCalled();
+  expect(readVideoDraft()?.session).toEqual(session);
+  expect(localStorage.getItem("cfop-video-draft-v1")).toBe(raw);
+  expect(localStorage.getItem("cfop-solve-history-v1")).toBe(history);
+});
+
+it("ignores a late reattachment after clearing the old review", async () => {
+  let resolve!: (duration: number)=>void;
+  let signal: AbortSignal | undefined;
+  vi.mocked(probeDurationMs).mockImplementationOnce((_,s)=>new Promise(r=>{resolve=r;signal=s;}));
+  openRestoredReview(); file("video-review-file");
+  await waitFor(()=>expect(signal).toBeDefined());
+  fireEvent.click(screen.getByRole("button", {name:"Options"}));
+  fireEvent.click(screen.getByRole("button", {name:"Read another video"}));
+  expect(signal?.aborted).toBe(true);
+  await act(async()=>resolve(1000));
+  expect(screen.queryByLabelText("Solve video")).toBeNull();
+  expect(screen.getByTestId("video-drop")).toBeTruthy();
+  expect(autoReadVideo).not.toHaveBeenCalled();
+  expect(readVideoDraft()).toBeNull();
+  expect(localStorage.getItem("cfop-solve-history-v1")).toBe(history);
+});
+
+
+it("refuses tied timestamps without probing footage, preserving the original trace", async () => {
+  const ambiguous = {...session,moves:session.moves.map(move=>({...move,startMs:100,endMs:100}))};
+  openRestoredReview(ambiguous);
+  const raw=localStorage.getItem("cfop-video-draft-v1");
+  file("video-review-file");
+  expect(await screen.findByText(/Move timestamps cannot support video sync/)).toBeTruthy();
+  expect(probeDurationMs).not.toHaveBeenCalled();
+  expect(autoReadVideo).not.toHaveBeenCalled();
+  expect(screen.queryByLabelText("Solve video")).toBeNull();
+  expect(localStorage.getItem("cfop-video-draft-v1")).toBe(raw);
+  expect(localStorage.getItem("cfop-solve-history-v1")).toBe(history);
+});
+
+it("cancels pending attachment without losing or replacing draft, even when the original check finishes late", async () => {
+  let resolve!: (duration: number)=>void;
+  let signal: AbortSignal | undefined;
+  vi.mocked(probeDurationMs).mockImplementationOnce((_,s)=>new Promise(r=>{resolve=r;signal=s;}));
+  openRestoredReview();
+  const raw=localStorage.getItem("cfop-video-draft-v1");
+  file("video-review-file");
+  await waitFor(()=>expect(signal).toBeDefined());
+  fireEvent.click(screen.getByRole("button", {name:"Cancel"}));
+  expect(signal?.aborted).toBe(true);
+  await act(async()=>resolve(1000));
+  expect(screen.queryByLabelText("Solve video")).toBeNull();
+  expect(screen.queryByText(/Checking reference video/)).toBeNull();
+  expect(autoReadVideo).not.toHaveBeenCalled();
+  expect(localStorage.getItem("cfop-video-draft-v1")).toBe(raw);
+  expect(localStorage.getItem("cfop-solve-history-v1")).toBe(history);
+  vi.mocked(probeDurationMs).mockResolvedValueOnce(1000);
+  file("video-review-file");
+  expect(await screen.findByLabelText("Solve video")).toBeTruthy();
+  expect(localStorage.getItem("cfop-video-draft-v1")).toBe(raw);
+});
+
+it("does not associate a just-attached reference with a subsequently imported independent reconstruction", async () => {
+  vi.mocked(probeDurationMs).mockResolvedValueOnce(1000);
+  openRestoredReview();
+  const replacement:ManualSession={...session,scramble:"F",moves:[{move:"F'",startMs:100,endMs:500,confidence:0.4}]};
+  let finishImport!: (text:string)=>void;
+  const jsonFile = new File(["fixture"], "replacement.json", {type:"application/json"});
+  Object.defineProperty(jsonFile,"text",{value:()=>new Promise<string>(resolve=>{finishImport=resolve;})});
+  fireEvent.change(screen.getByLabelText("Import JSON"),{target:{files:[jsonFile]}});
+  file("video-review-file");
+  expect(await screen.findByLabelText("Solve video")).toBeTruthy();
+  await act(async()=>finishImport(JSON.stringify({schema:"cfop-video-session",version:1,session:replacement})));
+  expect(screen.queryByLabelText("Solve video")).toBeNull();
+  expect(screen.getByText(/No attached video/)).toBeTruthy();
+  expect(readVideoDraft()?.session).toEqual(replacement);
+  expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:test");
+  expect(localStorage.getItem("cfop-solve-history-v1")).toBe(history);
+});
+
+
+it("releases the attached local reference exactly once on route unmount", async () => {
+  vi.mocked(probeDurationMs).mockResolvedValueOnce(1000);
+  const page = openRestoredReview(); file("video-review-file");
+  expect(await screen.findByLabelText("Solve video")).toBeTruthy();
+  expect(URL.revokeObjectURL).not.toHaveBeenCalled();
+  page.unmount();
+  expect(URL.revokeObjectURL).toHaveBeenCalledTimes(1);
+  expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:test");
+  expect(readVideoDraft()?.session).toEqual(session);
+});
+
+it("releases a reference whose last logged move is removed, leaving the editable draft and no orphaned attachment", async () => {
+  const oneMove:ManualSession={...session,scramble:"F",moves:[{move:"F'",startMs:100,endMs:500,confidence:0.4}]};
+  vi.mocked(probeDurationMs).mockResolvedValueOnce(1000);
+  const page=openRestoredReview(oneMove); file("video-review-file");
+  expect(await screen.findByLabelText("Solve video")).toBeTruthy();
+  expect(URL.revokeObjectURL).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", {name:"Options"}));
+  fireEvent.click(screen.getByRole("button", {name:"Edit moves"}));
+  fireEvent.click(screen.getByRole("button", {name:"Remove move 1"}));
+  expect(screen.queryByLabelText("Solve video")).toBeNull();
+  expect(screen.queryByText(/User-selected reference video/)).toBeNull();
+  expect(screen.getByTestId("video-drop")).toBeTruthy();
+  expect(URL.revokeObjectURL).toHaveBeenCalledTimes(1);
+  expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:test");
+  expect(readVideoDraft()?.session).toEqual({...oneMove,moves:[]});
+  expect(localStorage.getItem("cfop-solve-history-v1")).toBe(history);
+  page.unmount();
+  expect(URL.revokeObjectURL).toHaveBeenCalledTimes(1);
 });

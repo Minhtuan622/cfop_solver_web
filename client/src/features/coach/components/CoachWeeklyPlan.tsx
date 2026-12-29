@@ -9,7 +9,7 @@ import type { SolveSession } from "@/lib/solveSessions";
 import type { CoachAnalysis } from "../lib/coachAnalysis";
 import type { CoachCaseInsights } from "../lib/coachCaseInsights";
 import { buildCoachGoalProgress, type CoachGoalTarget } from "../lib/coachGoals";
-import { buildCoachDrillProgress, COACH_DRILL_COUNT, COACH_REMEASURE_COUNT } from "../lib/coachDrillCycle";
+import { buildCoachDrillProgress, COACH_DRILL_COUNT, COACH_REMEASURE_COUNT, measureCoachPhaseRemeasurement } from "../lib/coachDrillCycle";
 import { readCoachDrill } from "../lib/coachDrillPreference";
 import { buildCrossCycleProgress, readCrossCycle } from "../lib/coachCrossCycle";
 import { readCrossPractice } from "../lib/coachCrossPractice";
@@ -58,9 +58,21 @@ export function CoachWeeklyPlan({ analysis, entries, sessions, now, owner, drill
   const goal=target?{target,recent:buildCoachGoalProgress(entries,sessions,target,now).recent}:null;
   const plan=buildWeeklyPlan(analysis,cycles,goal,caseInsights);
   const {action}=plan;
+  // A new measured cycle can only compare phases if its prior seven-day
+  // baseline already has enough complete samples from a single method.
+  const baseline = action.kind === "focus"
+    ? measureCoachPhaseRemeasurement(entries, sessions, phaseNames[action.phase], now, null, false, now).phaseCounts
+    : null;
+  const baselineMethod = baseline && baseline.smartcube.before > baseline.manual.before ? "smartcube" : "manual";
+  const baselineCount = baseline?.[baselineMethod].before ?? 0;
+  const needsBaseline = baseline !== null && baselineCount < COACH_REMEASURE_COUNT;
   const count=(n:number)=>formatNumber(n,localeOf(language));
   const phase="phase" in action?phaseNames[action.phase]:"";
-  const next = action.kind==="practice" ? t("coach.weekly.practice",{phase,count:count(action.remaining)})
+  const next = needsBaseline ? t("coach.weekly.prepareBaseline", {
+      phase, count: count(COACH_REMEASURE_COUNT - baselineCount),
+      have: count(baselineCount), total: count(COACH_REMEASURE_COUNT), method: t(`coach.cycle.method.${baselineMethod}`),
+    })
+    : action.kind==="practice" ? t("coach.weekly.practice",{phase,count:count(action.remaining)})
     : action.kind==="remeasure" ? t(action.started?"coach.weekly.continueMeasure":"coach.weekly.beginMeasure",{phase,count:count(action.remaining),method:t(`coach.cycle.method.${action.method}`)})
     : action.kind==="recover" ? t("coach.weekly.recover",{phase,count:count(action.remaining)})
     : action.kind==="review" ? t("coach.weekly.review",{phase})

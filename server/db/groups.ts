@@ -262,8 +262,11 @@ export async function listUpcomingGroupEvents(groupId: number, viewerId: number 
     .from(cfopGroupEvents)
     .innerJoin(cfopAccounts, eq(cfopAccounts.id, cfopGroupEvents.creatorId))
     .where(and(eq(cfopGroupEvents.groupId, groupId), gte(cfopGroupEvents.startsAt, new Date(now.getTime() - GROUP_EVENT_GRACE_MS))))
-    .orderBy(asc(cfopGroupEvents.startsAt), asc(cfopGroupEvents.id))
+    // A recently started session may remain visible during the grace period,
+    // but it must not displace an accepted upcoming session at the quota.
+    .orderBy(sql`case when ${gte(cfopGroupEvents.startsAt, now)} then 0 else 1 end`, asc(cfopGroupEvents.startsAt), asc(cfopGroupEvents.id))
     .limit(GROUP_EVENTS_UPCOMING_MAX);
+  rows.sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime() || a.id - b.id);
   const going = new Set<number>();
   if (viewerId !== null && rows.length) {
     const mine = await db.select({ eventId: cfopGroupEventRsvps.eventId }).from(cfopGroupEventRsvps)
