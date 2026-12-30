@@ -13,7 +13,8 @@ import { readFourByFourParityStudy, readMasteredFourByFourParityCaseKeys, type F
 import { readFiveByFiveL2EStudy, readMasteredFiveByFiveL2ECaseKeys, type FiveByFiveL2EStudyState, writeFiveByFiveL2EStudy, writeMasteredFiveByFiveL2ECaseKeys } from "@/features/fiveByFiveL2E/lib/l2eStudy";
 import { readFtoL3tStudy, readMasteredFtoL3tCaseKeys, type FtoL3tStudyState, writeFtoL3tStudy, writeMasteredFtoL3tCaseKeys } from "@/features/ftoL3t/lib/l3tStudy";
 import { readFto2LookL3tStudy, readMasteredFto2LookL3tCaseKeys, type Fto2LookL3tStudyState, writeFto2LookL3tStudy, writeMasteredFto2LookL3tCaseKeys } from "@/features/fto2LookL3t/lib/l2tStudy";
-import { readStoredSolveHistory, SolveHistoryEntry, importSolveHistory, compactTombstone, MAX_SOLVE_TOMBSTONES } from "./solveHistory";
+import { readStoredSolveHistory, SolveHistoryEntry, importSolveHistory, compactTombstone, MAX_SOLVE_TOMBSTONES, recordedTraceSequenceChanged } from "./solveHistory";
+import { isTimerEventId, normalizeTimerEventId } from "./timerEvents";
 import { CFOP_CLOUD_APPLIED_EVENT, readCfopCloudChangeAt } from "./cloudSyncSignal";
 import { CLOUD_STATE_TARGET_BYTES, SOLVE_HISTORY_LIMIT } from "@shared/solveHistoryLimits";
 import { mergeWardrobes, parseWardrobe, readWardrobe, writeWardrobe, type Wardrobe } from "./wardrobe";
@@ -191,6 +192,27 @@ function newest<T extends { createdAt?: number }>(left: T, right: T, preferRight
   return rightTime > leftTime || (rightTime === leftTime && preferRight) ? right : left;
 }
 
+function hasTraceIdentity(entry: SolveHistoryEntry) {
+  return Number.isFinite(entry.createdAt) &&
+    typeof entry.input === "string" && typeof entry.solution === "string" &&
+    (entry.inputKind === "scramble" || entry.inputKind === "state") &&
+    (entry.source === undefined || entry.source === "manual" || entry.source === "bluetooth" ||
+      entry.source === "smartcube" || entry.source === "video") &&
+    (entry.eventId === undefined || isTimerEventId(entry.eventId));
+}
+
+function sameRecordedTrace(chosen: SolveHistoryEntry, other: SolveHistoryEntry) {
+  // Cloud timer rows are not normalized until import; malformed identity means no trace recovery.
+  if (!hasTraceIdentity(chosen) || !hasTraceIdentity(other)) return false;
+  if (chosen.createdAt !== other.createdAt || chosen.source !== other.source ||
+      chosen.inputKind !== other.inputKind || normalizeTimerEventId(chosen.eventId) !== normalizeTimerEventId(other.eventId) ||
+      chosen.solution !== other.solution) return false;
+  if (chosen.source === "smartcube" || chosen.source === "video") {
+    return !recordedTraceSequenceChanged(other, { input: chosen.input });
+  }
+  return chosen.input === other.input;
+}
+
 function mergeTimer(local: SolveHistoryEntry[], remote: SolveHistoryEntry[], preferLocal: boolean) {
   const byId = new Map<string, SolveHistoryEntry>();
   for (const entry of remote) byId.set(entry.id, entry);
@@ -211,8 +233,8 @@ function mergeTimer(local: SolveHistoryEntry[], remote: SolveHistoryEntry[], pre
     const edited = (entry.updatedAt ?? 0) - (existing.updatedAt ?? 0);
     const chosen = edited > 0 ? entry : edited < 0 ? existing : newest(existing, entry, preferLocal);
     const other = chosen === entry ? existing : entry;
-    // Bản trên mây có thể đã bỏ vết từng nước của lượt cũ; giữ lại vết ở bản còn có.
-    const kept = !chosen.moveTimes && other.moveTimes && other.solution === chosen.solution ? { ...chosen, moveTimes: other.moveTimes } : chosen;
+    // Bản trên mây có thể đã bỏ vết từng nước của lượt cũ; chỉ phục hồi nếu vẫn là cùng vết.
+    const kept = !chosen.moveTimes && other.moveTimes && sameRecordedTrace(chosen, other) ? { ...chosen, moveTimes: other.moveTimes } : chosen;
     // Tab web cũ không biết `cubeId` nên gửi lên thiếu; chưa ai sửa lượt thì giữ mã khối của bản còn có.
     byId.set(entry.id, !edited && !kept.cubeId && other.cubeId ? { ...kept, cubeId: other.cubeId } : kept);
   }
