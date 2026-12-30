@@ -12,6 +12,8 @@ import {
   applyFastMoves,
   stateFromScramble,
   isSolvedAnyOrientation,
+  parseFastMoves,
+  fastMovePermutation,
 } from "@/lib/fastCube";
 import type { SolvePhaseSplit } from "@/lib/solveHistory";
 
@@ -178,6 +180,19 @@ export function marksToSplits(marks: SolveMarks, moveTimes: readonly number[]): 
   ];
 }
 
+/** A whitespace token carrying one timestamp must identify exactly one
+ * supported move. Formatting aliases are fine; a punctuation-only token or
+ * grouped notation cannot establish individual turn timing. */
+export function canonicalTimedMoves(tokens: readonly string[]): string[] | null {
+  const moves: string[] = [];
+  for (const token of tokens) {
+    const parsed = parseFastMoves(token);
+    if (parsed.length !== 1 || !Array.isArray(fastMovePermutation(parsed[0]))) return null;
+    moves.push(parsed[0]);
+  }
+  return moves;
+}
+
 /**
  * Check retained Smart Cube marks against their actual replay. Only normalize
  * candidate states at the three marked timestamps (rather than all six faces
@@ -193,11 +208,13 @@ export function recordedPhaseBoundariesAgree(
   if (!moves.length || moveTimes.length !== moves.length || splits.length !== 4 ||
       moveTimes[0] > 2 || moveTimes.some((at, i) => !Number.isFinite(at) || at < 0 || (i > 0 && at < moveTimes[i - 1])) ||
       Math.abs(moveTimes[moveTimes.length - 1] - splits[3].markedAtMs) > 2) return false;
+  const timedMoves = canonicalTimedMoves(moves);
+  if (!timedMoves) return false;
   const matchingFaces = [new Set<CrossFace>(), new Set<CrossFace>(), new Set<CrossFace>()];
   try {
     let state = stateFromScramble(scramble);
     for (let index = 0; index < moves.length; index += 1) {
-      state = applyFastMoves(state, moves[index]);
+      state = applyFastMoves(state, timedMoves[index]);
       const at = moveTimes[index];
       const candidates = matchingFaces.map((_, phase) => Math.abs(at - splits[phase].markedAtMs) <= 2);
       if (!candidates.some(Boolean)) continue;
