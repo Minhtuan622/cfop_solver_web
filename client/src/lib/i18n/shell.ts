@@ -86,7 +86,7 @@ export const shellWords: Dictionary = {
   "nav.moreUnread": ["Thêm, {count} thông báo chưa đọc", "More, {count} unread notifications"],
   "nav.moreLabel": ["Các mục khác", "More pages"],
   "share.previewTitle": ["Cubivance — Giải Rubik CFOP", "Cubivance — Rubik Solver"],
-  "nav.skip": ["Bỏ qua điều hướng", "Skip to navigation"],
+  "nav.skip": ["Bỏ qua điều hướng", "Skip to main content"],
 
 
   "theme.change": ["Đổi giao diện sáng tối", "Change the light and dark theme"],
@@ -233,6 +233,20 @@ export const shellWords: Dictionary = {
   "account.passwordShow": ["Hiện chữ đang gõ", "Show what I type"],
   "account.passwordHide": ["Ẩn chữ đang gõ", "Hide what I type"],
   "account.reset.wait": ["Gửi lại sau {seconds} giây", "Send again in {seconds}s"],
+  "account.providerClosed": [
+    "Cửa sổ {name} đã đóng hoặc bị trình duyệt chặn nên chưa đăng nhập. Muốn tiếp thì bấm lại.",
+    "The {name} window was closed or blocked by the browser, so you are not signed in yet. Press again to continue.",
+  ],
+  "account.providerFailed": [
+    "Chưa mở được {name}. Có thể mạng yếu hoặc trình duyệt đang chặn cửa sổ, nội dung của {name}. Bấm lại để thử, hoặc đăng nhập cách khác.",
+    "Could not open {name}. The connection may be weak, or the browser is blocking {name}. Press again to retry, or sign in another way.",
+  ],
   "account.nativeFailed": ["Chưa đăng nhập được. Kiểm tra mạng rồi thử lại nhé.", "Sign-in did not finish. Check your connection and try again."],
+  "account.unlinkTitle": ["Gỡ liên kết {name}?", "Unlink {name}?"],
+  "account.unlinkDetail": [
+    "Bạn sẽ không đăng nhập bằng {name} được nữa, phải dùng cách đăng nhập còn lại. Dữ liệu trên tài khoản giữ nguyên và liên kết lại lúc nào cũng được.",
+    "You will no longer be able to sign in with {name} and will need your other sign-in method. Your account data stays, and you can link it again at any time.",
+  ],
+  "account.loggedOut": ["Đã đăng xuất. Dữ liệu trên máy này vẫn còn.", "Signed out. The data on this device is still here."],
   "account.unlinkNamed": ["Gỡ liên kết {name}", "Unlink {name}"],
 };

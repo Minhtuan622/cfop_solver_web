@@ -99,3 +99,21 @@ describe("connectGanTimer", () => {
     expect(new BluetoothTimerError("denied").name).toBe("BluetoothTimerError");
   });
 });
+
+describe("log lúc kết nối GAN Timer", () => {
+  it("không in đối tượng thiết bị (tên, mã máy), dòng khác vẫn in, xong thì trả console về như cũ", async () => {
+    Object.defineProperty(window.navigator, "bluetooth", { value: { requestDevice: vi.fn() }, configurable: true });
+    const printed = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const before = console.log;
+    const { connectSmartTimer } = await import("cubing/bluetooth");
+    vi.mocked(connectSmartTimer).mockImplementationOnce(async () => {
+      console.log("Service:", { [Symbol.toStringTag]: "BluetoothRemoteGATTService", device: { id: "AA:BB", name: "GAN-1234" } });
+      console.log("dòng khác");
+      return makeFakeTimer() as never;
+    });
+    await connectGanTimer();
+    expect(printed.mock.calls).toEqual([["dòng khác"]]);
+    expect(console.log).toBe(before);
+    printed.mockRestore();
+  });
+});

@@ -3,6 +3,7 @@ import { ErrorNote } from "@/components/ui/ErrorNote";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Globe } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
@@ -56,6 +57,8 @@ export function AccountIdentitiesCard() {
   }));
 
   const [confirmWca, setConfirmWca] = useState(false);
+  const [confirmProvider, setConfirmProvider] = useState<"google" | "facebook" | null>(null);
+  const confirmName = confirmProvider === "facebook" ? "Facebook" : "Google";
 
   if (!account) return null;
   const rows = identities.data ?? [];
@@ -84,7 +87,7 @@ export function AccountIdentitiesCard() {
                 size="xs"
                 disabled={unlink.isPending || rows.length <= 1}
                 aria-label={t("account.unlinkNamed", { name: row.provider === "google" ? "Google" : "Facebook" })}
-                onClick={() => unlink.mutate({ provider: row.provider as "google" | "facebook" })}
+                onClick={() => setConfirmProvider(row.provider as "google" | "facebook")}
               >
                 {t("account.unlink")}
               </Button>
@@ -140,6 +143,18 @@ export function AccountIdentitiesCard() {
       {error ? (
         <ErrorNote className="mt-3 mb-0">{error}</ErrorNote>
       ) : null}
+      <ConfirmDialog
+        open={confirmProvider !== null}
+        title={t("account.unlinkTitle", { name: confirmName })}
+        description={t("account.unlinkDetail", { name: confirmName })}
+        confirmLabel={t("account.unlink")}
+        tone="danger"
+        pending={unlink.isPending}
+        onConfirm={() => {
+          if (confirmProvider) unlink.mutate({ provider: confirmProvider }, { onSettled: () => setConfirmProvider(null) });
+        }}
+        onClose={() => setConfirmProvider(null)}
+      />
       <WcaUnlinkDialog open={confirmWca} onOpenChange={setConfirmWca} onConfirm={() => unlinkWca.mutate()} />
     </section>
   );

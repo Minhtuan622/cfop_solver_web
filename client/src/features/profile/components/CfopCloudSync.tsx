@@ -71,6 +71,11 @@ export function CfopCloudSync() {
         toast.error(t("profile.syncReloadRequired"));
         return;
       }
+      // Phiên vừa hết: nói đúng việc cần làm, đừng đổ cho đồng bộ.
+      if (code === "UNAUTHORIZED") {
+        toast.error(t("account.error.required"));
+        return;
+      }
       if (code !== "CONFLICT" || !accountId) {
         toast.error(t("profile.syncFailed"));
         return;

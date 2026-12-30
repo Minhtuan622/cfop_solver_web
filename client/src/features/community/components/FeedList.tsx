@@ -10,8 +10,9 @@ import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/FormControls";
 import { Flame, Heart, MessageCircle, Newspaper } from "@/components/ui/Icon";
 import { EmptyState, PendingButton, StatusFeedback } from "@/components/ui/StudioUI";
+import { StaleNote } from "@/components/ui/StudioFeedback";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { errorMessage } from "@/lib/apiError";
+import { errorMessage, isStale, mustHide } from "@/lib/apiError";
 import { requestSignIn } from "@/lib/signInRequest";
 import { focusDestination } from "@/lib/focusDestination";
 import { useReadingPosition } from "@/lib/readingPosition";
@@ -69,7 +70,14 @@ function ComposerForm({ groupId, group, draftKey, me, topicTag, competitionTopic
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draftKey, text]);
   // Rời trang ngay sau khi gõ thì mấy chữ cuối cũng được giữ.
-  useEffect(() => () => writePostDraft(draftKey, latest.current.text, latest.current.mentions), [draftKey]);
+  useEffect(() => {
+    const flush = () => writePostDraft(draftKey, latest.current.text, latest.current.mentions);
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, [draftKey]);
   const maxLength = FEED_TEXT_MAX - (topicTag ? topicTag.length + 2 : 0);
   const composerId = topicTag ? `feed-composer-${topicTag}` : groupId ? `feed-composer-${groupId}` : "feed-composer";
   const [images, setImages] = useState<DraftImage[]>([]);
@@ -78,7 +86,12 @@ function ComposerForm({ groupId, group, draftKey, me, topicTag, competitionTopic
   const [solve, setSolve] = useState<FeedSolveDetails | null | undefined>(undefined);
   const [opened, setOpened] = useState(() => Boolean(saved.text));
   const expanded = opened || images.length > 0 || poll !== null || solve !== undefined;
+  // Hai lần bấm liền nhau tới trước khi `isPending` kịp đổi, nên khoá thêm bằng ref để không đăng trùng.
+  const sending = useRef(false);
   const create = useMutation(trpc.feed.create.mutationOptions({
+    onSettled: () => {
+      sending.current = false;
+    },
     onSuccess: () => {
       setOpened(false);
       // Bài gửi xong lúc đã sang trang khác thì nháp cũng phải mất, kẻo quay lại đăng trùng.
@@ -101,7 +114,9 @@ function ComposerForm({ groupId, group, draftKey, me, topicTag, competitionTopic
       onSubmit={event => {
         event.preventDefault();
         const value = topicTag ? `#${topicTag} ${text.trim()}` : text.trim();
-        if (canPost && !create.isPending) create.mutate({ text: value, images: draftPayload(images).images, poll: pollPayload(poll), solve: solve ?? null, groupId: groupId ?? null, mentions: draft.mention.mentionIds() });
+        if (!canPost || create.isPending || sending.current) return;
+        sending.current = true;
+        create.mutate({ text: value, images: draftPayload(images).images, poll: pollPayload(poll), solve: solve ?? null, groupId: groupId ?? null, mentions: draft.mention.mentionIds() });
       }}
     >
       {topicTag ? <p id={`${composerId}-hint`} className="m-0 break-words text-sm text-muted">{t("feed.case.postHint", { tag: topicTag })}</p> : null}
@@ -253,7 +268,7 @@ export function FeedList({
   }, [ids, feed.isSuccess]);
 
   if (feed.isPending) return <EmptyState flat title={t("community.loading")} />;
-  if (feed.isError)
+  if (mustHide(feed))
     return <StatusFeedback tone="danger" onRetry={() => void feed.refetch()}>{errorMessage(feed.error, t)}</StatusFeedback>;
   if (!posts.length && !feed.hasNextPage) {
     if (hideEmpty) return null;
@@ -289,7 +304,11 @@ export function FeedList({
       {!feed.hasNextPage
         ? interludes.filter(item => item.after > posts.length).map(item => <Fragment key={`after-${item.after}`}>{item.node}</Fragment>)
         : null}
-      {feed.hasNextPage ? (
+      {/* Tải thêm hay làm mới hỏng thì các bài đã đọc vẫn ở trên. */}
+      {isStale(feed) ? (
+        <StaleNote onRetry={() => void (feed.isFetchNextPageError ? feed.fetchNextPage() : feed.refetch())} />
+      ) : null}
+      {feed.hasNextPage && !feed.isFetchNextPageError ? (
         <Button
           type="button"
           variant="secondary"

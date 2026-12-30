@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { isNativeApp, startNativeSignIn } from "@/lib/nativeApp";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -37,7 +38,12 @@ function loadFacebookScript(): Promise<void> {
     const script = document.createElement("script");
     script.src = SDK_URL;
     script.async = true;
-    script.onerror = () => reject(new Error("facebook sdk failed"));
+    script.onerror = () => {
+      // Lần sau bấm thì tải lại từ đầu, không giữ mãi lần hỏng này.
+      scriptPromise = null;
+      script.remove();
+      reject(new Error("facebook sdk failed"));
+    };
     document.head.appendChild(script);
   });
   return scriptPromise;
@@ -56,13 +62,19 @@ export function FacebookSignInButton({
 }) {
   const { t } = useLanguage();
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState<"" | "account.providerFailed" | "account.providerClosed">("");
   const appId = import.meta.env.VITE_FACEBOOK_APP_ID ?? "";
   const ready = enabled && Boolean(appId);
 
   const start = useCallback(async () => {
     if (!ready) return;
+    setFailed("");
     if (isNativeApp()) {
-      void startNativeSignIn("facebook");
+      try {
+        await startNativeSignIn("facebook");
+      } catch {
+        setFailed("account.providerFailed");
+      }
       return;
     }
     setLoading(true);
@@ -70,12 +82,15 @@ export function FacebookSignInButton({
       await loadFacebookScript();
       window.FB!.init({ appId, cookie: false, xfbml: false, version: "v19.0" });
       window.FB!.login(result => {
+        // Có token thì `pending` lo phần chờ máy chủ; nút phải mở lại để máy chủ từ chối thì còn bấm được.
+        setLoading(false);
         const token = result.authResponse?.accessToken;
         if (token) onAccessToken(token);
-        else setLoading(false);
+        else setFailed("account.providerClosed");
       }, { scope: "email" });
     } catch {
       setLoading(false);
+      setFailed("account.providerFailed");
     }
   }, [appId, onAccessToken, ready]);
 
@@ -91,6 +106,7 @@ export function FacebookSignInButton({
       >
         {label ?? t("account.facebookSignIn")}
       </Button>
+      {failed ? <ErrorNote className="mt-2">{t(failed, { name: "Facebook" })}</ErrorNote> : null}
     </div>
   );
 }

@@ -10,7 +10,7 @@ function fakeWindow(vv: { height: number; offsetTop: number }, innerHeight = 800
   });
   const win = Object.create(window) as Window;
   Object.defineProperty(win, "visualViewport", { value: visualViewport });
-  Object.defineProperty(win, "innerHeight", { value: innerHeight });
+  Object.defineProperty(win, "innerHeight", { value: innerHeight, configurable: true });
   Object.defineProperty(win, "matchMedia", { value: () => ({ matches: true }) });
   return { win, vv: visualViewport, fire: (type: string) => listeners.get(type)?.() };
 }
@@ -49,6 +49,26 @@ describe("virtualKeyboard", () => {
     expect(document.documentElement.dataset.kb).toBe("open");
     dispose();
     expect(document.documentElement.dataset.kb).toBeUndefined();
+  });
+
+  it("Chrome Android co cả trang: vẫn biết bàn phím đang mở, đóng thì trả lại", () => {
+    const { win, vv, fire } = fakeWindow({ height: 783, offsetTop: 0 }, 783);
+    const resize = (height: number) => {
+      Object.defineProperty(win, "innerHeight", { value: height, configurable: true });
+      vv.height = height;
+      fire("resize");
+    };
+    const input = document.createElement("input");
+    input.scrollIntoView = vi.fn();
+    document.body.append(input);
+    const dispose = installVirtualKeyboard(win);
+    resize(471);
+    expect(document.documentElement.dataset.kb).toBeUndefined();
+    input.focus();
+    expect(document.documentElement.dataset.kb).toBe("open");
+    resize(783);
+    expect(document.documentElement.dataset.kb).toBeUndefined();
+    dispose();
   });
 
   it("scrolls a focused input into view", () => {

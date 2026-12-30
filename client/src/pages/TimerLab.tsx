@@ -715,14 +715,40 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
     !activeSessionId.startsWith("practice:") &&
     !eventSessions.some(session => session.id === activeSessionId && session.kind === "practice") &&
     !smartCubeActive && !bleTimer;
-  const persistNewSolve = (input: Parameters<typeof addSolveHistory>[0]) => {
+  const persistNewSolve = (input: Parameters<typeof addSolveHistory>[0], keepForRetry = false) => {
     try {
       return addSolveHistory(input);
     } catch (error) {
       if (!(error instanceof SolveHistoryStorageError)) throw error;
-      toast.error(t("timer.historySaveFailed"));
+      if (keepForRetry) {
+        unsavedSolves.current.push(input);
+        warnUnsaved();
+      } else toast.error(t("timer.historySaveFailed"));
       return null;
     }
+  };
+  // Lượt vừa đo mà bộ nhớ không nhận: giữ trong trang, thông báo ở lại tới khi lưu lại được.
+  const unsavedSolves = useRef<Parameters<typeof addSolveHistory>[0][]>([]);
+  const retryUnsaved = () => {
+    while (unsavedSolves.current.length) {
+      try {
+        addSolveHistory(unsavedSolves.current[0]!);
+      } catch (error) {
+        if (!(error instanceof SolveHistoryStorageError)) throw error;
+        warnUnsaved();
+        return;
+      }
+      unsavedSolves.current.shift();
+    }
+    setEntries(readSolveHistory());
+    toast.success(t("timer.retrySaveDone"));
+  };
+  const warnUnsaved = () => {
+    toast.error(t("timer.historySaveFailed"), {
+      id: "solve-unsaved",
+      duration: Number.POSITIVE_INFINITY,
+      action: { label: t("timer.retrySave"), onClick: retryUnsaved },
+    });
   };
   const recordSolve = (
     completion: TimerCompletion & {
@@ -730,7 +756,9 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
       solution?: string;
       moveTimes?: number[];
     },
-    source: SolveSource = "manual"
+    source: SolveSource = "manual",
+    // Gõ tay: ô nhập còn nguyên để bấm lại, không xếp hàng chờ lưu (tránh lưu trùng).
+    typed = false
   ): boolean => {
     const captured = attemptRef.current;
     attemptRef.current = null;
@@ -740,7 +768,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
       return false;
     }
     const attempt = (source === "manual" && captured) || { scramble, draw: practiceDraw };
-    const item = persistNewSolve({
+    const solve: Parameters<typeof addSolveHistory>[0] = {
       elapsedMs: completion.elapsedMs,
       inspectionMs: completion.inspectionMs,
       penalty: completion.automaticPenalty,
@@ -757,7 +785,8 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
       // Đề luyện case ngắn hơn đề thường nên không tính cho ao của con khối.
       ...(activeCubeId && !attempt.draw ? { cubeId: activeCubeId } : {}),
       ...(attempt.draw ? { sessionId: practiceSessionIdForSave(activeSessionId, allSessions) } : activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
-    });
+    };
+    const item = persistNewSolve(solve, !typed);
     if (!item) return false;
     // Nếu phiên luyện vừa biến mất, lượt vẫn được giữ trong Lịch sử nhưng không báo PB của phiên mặc định.
     const records = attempt.draw && item.sessionId !== activeSessionId ? [] : detectPersonalRecords(statEntries, item);
@@ -1190,7 +1219,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
           <TypedTimeForm
             onAdd={({ elapsedMs, dnf }) => {
               attemptRef.current = null;
-              const saved = recordSolve({ elapsedMs, inspectionMs: 0, automaticPenalty: dnf ? "DNF" : "none", phaseSplits: [] });
+              const saved = recordSolve({ elapsedMs, inspectionMs: 0, automaticPenalty: dnf ? "DNF" : "none", phaseSplits: [] }, "manual", true);
               // Không mất số đo nhập tay nếu ghi lịch sử thất bại.
               if (saved) setMoreOpen(false);
               return saved;

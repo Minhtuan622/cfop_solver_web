@@ -51,11 +51,12 @@ export function ProfileWcaSection({
     <div className="@container mt-5 rounded-panel bg-surface-2 p-4 max-md:mt-3 max-md:p-3">
       {/* Xếp theo bề rộng của chính thẻ: đủ rộng thì nút đứng bên cạnh, hẹp thì chữ chiếm trọn hàng và nút xuống dưới. */}
       <div className="flex flex-col gap-3 @md:flex-row @md:items-center">
-      <div className="flex min-w-0 flex-1 items-start gap-3">
+      <div className="flex min-w-0 flex-1 flex-wrap items-start gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary max-md:size-8 max-md:rounded-xl">
           <Globe aria-hidden="true" className="text-xl max-md:text-base" />
         </span>
-        <div className="min-w-0">
+        {/* Chữ phóng to mà cột hẹp thì biểu tượng đứng riêng một hàng, chữ được cả bề rộng. */}
+        <div className="min-w-[min(100%,10rem)] flex-1">
           <h2 className="m-0 text-base font-semibold tracking-tight text-ink">{t("profile.wcaLinkTitle")}</h2>
           <p className="m-0 mt-0.5 text-sm text-muted max-md:hidden">{t("profile.wcaLinkHint")}</p>
           <p className="m-0 mt-1 text-xs text-muted">

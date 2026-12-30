@@ -49,7 +49,7 @@ export function CompStandings({ event, people, onPick }: {
         );
         const rowClass = cn("grid w-full grid-cols-[1.75rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 rounded-panel px-3 py-2.5 text-left lg:flex", row.rank === 1 ? "bg-primary-soft" : "bg-surface");
         return (
-          <li key={row.id} data-standing-row>
+          <li key={row.id} data-standing-row={row.id}>
             {onPick ? (
               <button type="button" className={cn(rowClass, "transition hover:bg-surface-2 focus-visible:ring-4 focus-visible:ring-primary/20")} onClick={() => onPick(row.id)}>
                 {content}

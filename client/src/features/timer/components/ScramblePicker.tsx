@@ -1,5 +1,5 @@
 import { ErrorNote } from "@/components/ui/ErrorNote";
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormControls";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -31,6 +31,8 @@ export function ScramblePicker({
     Boolean(scramble) &&
     (squareOne ? isSquareOneAlgorithm(scramble) : isPlayableAlgorithm(scramble.replace(/[()]/g, " ")));
   const [rejected, setRejected] = useState(false);
+  const errorId = useId();
+  const invalid = rejected || Boolean(value.trim() && !scramble);
   return (
     <div className="flex w-full flex-col items-start gap-3">
       <div className="flex flex-wrap gap-2">
@@ -55,6 +57,8 @@ export function ScramblePicker({
           className="min-w-0 flex-1"
           value={value}
           aria-label={t("timer.scrambleOwn")}
+          aria-invalid={invalid || undefined}
+          aria-describedby={invalid ? errorId : undefined}
           placeholder={t("timer.scrambleOwn")}
           autoCapitalize="characters"
           autoComplete="off"
@@ -68,11 +72,7 @@ export function ScramblePicker({
           {t("timer.scrambleUse")}
         </Button>
       </form>
-      {rejected || (value.trim() && !scramble) ? (
-        <ErrorNote>
-          {t("timer.scrambleOwnInvalid")}
-        </ErrorNote>
-      ) : null}
+      {invalid ? <ErrorNote id={errorId}>{t("timer.scrambleOwnInvalid")}</ErrorNote> : null}
     </div>
   );
 }
