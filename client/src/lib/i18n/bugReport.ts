@@ -80,6 +80,7 @@ export const bugReportWords: Dictionary = {
   "report.existing": ["Xem các lỗi đã báo", "See reported bugs"],
   "report.channel.email": ["Gửi qua email tới người làm app, không công khai.", "Sent by email to the developer, not public."],
   "report.channel.github": ["Email đang tạm tắt nên báo lỗi đi qua GitHub: ai cũng đọc được, đừng ghi thông tin riêng.", "Email is off for now, so reports go through GitHub: anyone can read them, so leave private details out."],
+  "report.channel.unknown": ["Chưa hỏi được máy chủ có gửi email được không. Lúc này chỉ gửi được qua GitHub: ai cũng đọc được, đừng ghi thông tin riêng.", "We couldn't check whether email works. For now reports can only go through GitHub: anyone can read them, so leave private details out."],
   "report.channel.checking": ["Đang kiểm tra kênh gửi…", "Checking how reports are sent…"],
   "report.envPreview": ["Sẽ gửi kèm", "Will be included"],
   "report.githubOpened": ["Đã mở bản nháp trên GitHub ở tab mới. Báo lỗi chưa được gửi cho tới khi bạn bấm tạo issue ở đó.", "A draft opened on GitHub in a new tab. Nothing is sent until you create the issue there."],

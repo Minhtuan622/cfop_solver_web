@@ -371,7 +371,7 @@ function ProfileDashboard() {
               {wcaState === "loginLocked" ? (
                 <Link href="/contact" className={buttonClass("primary", "md")}>{t("profile.loginSupport")}</Link>
               ) : (
-                <Button variant="primary" onClick={requestSignIn}>
+                <Button variant="primary" className="max-w-full whitespace-normal!" onClick={requestSignIn}>
                   {t(!signInFailed ? "account.signIn" : wcaState === "loginError" ? "profile.loginRetry" : "profile.loginOther")}
                 </Button>
               )}

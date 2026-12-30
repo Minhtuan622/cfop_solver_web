@@ -1,6 +1,7 @@
 // Đứng đầu: thay bộ nhớ bị chặn trước khi module khác đọc nó.
 import "@/lib/storageFallback";
 import { TRPCProvider } from "@/lib/trpc";
+import { retryFailedWhenOnline } from "@/lib/online";
 import { applyTheme, readTheme } from "@/lib/theme";
 import { applyUiStyle, readUiStyleRecord } from "@/lib/uiStyle";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -69,6 +70,7 @@ window.addEventListener("error", event => {
 const queryClient = new QueryClient();
 resetOnAccountChange(queryClient);
 recheckAccountOnExpiry(queryClient);
+retryFailedWhenOnline(queryClient);
 
 queryClient.getQueryCache().subscribe(event => {
   if (event.type === "updated" && event.action.type === "error") {

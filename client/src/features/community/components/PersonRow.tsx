@@ -34,7 +34,7 @@ export function PersonRow({
           ) : null}
         </span>
       </Link>
-      {actions ? <div className="ml-auto flex shrink-0 items-center gap-1.5">{actions}</div> : null}
+      {actions ? <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1.5">{actions}</div> : null}
     </li>
   );
 }

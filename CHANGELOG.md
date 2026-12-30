@@ -1705,3 +1705,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Ôn CFOP: chấm điểm xong, thông báo có nút Hoàn tác không còn biến mất ngay.
 - Ôn tập: thu nhỏ hay xoay màn hình thì khung 3D và nút đặt lại góc nhìn không bị cắt.
 - Sổ khối: xóa một khối bằng bàn phím xong vẫn thao tác tiếp được từ nút Thêm khối.
+
+## Đợt 43: Mất mạng, bấm hai lần, chữ phóng to (#701, 30/12)
+- Đang mất mạng thì các trang WCA, Cộng đồng, Tài khoản nói rõ là mất mạng thay vì "Đang tải" mãi hay "Không thể hoàn tất"; có mạng lại thì tự tải tiếp, không phải bấm.
+- Trang Báo lỗi không còn ghi "Email đang tạm tắt" khi thật ra chỉ là chưa hỏi được máy chủ.
+- Bấm nhanh hai lần nút gửi vẫn chỉ gửi một: chia sẻ bài, bình luận, tin nhắn, hẹn buổi tập, tạo giải câu lạc bộ.
+- Phóng chữ 200%: nút dài, giờ đăng bài, lựa chọn bình chọn, lịch thi, thẻ giải, hồ sơ và các hàng Cài đặt tự xuống dòng, không bị cắt.

@@ -231,7 +231,7 @@ export function SolverSettingsGroup({
         >
           <Select
             id="setting-opening"
-            className="w-full sm:w-72"
+            className="w-full max-w-full sm:w-72"
             value={solver.opening}
             onChange={event =>
               onChange({
@@ -370,7 +370,7 @@ export function SolverSettingsGroup({
         >
           <Select
             id="setting-last-layer"
-            className="w-full sm:w-72"
+            className="w-full max-w-full sm:w-72"
             value={solver.lastLayer}
             onChange={event =>
               onChange({

@@ -22,6 +22,7 @@ export const commonWords: Dictionary = {
   "options.layout": ["Giao diện trang", "Page layout"],
   "options.layoutHint": ["Ẩn, hiện và sắp xếp các khối", "Show, hide and reorder blocks"],
 
+  "common.error.offline": ["Đang mất mạng. Có mạng lại rồi hãy thử lại.", "You're offline. Try again once you're back online."],
   "common.error.unknown": ["Không thể hoàn tất. Hãy thử lại.", "Something went wrong. Please try again."],
   "common.error.server": [
     "Máy chủ đang gặp sự cố. Vui lòng thử lại sau ít phút.",

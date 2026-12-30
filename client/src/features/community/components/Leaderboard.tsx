@@ -41,13 +41,13 @@ export function RankingList({ rows, label }: { rows: RankingRow[]; label: string
   return (
     <ol className="m-0 flex list-none flex-col p-0" aria-label={label}>
       {rows.map(row => (
-        <li key={row.person.id} className={cn("flex items-center gap-3 rounded-xl px-2 py-2", row.isMe && "bg-surface-2")}>
+        <li key={row.person.id} className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl px-2 py-2", row.isMe && "bg-surface-2")}>
           <span className="w-6 shrink-0 text-center text-sm font-semibold tabular-nums text-muted">{row.rank}</span>
-          <Link href={communityProfileHref(row.person.id)} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl">
+          <Link href={communityProfileHref(row.person.id)} className="flex min-w-0 flex-1 basis-28 items-center gap-3 rounded-xl">
             <PersonAvatar name={row.person.displayName} url={row.person.avatarUrl} />
             <span className="truncate text-sm font-semibold text-ink">{row.isMe ? t("friends.board.you") : row.person.displayName}</span>
           </Link>
-          <span className="shrink-0 text-sm font-semibold tabular-nums text-ink">{feedTime(row.valueMs)}</span>
+          <span className="ml-auto shrink-0 text-sm font-semibold tabular-nums text-ink">{feedTime(row.valueMs)}</span>
         </li>
       ))}
     </ol>

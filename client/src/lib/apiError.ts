@@ -1,5 +1,6 @@
 import { serverMessageKeys } from "@shared/serverMessages";
 import type { Translate } from "@/lib/i18n";
+import { isOffline } from "@/lib/online";
 
 function httpStatus(error: unknown): number | undefined {
   const status = (error as { data?: { httpStatus?: unknown } } | null)?.data?.httpStatus;
@@ -65,6 +66,8 @@ export function errorMessage(error: unknown, t: Translate, known?: Record<string
   const status = httpStatus(error);
   if (status !== undefined && status >= 500) return t("common.error.server");
   const code = trpcCode(error);
+  // Máy chủ chưa hề trả lời và máy đang mất mạng: nói thẳng là mất mạng.
+  if (status === undefined && !code && isOffline()) return t("common.error.offline");
   if (code && known?.[code]) return t(known[code]);
   const validation = validationMessage(error.message);
   const wording = translateServerText(validation ?? error.message, t);
