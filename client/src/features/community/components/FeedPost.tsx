@@ -11,7 +11,7 @@ import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdow
 import { Input, Textarea } from "@/components/ui/FormControls";
 import { Bookmark, BookmarkCheck, EyeOff, Flag, Flame, Link2, Medal, MessageCircle, MoreHorizontal, Pencil, Pin, PinOff, Repost, Send, Share, Share2, Trash2, Trophy, UsersRound } from "@/components/ui/Icon";
 import { PendingButton, StatusFeedback } from "@/components/ui/StudioUI";
-import { StaleNote } from "@/components/ui/StudioFeedback";
+import { OfflineNotice, StaleNote } from "@/components/ui/StudioFeedback";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/StudioDialog";
 import { IconButton } from "@/components/ui/StudioButtons";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -480,7 +480,7 @@ function PostComments({ postId, signedIn }: { postId: number; signedIn: boolean 
 
   return (
     <div className="mt-3 flex flex-col gap-3">
-      {comments.isPending ? <p className="m-0 text-sm text-muted">{t("community.loading")}</p> : null}
+      {comments.isPending ? comments.isPaused ? <OfflineNotice /> : <p className="m-0 text-sm text-muted">{t("community.loading")}</p> : null}
       {mustHide(comments) ? (
         <StatusFeedback tone="danger" onRetry={() => void comments.refetch()}>{errorMessage(comments.error, t)}</StatusFeedback>
       ) : isStale(comments) ? (

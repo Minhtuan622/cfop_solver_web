@@ -19,6 +19,6 @@ public class MainActivity extends BridgeActivity {
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         PluginHandle handle = getBridge() == null ? null : getBridge().getPlugin("WindowColor");
-        if (handle != null) ((WindowColorPlugin) handle.getInstance()).apply();
+        if (handle != null) ((WindowColorPlugin) handle.getInstance()).applyAfterSystem();
     }
 }

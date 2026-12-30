@@ -1,16 +1,18 @@
 import { useSyncExternalStore } from "react";
-import type { QueryClient } from "@tanstack/react-query";
+import { onlineManager, type QueryClient } from "@tanstack/react-query";
 
 const subscribe = (notify: () => void) => {
   window.addEventListener("online", notify);
   window.addEventListener("offline", notify);
+  const stop = onlineManager.subscribe(notify);
   return () => {
+    stop();
     window.removeEventListener("online", notify);
     window.removeEventListener("offline", notify);
   };
 };
 /** Trình duyệt biết chắc là đang mất mạng. Có mạng mà máy chủ không trả lời thì vẫn tính là có mạng. */
-export const isOffline = () => typeof navigator !== "undefined" && navigator.onLine === false;
+export const isOffline = () => typeof navigator !== "undefined" && (navigator.onLine === false || !onlineManager.isOnline());
 export const useOffline = () => useSyncExternalStore(subscribe, isOffline, () => false);
 
 /**
