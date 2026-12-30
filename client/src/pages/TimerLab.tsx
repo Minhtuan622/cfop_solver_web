@@ -1336,7 +1336,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
               <section
                 aria-label={t("timer.title")}
                 className={cn(
-                  "relative isolate flex w-full flex-col lg:min-h-[calc(100dvh-13.5rem)] desk:!min-h-[calc(100dvh-7.5rem)] max-md:timer-phone-frame max-md:fixed max-md:inset-x-0 max-md:overflow-hidden max-md:px-4",
+                  "relative isolate flex w-full flex-col lg:min-h-[calc(100dvh-13.5rem)] desk:!min-h-[calc(100dvh-7.5rem)] max-md:timer-phone-frame max-md:fixed max-md:inset-x-0 max-md:overflow-hidden short:max-md:!overflow-y-auto max-md:px-4",
                   // Lúc quan sát hay đang giải, đồng hồ phủ cả màn hình nên khung này phải nổi trên thanh tab.
                   (timerMode === "inspection" || timerMode === "running") && "z-50"
                 )}
@@ -1374,7 +1374,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
               {stageScramble || isFmc ? null : (
                 <div className="mt-6 pad:mt-3 short:mt-2 desk:!mt-3 max-md:mt-3 max-md:max-h-[30dvh] max-md:shrink-0 max-md:overflow-y-auto">{scrambleBlock}</div>
               )}
-              <div className="scrollbar-none mt-5 pad:mt-2 short:mt-1 desk:!mt-0 max-md:mt-1 max-md:flex max-md:min-h-0 max-md:flex-[0_1_auto] max-md:flex-col max-md:overflow-y-auto">
+              <div className="scrollbar-none mt-5 pad:mt-2 short:mt-1 desk:!mt-0 max-md:mt-1 max-md:flex max-md:min-h-0 short:max-md:!min-h-24 max-md:flex-[0_1_auto] max-md:flex-col max-md:overflow-y-auto">
                 <div className="max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col">
                   <div data-focus-hide>
                     {isMultiBlind && (

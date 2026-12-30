@@ -107,3 +107,20 @@ test("đổi từ điện thoại sang máy tính bảng khi đang chọn mục 
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Tùy chỉnh", exact: true })).toBeFocused();
 });
+
+test("máy tính bảng thấp, chữ 200%: thanh điều hướng cao quá thì thôi dính, không che đồng hồ", async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 541 });
+  await seed(page, {});
+  await page.goto("/timer");
+  const digits = page.locator(".cfop-digits-text");
+  await expect(digits).toBeVisible({ timeout: 60_000 });
+  const bar = page.locator("header[data-app-nav=top]");
+  await expect(bar).not.toHaveAttribute("data-bar-tall", /.*/);
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  await expect(bar).toHaveAttribute("data-bar-tall", "");
+  await expect.poll(() => digits.evaluate(node => {
+    node.scrollIntoView({ block: "center", behavior: "instant" });
+    const box = node.getBoundingClientRect();
+    return Boolean(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)?.closest("header"));
+  })).toBe(false);
+});
