@@ -1,0 +1,41 @@
+name: QA wsa 2
+on:
+  push:
+    branches: [tmp/qa-wsa-2]
+permissions:
+  contents: read
+jobs:
+  e2e:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: sweep1, args: "wsa-sweep.spec.ts --shard=1/4" }
+          - { name: sweep2, args: "wsa-sweep.spec.ts --shard=2/4" }
+          - { name: sweep3, args: "wsa-sweep.spec.ts --shard=3/4" }
+          - { name: sweep4, args: "wsa-sweep.spec.ts --shard=4/4" }
+          - { name: gaps, args: "wsa-gaps.spec.ts" }
+          - { name: prod, prod: "1", args: "page-recovery.production.ts --config=playwright.offline.config.ts" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install chromium
+      - uses: dtolnay/rust-toolchain@1.97
+        with: { targets: wasm32-unknown-unknown }
+      - uses: taiki-e/install-action@v2
+        with: { tool: wasm-pack@0.15.1 }
+      - run: node scripts/build-solver.mjs
+      - if: ${{ matrix.prod }}
+        run: pnpm build
+      - run: mkdir -p qa-out/shots && pnpm exec playwright test ${{ matrix.args }} --retries=0 --workers=4
+        env:
+          QA_SHOTS: '1'
+          CI: '1'
+      - if: always()
+        run: tar -czf - qa-out | base64 -w 4000 | sed 's/^/QA:/' | head -c 12000000
