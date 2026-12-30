@@ -28,7 +28,7 @@ describe("Coach measured case recommendations", () => {
       window.dispatchEvent(new Event(CFOP_CLOUD_APPLIED_EVENT));
     });
     expect(section().queryByRole("link", { name: "Ôn case OLL-26" })).toBeNull();
-    expect(section().getByRole("link", { name: "Mở Timer để ghi trace" })).toBeTruthy();
+    expect(section().getByRole("button", { name: "Mở Timer để ghi trace" })).toBeTruthy();
   });
 
   it("does not assign a case from manual-only data and explains the prerequisite in English", () => {

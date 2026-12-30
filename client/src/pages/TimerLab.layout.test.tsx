@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, fireEvent, render, within } from "@testing-library/react";
 import { screen } from "@testing-library/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "@/contexts/LanguageContext";
@@ -20,12 +20,16 @@ vi.mock("@tanstack/react-query", async importOriginal => (await import("@/test/t
 
 import { translate } from "@/lib/i18n";
 import TimerLab from "./TimerLab";
+import Coach from "./Coach";
+import { ACCOUNT_OWNER_KEY } from "@/lib/accountData";
+import { readCoachTimerRequest } from "@/lib/coachTimerLink";
 
 afterEach(() => {
   cleanup();
   localStorage.clear();
   sessionStorage.clear();
   scrambleState.failed = false;
+  window.history.replaceState(null, "", "/");
 });
 
 const recentHeading = () => screen.queryByRole("heading", { name: translate("vi", "timer.recent.title") });
@@ -61,5 +65,61 @@ describe("Timer bố cục tùy chỉnh", () => {
     await screen.findByTestId("solve-timer");
     expect(recentHeading()).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Tốt nhất/ })).toBeNull();
+  });
+});
+
+describe("Coach baseline to Timer journey", () => {
+  it("asks before switching a previous 2×2 Timer to normal 3×3; records only a user-started solve", async () => {
+    localStorage.setItem("cfop-language", "vi");
+    localStorage.setItem("cfop-timer-event", "222");
+    window.history.replaceState(null, "", "/coach");
+    const coach = render(<LanguageProvider><Coach /></LanguageProvider>);
+    fireEvent.click(screen.getByText("Mở Bấm giờ", { exact: true }));
+    expect(window.location.pathname).toBe("/timer");
+    coach.unmount();
+    renderTimer();
+    const dialog = await screen.findByRole("dialog", {name: "Thiết lập luyện từ Coach"});
+    expect(localStorage.getItem("cfop-timer-event")).toBe("222");
+    expect(localStorage.getItem("cfop-solve-history-v1")).toBeNull();
+    fireEvent.click(within(dialog).getByRole("button", {name: "Áp dụng thiết lập"}));
+    expect(localStorage.getItem("cfop-timer-event")).toBe("333");
+    expect(localStorage.getItem("cfop-timer-practice")).toBe("standard");
+    await screen.findByTestId("solve-timer");
+    expect(localStorage.getItem("cfop-solve-history-v1")).toBeNull();
+    fireEvent.click(screen.getByTestId("solve-timer"));
+    expect(JSON.parse(localStorage.getItem("cfop-solve-history-v1") ?? "[]")).toEqual([expect.objectContaining({ eventId: "333", elapsedMs: 30000 })]);
+    expect(readCoachTimerRequest(window.location.search)).toBeNull();
+    cleanup();
+    window.history.replaceState(null, "", "/coach");
+    render(<LanguageProvider><Coach /></LanguageProvider>);
+    expect(screen.getByText(/0\/1 lượt hợp lệ có đủ 4 mốc/)).toBeTruthy();
+  });
+});
+
+describe("Coach Timer request safeguards", () => {
+  it("keeps the previous Timer selection on cancel, and rejects a stale account request", async () => {
+    localStorage.setItem("cfop-language", "vi");
+    localStorage.setItem("cfop-timer-event", "222");
+    for (const stale of [false, true]) {
+      window.history.replaceState(null, "", "/coach");
+      const coach = render(<LanguageProvider><Coach /></LanguageProvider>);
+      fireEvent.click(screen.getByRole("button", {name: "Mở Bấm giờ"}));
+      const search = window.location.search;
+      expect(readCoachTimerRequest(search)).toBe("baseline");
+      coach.unmount();
+      if (stale) localStorage.setItem(ACCOUNT_OWNER_KEY, "7");
+      const timer = renderTimer();
+      await screen.findByTestId("solve-timer");
+      if (stale) {
+        expect(screen.queryByRole("dialog", {name: "Thiết lập luyện từ Coach"})).toBeNull();
+      } else {
+        const dialog = await screen.findByRole("dialog", {name: "Thiết lập luyện từ Coach"});
+        fireEvent.click(within(dialog).getByRole("button", {name: "Giữ thiết lập hiện tại"}));
+        expect(readCoachTimerRequest(search)).toBeNull();
+      }
+      expect(localStorage.getItem("cfop-timer-event")).toBe("222");
+      expect(localStorage.getItem("cfop-solve-history-v1")).toBeNull();
+      timer.unmount();
+    }
   });
 });

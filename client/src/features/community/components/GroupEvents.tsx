@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/FormControls";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { Calendar3, CalendarPlus, GeoAlt, MoreHorizontal, Pencil, Plus, Trash2, Users } from "@/components/ui/Icon";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/StudioDialog";
-import { Field, PendingButton } from "@/components/ui/StudioUI";
+import { Field, PendingButton, StatusFeedback } from "@/components/ui/StudioUI";
 import { SectionCard } from "@/components/ui/StudioLayout";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
@@ -260,7 +260,7 @@ export function GroupEvents({ groupId, groupName, member }: { groupId: number; g
       target.scrollIntoView?.({ block: "center", behavior: "instant" });
     }
   }, [linkKey, linkedEventId, groupId, rows, events.isPending, events.isFetching, events.isSuccess]);
-  if (!member && !rows.length) return null;
+  if (!member && !rows.length && events.isSuccess) return null;
   const locale = language === "en" ? "en-GB" : "vi-VN";
   return (
     <SectionCard
@@ -272,6 +272,11 @@ export function GroupEvents({ groupId, groupName, member }: { groupId: number; g
         </Button>
       ) : undefined}
     >
+      {events.isError ? (
+        <StatusFeedback tone="danger" onRetry={() => void events.refetch()}>{errorMessage(events.error, t)}</StatusFeedback>
+      ) : events.isPending ? (
+        <StatusFeedback tone="plain">{t("community.loading")}</StatusFeedback>
+      ) : null}
       {rows.length ? (
         <ul className="m-0 flex list-none flex-col gap-3 p-0">
           {rows.map(event => {
@@ -352,9 +357,9 @@ export function GroupEvents({ groupId, groupName, member }: { groupId: number; g
             );
           })}
         </ul>
-      ) : (
+      ) : events.isSuccess ? (
         <p className="m-0 text-sm text-muted">{t("groups.events.empty")}</p>
-      )}
+      ) : null}
       {creating ? <EventDialog groupId={groupId} onClose={() => setCreating(false)} /> : null}
       {editing ? <EventDialog groupId={groupId} editing={editing} onClose={() => setEditing(null)} /> : null}
       {showGoing ? <GoingDialog eventId={showGoing.id} title={showGoing.title} onClose={() => setShowGoing(null)} /> : null}

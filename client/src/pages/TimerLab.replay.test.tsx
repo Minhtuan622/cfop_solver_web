@@ -6,6 +6,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import type { SolveHistoryEntry } from "@/lib/solveHistory";
 import { sessionToHistoryEntry } from "@/features/video-analysis/lib/historyAdapter";
+import { shareOrCopy } from "@/lib/share";
+import { parseReplayLink } from "@/lib/replayLink";
+vi.mock("@/lib/share", () => ({ shareOrCopy: vi.fn().mockResolvedValue("copied") }));
 
 vi.mock("@/components/common/CubeNet", () => ({ CubeNet: () => <div data-testid="cube-net" />, CUBE_COLOR: { U: "#fff", R: "#f00", F: "#0a0", D: "#ff0", L: "#f80", B: "#00f" } }));
 vi.mock("@/components/common/PuzzleScramblePreview", () => ({ PuzzleScramblePreview: ({ eventId }: { eventId: string }) => <div data-testid="puzzle-preview">{eventId} preview</div> }));
@@ -197,7 +200,14 @@ describe("timer video endpoint provenance", () => {
       expect(pb.queryByText(/PLL 0\.70s/)).toBeNull();
     }
     expect(pb.queryByText(/3\.33 TPS/)).toBeNull();
-    expect(await pb.findByRole("button", { name: "Phát lời giải" })).toBeInTheDocument();
+    fireEvent.click(await pb.findByRole("button", { name: "Phát lời giải" }));
+    const replay = within(await screen.findByRole("dialog", { name: "PHÁT LẠI LỜI GIẢI THỰC TẾ" }));
+    fireEvent.click(replay.getByRole("button", { name: "Chia sẻ link" }));
+    await replay.findByRole("button", { name: "Đã sao chép link" });
+    const url = vi.mocked(shareOrCopy).mock.calls.at(-1)![0].url!;
+    expect(parseReplayLink(new URL(url).search)).toMatchObject({
+      source: "video", frame: "wca", elapsedMs: 1800, solution: video.solution,
+    });
     expect(localStorage.getItem("cfop-solve-history-v1")).toBe(raw);
   });
 });

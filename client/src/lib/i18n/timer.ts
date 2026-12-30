@@ -149,6 +149,7 @@ export const timerWords: Dictionary = {
   "timer.coachSetup.practice": ["Chuyển sang 3×3 luyện case {phase} trong phiên luyện riêng. Lượt luyện không tính PB của lượt giải đầy đủ.", "Switch to 3×3 {phase} case drills in a separate practice session. Practice attempts do not count toward full-solve PBs."],
   "timer.coachSetup.exactCase": ["Luyện riêng case {id} trong phiên 3×3 luyện tập, với AUF ngẫu nhiên. Chỉ giữ case mục tiêu trong lần mở Timer này; không tính PB lượt đầy đủ.", "Drill case {id} in a separate 3×3 practice session with random AUF. The target lasts only for this Timer visit; full-solve PBs are unaffected."],
   "timer.coachSetup.caseActive": ["Đang luyện riêng {id} · chọn chế độ luyện khác để thoát", "Drilling {id} only · choose another practice mode to exit"],
+  "timer.coachSetup.baseline": ["Chuyển sang 3×3 giải đầy đủ trong phiên Mặc định. Bạn tự bắt đầu đồng hồ khi sẵn sàng.", "Switch to full 3×3 solves in the default session. Start the timer yourself when ready."],
   "timer.coachSetup.remeasure": ["Chuyển sang 3×3 giải đầy đủ, phiên Mặc định, bật ghi mốc CFOP thủ công cho lần mở Timer này. Bạn tự bắt đầu đồng hồ khi sẵn sàng.", "Switch to full 3×3 solves in the default session and enable manual CFOP splits for this Timer visit. Start the timer yourself when ready."],
   "timer.coachSetup.relay": ["Đang chọn relay. Chuyển sang Bấm giờ 3×3 thường trước, rồi xác nhận bài luyện.", "Relay mode is selected. Switch to single-puzzle 3×3 Timer first, then confirm the drill."],
   "timer.coachSetup.warning": ["Chỉ đổi chế độ và scramble đang chờ sau khi bạn xác nhận. Không xóa lịch sử hoặc tự chạy đồng hồ.", "This changes the mode and pending scramble only when you confirm. It does not delete history or start the timer."],
@@ -281,6 +282,10 @@ export const timerWords: Dictionary = {
   "replay.cube": ["Khối 3D", "3D puzzle"],
   "replay.stats": ["Thông số", "Stats"],
   "replay.result": ["Kết quả", "Result"],
+  "replay.videoNote": [
+    "Link từ video chỉ mang lời giải quy đổi và tổng thời gian đánh dấu, không đo được tốc độ xoay thực.",
+    "This video link contains reconstructed notation and marked total time only; physical turning speed cannot be measured.",
+  ],
   "replay.scramble": ["Scramble", "Scramble"],
   "replay.solution": ["Lời giải", "Solution"],
   "replay.tryScramble": ["Thử scramble này", "Try this scramble"],
@@ -330,6 +335,10 @@ export const timerWords: Dictionary = {
   "timer.session.deleteNote": [
     "Xóa phiên không xóa lượt giải nào: các lượt được chuyển sang phiên bạn chọn.",
     "Deleting a session never deletes solves: they move to the session you choose.",
+  ],
+  "timer.session.transferClassification": [
+    "Chuyển từ phiên luyện sang phiên thường có thể đưa lượt đủ điều kiện vào hồ sơ, kỷ lục, bảng xếp hạng và so sánh WCA; chuyển ngược lại sẽ loại lượt khỏi các thống kê này. Phiên luyện có dấu ◎. Tiến độ Coach cũng có thể thay đổi.",
+    "Moving from a practice session to a regular session can include eligible solves in profile stats, records, leaderboards and WCA comparisons; moving the other way excludes them. Practice sessions are marked ◎. Coach progress may also change.",
   ],
   "timer.session.defaultNote": [
     "Đang ở phiên Mặc định, không đổi tên hay xóa được. Tạo phiên mới để tách lượt giải.",

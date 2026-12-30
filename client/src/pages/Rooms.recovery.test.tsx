@@ -36,7 +36,7 @@ vi.mock("@/features/rooms", async importOriginal => ({
 
 const round = (id: number) => ({ id, sequence: id, scramble: "R", scrambleBundle: ["R"] });
 const baseRoomState = {
-  room: { id: 1, code: "ABCD", name: "Phòng thử", eventId: "333", format: "ao5", status: "active", currentRound: 1, multiBlindCubes: 2 },
+  room: { id: 1, code: "ABCD", hostAccountId: 2, createdAt: new Date("2026-12-29T01:00:00Z"), maxPlayers: 8, name: "Phòng thử", eventId: "333", format: "ao5", status: "active", currentRound: 1, multiBlindCubes: 2 },
   activeRound: round(1) as ReturnType<typeof round> | null,
   canStartRound: false,
   isHost: false,
@@ -53,6 +53,7 @@ const baseRoomState = {
   roundLimit: 5 as number | null,
 };
 let roomState = { ...baseRoomState };
+let mineRooms: { room: typeof baseRoomState.room }[] = [];
 let viewerId = 1;
 let stateError: Error | null = null;
 let stateUpdatedAt = 1;
@@ -66,7 +67,7 @@ vi.mock("@/lib/trpc", async () =>
     competition: {
       preview: { useQuery: () => ({ data: undefined }) },
       state: { useQuery: () => ({ data: hasRoomData ? roomState : undefined, isLoading: false, isSuccess: hasRoomData && !stateError, isFetching: stateFetching, isPaused: statePaused, isError: Boolean(stateError), error: stateError, dataUpdatedAt: stateUpdatedAt }) },
-      listMine: { useQuery: () => ({ data: [] }) },
+      listMine: { useQuery: () => ({ data: mineRooms }) },
       ...Object.fromEntries(
         ["create", "delete", "finish", "grantModerator", "join", "leave", "rematch", "removeSpectator", "revokeModerator", "sendMessage", "spectate", "startRound"].map(name => [name, { useMutation: () => idle }])
       ),
@@ -144,6 +145,7 @@ beforeEach(() => {
   submit.isPaused = false;
   submit.variables = undefined;
   roomState = { ...baseRoomState, activeRound: round(1) };
+  mineRooms = [];
   viewerId = 1; stateError = null; stateUpdatedAt = 1; hasRoomData = true; stateFetching = false; statePaused = false;
 });
 afterEach(cleanup);
@@ -319,7 +321,8 @@ describe("Phòng: rớt mạng và máy chủ lỗi không làm mất kết qu�
     const view = open();
     act(() => props().onSubmitDraft());
     const variables = submittedVars(1);
-    viewerId = 2; roomState = { ...baseRoomState, activeRound: round(1) }; stateUpdatedAt = 2;
+    viewerId = 2; roomState = { ...baseRoomState, activeRound: round(1) };
+  mineRooms = []; stateUpdatedAt = 2;
     view.refresh();
     expect(props().draft).toMatchObject({ elapsedMs: 18000 });
     await act(async () => { await submit.options!.onSuccess({ success: true }, variables); });
@@ -353,7 +356,8 @@ describe("Phòng: rớt mạng và máy chủ lỗi không làm mất kết qu�
     view.refresh();
     expect(props().submitPending).toBe(true);
     expect(props().submitPaused).toBe(true);
-    viewerId = 2; roomState = { ...baseRoomState, activeRound: round(1) }; stateUpdatedAt = 2;
+    viewerId = 2; roomState = { ...baseRoomState, activeRound: round(1) };
+  mineRooms = []; stateUpdatedAt = 2;
     view.refresh();
     expect.soft(props().submitPending).toBe(false);
     expect.soft(props().submitPaused).toBe(false);
@@ -590,5 +594,18 @@ describe("MBLD live room results", () => {
     expect(props().roundResults?.map(p=>p.accountId)).toEqual([2,3,1]);
     expect(props().roundResults?.at(-1)).toMatchObject({accountId:1,label:"DNF",mine:true});
     expect(props().waitingNames).toEqual(["P4"]);
+  });
+});
+
+
+describe("Finished room rematch navigation", () => {
+  it("shows the copied room, not another event with the same room name", () => {
+    roomState = { ...baseRoomState, room: { ...baseRoomState.room, status: "finished" }, activeRound: null };
+    const copy = { ...roomState.room, id: 2, code: "EFGH", name: `${roomState.room.name} · Đấu lại`, status: "waiting", createdAt: new Date("2026-12-29T02:00:00Z") };
+    mineRooms = [{ room: { ...copy, id: 3, code: "IJKL", eventId: "222" } }];
+    const view = open();
+    expect.soft(screen.queryByRole("link", { name: /Vào phòng đấu lại|Join the rematch/i })).not.toBeInTheDocument();
+    mineRooms.push({ room: copy }); view.refresh();
+    expect(screen.getByRole("link", { name: /Vào phòng đấu lại|Join the rematch/i })).toHaveAttribute("href", "/rooms/EFGH");
   });
 });

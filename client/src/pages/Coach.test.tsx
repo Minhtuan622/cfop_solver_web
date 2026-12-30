@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Coach from "./Coach";
 import { LanguageProvider } from "@/contexts/LanguageContext";
+import { readCoachTimerRequest } from "@/lib/coachTimerLink";
 import { CFOP_CLOUD_APPLIED_EVENT } from "@/lib/cloudSyncSignal";
 import type { SolveHistoryEntry, SplitPhase } from "@/lib/solveHistory";
 import { PHONE_GROUPS, NAV_GROUPS } from "@/components/nav/navDestinations";
@@ -18,14 +19,14 @@ const splitDurations = [1000, 7000, 1000, 1000];
 const splits = PHASES.map((phase, i) => ({ phase, elapsedMs: splitDurations[i], markedAtMs: splitDurations.slice(0, i + 1).reduce((sum, ms) => sum + ms, 0) }));
 
 beforeEach(() => { localStorage.clear(); localStorage.setItem("cfop-language", "vi"); });
-afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+afterEach(() => { cleanup(); sessionStorage.clear(); window.history.replaceState(null, "", "/"); vi.restoreAllMocks(); });
 
 describe("Rubik Coach dashboard", () => {
   it("offers a useful starting step without fabricating a weak phase", () => {
     mount();
     expect(screen.getByRole("heading", { name: "Rubik Coach" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Xây dữ liệu nền" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Mở Bấm giờ" }).getAttribute("href")).toBe("/timer");
+    expect(screen.getByRole("button", { name: "Mở Bấm giờ" })).toBeTruthy();
     expect(screen.getByText(/Chưa đủ mẫu để nhận xét xu hướng/)).toBeTruthy();
     expect(screen.getByText(/Chưa có dữ liệu thời gian theo giai đoạn/)).toBeTruthy();
     expect(screen.queryByText(/Gợi ý tập trung/)).toBeNull();
@@ -40,6 +41,17 @@ describe("Rubik Coach dashboard", () => {
     expect(screen.getByText(/0\/5 lượt hợp lệ có đủ 4 mốc/)).toBeTruthy();
     expect(section("Tổng quan").getByText("00:10.40")).toBeTruthy();
     expect(screen.queryByText(/Gợi ý tập trung/)).toBeNull();
+  });
+
+  it("requests a confirmed full 3×3 setup with CFOP split capture for the measure recommendation", () => {
+    localStorage.setItem("cfop-timer-event", "222");
+    save(Array.from({ length: 5 }, (_, i) => solve(`unmeasured-${i}`, 1)));
+    window.history.replaceState(null, "", "/coach");
+    mount();
+    expect(screen.getByRole("heading", { name: "Đo đủ các giai đoạn" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Mở Bấm giờ" }));
+    expect(readCoachTimerRequest(window.location.search)).toBe("remeasure");
+    expect(localStorage.getItem("cfop-timer-event")).toBe("222");
   });
 
   it("shows actual phase evidence, supports a focused exercise and compares adequate weekly samples", () => {
@@ -121,7 +133,7 @@ describe("Rubik Coach dashboard", () => {
     localStorage.setItem("cfop-language", "en");
     mount();
     expect(screen.getByRole("heading", { name: "Build your baseline" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Open Timer" }).getAttribute("href")).toBe("/timer");
+    expect(screen.getByRole("button", { name: "Open Timer" })).toBeTruthy();
     expect(screen.getByText(/No phase timing is available/)).toBeTruthy();
     expect(screen.getByText(/No external AI or additional data transfer/)).toBeTruthy();
   });

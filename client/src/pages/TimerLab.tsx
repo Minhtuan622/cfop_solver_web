@@ -681,7 +681,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
       navigate("/timer", { replace: true });
       return;
     }
-    const selection: PracticeSelection = coachSetup === "remeasure" ? "standard" : coachSetup;
+    const selection: PracticeSelection = coachSetup === "remeasure" || coachSetup === "baseline" ? "standard" : coachSetup;
     const session = selection === "standard" ? null : getOrCreatePracticeSession(selection, "333");
     if (selection !== "standard" && !session) return;
     const nextSession = session?.id ?? DEFAULT_SESSION_ID;

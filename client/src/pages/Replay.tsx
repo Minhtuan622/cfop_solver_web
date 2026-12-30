@@ -156,8 +156,9 @@ export default function Replay() {
         : formatSolveTime(
             link.elapsedMs + (link.penalty === "+2" ? 2000 : 0),
           ) + (link.penalty === "+2" ? "+" : "");
+  const isVideo = link.source === "video";
   const tps =
-    checked.status === "ok" && link.elapsedMs && link.elapsedMs > 0
+    !isVideo && checked.status === "ok" && link.elapsedMs && link.elapsedMs > 0
       ? (checked.moves / (link.elapsedMs / 1000)).toFixed(2)
       : null;
   const solutionText = link.steps ?? recoveredSteps ?? link.solution;
@@ -272,28 +273,34 @@ export default function Replay() {
           <section aria-label={t("replay.stats")} className="@container">
             <h2 className="sr-only">{t("replay.stats")}</h2>
             {/* Khung hẹp: thời gian chiếm một hàng, số nước và TPS chia đôi hàng sau. */}
-            <dl className="m-0 grid grid-cols-2 gap-2 @[22rem]:grid-cols-[repeat(3,minmax(max-content,1fr))] sm:gap-3">
+            <dl className={cn("m-0 grid grid-cols-2 gap-2 sm:gap-3", !isVideo && "@[22rem]:grid-cols-[repeat(3,minmax(max-content,1fr))]")}>
               <div className={cn("col-span-2 flex flex-col-reverse rounded-card p-4 @[22rem]:col-span-1 sm:p-5", resultTone)}>
                 <dt className="mt-1 text-xs font-semibold text-muted">
                   {t("replay.result")}
                 </dt>
                 <dd className={statValueClass}>{result}</dd>
               </div>
-              <div className="flex flex-col-reverse rounded-card bg-surface p-4 sm:p-5">
+              <div className={cn("flex flex-col-reverse rounded-card bg-surface p-4 sm:p-5", isVideo && "col-span-2 @[22rem]:col-span-1")}>
                 <dt className="mt-1 text-xs font-semibold text-muted">
-                  {t("timer.moves")}
+                  {t(isVideo ? "analysis.videoNotationLabel" : "timer.moves")}
                 </dt>
                 <dd className={statValueClass}>
                   {checked.status === "ok" ? String(checked.moves) : "—"}
                 </dd>
               </div>
-              <div className="flex flex-col-reverse rounded-card bg-surface p-4 sm:p-5">
+              {isVideo ? null : <div className="flex flex-col-reverse rounded-card bg-surface p-4 sm:p-5">
                 <dt className="mt-1 text-xs font-semibold text-muted">
                   {t("timer.tps")}
                 </dt>
                 <dd className={statValueClass}>{tps ?? "—"}</dd>
-              </div>
+              </div>}
             </dl>
+            {isVideo ? (
+              <p className="mb-0 mt-2 text-sm text-muted">
+                {link.elapsedMs !== null ? <>{t("analysis.videoMarkedDuration")}: {formatSolveTime(link.elapsedMs)} · </> : null}
+                {t("replay.videoNote")}
+              </p>
+            ) : null}
           </section>
 
           <PhoneCollapse title={t("replay.scramble")}>

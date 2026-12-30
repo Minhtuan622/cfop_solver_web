@@ -198,6 +198,7 @@ export const coachWords: Dictionary = {
   "coach.case.rule": ["Chỉ gợi ý khi một case có ít nhất {same} mẫu, đối chiếu ít nhất {peers} mẫu từ {cases} case khác cùng họ, trung vị chậm từ {ratio} lần và hơn ít nhất {excess}.", "A suggestion needs at least {same} samples for the case, at least {peers} samples from {cases} other cases in the same family, a median at least {ratio} times higher and at least {excess} slower."],
   "coach.case.scope": ["Tối đa {count} trace gần nhất trong 30 ngày, chỉ 3×3 thường không phạt, đúng nguồn Smart Cube, replay và mốc đầy đủ khớp. Không suy diễn case hay gửi thêm lịch sử.", "Up to {count} recent traces in 30 days; only unpenalized regular 3×3 Smart Cube records with matching replay and complete splits. No guessed cases or additional history transfer."],
   "coach.drills.optional": ["Bài luyện chuyên sâu (tùy chọn)", "Focused drills (optional)"],
+  "coach.timerSetupFailed": ["Không mở được yêu cầu thiết lập Bấm giờ. Thử lại.", "Could not open the Timer setup request. Try again."],
   "coach.openTimer": ["Mở Bấm giờ", "Open Timer"],
   "coach.openSolver": ["Mở Giải khối", "Open Solve Cube"],
   "coach.openCatalog": ["Mở thư viện công thức", "Open algorithm library"],
