@@ -53,7 +53,7 @@ jobs:
       matrix:
         include: [ { os: windows-latest, project: nvda, browser: chromium }, { os: windows-latest, project: nvda-firefox, browser: firefox }, { os: macos-15, project: voiceover, browser: webkit } ]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 90
+    timeout-minutes: 45
     defaults: { run: { shell: bash } }
     steps:
       - uses: actions/checkout@v7
@@ -85,7 +85,7 @@ jobs:
     if: contains(github.event.head_commit.message, '[android]')
     strategy:
       fail-fast: false
-      matrix: { include: [ { mode: app, api: 36 }, { mode: chrome, api: 36 }, { mode: talkback, api: 36 }, { mode: app, api: 37 } ] }
+      matrix: { include: [ { mode: app, api: 36 }, { mode: chrome, api: 36 }, { mode: talkback, api: 36 }, { mode: app, api: 34 } ] }
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -126,7 +126,7 @@ jobs:
       matrix:
         include: [ { mode: safari, device: iPhone }, { mode: safari, device: iPad }, { mode: app, device: iPhone } ]
     runs-on: macos-15
-    timeout-minutes: 90
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v4
@@ -141,6 +141,7 @@ jobs:
           pnpm install --frozen-lockfile
           mkdir -p dist && cp -r qa-build/web dist/public
           pnpm exec cap sync ios
+          node qa/ios-inspectable.mjs
           /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" ios/App/App/Info.plist
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build | tail -30
           ls dd/Build/Products/Debug-iphonesimulator

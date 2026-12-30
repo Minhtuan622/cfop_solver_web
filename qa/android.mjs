@@ -56,7 +56,7 @@ if (MODE === "app") {
   await route(page, "/timer");
   await step("mở bộ chọn khối rồi Back", async () => { const b = page.getByRole("combobox").first(); await tapEl(page, b); const open = await dialogs(page); await back(); return { open, dialogs: await dialogs(page), path: (await geometry(page)).path }; });
   await step("Back khi đồng hồ đang chạy", async () => {
-    await page.evaluate(() => { localStorage.setItem("cfop-timer-inspection", "off"); location.assign("/timer"); }); await sleep(5000);
+    await page.evaluate(() => { localStorage.setItem("cfop-timer-inspection", "off"); location.replace("/"); }); await sleep(5000); await route(page, "/timer");
     const t = await page.locator("[role=timer]").first().boundingBox(); const d = await page.evaluate(() => devicePixelRatio); const x = Math.round((t.x + t.width / 2) * d), y = Math.round((t.y + t.height / 2) * d + await webTop(page));
     sh(`input swipe ${x} ${y} ${x} ${y} 900`); await sleep(1200); const running = await page.evaluate(() => document.body.dataset.timerFocus ?? ""); shot("dong-ho-chay"); await back();
     return { running, path: (await geometry(page)).path, after: await page.evaluate(() => document.body.dataset.timerFocus ?? ""), solves: await page.evaluate(() => JSON.parse(localStorage.getItem("cfop-solve-history-v1") ?? "[]").length) };
@@ -68,7 +68,7 @@ if (MODE === "app") {
   for (const theme of ["light", "dark"]) {
     await step(`thanh trạng thái khi giao diện ${theme}`, async () => { await page.evaluate(t => { localStorage.setItem("cfop-theme", t); location.assign("/settings"); }, theme); await sleep(5000); shot(`thanh-trang-thai-${theme}`); return sh("dumpsys window | grep -iE 'LIGHT_STATUS|mSystemUiVisibility|appearance=' | head -5"); });
   }
-  await step("xoay khi giao diện tối, nền thanh hệ thống vẫn tối", async () => { await rotate(1); shot("toi-ngang"); await rotate(0); shot("toi-ve-doc"); });
+  await step("xoay khi giao diện tối, nền thanh hệ thống vẫn tối", async () => { await rotate(1); shot("toi-ngang"); const a = sh("dumpsys window | grep mLastAppearance | head -1"); await rotate(0); shot("toi-ve-doc"); return { ngang: a, veDoc: sh("dumpsys window | grep mLastAppearance | head -1") }; });
   await step("đổi sáng/tối ngay trong app", async () => { await page.evaluate(() => { document.documentElement.dataset.theme = "light"; }); await sleep(1200); shot("doi-sang-trong-app"); return sh("dumpsys window | grep -iE 'appearance=' | head -3"); });
   await step("chế độ tối của hệ thống, app để giao diện sáng", async () => { sh("cmd uimode night yes"); await sleep(1500); await page.evaluate(() => { localStorage.setItem("cfop-theme", "light"); location.assign("/settings"); }); await sleep(5000); shot("he-thong-toi-app-sang"); sh("cmd uimode night no"); });
   await route(page, "/report-bug");
@@ -80,7 +80,7 @@ if (MODE === "app") {
   await rotate(3); await step("xoay ngang chiều kia", () => geometry(page)); shot("ngang-3");
   await rotate(0); await step("về dọc", () => geometry(page));
   await step("ra nền rồi quay lại giữ trang", async () => { await route(page, "/history"); sh("input keyevent 3"); await sleep(3000); sh(`am start -n ${PKG}/.MainActivity`); await sleep(2500); return (await geometry(page)).path; });
-  await step("cỡ chữ hệ thống 1.3", async () => { sh("settings put system font_scale 1.3"); await sleep(1500); sh(`am force-stop ${PKG}`); await sleep(1500); sh(`am start -W -n ${PKG}/.MainActivity`); await sleep(7000); const v = await device.webView({ pkg: PKG }); const p2 = await v.page(); await sleep(1500); await route(p2, "/timer"); const r = [await clipped(p2), await geometry(p2)]; shot("chu-he-thong-1-3"); sh("settings put system font_scale 1.0"); await sleep(2000); return r; });
+  await step("cỡ chữ hệ thống 1.3", async () => { sh("settings put system font_scale 1.3"); await sleep(1500); sh(`am force-stop ${PKG}`); await sleep(1500); sh(`am start -W -n ${PKG}/.MainActivity`); await sleep(7000); const v = await device.webView({ pkg: PKG }); const p2 = await v.page(); await sleep(1500); await route(p2, "/timer"); const digits = await p2.evaluate(() => { const e = document.querySelector("[role=timer] .cfop-digits-text").getBoundingClientRect(); return { left: Math.round(e.left), right: Math.round(e.right), w: innerWidth, vua: e.left >= 0 && e.right <= innerWidth }; }); const r = [await clipped(p2), digits, await geometry(p2)]; shot("chu-he-thong-1-3"); sh("settings put system font_scale 1.0"); await sleep(2000); return r; });
   await step("mất mạng rồi mở lại", async () => { sh("cmd connectivity airplane-mode enable"); adb("reverse", "--remove-all"); sh(`am force-stop ${PKG}`); sh(`am start -W -n ${PKG}/.MainActivity`); await sleep(7000); shot("ngoai-tuyen"); const v = await device.webView({ pkg: PKG }); const p2 = await v.page(); await route(p2, "/community"); shot("ngoai-tuyen-cong-dong"); const text = await p2.locator("#main-content").innerText(); sh("cmd connectivity airplane-mode disable"); adb("reverse", "tcp:4173", "tcp:4173"); return text.slice(0, 200); });
 }
 if (MODE === "chrome") {
@@ -127,18 +127,41 @@ if (MODE === "talkback") {
   const touch = sh("getevent -pl | grep -B1 -E 'name' | grep -B1 -i 'multi_touch_1' | head -1").match(/\/dev\/input\/event\d+/)?.[0] ?? sh("getevent -pl").split("add device").find(x => /ABS_MT_POSITION_X/.test(x))?.match(/\/dev\/input\/event\d+/)?.[0];
   note("thiết bị chạm: " + touch);
   const M = 32767, [W, H] = [1080, 2400];
-  const gesture = (pts, wait = 0.01) => { const e = (t, c, v) => `sendevent ${touch} ${t} ${c} ${v}`; const lines = [e(3, 47, 0), e(3, 57, 7), ...pts.flatMap(([x, y], i) => [e(3, 53, Math.round(x / W * M)), e(3, 54, Math.round(y / H * M)), ...(i ? [] : [e(3, 58, 1024), e(1, 330, 1)]), e(0, 0, 0), `sleep ${wait}`]), e(3, 57, 4294967295), e(1, 330, 0), e(0, 0, 0)]; writeFileSync("/tmp/g.sh", lines.join("\n")); adb("push", "/tmp/g.sh", "/data/local/tmp/g.sh"); sh("sh /data/local/tmp/g.sh"); };
+  // Ghi thẳng struct input_event (nhị phân) cho đủ nhanh: gọi sendevent từng dòng thì chạm đúp quá chậm, TalkBack không nhận.
+  const ev = list => Buffer.concat(list.map(([t, c, v]) => { const b = Buffer.alloc(24); b.writeUInt16LE(t, 16); b.writeUInt16LE(c, 18); b.writeUInt32LE(v >>> 0, 20); return b; }));
+  let seq = 0;
+  const play = (dev, frames) => {
+    const id = `g${++seq}`, dir = `/tmp/${id}`; mkdirSync(dir, { recursive: true });
+    const lines = frames.map(([list, wait], i) => { writeFileSync(`${dir}/${i}`, ev(list)); return `cat /data/local/tmp/${id}/${i} > ${dev}; sleep ${wait}`; });
+    writeFileSync(`${dir}/run.sh`, lines.join("\n") + "\n"); adb("push", dir, `/data/local/tmp/`); return `sh /data/local/tmp/${id}/run.sh`;
+  };
+  const touchFrames = (pts, wait) => [...pts.map(([x, y], i) => [[...(i ? [] : [[3, 47, 0], [3, 57, 7]]), [3, 53, Math.round(x / W * M)], [3, 54, Math.round(y / H * M)], ...(i ? [] : [[3, 58, 1024], [1, 330, 1]]), [0, 0, 0]], wait]), [[[3, 57, 0xffffffff], [1, 330, 0], [0, 0, 0]], 0.06]];
+  const gesture = (pts, wait = 0.012) => sh(play(touch, touchFrames(pts, wait)));
+  const kbd = sh("getevent -pl").split("add device").find(x => /KEY_LEFTALT/.test(x) && /KEY_RIGHT /.test(x))?.match(/\/dev\/input\/event\d+/)?.[0]; note("bàn phím: " + kbd);
+  const keys = (...codes) => sh(play(kbd, [...codes.map((c, i) => [[[1, c, 1], [0, 0, 0]], i === codes.length - 1 ? 0.05 : 0.03]), ...[...codes].reverse().map(c => [[[1, c, 0], [0, 0, 0]], 0.02])]));
   const next = () => gesture(Array.from({ length: 6 }, (_, i) => [250 + i * 110, 1200])); const prev = () => gesture(Array.from({ length: 6 }, (_, i) => [800 - i * 110, 1200]));
-  const doubleTap = () => { gesture([[540, 1200]], 0.03); gesture([[540, 1200]], 0.03); };
+  const doubleTap = () => sh(play(touch, [...touchFrames([[540, 1200], [540, 1200]], 0.03), ...touchFrames([[540, 1200], [540, 1200]], 0.03)]));
   const spoken = () => [...sh("logcat -d -v brief").matchAll(/(?:Speaking fragment text|text)="?([^"\n]*?)"?(?: |,|$)|talkback: .*?speak.*?"([^"]+)"/gim)].map(m => m[1] ?? m[2]).filter(Boolean);
   const said = () => [...sh("logcat -d -v brief").matchAll(/ act\(\).*?action=SPEAK\s+text="(.*?)"\s+options=/g)].map(m => m[1]);
   const hear = async (name, act, wait = 2500) => { sh("logcat -c"); await act(); await sleep(wait); note(`- ${name}\n${said().map(l => `    - "${l.slice(0, 240)}"`).join("\n") || "    - (im lặng)"}`); };
   sh("logcat -G 8M");
   await hear("mở /timer", () => route(page, "/timer"), 3000);
-  for (let i = 0; i < 16; i++) await hear(`vuốt phải ${i + 1}`, async () => next(), 1300);
+  sh("settings put global heads_up_notifications_enabled 0"); sh("cmd notification set_dnd priority"); sh("am force-stop com.google.android.apps.messaging");
+  let how = null;
+  for (const [name, act] of [["vuốt phải", next], ["Alt+Mũi tên phải", () => keys(56, 106)], ["Meta+Alt+Mũi tên phải", () => keys(125, 56, 106)]]) {
+    let hits = 0;
+    for (let i = 0; i < 4; i++) { await hear(`dò ${name} ${i + 1}`, async () => act(), 1500); if (said().length) hits++; }
+    note(`${name}: ${hits}/4 lần chuyển mục`); if (hits >= 3) { how = act; break; }
+  }
+  how ??= next;
+  await hear("đưa tiêu điểm về ô chọn khối", () => page.locator("[role=combobox]").first().focus());
+  for (let i = 0; i < 24; i++) { await hear(`mục ${i + 1}`, async () => how(), 1300); if (/Bắt đầu giải/.test(said().join(" "))) break; }
+  await hear("chạm đúp nút Bắt đầu giải", async () => doubleTap(), 3000); shot("nut-bat-dau"); note("đang chạy: " + await page.evaluate(() => document.body.dataset.timerFocus ?? ""));
+  await hear("để chạy 5 giây với nút", () => sleep(5000), 0);
+  await hear("chạm đúp nút Dừng đồng hồ", async () => doubleTap(), 4000); shot("nut-dung"); note("lượt sau khi dùng nút: " + await page.evaluate(() => JSON.parse(localStorage.getItem("cfop-solve-history-v1") ?? "[]").length));
   shot("vuot"); note("trạng thái sau khi duyệt: " + JSON.stringify(await page.evaluate(() => [document.body.dataset.timerFocus ?? "", JSON.parse(localStorage.getItem("cfop-solve-history-v1") ?? "[]").length])));
   await hear("chạm đồng hồ để chọn", async () => { const t = await page.locator("[role=timer]").first().boundingBox(); const d = await page.evaluate(() => devicePixelRatio); globalThis.pt = [Math.round((t.x + t.width / 2) * d), Math.round((t.y + t.height / 2) * d) + 128]; gesture([globalThis.pt, globalThis.pt, globalThis.pt], 0.08); }, 2500);
-  await hear("chạm đúp và giữ rồi thả (bắt đầu)", async () => { gesture([globalThis.pt], 0.03); gesture(Array(8).fill(globalThis.pt), 0.15); }, 1500); shot("cham-dup-giu");
+  await hear("chạm đúp và giữ rồi thả (bắt đầu)", async () => { sh(play(touch, [...touchFrames([globalThis.pt, globalThis.pt], 0.03), ...touchFrames(Array(8).fill(globalThis.pt), 0.15)])); }, 1500); shot("cham-dup-giu");
   note("đang chạy: " + await page.evaluate(() => document.body.dataset.timerFocus ?? ""));
   await hear("để chạy 6 giây", () => sleep(6000), 0);
   await hear("chạm đúp để dừng", async () => doubleTap(), 3500); shot("dung"); note("lượt: " + await page.evaluate(() => JSON.parse(localStorage.getItem("cfop-solve-history-v1") ?? "[]").length));

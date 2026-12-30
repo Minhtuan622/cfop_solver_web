@@ -60,7 +60,7 @@ test("T02 dong ho, tat quan sat", async (page, sr, say) => {
   
   expect(solves).toBe(1);
   expect((running.join(". ").match(/\d+[.,]\d/g) ?? []).length, "đang chạy không đọc số").toBeLessThanOrEqual(1);
-  expect((stopped.join(". ").match(/\d+[.,]\d\d/g) ?? []).length, "kết quả đọc một lần").toBe(1);
+  expect(stopped.filter(line => /^(Đã dừng|Stopped)/.test(line)).length, "kết quả đọc một lần").toBe(1);
 });
 test("T02 dong ho, co quan sat", async (page, sr, say) => {
   await open(page, sr, "/timer", { ls: { ...LS, "cfop-inspection-sound": "off", "cfop-inspection-voice": "off" } });
@@ -85,7 +85,9 @@ test("T02 nut cho trinh doc, phim he dieu hanh", async (page, sr) => {
   await walk(sr, 45, /Bắt đầu giải/);
   await sr.clearSpokenPhraseLog(); await sr.act(); await sleep(3000);
   await state(page, "sau khi kích hoạt nút Bắt đầu giải");
-  await sr.act(); await sleep(3000);
+  // Lần hai bấm Enter thật từ hệ điều hành như người dùng NVDA; VoiceOver dùng lệnh kích hoạt.
+  if (mac) await sr.act(); else await sr.press("Enter");
+  await sleep(3000);
   const text = `- lời đọc khi bật rồi dừng\n${(await sr.spokenPhraseLog()).map(l => `    - "${l}"`).join("\n")}\n`; appendFileSync(OUT, text); console.log(text);
   await state(page, "sau khi kích hoạt lần hai");
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("cfop-solve-history-v1") ?? "[]").length)).toBe(1);
@@ -155,7 +157,7 @@ test("W02 W03 WCA Live may tinh", async (page, sr, say) => {
 test("F09 hop thoai tuy chon", async (page, sr, say) => {
   await open(page, sr, "/timer", { ls: OFF });
   const opener = page.getByRole("button", { name: /Tùy chọn/ }).first();
-  await say("focus Tùy chọn", () => opener.focus());
+  await say("focus Tùy chọn", async () => { await opener.focus(); await page.keyboard.press("Shift+Tab"); await page.keyboard.press("Tab"); });
   await say("Enter mở", () => page.keyboard.press("Enter"));
   await say("Tab trong hộp", () => page.keyboard.press("Tab"));
   await say("Esc đóng", () => page.keyboard.press("Escape"));
@@ -167,7 +169,8 @@ test("A07 A01 loi bieu mau", async (page, sr, say) => {
 });
 test("A01 loi dang nhap", async (page, sr, say) => {
   await open(page, sr, "/profile");
-  const main = page.locator("#main-content");
+  await say("mở hộp đăng nhập", () => page.getByRole("main").getByRole("button", { name: "Đăng nhập", exact: true }).first().click(), 3500);
+  const main = page.getByRole("dialog");
   await say("ô email", () => main.locator("input[type=email]").first().focus());
   await say("ô mật khẩu", () => main.locator("input[type=password]").first().focus());
   await say("Enter khi trống", () => page.keyboard.press("Enter"), 3500);
@@ -177,7 +180,7 @@ test("A01 loi dang nhap", async (page, sr, say) => {
 });
 test("L03 luoi mau", async (page, sr, say) => {
   await open(page, sr, "/learn/solve?k=cfop");
-  await say("mở Tô màu", async () => { await page.getByRole("button", { name: /Tô màu/ }).or(page.getByRole("tab", { name: /Tô màu/ })).first().click(); });
-  await say("vào lưới", () => page.locator('[role=grid], [role=application], [role=group] [tabindex="0"]').first().focus());
+  await say("mở Tô màu", async () => { await page.locator("#main-content").getByText("Tô màu", { exact: true }).first().click(); });
+  await say("vào lưới", () => page.locator('[data-sticker][tabindex="0"]').first().focus());
   for (const key of ["ArrowRight", "ArrowDown", "Enter"]) await say(key, () => page.keyboard.press(key), 1500);
 });
