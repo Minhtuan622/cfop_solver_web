@@ -128,7 +128,7 @@ export function PageHeader({
             {eyebrow}
           </span>
         ) : null}
-        <h1 className={cn("text-balance font-display text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-6xl")}>
+        <h1 className={cn("max-w-full break-words text-balance font-display text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-6xl")}>
           {title}
         </h1>
         {description ? (

@@ -10,8 +10,8 @@ export default function NotFound() {
     <div className={pageContainerClass("wide")}>
       <div className="grid items-center gap-6 py-10 sm:py-16 short:py-4 lg:min-h-[calc(100dvh-14rem)] lg:grid-cols-2 lg:gap-16">
         {/* Số 404 chỉ để trang trí: màn thấp thì nhường chỗ cho lời giải thích và lối về. */}
-        <p aria-hidden="true" className="m-0 font-display text-8xl font-bold leading-none tracking-[-0.06em] text-ink sm:text-[12rem] xl:text-[16rem] short:hidden">404</p>
-        <div>
+        <p aria-hidden="true" className="m-0 font-display text-[min(6rem,40vw)] font-bold leading-none tracking-[-0.06em] text-ink sm:text-[12rem] xl:text-[16rem] short:hidden">404</p>
+        <div className="min-w-0 break-words">
           <AlertCircle className="mb-4 text-4xl text-danger short:hidden" aria-hidden="true" />
           <h1 className="m-0 font-display text-3xl font-bold tracking-tight sm:text-5xl short:text-3xl">
             {t("notFound.title")}

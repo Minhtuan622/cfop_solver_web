@@ -43,7 +43,7 @@ export default function Donate() {
                 {DONATE_LINKS.map(link => (
                   <a
                     key={link.id}
-                    className={buttonClass("primary", "md")}
+                    className={`${buttonClass("primary", "md")} max-w-full whitespace-normal!`}
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"

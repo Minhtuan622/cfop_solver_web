@@ -254,7 +254,7 @@ export default function Settings() {
           <Button
             variant="link"
             size="sm"
-            className="bg-transparent p-0 text-primary hover:underline px-3 py-1.5 text-xs text-muted "
+            className="bg-transparent p-0 text-primary hover:underline px-3 py-1.5 text-xs text-muted max-w-full whitespace-normal!"
             type="button"
             aria-describedby="settings-restore-scope"
             onClick={() => toastWithUndo(t, t("settings.restoreDone"), state.reset())}

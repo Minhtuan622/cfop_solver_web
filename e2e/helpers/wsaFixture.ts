@@ -57,7 +57,7 @@ const replies: Reply = (name, input) => {
     case "cfopAccount.wca.oauthStatus": case "cfopAccount.wca.loginStatus": return { configured: true };
     case "cfopAccount.googleConfigured": case "cfopAccount.facebookConfigured": return true;
     case "cfopAccount.cloudState.get": return { payload: null, revision: null, updatedAt: null };
-    case "cfopAccount.sessions.list": return { sessions: [{ id: "a", current: true, deviceType: "phone", clientKind: "web", browser: "Safari", os: "iOS", lastSeenAt: "2026-12-28T00:00:00.000Z", ipMasked: "2001:db8:85a3:xxxx" }] };
+    case "cfopAccount.sessions.list": return { sessions: [] };
     case "social.privacy": return { province: "", isPrivate: false, messagePolicy: "everyone", activityVisibility: "everyone", autoPostAchievements: true };
     case "social.overview": {
       const one = (id: number, displayName: string) => ({ id, displayName, avatarUrl: "", wcaId: "2016ABCD01", relation: {} });
@@ -73,7 +73,9 @@ const replies: Reply = (name, input) => {
     case "groups.get": return group;
     case "groups.mine": return [{ ...group, role: "owner" }];
     case "groups.search": return { groups: [{ ...group, id: 6 }] };
-    case "groups.members": return { members: [{ id: 802, displayName: LONG, avatarUrl: "", role: "owner" }, { id: 2, displayName: UNBROKEN, avatarUrl: "", role: "member" }] };
+    case "groups.members": return [{ role: "owner", person: author(802, LONG) }, { role: "member", person: author(2, UNBROKEN) }];
+    case "groups.ohWeek": return { weekStart: "2026-12-28", endsAt: "2027-01-04T00:00:00.000Z", member: true, mine: null, scrambles: ["R U R' U' F2 D L2 B U2 R2 F D2 L B2", "R U R' U'", "R U", "R", "U"], total: 1, rows: [{ rank: 1, isMe: false, person: author(2, UNBROKEN), averageMs: 23450, bestMs: 21000, attempts: [{ ms: 21000, penalty: "none" }] }] };
+    case "groups.leaderboard": case "friends.leaderboard": return { friendCount: 2, rows: [{ rank: 1, isMe: false, valueMs: 63450, person: author(2, UNBROKEN) }, { rank: 2, isMe: true, valueMs: 73450, person: author(802, LONG) }] };
     case "groupComps.get":
       return { id: 7, groupId: 5, groupName: CLUB, groupJoinPolicy: "open", heldOn: "2026-12-20", canManage: true, name: "Giải giao lưu cuối năm của câu lạc bộ", events: [{ eventId: "333", format: "ao5" }],
         competitors: [{ id: 1, name: LONG }, { id: 2, name: UNBROKEN }],
