@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "@/contexts/LanguageContext";
+import { handleBack } from "@/lib/nativeBack";
 import { SolveTimer } from "./SolveTimer";
 
 const press = (code: string) => fireEvent.keyDown(window, { code });
@@ -49,6 +50,21 @@ describe("SolveTimer khi đang giải", () => {
     wait(200);
     expect(nav.hasAttribute("inert")).toBe(false);
     expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+
+  it("nút Back của Android dừng và lưu lượt đang chạy thay vì rời trang", () => {
+    const { onComplete } = mount();
+    const minimize = vi.fn();
+    press("Space");
+    wait(400);
+    release("Space");
+    wait(1_500);
+    act(() => handleBack({ canGoBack: false, minimize }));
+    wait(200);
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(minimize).not.toHaveBeenCalled();
+    act(() => handleBack({ canGoBack: false, minimize }));
+    expect(minimize).toHaveBeenCalledTimes(1);
   });
 
   it("không đọc số đang chạy, chỉ đọc khi đổi trạng thái", () => {
