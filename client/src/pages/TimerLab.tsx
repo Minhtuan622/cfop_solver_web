@@ -26,6 +26,7 @@ import {
   lazy,
   Suspense,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -58,6 +59,7 @@ import {
 } from "@/lib/timerEvents";
 import { parseTimerLink } from "@/lib/timerLink";
 import { clearCoachTimerRequest, coachTimerOwner, readCoachTimerCase, readCoachTimerRequest } from "@/lib/coachTimerLink";
+import { ACCOUNT_DATA_OWNER_CHANGED_EVENT, ACCOUNT_OWNER_KEY, isAccountSwitchBlocked } from "@/lib/accountData";
 import { CoachTimerSetupDialog } from "@/features/timer/components/CoachTimerSetupDialog";
 import { persistCoachTimerSelection } from "@/features/timer/lib/coachTimerSelection";
 import { readFmcAttempt } from "@/features/timer/lib/fmc";
@@ -215,6 +217,19 @@ function TimerModeScreen() {
   return <SingleTimer onSelectRelay={select} />;
 }
 
+/** A failed owner-key read is unknown, never an implicit guest identity. */
+function verifiedTimerHistoryOwner(): string | null {
+  if (isAccountSwitchBlocked()) return null;
+  try {
+    const raw = window.localStorage.getItem(ACCOUNT_OWNER_KEY);
+    if (raw === null) return "guest";
+    const owner = Number(raw);
+    return Number.isSafeInteger(owner) && owner > 0 ? String(owner) : null;
+  } catch {
+    return null;
+  }
+}
+
 function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void }) {
   const { language, t } = useLanguage();
   const trpc = useTRPC();
@@ -333,9 +348,35 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
   const [analyticsOpen, setAnalyticsOpen] = useState(false);
   const [fullScrambleOpen, setFullScrambleOpen] = useState(false);
   const scrambleRequest = useRef(0);
+  const attemptIntent = useRef(0);
+  const timerMounted = useRef(false);
+  useLayoutEffect(() => {
+    timerMounted.current = true;
+    // An owner change is a new intent even if the original owner returns.
+    const ownerChanged = () => { attemptIntent.current += 1; };
+    const storageChanged = (event: StorageEvent) => {
+      if (event.key === ACCOUNT_OWNER_KEY || event.key === null) ownerChanged();
+    };
+    window.addEventListener(ACCOUNT_DATA_OWNER_CHANGED_EVENT, ownerChanged);
+    window.addEventListener("storage", storageChanged);
+    return () => {
+      timerMounted.current = false;
+      window.removeEventListener(ACCOUNT_DATA_OWNER_CHANGED_EVENT, ownerChanged);
+      window.removeEventListener("storage", storageChanged);
+    };
+  }, []);
 
   // Scramble của lượt đang giải: chốt lúc bắt đầu, vì scramble kế có thể về giữa chừng.
-  const attemptRef = useRef<{ scramble: string; draw: PracticeDraw | null } | null>(null);
+  const attemptRef = useRef<{
+    scramble: string;
+    draw: PracticeDraw | null;
+    eventId: TimerEventId;
+    sessionId: string;
+    practiceKind: PracticeSelection;
+    request: number;
+    intent: number;
+    owner: string | null;
+  } | null>(null);
   const [timerRunning, setTimerRunning] = useState(false);
   const [timerMode, setTimerMode] = useState<"ready" | "inspection" | "running" | "completed">("ready");
   useWakeLock(keepAwake && (timerMode === "inspection" || timerMode === "running"));
@@ -365,6 +406,8 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
   const eventLabel = timerEventLabel(eventId, language);
   const eventSessions = useMemo(() => sessionsForEvent(allSessions, eventId), [allSessions, eventId]);
   const activeSessionId = eventSessions.some(session => session.id === sessionId) ? sessionId : DEFAULT_SESSION_ID;
+  const activeAttemptSelection = useRef({ eventId, sessionId: activeSessionId, practiceKind, scramble });
+  activeAttemptSelection.current = { eventId, sessionId: activeSessionId, practiceKind, scramble };
   // Điện thoại ẩn ô chọn phiên, nên tên phiên đang dùng đi kèm tên khối để biết lượt giải vào đâu.
   const sessionSelectHidden = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const activeSessionName = eventSessions.find(session => session.id === activeSessionId && session.id !== DEFAULT_SESSION_ID)?.name;
@@ -396,6 +439,8 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
     return counts;
   }, [entries, eventId, eventSessions]);
   const chooseSession = (nextId: string, forEvent: TimerEventId = eventId) => {
+    // Even if the same scramble remains visible, a different session is a new intent.
+    if (nextId !== activeSessionId || forEvent !== eventId) attemptIntent.current += 1;
     setSessionId(nextId);
     writeStoredValue(`cfop-timer-session-${forEvent}`, nextId);
   };
@@ -669,6 +714,15 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
   const recordSolveRef = useRef<(completion: Parameters<typeof recordSolve>[0], source: SolveSource) => void>(() => {});
   const smartCubeActive =
     isThreeByThree && !isMultiBlind && !isFmc && smartCube.status === "connected";
+  // Device connection replaces the keyboard/touch attempt context. Record a
+  // committed transition as well as explicit connect intent so disconnecting
+  // again cannot revive a stale retry's right to advance the scramble.
+  useLayoutEffect(() => {
+    if (bluetooth.status === "connecting" || bluetooth.status === "connected" ||
+        smartCube.status === "connecting" || smartCube.status === "connected") {
+      attemptIntent.current += 1;
+    }
+  }, [bluetooth.status, smartCube.status]);
   // Never apply a linked setup while a solve/device or an unsaved result is active.
   const coachSetupBlocked = timerMode === "inspection" || timerMode === "running" ||
     attemptRef.current !== null || pendingCubeRef.current !== null || pendingMultiBlind !== null || smartCube.status === "connected" || smartCube.status === "connecting" ||
@@ -715,39 +769,87 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
     !activeSessionId.startsWith("practice:") &&
     !eventSessions.some(session => session.id === activeSessionId && session.kind === "practice") &&
     !smartCubeActive && !bleTimer;
-  const persistNewSolve = (input: Parameters<typeof addSolveHistory>[0], keepForRetry = false) => {
+  const persistNewSolve = (
+    input: Parameters<typeof addSolveHistory>[0],
+    keepForRetry = false,
+    afterRetry?: () => void,
+    owner = verifiedTimerHistoryOwner(),
+  ) => {
+    const queue = (ownerMismatch = false) => {
+      unsavedSolves.current.push({ input, afterRetry, owner });
+      warnUnsaved(ownerMismatch);
+    };
+    // Keep the captured reading in memory rather than persisting it against
+    // a different or unreadable owner, including ownership changes at stop.
+    if (keepForRetry && (owner === null || owner !== verifiedTimerHistoryOwner())) {
+      queue(true);
+      return null;
+    }
     try {
       return addSolveHistory(input);
     } catch (error) {
       if (!(error instanceof SolveHistoryStorageError)) throw error;
-      if (keepForRetry) {
-        unsavedSolves.current.push(input);
-        warnUnsaved();
-      } else toast.error(t("timer.historySaveFailed"));
+      if (keepForRetry) queue();
+      else toast.error(t("timer.historySaveFailed"));
       return null;
     }
   };
   // Lượt vừa đo mà bộ nhớ không nhận: giữ trong trang, thông báo ở lại tới khi lưu lại được.
-  const unsavedSolves = useRef<Parameters<typeof addSolveHistory>[0][]>([]);
+  const unsavedSolves = useRef<{
+    input: Parameters<typeof addSolveHistory>[0];
+    afterRetry?: () => void;
+    owner: string | null;
+  }[]>([]);
+  const retryingUnsaved = useRef(false);
   const retryUnsaved = () => {
-    while (unsavedSolves.current.length) {
-      try {
-        addSolveHistory(unsavedSolves.current[0]!);
-      } catch (error) {
-        if (!(error instanceof SolveHistoryStorageError)) throw error;
-        warnUnsaved();
-        return;
-      }
-      unsavedSolves.current.shift();
+    if (retryingUnsaved.current || !unsavedSolves.current.length) return;
+    const owner = verifiedTimerHistoryOwner();
+    if (owner === null || !unsavedSolves.current.some(pending => pending.owner === owner)) {
+      warnUnsaved(true);
+      return;
     }
-    setEntries(readSolveHistory());
-    toast.success(t("timer.retrySaveDone"));
+    retryingUnsaved.current = true;
+    let saved = false;
+    try {
+      // Keep other owners' entries queued; the active storage key belongs
+      // only to the verified owner. Recheck before each synchronous write.
+      for (const pending of [...unsavedSolves.current]) {
+        if (pending.owner !== owner) continue;
+        if (verifiedTimerHistoryOwner() !== owner) {
+          warnUnsaved(true);
+          return;
+        }
+        try {
+          addSolveHistory(pending.input);
+        } catch (error) {
+          if (!(error instanceof SolveHistoryStorageError)) throw error;
+          warnUnsaved();
+          return;
+        }
+        unsavedSolves.current = unsavedSolves.current.filter(item => item !== pending);
+        saved = true;
+        pending.afterRetry?.();
+      }
+      if (unsavedSolves.current.length) warnUnsaved(true);
+      else toast.success(t("timer.retrySaveDone"));
+    } finally {
+      if (saved && verifiedTimerHistoryOwner() === owner) setEntries(readSolveHistory());
+      retryingUnsaved.current = false;
+    }
   };
-  const warnUnsaved = () => {
-    toast.error(t("timer.historySaveFailed"), {
+  const warnUnsaved = (ownerMismatch = false) => {
+    toast.error(t(ownerMismatch ? "timer.retryOwnerMismatch" : "timer.historySaveFailed"), {
       id: "solve-unsaved",
       duration: Number.POSITIVE_INFINITY,
-      action: { label: t("timer.retrySave"), onClick: retryUnsaved },
+      action: {
+        label: t("timer.retrySave"),
+        onClick: event => {
+          retryUnsaved();
+          // Sonner normally dismisses an action toast after clicking, even if
+          // reissued with the same id. Keep this retry reachable until saved.
+          if (unsavedSolves.current.length) event?.preventDefault();
+        },
+      },
     });
   };
   const recordSolve = (
@@ -786,7 +888,20 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
       ...(activeCubeId && !attempt.draw ? { cubeId: activeCubeId } : {}),
       ...(attempt.draw ? { sessionId: practiceSessionIdForSave(activeSessionId, allSessions) } : activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
     };
-    const item = persistNewSolve(solve, !typed);
+    // Advance only if retry completes this exact keyboard/touch attempt and
+    // the user has not selected a different scramble/session or started again.
+    // The toast callback may run much later than the failed persistence.
+    const afterRetry = source === "manual" && captured && !typed ? () => {
+      const current = activeAttemptSelection.current;
+      if (!timerMounted.current || captured.owner === null || captured.owner !== verifiedTimerHistoryOwner() ||
+          captured.intent !== attemptIntent.current || captured.request !== scrambleRequest.current ||
+          captured.eventId !== current.eventId || captured.sessionId !== current.sessionId ||
+          captured.practiceKind !== current.practiceKind || captured.scramble !== current.scramble) return;
+      writePendingScramble(null);
+      void nextScramble(false);
+    } : undefined;
+    const owner = source === "manual" && captured && !typed ? captured.owner : verifiedTimerHistoryOwner();
+    const item = persistNewSolve(solve, !typed, afterRetry, owner);
     if (!item) return false;
     // Nếu phiên luyện vừa biến mất, lượt vẫn được giữ trong Lịch sử nhưng không báo PB của phiên mặc định.
     const records = attempt.draw && item.sessionId !== activeSessionId ? [] : detectPersonalRecords(statEntries, item);
@@ -944,7 +1059,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
                   batteryPercent={smartCube.batteryPercent}
                   errorKey={smartCube.errorKey}
                   lowBattery={smartCube.lowBattery}
-                  onConnect={kind => void smartCube.connect(kind)}
+                  onConnect={kind => { attemptIntent.current += 1; void smartCube.connect(kind); }}
                   onDisconnect={smartCube.disconnect}
                   onResync={smartCube.resync}
                 />
@@ -953,7 +1068,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
                   deviceName={bluetooth.deviceName}
                   errorKey={bluetooth.errorKey}
                   lostConnection={bluetooth.lostConnection}
-                  onConnect={() => void bluetooth.connect()}
+                  onConnect={() => { attemptIntent.current += 1; void bluetooth.connect(); }}
                   onDisconnect={bluetooth.disconnect}
                 />
     </>
@@ -1448,7 +1563,13 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
                       onComplete={recordSolve}
                       onModeChange={mode => {
                         if (mode === "ready") attemptRef.current = null;
-                        else if (mode !== "completed") attemptRef.current ??= { scramble, draw: practiceDraw };
+                        else if (mode !== "completed" && !attemptRef.current) {
+                          attemptRef.current = {
+                            scramble, draw: practiceDraw, eventId, sessionId: activeSessionId,
+                            practiceKind, request: scrambleRequest.current,
+                            intent: ++attemptIntent.current, owner: verifiedTimerHistoryOwner(),
+                          };
+                        }
                         setTimerRunning(mode === "running");
                         setTimerMode(mode);
                         if (mode === "running") haptic("start", haptics);
