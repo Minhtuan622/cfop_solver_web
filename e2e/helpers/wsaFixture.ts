@@ -72,7 +72,7 @@ const replies: Reply = (name, input) => {
     case "feed.trendingTags": return { tags: [{ tag: "3x3oh", count: 12 }] };
     case "groups.get": return group;
     case "groups.mine": return [{ ...group, role: "owner" }];
-    case "groups.search": return { groups: [{ ...group, id: 6 }] };
+    case "groups.search": return [{ ...group, id: 6 }];
     case "groups.members": return [{ role: "owner", person: author(802, LONG) }, { role: "member", person: author(2, UNBROKEN) }];
     case "groups.ohWeek": return { weekStart: "2026-12-28", endsAt: "2027-01-04T00:00:00.000Z", member: true, mine: null, scrambles: ["R U R' U' F2 D L2 B U2 R2 F D2 L B2", "R U R' U'", "R U", "R", "U"], total: 1, rows: [{ rank: 1, isMe: false, person: author(2, UNBROKEN), averageMs: 23450, bestMs: 21000, attempts: [{ ms: 21000, penalty: "none" }] }] };
     case "groups.leaderboard": case "friends.leaderboard": return { friendCount: 2, rows: [{ rank: 1, isMe: false, valueMs: 63450, person: author(2, UNBROKEN) }, { rank: 2, isMe: true, valueMs: 73450, person: author(802, LONG) }] };
