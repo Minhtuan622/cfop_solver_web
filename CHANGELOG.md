@@ -1657,6 +1657,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Đóng hộp nhập giờ thì về đúng dòng của người vừa sửa. Ô viết bài giữ cả mấy chữ cuối gõ ngay trước khi tải lại trang.
 - Đăng nhập Google, Facebook, WCA bị chặn, bị đóng hay bị từ chối đều có lời báo và bấm lại được.
 - So sánh hai người: phóng chữ to trên máy nhỏ không còn cắt chữ, mỗi số đi kèm tên người đó.
-- Gửi link một trang con ra ngoài thì thẻ xem trước đúng trang đó, không còn là thẻ trang chủ. Địa chỉ gõ hỏng vẫn mở được web.
 - Phiên đăng nhập hết hạn giữa chừng thì trang mời đăng nhập lại ngay, bài đang viết vẫn còn. Đăng xuất hỏng thì báo, đăng xuất xong nói rõ dữ liệu trên máy còn nguyên.
 - Gỡ liên kết Google, Facebook có hỏi lại và nói rõ hệ quả.
+- Đồng hồ: Shift+Tab không còn dừng lượt; bộ nhớ không nhận thì lượt vừa đo được giữ lại kèm nút lưu lại; số không tràn sau khi xoay máy; có nút bắt đầu và dừng cho trình đọc màn hình.
+- Thử thách ngày nộp được lượt từ tối hôm trước; đoán podium hết hạn lúc đang lưu thì hiện đã khoá.
+- Học: quay lại về đúng chỗ đọc, nhãn ở ô trang chủ không bị cắt, sao chép memo BLD theo nhóm.
+- Bản app Android: nút Back đóng đúng lớp đang mở, thanh hệ thống theo màu giao diện.
