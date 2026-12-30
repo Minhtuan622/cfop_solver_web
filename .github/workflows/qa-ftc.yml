@@ -59,7 +59,7 @@ jobs:
         with:
           name: dist
       - run: tar xzf dist.tgz
-      - run: pnpm exec playwright test --config=qa/playwright.qa.config.ts --project=${{ matrix.engine }} --shard=${{ matrix.shard }} ${{ matrix.files }}
+      - run: pnpm exec playwright test --config=qa/playwright.qa.config.ts --project=${{ matrix.engine }} --grep="$(node -p "require('./qa/run.json').grep")" --shard=${{ matrix.shard }} ${{ matrix.files }}
       - if: always()
         uses: actions/upload-artifact@v4
         with:

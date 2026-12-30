@@ -90,7 +90,7 @@ test("T05-4 | Kết nối, đo, rớt giữa lượt, kết nối lại: đúng 
   await expect(toast).toContainText("Bạn vẫn bấm giờ tay được.");
   await expect(page.locator(".cfop-digits-text")).toBeVisible();
   expect(await solvesOf(page)).toHaveLength(1);
-  await toast.getByRole("button").first().click();
+  await toast.getByRole("button", { name: "Tùy chọn" }).click();
   dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: "Kết nối lại" }).click();
   await expect(dialog.getByText(/GAN Timer · đã kết nối/)).toBeVisible();
