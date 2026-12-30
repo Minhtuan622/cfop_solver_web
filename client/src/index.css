@@ -671,7 +671,7 @@ html[data-large-text] .season-scene > div[aria-hidden="true"] {
     &::-webkit-scrollbar {
       display: none;
     }
-    body:has([data-app-nav="bottom"]) & {
+    body:has([data-app-nav="bottom"], [data-bottom-tabbar]) & {
       top: 1rem;
       max-height: calc(100dvh - 7.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     }
