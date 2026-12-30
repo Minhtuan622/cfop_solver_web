@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// Các lỗi tìm được khi kiểm đủ tiêu chí F01, T01, T03, T04 (29/12/2026).
+// Các lỗi tìm được khi kiểm đủ tiêu chí F01, T01, T03, T04, T05, F12.
 const seed = (page: Page, values: Record<string, string>) =>
   page.addInitScript(entries => {
     if (sessionStorage.getItem("seeded")) return;
@@ -67,4 +67,43 @@ test.describe("điện thoại nhỏ xoay ngang", () => {
     expect(digits.y).toBeGreaterThanOrEqual(0);
     expect(digits.y + digits.height).toBeLessThanOrEqual(bar.y);
   });
+});
+
+test("GAN Timer kết nối được và ghi đúng một lượt từ đồng hồ", async ({ page }) => {
+  await page.addInitScript(() => {
+    const device = Object.assign(new EventTarget(), { id: "e2e", name: "GAN-E2E" }) as EventTarget & { gatt?: unknown };
+    const state = { ms: 0, last: [0, 0, 0] };
+    (window as unknown as { gan: typeof state }).gan = state;
+    const bytes = (ms: number) => [Math.floor(ms / 60000), Math.floor((ms % 60000) / 1000), (ms % 1000) & 255, (ms % 1000) >> 8];
+    const characteristic = { readValue: () => new Promise(resolve => setTimeout(() => resolve({ buffer: new Uint8Array([...bytes(state.ms), ...state.last.flatMap(bytes)]).buffer }), 30)) };
+    const server = { device, connect: async () => server, disconnect() {}, getPrimaryService: async () => ({ getCharacteristic: async () => characteristic }) };
+    device.gatt = server;
+    Object.defineProperty(navigator, "bluetooth", { configurable: true, value: { getAvailability: async () => true, requestDevice: async () => device } });
+  });
+  await seed(page, {});
+  await page.goto("/timer");
+  await expect(page.locator(".cfop-digits-text")).toBeVisible({ timeout: 60_000 });
+  await page.getByRole("button", { name: "Tùy chọn", exact: true }).click();
+  await page.getByRole("button", { name: "Kết nối GAN Timer" }).click();
+  await expect(page.getByRole("dialog").getByText(/GAN Timer · đã kết nối/)).toBeVisible();
+  await page.keyboard.press("Escape");
+  const set = (ms: number, last?: number[]) => page.evaluate(([value, times]) => Object.assign((window as unknown as { gan: object }).gan, { ms: value }, times ? { last: times } : {}), [ms, last] as const);
+  await set(1500); await page.waitForTimeout(200);
+  await set(9000); await page.waitForTimeout(200);
+  await set(12_340, [12_340, 0, 0]);
+  await expect.poll(() => solves(page)).toBe(1);
+});
+
+test("đổi từ điện thoại sang máy tính bảng khi đang chọn mục thanh điều hướng: bảng vẫn mở, Esc về nút mở", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seed(page, {});
+  await page.goto("/settings?group=appearance");
+  await page.getByRole("button", { name: /Mục trên thanh điều hướng/ }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await page.waitForTimeout(400);
+  await expect(page.getByRole("dialog")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Tùy chỉnh", exact: true })).toBeFocused();
 });

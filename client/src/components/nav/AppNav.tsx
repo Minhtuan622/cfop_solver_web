@@ -182,6 +182,10 @@ function VerticalNav({ side, path, navStyle, wide }: { side: "left" | "right"; p
     <nav
       ref={rail}
       data-focus-hide
+      // Firefox không tự cuộn khi mục đang focus mới hiện một phần.
+      onFocus={event => {
+        if (event.target.matches(":focus-visible")) event.target.scrollIntoView?.({ block: "nearest" });
+      }}
       data-rail-cramped={cramped ? "" : undefined}
       data-app-nav={side}
       aria-label={t("nav.main")}

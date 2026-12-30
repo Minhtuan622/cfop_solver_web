@@ -74,6 +74,8 @@ export default function WcaCompetitionPage() {
       <div className="flex items-center justify-end gap-3">
         <PageOptions label={t("wcax.layout.title")} icon={<LayoutGrid aria-hidden="true" />} layout={competitionLayout} />
       </div>
+      {/* Đang tải hay lỗi thì chưa có tên giải: vẫn có tiêu đề để biết đang ở trang nào. */}
+      {info ? null : <h1 className="sr-only">{t("wcax.competition.title")}</h1>}
       {query.isLoading ? <SkeletonList rows={4} label={t("wcax.loading")} /> : null}
       {query.isError ? (
         <WcaLoadError error={query.error} onRetry={() => void query.refetch()} />

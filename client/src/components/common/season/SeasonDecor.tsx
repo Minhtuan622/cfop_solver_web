@@ -334,11 +334,12 @@ function Scene({ season, className }: { season: Season; className?: string }) {
   const greeting = t(`season.greeting.${season}`, { year });
   const lastWord = greeting.lastIndexOf(" ") + 1;
   return (
-    <div className={`season-scene relative mx-auto flex w-full max-w-5xl items-end justify-between gap-2 px-3 sm:px-6 ${className ?? ""}`} data-focus-hide>
+    <div className={`season-scene @container relative mx-auto flex w-full max-w-5xl items-end justify-between gap-2 px-3 sm:px-6 ${className ?? ""}`} data-focus-hide>
       <svg viewBox="0 0 400 20" preserveAspectRatio="none" className="season-ground" aria-hidden="true">
         <path d="M0 11 Q50 1 100 9 T200 8 T300 10 T400 7 Q392 20 340 20 H60 Q8 20 0 11 Z" className={`season-ground-${theme.ground}`} />
       </svg>
-      <div className="relative flex h-full items-end gap-1 pb-1" aria-hidden="true">
+      {/* Chữ rất lớn trên máy hẹp: bỏ hình hai bên để lời chúc không bị đẩy ra ngoài. */}
+      <div className="relative flex h-full items-end gap-1 pb-1 @max-[13rem]:hidden" aria-hidden="true">
         {theme.left(year)}
       </div>
       {/* Khung cảnh không nhận chạm, riêng lời chúc thì bấm được để đọc về ngày lễ. */}
@@ -361,7 +362,7 @@ function Scene({ season, className }: { season: Season; className?: string }) {
       <Sheet open={aboutOpen} onOpenChange={setAboutOpen} title={t(`settings.season.${season}`)}>
         <p className="m-0 px-2 pb-2 text-sm leading-relaxed text-ink">{t(`season.about.${season}`)}</p>
       </Sheet>
-      <div className="relative flex h-full items-end gap-1 pb-1" aria-hidden="true">
+      <div className="relative flex h-full items-end gap-1 pb-1 @max-[13rem]:hidden" aria-hidden="true">
         {theme.right(year)}
       </div>
     </div>
