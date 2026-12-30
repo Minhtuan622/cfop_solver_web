@@ -149,7 +149,7 @@ export function SearchFilterBar({
             label={searchLabel ?? t("common.search")}
             placeholder={placeholder}
             maxLength={maxLength}
-            className={cn("flex-1", collapsed ? "basis-0" : "basis-48")}
+            className={cn("flex-1", collapsed ? "basis-32" : "basis-48")}
           />
         ) : null}
 

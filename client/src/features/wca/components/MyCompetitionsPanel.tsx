@@ -1,3 +1,4 @@
+import { ScrollableTable } from "@/components/common/ScrollableTable";
 import { useState } from "react";
 import { Link } from "wouter";
 import { requestSignIn } from "@/lib/signInRequest";
@@ -168,7 +169,7 @@ export function MyCompetitionsPanel({ compact = false, linkProfile = false }: { 
 
       {!compact && profileQuery.data?.personalRecords.length ? (
         <Section id="my-records" title={t("wca.mine.personalRecords")} count={profileQuery.data.personalRecords.length}>
-          <div className="overflow-x-auto rounded-2xl bg-surface p-3 sm:p-4">
+          <ScrollableTable label={t("wca.mine.personalRecords")} className="rounded-2xl bg-surface p-3 sm:p-4">
             <table className="w-full min-w-[30rem] text-left text-sm">
               <thead>
                 <tr className="text-xs text-muted">
@@ -193,7 +194,7 @@ export function MyCompetitionsPanel({ compact = false, linkProfile = false }: { 
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollableTable>
         </Section>
       ) : null}
 

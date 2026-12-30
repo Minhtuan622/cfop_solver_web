@@ -24,7 +24,7 @@ const solve=(id:string,index:number,elapsedMs:number,patch:Partial<SolveHistoryE
 });
 beforeEach(()=>{
   localStorage.clear();window.history.replaceState(null,"","/history");localStorage.setItem("cfop-language","en");vi.spyOn(Date,"now").mockReturnValue(NOW);
-  vi.stubGlobal("matchMedia",(query:string)=>({matches:query==="(min-width: 1024px)"||query==="(min-width: 64rem) and (pointer: fine)",
+  vi.stubGlobal("matchMedia",(query:string)=>({matches:query==="(min-width: 64rem)"||query==="(min-width: 64rem) and (pointer: fine)",
     media:query,onchange:null,addEventListener:vi.fn(),removeEventListener:vi.fn(),addListener:vi.fn(),removeListener:vi.fn(),dispatchEvent:vi.fn()}));
 });
 afterEach(()=>{cleanup();vi.restoreAllMocks();vi.unstubAllGlobals();});

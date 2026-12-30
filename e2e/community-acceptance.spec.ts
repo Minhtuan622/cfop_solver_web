@@ -229,6 +229,19 @@ test.describe("S03 trò chuyện", () => {
   };
   const field = (page: Page) => page.getByRole("textbox", { name: "Tin nhắn", exact: true });
 
+  test("tin có chuỗi rất dài xuống dòng trong khung, đầu cuộc trò chuyện không bị đẩy đi", async ({ page, context }) => {
+    await chat(context, { messages: [message(2, "x".repeat(400)), message(1, "Chào bạn")] });
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto("/community/chat/10");
+    const bubble = page.getByText("x".repeat(400));
+    await expect(bubble).toBeVisible();
+    const box = (await bubble.boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(304);
+    await page.getByRole("textbox", { name: "Tin nhắn" }).focus();
+    const search = page.getByRole("button", { name: "Tìm trong cuộc trò chuyện" });
+    await expect.poll(() => search.evaluate(node => { const r = node.getBoundingClientRect(); return node.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); })).toBe(true);
+  });
+
   test("Shift+Enter xuống dòng, đang ghép dấu tiếng Việt thì Enter không gửi, Enter gửi một lần", async ({ page, context }) => {
     const { sent } = await chat(context);
     await page.goto("/community/chat/10");

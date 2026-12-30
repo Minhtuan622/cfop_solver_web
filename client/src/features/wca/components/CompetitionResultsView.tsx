@@ -1,3 +1,4 @@
+import { ScrollableTable } from "@/components/common/ScrollableTable";
 import { WcaLoadError } from "@/features/wca/components/WcaLoadError";
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
@@ -38,9 +39,9 @@ function Podium({ eventId, round }: { eventId: string; round: ResultRound }) {
   if (rows.length === 0) return null;
   const useAverage = round.rows.some(row => (row.average ?? 0) > 0);
   return (
-    <ol className="m-0 mb-4 grid list-none gap-2 p-0 sm:grid-cols-3">
+    <ol className="m-0 mb-4 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-3">
       {rows.map(row => (
-        <li key={`${row.pos}-${row.name}`} className={cn("rounded-panel px-4 py-3", MEDAL_TONE[(row.pos ?? 1) - 1])}>
+        <li key={`${row.pos}-${row.name}`} className={cn("min-w-0 rounded-panel px-4 py-3 [overflow-wrap:anywhere]", MEDAL_TONE[(row.pos ?? 1) - 1])}>
           <p className="m-0 text-xs font-semibold text-muted">
             {t(`wcax.medal.${row.pos}`)}
           </p>
@@ -67,7 +68,7 @@ function RoundTable({ eventId, round }: { eventId: string; round: ResultRound })
   const cap = usePhoneRows(round.rows);
   const attemptCount = Math.max(0, ...round.rows.map(row => row.attempts.length));
   return (
-    <div className="w-full overflow-x-auto">
+    <ScrollableTable label={t("wcax.section.results")}>
       <table className="w-full text-left text-sm">
         <thead>
           <tr className="text-xs text-muted">
@@ -113,7 +114,7 @@ function RoundTable({ eventId, round }: { eventId: string; round: ResultRound })
           {t("wcax.showMoreRows", { count: cap.hidden })}
         </Button>
       ) : null}
-    </div>
+    </ScrollableTable>
   );
 }
 

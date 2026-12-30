@@ -1,3 +1,4 @@
+import { ScrollableTable } from "@/components/common/ScrollableTable";
 import { WcaLoadError } from "@/features/wca/components/WcaLoadError";
 import { Link, useRoute } from "wouter";
 import { buttonClass } from "@/components/ui/Button";
@@ -62,7 +63,7 @@ export default function WcaPersonPage() {
             {person.personalRecords.length === 0 ? (
               <p className="m-0 text-sm text-muted">{t("wcax.person.noPr")}</p>
             ) : (
-              <div className="w-full overflow-x-auto">
+              <ScrollableTable label={t("wcax.person.pr")}>
                 <table className="w-full text-left text-sm">
                   <thead>
                     <tr className="text-xs text-muted">
@@ -85,7 +86,7 @@ export default function WcaPersonPage() {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </ScrollableTable>
             )}
           </section>
           <Link

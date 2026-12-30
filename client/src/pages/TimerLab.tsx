@@ -1343,7 +1343,8 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
               >
               <div
                 data-focus-hide
-                className="flex flex-wrap items-center justify-center gap-2"
+                // Thanh điều hướng đặt dọc ăn mất bề ngang: chừa chỗ cho ô xem trước khối ở góc phải.
+                className="flex flex-wrap items-center justify-center gap-2 [body:has(nav[data-app-nav])_&]:lg:max-xl:pr-48"
               >
                 <TimerModeSelect
                   value={eventId}

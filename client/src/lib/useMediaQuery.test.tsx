@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { useMediaQuery } from "./useMediaQuery";
+import { useMediaQuery, widthsInRem } from "./useMediaQuery";
 
 function fakeMatchMedia(initial: boolean) {
   const listeners = new Set<() => void>();
@@ -23,6 +23,15 @@ function fakeMatchMedia(initial: boolean) {
     },
   };
 }
+
+describe("widthsInRem", () => {
+  it("đổi mốc bề ngang sang rem, giữ nguyên chiều cao, con trỏ và mốc đã là rem", () => {
+    expect(widthsInRem("(max-width: 767px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)"))
+      .toBe("(max-width: 47.9375rem), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
+    expect(widthsInRem("(min-width: 1024px)")).toBe("(min-width: 64rem)");
+    expect(widthsInRem("(min-width: 64rem) and (pointer: fine)")).toBe("(min-width: 64rem) and (pointer: fine)");
+  });
+});
 
 describe("useMediaQuery", () => {
   const original = window.matchMedia;
