@@ -23,7 +23,7 @@ import {
   type LastLayerCase,
   type SolveCases,
 } from "../lib/solveAnalysis";
-import { deriveMarks } from "../lib/solveMarks";
+import { canonicalTimedMoves, deriveMarks } from "../lib/solveMarks";
 import { videoEndpointEvidence } from "../lib/videoEndpointEvidence";
 import {
   compareWithSolver,
@@ -81,8 +81,10 @@ export function SolveAnalysisDialog({
   onClose: () => void;
 }) {
   const { language, t } = useLanguage();
+  // This dialog replays measured cadence, so every timestamp needs its
+  // own supported move. Ordinary notation replay is a separate path.
   const moves = useMemo(
-    () => (entry?.solution.trim() ? entry.solution.trim().split(/\s+/) : []),
+    () => (entry?.solution.trim() ? canonicalTimedMoves(entry.solution.trim().split(/\s+/)) ?? [] : []),
     [entry]
   );
   const times = entry?.moveTimes;
@@ -141,8 +143,8 @@ export function SolveAnalysisDialog({
   };
 
   const source = useMemo(
-    () => (entry && times ? { trace: moves } : null),
-    [entry, times, moves]
+    () => (entry && times && analysis ? { trace: moves } : null),
+    [entry, times, moves, analysis]
   );
   const playback = useSolverPlayback(
     source,
