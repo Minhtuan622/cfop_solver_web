@@ -44,13 +44,14 @@ export default function CommunityProfile() {
   if (!valid || (profile.isError && isNotFound(profile.error))) {
     return (
       <div className={pageContainerClass("default")}>
-        <EmptyState title={t("community.profile.notFoundTitle")} description={t("community.profile.notFoundDetail")} />
+        <EmptyState heading title={t("community.profile.notFoundTitle")} description={t("community.profile.notFoundDetail")} />
       </div>
     );
   }
   if (mustHide(profile)) {
     return (
       <div className={pageContainerClass("default")}>
+        <h1 className="sr-only">{t("account.profile")}</h1>
         <StatusFeedback tone="danger" onRetry={() => void profile.refetch()}>{errorMessage(profile.error, t)}</StatusFeedback>
       </div>
     );
