@@ -103,15 +103,26 @@ function isRelayResult(value: unknown): value is RelayResult {
   );
 }
 
+/** Danh sách mới nhất khi bộ nhớ trình duyệt đầy hoặc bị chặn, để lượt chưa lưu không mất khi giải tiếp. */
+let unsaved: RelayResult[] | null = null;
+
 /** Mọi lượt relay của mọi bộ, mới nhất đứng đầu. */
 export function readRelayResults(): RelayResult[] {
+  if (unsaved) return unsaved;
   const raw = readStoredJson<unknown>(RELAY_RESULTS_KEY, []);
   return Array.isArray(raw) ? raw.filter(isRelayResult) : [];
 }
 
 function save(results: RelayResult[]) {
   const next = [...results].sort((left, right) => right.createdAt - left.createdAt).slice(0, RELAY_RESULT_LIMIT);
-  return { results: next, saved: writeStoredValue(RELAY_RESULTS_KEY, JSON.stringify(next)) };
+  const saved = writeStoredValue(RELAY_RESULTS_KEY, JSON.stringify(next));
+  unsaved = saved ? null : next;
+  return { results: next, saved };
+}
+
+/** Ghi lại các lượt đang chỉ nằm trong trang; false là vẫn chưa ghi được. */
+export function retryRelaySave() {
+  return unsaved ? save(unsaved).saved : true;
 }
 
 export function addRelayResult(result: RelayResult) {

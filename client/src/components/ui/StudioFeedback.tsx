@@ -59,6 +59,19 @@ export function StatusFeedback({
   );
 }
 
+/** Lần làm mới hỏng nhưng nội dung đã tải vẫn còn dưới đó: một dòng báo và nút thử lại, không thay nội dung. */
+export function StaleNote({ onRetry, className }: { onRetry: () => void; className?: string }) {
+  const { t } = useLanguage();
+  return (
+    <div role="status" className={cn("flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-panel bg-warning-soft px-4 py-2 text-sm text-ink", className)}>
+      <span className="min-w-0">{t("common.stale")}</span>
+      <Button type="button" variant="link" size="plain" className="text-sm coarse:min-h-11" onClick={onRetry}>
+        {t("common.retry")}
+      </Button>
+    </div>
+  );
+}
+
 export function EmptyState({
   icon,
   title,

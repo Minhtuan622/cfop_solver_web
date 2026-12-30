@@ -104,6 +104,27 @@ describe("Dropdown", () => {
     expect(screen.queryByRole("menu")).toBeNull();
   });
 
+  it("chọn lệnh đưa con trỏ tới ô nhập thì không kéo focus về nút", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <input aria-label="Ô soạn" />
+        <Dropdown id="reply-menu" label="Tuỳ chọn" openOnHover={false} button={<span>…</span>}>
+          <DropdownItem onSelect={() => screen.getByLabelText("Ô soạn").focus()}>Trả lời</DropdownItem>
+          <DropdownItem>Sao chép</DropdownItem>
+        </Dropdown>
+      </>,
+    );
+    const trigger = screen.getByRole("button", { name: "Tuỳ chọn" });
+    await user.click(trigger);
+    await user.click(screen.getByRole("menuitem", { name: "Trả lời" }));
+    await new Promise(resolve => setTimeout(resolve, 50));
+    expect(document.activeElement).toBe(screen.getByLabelText("Ô soạn"));
+    await user.click(trigger);
+    await user.click(screen.getByRole("menuitem", { name: "Sao chép" }));
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
+  });
+
   it("rê chuột vào nút thì mở, rời đi thì đóng sau một nhịp", async () => {
     const user = userEvent.setup();
     renderDropdown();

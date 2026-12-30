@@ -1650,3 +1650,24 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Đợt 40: Trang Xóa dữ liệu nói đúng hơn (#671, 29/12)
 - Mở đường dẫn có mã yêu cầu thì trang gọi đó là mã tham chiếu, không còn khẳng định đã nhận và xử lý xong.
 - Bước xóa trong ứng dụng gọi đúng tên nút Tùy chọn.
+
+## Đợt 41: Giữ nội dung khi mất mạng, con trỏ về đúng chỗ (#672, 29/12)
+- Rớt mạng khi đang xem bảng tin, trò chuyện hay nhập giờ ở giải câu lạc bộ thì những gì đã tải và chữ đang gõ vẫn còn, kèm lời báo và nút Thử lại.
+- Trò chuyện: chọn Trả lời hay Sửa là con trỏ vào ngay ô soạn; gõ tiếp lúc tin trước đang gửi không bị mất chữ.
+- Đóng hộp nhập giờ thì về đúng dòng của người vừa sửa. Ô viết bài giữ cả mấy chữ cuối gõ ngay trước khi tải lại trang.
+- Đăng nhập Google, Facebook, WCA bị chặn, bị đóng hay bị từ chối đều có lời báo và bấm lại được.
+- So sánh hai người: phóng chữ to trên máy nhỏ không còn cắt chữ, mỗi số đi kèm tên người đó.
+- Phiên đăng nhập hết hạn giữa chừng thì trang mời đăng nhập lại ngay, bài đang viết vẫn còn. Đăng xuất hỏng thì báo, đăng xuất xong nói rõ dữ liệu trên máy còn nguyên.
+- Gỡ liên kết Google, Facebook có hỏi lại và nói rõ hệ quả.
+- Đồng hồ: Shift+Tab không còn dừng lượt; bộ nhớ không nhận thì lượt vừa đo được giữ lại kèm nút lưu lại; số không tràn sau khi xoay máy; có nút bắt đầu và dừng cho trình đọc màn hình.
+- Thử thách ngày nộp được lượt từ tối hôm trước; đoán podium hết hạn lúc đang lưu thì hiện đã khoá.
+- Học: quay lại về đúng chỗ đọc, nhãn ở ô trang chủ không bị cắt, sao chép memo BLD theo nhóm.
+- Bản app Android: nút Back đóng đúng lớp đang mở, thanh hệ thống theo màu giao diện.
+
+## Đợt 42: Sửa lỗi thấy khi thử trên iPad, Android giả lập và trình đọc màn hình (#697, 30/12)
+- App Android để giao diện tối: xoay máy xong chữ trên thanh trạng thái vẫn sáng, không chìm vào nền.
+- Bấm Back trên Android khi đồng hồ đang chạy thì lượt được dừng và lưu, không rời trang làm mất lượt.
+- Để cỡ chữ hệ thống lớn trên Android thì số của đồng hồ không còn bị cắt hai bên.
+- iPad dọc khi đã đăng nhập: thanh điều hướng nằm gọn một hàng.
+- Mất mạng mà mở bảng tin, nhóm, trò chuyện hay giải thưởng chưa từng tải thì trang báo đang mất mạng, không kẹt ở "Đang tải".
+- Trình đọc màn hình đọc tên màu ở dải Cross tối ưu, đọc nút đóng thông báo bằng tiếng Việt; nút bắt đầu dành cho nó không còn đè lên số.

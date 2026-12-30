@@ -7,6 +7,7 @@ import { OH_CHALLENGE_ATTEMPTS, OH_CHALLENGE_EVENT, ohAttemptMs, ohAverage, pars
 import type { TimerEventId } from "@shared/timerEvents";
 import { Input } from "@/components/ui/FormControls";
 import { PendingButton, SectionCard, StatusFeedback } from "@/components/ui/StudioUI";
+import { OfflineNotice } from "@/components/ui/StudioFeedback";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import { buildTimerPath } from "@/lib/timerLink";
@@ -53,7 +54,9 @@ export function GroupOhChallenge({ groupId }: { groupId: number }) {
     <SectionCard title={t("groups.oh.title")}>
       {week.isError ? (
         <StatusFeedback tone="danger" onRetry={() => void week.refetch()}>{errorMessage(week.error, t)}</StatusFeedback>
-      ) : week.isPending ? (
+      ) : week.isPending && week.isPaused ? (
+          <OfflineNotice />
+        ) : week.isPending ? (
         <p className="m-0 text-sm text-muted">{t("community.loading")}</p>
       ) : (
         <div className="flex flex-col gap-4">

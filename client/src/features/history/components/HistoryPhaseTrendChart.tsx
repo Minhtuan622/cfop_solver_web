@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { SplitPhase } from "@/lib/solveHistory";
-import { PHASE_TREND_ORDER, phaseAverage, type PhaseTrendRow } from "../lib/phaseTrend";
+import { PHASE_TREND_ORDER, phaseSummary, type PhaseTrendRow } from "../lib/phaseTrend";
 import { PhasePlot } from "./lazyPlots";
 import { EmptyState } from "@/components/ui/StudioFeedback";
 
@@ -21,7 +21,7 @@ export function HistoryPhaseTrendChart({ rows }: { rows: PhaseTrendRow[] }) {
             {t("history.phaseTrendTitle")}
           </h2>
           <p className="mt-1 mb-0 text-sm text-muted">
-            {t("history.phaseTrendHint")}
+            {t("history.phaseTrendHint", { count: String(rows.length) })}
           </p>
         </div>
       </div>
@@ -29,7 +29,7 @@ export function HistoryPhaseTrendChart({ rows }: { rows: PhaseTrendRow[] }) {
       {/* Trung bình của cả bốn giai đoạn nằm cạnh nhau để so được ngay; bấm một ô để xem đường của nó. */}
       <div className="mt-3 grid grid-cols-4 gap-2" role="group" aria-label={t("history.phaseTrendSelect")}>
         {PHASE_TREND_ORDER.map(item => {
-          const average = phaseAverage(rows, item);
+          const { mean: average, count } = phaseSummary(rows, item);
           return (
             <Button
               key={item}
@@ -41,6 +41,7 @@ export function HistoryPhaseTrendChart({ rows }: { rows: PhaseTrendRow[] }) {
             >
               <span>{item}</span>
               <span className="text-sm font-semibold tabular-nums">{average === null ? "—" : `${average.toFixed(2)}s`}</span>
+              {rows.length > 0 ? <span className="text-xs text-muted">{t("history.phaseTrendSample", { count: String(count), total: String(rows.length) })}</span> : null}
             </Button>
           );
         })}

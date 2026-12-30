@@ -50,7 +50,7 @@ export function SolverFollowGuide({
   const section = useRef<HTMLElement>(null);
   // Điện thoại: bấm "Giải" khi đang cuộn ở đáy trang, nên đưa khối về đầu màn hình.
   useEffect(() => {
-    if (phone) section.current?.closest("[data-follow]")?.scrollIntoView?.({ block: "start" });
+    if (phone) section.current?.closest("[data-follow]")?.scrollIntoView?.({ block: "start", behavior: "instant" });
   }, [phone]);
   const moves = useRef<HTMLOListElement>(null);
   // Bước dài (CFOP) thì dãy nước cuộn trong khung: giữ nước đang làm trong tầm mắt.

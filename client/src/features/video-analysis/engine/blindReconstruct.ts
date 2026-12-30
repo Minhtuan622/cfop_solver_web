@@ -12,7 +12,7 @@ export type BlindResult = {
   /** Scramble suy ngược từ lời giải: áp lên khối đã giải thì ra đúng trạng thái lúc bắt đầu giải (sau khi xoay khối lúc quan sát). */
   scramble: string;
   /** Lý do không đọc được, nếu có. */
-  failure?: "no-cube" | "no-solved-end";
+  failure?: "no-cube" | "no-solved-end" | "no-observed-turns";
   stills: number;
   runs: number;
   threshold: number;
@@ -83,6 +83,14 @@ export async function reconstructBlind(input: BlindInput): Promise<BlindResult> 
   }
   const segments = { ...withRuns(stills), threshold: rawSegments.threshold };
   if (segments.stills.length < 2) return fail("no-solved-end", segments);
+  // Identical, fully observed solved looks can be separated by camera motion
+  // or a visibility gap. The final still is retained to anchor real solves,
+  // but in this case a mandatory search move would only invent a scramble.
+  // This is an ambiguous read, not proof that hidden/cancelling turns never happened.
+  if (kept.every(observation => observation.letters.length === 27 &&
+    observation.letters.every((letter, index) => letter === SOLVED_FAST_STATE[index]))) {
+    return fail("no-observed-turns", segments);
+  }
 
   // Tìm ngược: từ khối đã giải, mỗi đoạn chuyển động đi từ sau ra trước.
   const reversedObservations = kept.slice(0, -1).reverse();

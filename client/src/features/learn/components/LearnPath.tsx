@@ -3,13 +3,14 @@ import { scrollBehavior } from "@/lib/motion";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { pageGutterClass } from "@/components/ui/StudioUI";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 import { Check, ChevronDown, ChevronUp, Target } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatTimerReadout, readSolveHistory } from "@/lib/solveHistory";
 import { cn } from "@/lib/utils";
+import { readHistoryView, scrollContainerOf, writeHistoryView } from "@/lib/historyViewState";
 import { OptionsChoices } from "@/components/common/OptionsSheet";
 import { DESK_QUERY, useDesk } from "@/lib/useDesk";
 import {
@@ -76,6 +77,10 @@ function writeOpenLesson(id: string | null) {
   }
 }
 
+/** Chỗ đang đọc, cất theo mục lịch sử: bấm Quay lại từ bài tập, thư viện hay bấm giờ thì về đúng dòng cũ. */
+const LEARN_VIEW_KEY = "cfopLearnView";
+type LearnView = { track: TrackId; lesson: string | null; stages: number[]; deskStage: number; scroll: number };
+
 /** Tab Lộ trình: các chặng theo loại khối, mỗi chặng vài bài ngắn, mốc qua chặng đo bằng dữ liệu Bấm giờ. */
 const LEARN_PRESETS = ["focus", "balanced"] as const;
 const LEARN_LAYOUT_BLOCKS: readonly BlockDef[] = [
@@ -107,13 +112,17 @@ export function LearnPath() {
   const overallDone = trackLessons.filter(lesson => progress.done.includes(lesson.id)).length;
   // Điện thoại và máy tính: không mở sẵn bài nào để danh sách bài của chặng nằm gọn trong một màn hình.
   const [resumed] = useState(() => readOpenLesson(track));
+  const [returned] = useState(() => {
+    const view = readHistoryView<LearnView>(LEARN_VIEW_KEY);
+    return view.track === track && view.lesson === (resumed?.id ?? null) ? view : null;
+  });
   const [openId, setOpenId] = useState<string | null>(() => {
     if (resumed) return resumed.id;
     return typeof window !== "undefined" && window.matchMedia?.(`(max-width: 639px), ${DESK_QUERY}`).matches ? null : (upNext?.id ?? null);
   });
   /** Điện thoại: chỉ chặng đang học mở sẵn, các chặng khác gập lại cho trang ngắn. Desktop luôn mở. */
   const [openStages, setOpenStages] = useState<Set<number>>(
-    () => new Set([upNext?.stage ?? 0, ...(resumed ? [resumed.stage] : [])])
+    () => new Set(returned?.stages ?? [upNext?.stage ?? 0, ...(resumed ? [resumed.stage] : [])])
   );
   const toggleStage = (id: number) =>
     setOpenStages(current => {
@@ -125,7 +134,7 @@ export function LearnPath() {
 
   /** Máy tính: mỗi lần chỉ hiện một chặng, chọn chặng trong bảng Tùy chọn để cả trang vừa một màn hình. */
   const desk = useDesk();
-  const [deskStage, setDeskStage] = useState<number>(() => resumed?.stage ?? upNext?.stage ?? TRACK_STAGES[track][0]?.id ?? 0);
+  const [deskStage, setDeskStage] = useState<number>(() => returned?.deskStage ?? resumed?.stage ?? upNext?.stage ?? TRACK_STAGES[track][0]?.id ?? 0);
   const stages = TRACK_STAGES[track];
   const activeStage = stages.some(stage => stage.id === deskStage) ? deskStage : (stages[0]?.id ?? 0);
   const shownStages = desk ? stages.filter(stage => stage.id === activeStage) : stages;
@@ -151,10 +160,42 @@ export function LearnPath() {
     writeOpenLesson(openId);
   }, [openId]);
 
+  const listRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (resumed) scrollToLesson(resumed.id);
-  }, [resumed]);
+    if (!returned && resumed) scrollToLesson(resumed.id);
+    if (!returned?.scroll) return;
+    const frame = window.requestAnimationFrame(() => {
+      if (listRef.current) scrollContainerOf(listRef.current).scrollTop = returned.scroll ?? 0;
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [resumed, returned]);
 
+  useEffect(() => {
+    let timer = 0;
+    const save = () => {
+      if (!listRef.current) return;
+      writeHistoryView<LearnView>(LEARN_VIEW_KEY, {
+        track,
+        lesson: openId,
+        stages: Array.from(openStages),
+        deskStage,
+        scroll: scrollContainerOf(listRef.current).scrollTop,
+      });
+    };
+    const later = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(save, 150);
+    };
+    later();
+    window.addEventListener("scroll", later, { capture: true, passive: true });
+    // Rời trang trước khi kịp ghi thì bỏ, để không ghi nhầm vào mục lịch sử của trang mới.
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", later, { capture: true });
+    };
+  }, [track, openId, openStages, deskStage]);
+
+  const lastToggle = useRef(-Infinity);
   const openLesson = (lesson: LearnLesson) => {
     setOpenId(lesson.id);
     setOpenStages(current => new Set(current).add(lesson.stage));
@@ -242,7 +283,7 @@ export function LearnPath() {
 
       {/* Máy tính: bài của chặng đang chọn cuộn trong cột của nó (đổi chặng ở nút Tùy chọn). */}
       <div className="desk:flex desk:min-h-0 desk:flex-col desk:gap-4">
-      <div className="flex flex-col gap-3 sm:gap-8 desk:min-h-0 desk:overflow-y-auto desk:scroll-hidden desk:pb-6">
+      <div ref={listRef} className="flex flex-col gap-3 sm:gap-8 desk:min-h-0 desk:overflow-y-auto desk:scroll-hidden desk:pb-6">
 
       {shownStages.map(stage => {
         const counts = stageProgress(progress, stage.id, track);
@@ -326,6 +367,9 @@ export function LearnPath() {
                           hasNext={lesson !== trackLessons[trackLessons.length - 1]}
                           quizBest={progress.quizBest}
                           onToggle={() => {
+                            // Bấm đúp: nút của bài kế tiếp vừa hiện đúng chỗ ngón tay, không tính luôn bài đó.
+                            if (performance.now() - lastToggle.current < 400) return;
+                            lastToggle.current = performance.now();
                             const toggled = toggleLesson(progress, lesson.id);
                             if (!done) toast(t("timer.xp.gain", { xp: lessonXp(track) }), { id: "mascot-xp", duration: 2000 });
                             setProgress(toggled);

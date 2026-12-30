@@ -9,6 +9,7 @@ import { Input, Textarea } from "@/components/ui/FormControls";
 import { Lock, MoreHorizontal, Plus, Search, ShieldCheck, Trash2, Trophy, Users } from "@/components/ui/Icon";
 import { Select } from "@/components/ui/Select";
 import { EmptyState, Field, PendingButton, SectionCard, StatusFeedback } from "@/components/ui/StudioUI";
+import { OfflineNotice } from "@/components/ui/StudioFeedback";
 import {
   Dialog,
   DialogContent,
@@ -365,7 +366,7 @@ export function GroupsPanel() {
   const [query, setQuery] = useState("");
   const term = useDebounced(query.trim(), 300);
   const mine = useQuery(trpc.groups.mine.queryOptions(undefined, { staleTime: 15_000 }));
-  const search = useQuery(trpc.groups.search.queryOptions({ query: term }, { staleTime: 15_000 }));
+  const search = useQuery(trpc.groups.search.queryOptions({ query: term, excludeJoined: true }, { staleTime: 15_000 }));
   const mineIds = useMemo(() => new Set((mine.data ?? []).map(group => group.id)), [mine.data]);
   const found = (search.data ?? []).filter(group => !mineIds.has(group.id));
 
@@ -384,7 +385,9 @@ export function GroupsPanel() {
         >
           {mine.isError ? (
             <StatusFeedback tone="danger" onRetry={() => void mine.refetch()}>{errorMessage(mine.error, t)}</StatusFeedback>
-          ) : mine.isPending ? (
+          ) : mine.isPending && mine.isPaused ? (
+          <OfflineNotice />
+        ) : mine.isPending ? (
             <p className="m-0 text-sm text-muted">{t("community.loading")}</p>
           ) : mine.data.length === 0 ? (
             <p className="m-0 text-sm text-muted">{t("groups.mine.empty")}</p>
@@ -409,7 +412,7 @@ export function GroupsPanel() {
           />
           {search.isError ? (
             <StatusFeedback tone="danger" onRetry={() => void search.refetch()}>{errorMessage(search.error, t)}</StatusFeedback>
-          ) : search.isPending ? (
+          ) : search.isPending || (found.length === 0 && (search.isFetching || mine.isFetching)) ? (
             <p className="m-0 text-sm text-muted">{t("community.loading")}</p>
           ) : found.length === 0 ? (
             // Đã ở nhóm rồi mà vẫn mời "lập nhóm đầu tiên" thì sai, vì danh sách này bỏ các nhóm của mình ra.
@@ -441,6 +444,8 @@ export function GroupLeaderboard({ groupId }: { groupId: number }) {
         <LeaderboardFilters idPrefix="group-board" filter={filter} />
         {board.isError ? (
           <StatusFeedback tone="danger" onRetry={() => void board.refetch()}>{errorMessage(board.error, t)}</StatusFeedback>
+        ) : board.isPending && board.isPaused ? (
+          <OfflineNotice />
         ) : board.isPending ? (
           <p className="m-0 text-sm text-muted">{t("community.loading")}</p>
         ) : board.data.rows.length === 0 ? (
@@ -496,7 +501,9 @@ export function GroupMembers({ groupId, myRole, meId }: { groupId: number; myRol
     <SectionCard title={members.data ? `${t("groups.page.tab.members")} (${members.data.length})` : t("groups.page.tab.members")}>
       {members.isError ? (
         <StatusFeedback tone="danger" onRetry={() => void members.refetch()}>{errorMessage(members.error, t)}</StatusFeedback>
-      ) : members.isPending ? (
+      ) : members.isPending && members.isPaused ? (
+          <OfflineNotice />
+        ) : members.isPending ? (
         <p className="m-0 text-sm text-muted">{t("community.loading")}</p>
       ) : (
         <ul className="m-0 flex list-none flex-col p-0">

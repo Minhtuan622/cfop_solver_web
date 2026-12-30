@@ -6,7 +6,7 @@ import { stateMessage } from "@/features/solver/lib/stateMessage";
 import { SolutionComparison } from "@/features/solver/components/SolutionComparison";
 import { UserSolutionComparison } from "@/features/solver/components/UserSolutionComparison";
 import { RotationFreeNotation } from "@/features/solver/components/RotationFreeNotation";
-import { alternativeOpening, isVerifiedOpeningCandidate, isVerifiedSameOpeningCandidate, sameOpeningSlotOrder, sameSolutionSequence } from "@/features/solver/lib/solutionComparison";
+import { alternativeOpening, isVerifiedOpeningCandidate, isVerifiedSameOpeningCandidate, isVerifiedSameOpeningOrderCandidate, sameOpeningSlotOrder, sameOpeningSlotOrders, sameSolutionSequence, rankDistinctCandidates, secondTargetSlotOrder, isVerifiedSecondTargetCandidate } from "@/features/solver/lib/solutionComparison";
 import { ViewPicker, viewGroup } from "@/components/common/ViewPicker";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Spinner } from "@/components/ui/Spinner";
@@ -99,6 +99,7 @@ import {
   warmSolverInBrowser,
   type BldResult,
   type CrossColor,
+  type F2LSlot,
   type LastLayerMode,
   type OpeningMode,
   type XCrossOptions,
@@ -110,6 +111,8 @@ type ComparisonRun = {
   alternative: SolverResult | null;
   sameOpening: SolverResult | null;
   sameOpeningAttempted: boolean;
+  extraSameOpening: { firstSlot: F2LSlot; secondSlot?: F2LSlot; result: SolverResult }[];
+  extraAttemptedSlots: F2LSlot[];
   error: string;
   mode: SolverInputMode;
   value: string;
@@ -185,6 +188,7 @@ export default function Home() {
   }, [mode, value, shared]);
   const [result, setResult] = useState<SolverResult | null>(null);
   const [comparison, setComparison] = useState<ComparisonRun | null>(null);
+  const moreSearchRef = useRef<{ current: () => boolean } | null>(null);
   const puzzleMoves = useMemo(
     () => (puzzleResult?.solution ? puzzleResult.solution.split(" ") : []),
     [puzzleResult]
@@ -229,7 +233,10 @@ export default function Home() {
     resetToStart,
   } = useSolverPlayback(playbackSource);
   const { begin, stop, loading, slow } = useSolveRun(
-    [puzzleKind, mode, methodId, step, value, method.engine === "cfop" ? crossColor : null],
+    [puzzleKind, mode, methodId, step, value, method.engine === "cfop" ? crossColor : null,
+      ...(method.engine === "cfop"
+        ? [opening, lastLayer, openingDepth, openingFindResult, directNodeBudget, preferredSlot, excludedSlots.join(",")]
+        : [null, null, null, null, null, null, null])],
     cancelSolverInBrowser
   );
   const [solverStatus, setSolverStatus] = useState("");
@@ -321,6 +328,8 @@ export default function Home() {
         alternative: null,
         sameOpening: null,
         sameOpeningAttempted: false,
+        extraSameOpening: [],
+        extraAttemptedSlots: [],
         error: "",
         mode,
         value: value.trim(),
@@ -365,12 +374,19 @@ export default function Home() {
   // Both solve paths share useSolveRun's cancellation/timeout handling.
   const comparable =
     comparison && result &&
-    (result === comparison.original || result === comparison.alternative || result === comparison.sameOpening) &&
+    (result === comparison.original || result === comparison.alternative || result === comparison.sameOpening ||
+      comparison.extraSameOpening.some(entry => result === entry.result)) &&
     comparison.mode === mode && comparison.value === value.trim() &&
     comparison.crossColor === crossColor ? comparison : null;
 
   const sameOpeningOrder = comparable && !comparable.sameOpeningAttempted
     ? sameOpeningSlotOrder(comparable.original, comparable.crossColor) : null;
+  // A second explicit action offers the remaining first targets, up to two.
+  // A fully successful standard search may try one verified second target.
+  const moreOrders = comparable?.sameOpeningAttempted
+    ? sameOpeningSlotOrders(comparable.original, comparable.crossColor).slice(1, 3)
+        .filter(order => !comparable.extraAttemptedSlots.includes(order[0]!))
+    : [];
 
   async function compareSolution(sameOpening = false) {
     if (!comparable || loading || (sameOpening ? !sameOpeningOrder : comparable.alternative)) return;
@@ -396,10 +412,10 @@ export default function Home() {
       const valid = sameOpening
         ? isVerifiedSameOpeningCandidate(source.original, alternate, source.initialState, source.crossColor, requested, options, sameOpeningOrder!)
         : isVerifiedOpeningCandidate(alternate, source.initialState, source.crossColor, requested, options);
-      const other = sameOpening ? source.alternative : source.sameOpening;
+      const others = [sameOpening ? source.alternative : source.sameOpening, ...source.extraSameOpening.map(entry => entry.result)];
       if (!valid) {
         setComparison({ ...source, error: t(sameOpening ? "solverCompare.sameOpeningUnavailable" : "solverCompare.invalid") });
-      } else if (other && sameSolutionSequence(other, alternate)) {
+      } else if (others.some(other => other && sameSolutionSequence(other, alternate))) {
         setComparison({ ...source, error: t("solverCompare.identical") });
       } else {
         setComparison({ ...source, ...(sameOpening ? { sameOpening: alternate } : { alternative: alternate }), error: "" });
@@ -412,9 +428,95 @@ export default function Home() {
     }
   }
 
+  async function compareMoreSameOpening() {
+    if (!comparable || loading || !moreOrders.length || moreSearchRef.current?.current()) return;
+    const source = comparable;
+    const options = { ...source.slots, openingFindResult: source.openingFindResult, lastLayer: source.lastLayer };
+    const run = begin();
+    const token = { current: run.current };
+    moreSearchRef.current = token;
+    const known = [source.original, source.alternative, source.sameOpening, ...source.extraSameOpening.map(entry => entry.result)]
+      .filter((entry): entry is SolverResult => entry !== null);
+    const sameOpeningKnown = [source.original, source.sameOpening, ...source.extraSameOpening.map(entry => entry.result)]
+      .filter((entry): entry is SolverResult => entry !== null);
+    const update = (fn: (prev: ComparisonRun) => ComparisonRun) =>
+      setComparison(prev => prev?.original === source.original ? fn(prev) : prev);
+    let found = 0, attempted = 0;
+    update(prev => ({ ...prev, error: "" }));
+    try {
+      if (!isVerifiedOpeningCandidate(source.original, source.initialState, source.crossColor, source.requestedOpening, options)) {
+        if (run.current()) update(prev => ({ ...prev, error: t("solverCompare.invalid") }));
+        return;
+      }
+      for (const order of moreOrders) {
+        if (!run.current()) return;
+        const firstSlot = order[0]!;
+        attempted++;
+        update(prev => ({ ...prev, extraAttemptedSlots: prev.extraAttemptedSlots.includes(firstSlot)
+          ? prev.extraAttemptedSlots : [...prev.extraAttemptedSlots, firstSlot] }));
+        try {
+          const next = await solveInBrowser("state", source.initialState, source.crossColor, source.requestedOpening,
+            source.slots, source.lastLayer, source.openingDepth, source.openingFindResult, source.directNodeBudget, undefined, order);
+          if (!run.current()) return;
+          if (!isVerifiedSameOpeningOrderCandidate(source.original, next, source.initialState, source.crossColor,
+            source.requestedOpening, options, order) || known.some(previous => sameSolutionSequence(previous, next))) continue;
+          known.push(next);
+          sameOpeningKnown.push(next);
+          found++;
+          update(prev => run.current() ? { ...prev, extraSameOpening: [...prev.extraSameOpening, { firstSlot, result: next }] } : prev);
+        } catch (reason) {
+          if (!run.current()) return;
+          if (reason instanceof SolverCancelledError) {
+            update(prev => ({ ...prev, error: t("home.solverCancelled") }));
+            return;
+          }
+          // A failed/limited target has already been attempted; the next
+          // unstarted target can still be tried within this explicit batch.
+        }
+      }
+      // Keep the existing canonical requests and their cancellation contract.
+      // One extra call is eligible only after all first targets were accepted,
+      // within the exact standard Cross/Auto settings evaluated in the corpus.
+      if (run.current() && found === attempted && source.requestedOpening === "cross" && source.lastLayer === "auto" &&
+          !source.openingFindResult && source.openingDepth === 8 && source.directNodeBudget === 5000 &&
+          !source.slots.preferredSlot && !source.slots.excludedSlots?.length &&
+          sameOpeningKnown.length === sameOpeningSlotOrders(source.original, source.crossColor).length + 1) {
+        const reference = rankDistinctCandidates(source.original, sameOpeningKnown.slice(1))[0]?.result;
+        const order = reference ? secondTargetSlotOrder(reference, source.initialState, source.crossColor) : null;
+        if (reference && order) {
+          attempted++;
+          try {
+            const next = await solveInBrowser("state", source.initialState, source.crossColor, source.requestedOpening,
+              source.slots, source.lastLayer, source.openingDepth, source.openingFindResult, source.directNodeBudget, undefined, order);
+            if (!run.current()) return;
+            if (isVerifiedSecondTargetCandidate(reference, next, source.initialState, source.crossColor, source.requestedOpening, options, order) &&
+                !known.some(previous => sameSolutionSequence(previous, next))) {
+              found++;
+              update(prev => run.current() ? { ...prev, extraSameOpening: [...prev.extraSameOpening, { firstSlot: order[0]!, secondSlot: order[1]!, result: next }] } : prev);
+            }
+          } catch (reason) {
+            if (!run.current()) return;
+            if (reason instanceof SolverCancelledError) {
+              update(prev => ({ ...prev, error: t("home.solverCancelled") }));
+              return;
+            }
+            // No silent retry; all earlier verified candidates remain available.
+          }
+        }
+      }
+      if (run.current() && found !== attempted) update(prev => ({
+        ...prev, error: t(found ? "solverCompare.morePartial" : "solverCompare.moreUnavailable", { found, attempted }),
+      }));
+    } finally {
+      if (moreSearchRef.current === token) moreSearchRef.current = null;
+      run.end();
+    }
+  }
+
   function followCandidate(candidate: SolverResult) {
-    if (!comparable || loading || (!comparable.alternative && !comparable.sameOpening) ||
-      (candidate !== comparable.original && candidate !== comparable.alternative && candidate !== comparable.sameOpening)) return;
+    if (!comparable || loading || (!comparable.alternative && !comparable.sameOpening && !comparable.extraSameOpening.length) ||
+      (candidate !== comparable.original && candidate !== comparable.alternative && candidate !== comparable.sameOpening &&
+        !comparable.extraSameOpening.some(entry => candidate === entry.result))) return;
     setPlaying(false);
     setResult(candidate);
     resetToStart();
@@ -1041,13 +1143,19 @@ export default function Home() {
             sameOpening={comparable.sameOpening}
             canCompareSameOpening={sameOpeningOrder !== null}
             onCompareSameOpening={() => void compareSolution(true)}
+            extraSameOpening={comparable.extraSameOpening}
+            canCompareMoreSameOpening={moreOrders.length > 0}
+            onCompareMoreSameOpening={() => void compareMoreSameOpening()}
             current={result}
             loading={loading}
             slow={slow}
             error={comparable.error}
             onCompare={() => void compareSolution()}
             onCancel={() => {
-              if (stop()) setComparison({ ...comparable, error: t("home.solverCancelled") });
+              if (stop()) {
+                moreSearchRef.current = null;
+                setComparison(prev => prev?.original === comparable.original ? { ...prev, error: t("home.solverCancelled") } : prev);
+              }
             }}
             onFollow={followCandidate}
           />

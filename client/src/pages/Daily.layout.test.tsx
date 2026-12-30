@@ -129,6 +129,18 @@ describe("Daily qua nửa đêm", () => {
     expect(mocks.submit.mock.calls[0]?.[0]).toMatchObject({ dateKey: "2026-12-07", elapsedMs: 12340 });
     vi.useRealTimers();
   });
+
+  it("hôm nay đã nộp rồi thì lượt tối hôm trước chưa gửi vẫn còn đường nộp", () => {
+    vi.useFakeTimers({ now: Date.parse("2026-12-07T17:05:00Z"), shouldAdvanceTime: true });
+    mocks.signedIn = true;
+    mocks.submit.mockClear();
+    mocks.events = [{ eventId: "333", mine: { elapsedMs: 9870, penalty: "none" } }];
+    localStorage.setItem("cfop-daily-pending:7:2026-12-07:333", JSON.stringify({ elapsedMs: 12340, inspectionMs: 0, automaticPenalty: "none", penalty: "none" }));
+    render(<Daily />);
+    screen.getByRole("button", { name: translate("vi", "daily.submit") }).click();
+    expect(mocks.submit.mock.calls[0]?.[0]).toMatchObject({ dateKey: "2026-12-07", elapsedMs: 12340 });
+    vi.useRealTimers();
+  });
 });
 
 describe("Daily đổi nội dung khi đang nộp", () => {

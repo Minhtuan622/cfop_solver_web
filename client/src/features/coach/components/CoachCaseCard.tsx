@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { CoachTimerButton } from "./CoachTimerButton";
+import { coachTimerOwner } from "@/lib/coachTimerLink";
 import { CoachExactCaseButton } from "./CoachExactCaseButton";
 import { CoachF2LInsightsView } from "./CoachF2LInsights";
 import { Link } from "wouter";
@@ -70,7 +72,7 @@ export function CoachCaseCard({ entries, sessions, now, onInsights }: {
       {candidates.length === 0 ? (
         <>
           <p className="m-0 text-sm text-muted" role="status">{t("coach.case.noTrace")}</p>
-          <Link href="/timer" className={`${buttonClass("soft")} ${actionClass} self-start`}>{t("coach.case.openTimer")}</Link>
+          <CoachTimerButton owner={coachTimerOwner()} className={`${actionClass} self-start`}>{t("coach.case.openTimer")}</CoachTimerButton>
         </>
       ) : !current ? (
         <p className="m-0 text-sm text-muted" role="status">{t("coach.case.loading", { count: count(candidates.length) })}</p>

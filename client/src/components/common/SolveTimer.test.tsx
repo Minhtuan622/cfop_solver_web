@@ -33,6 +33,32 @@ describe("SolveTimer keyboard cancellation", () => {
     expect(onComplete.mock.calls[0][0].automaticPenalty).toBe("DNF");
   });
 
+  it("Shift+Tab chỉ đi lùi, còn Shift một mình vẫn dừng và tính từ lúc nhấn", () => {
+    const onComplete = vi.fn();
+    render(
+      <LanguageProvider>
+        <SolveTimer inspectionEnabled={false} onComplete={onComplete} />
+      </LanguageProvider>
+    );
+    fireEvent.keyDown(window, { code: "Space" });
+    fireEvent.keyUp(window, { code: "Space" });
+    act(() => void vi.advanceTimersByTime(3_000));
+    fireEvent.keyDown(window, { key: "Shift", code: "ShiftLeft" });
+    fireEvent.keyDown(window, { key: "Tab", code: "Tab", shiftKey: true });
+    fireEvent.keyUp(window, { key: "Tab", code: "Tab", shiftKey: true });
+    fireEvent.keyUp(window, { key: "Shift", code: "ShiftLeft" });
+    flushPaint();
+    expect(onComplete).not.toHaveBeenCalled();
+
+    act(() => void vi.advanceTimersByTime(1_850)); // 5.000 giây kể từ lúc chạy
+    fireEvent.keyDown(window, { key: "Shift", code: "ShiftLeft" });
+    act(() => void vi.advanceTimersByTime(400));
+    fireEvent.keyUp(window, { key: "Shift", code: "ShiftLeft" });
+    flushPaint();
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(onComplete.mock.calls[0][0].elapsedMs).toBe(5_000);
+  });
+
   it("cancels inspection with Escape without recording a solve, even after the paint timeout", () => {
     const onComplete = vi.fn();
     render(

@@ -4,6 +4,7 @@ import { Link } from "wouter";
 import type { ExportAwardEntry, ExportAwardFastest } from "@shared/wcaExport";
 import { Button } from "@/components/ui/Button";
 import { EmptyState, StatusFeedback } from "@/components/ui/StudioUI";
+import { OfflineNotice } from "@/components/ui/StudioFeedback";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { flagEmoji } from "@/features/wca";
 import { errorMessage } from "@/lib/apiError";
@@ -89,7 +90,7 @@ export function WcaAwards() {
   const query = useQuery(trpc.awards.wca.queryOptions({ year }, { staleTime: 5 * 60_000 }));
 
   if (query.isError) return <StatusFeedback tone="danger" onRetry={() => void query.refetch()}>{errorMessage(query.error, t)}</StatusFeedback>;
-  if (query.isPending) return <EmptyState flat title={t("community.loading")} />;
+  if (query.isPending) return query.isPaused ? <OfflineNotice /> : <EmptyState flat title={t("community.loading")} />;
   const { data, years } = query.data;
   const count = (key: "awards.value.comps" | "awards.value.records") => (entry: ExportAwardEntry) => t(key, { count: entry.value });
 

@@ -29,7 +29,7 @@ import {
   useChatEvents,
 } from "@/features/community";
 import { GroupComps } from "@/features/groupComp";
-import { errorMessage } from "@/lib/apiError";
+import { errorMessage, mustHide } from "@/lib/apiError";
 import { requestSignIn } from "@/lib/signInRequest";
 import { useTRPC } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
@@ -85,7 +85,7 @@ export default function CommunityGroup() {
       </div>
     );
   }
-  if (group.isError) {
+  if (mustHide(group)) {
     return (
       <div className={pageContainerClass("default")}>
         <StatusFeedback tone="danger" onRetry={() => void group.refetch()}>{errorMessage(group.error, t)}</StatusFeedback>

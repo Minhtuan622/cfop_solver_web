@@ -7,12 +7,14 @@ import { Copy, Pencil, Play, Trash2, BarChart3 } from "@/components/ui/Icon";
 import { Link } from "wouter";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
+import type { SolveSession } from "@/lib/solveSessions";
 import { type SolveHistoryEntry, type SolvePenalty } from "@/lib/solveHistory";
 import { formatShortSolveResult, formatShortSolveTime, formatSeconds } from "@/lib/formatShortSolveTime";
 import type { AveragesAt } from "../lib/averagesAt";
 import { normalizeTimerEventId, timerEventLabel } from "@/lib/timerEvents";
 import { cn } from "@/lib/utils";
 import { recognitionOf, recognitionPeers, summarizeRecognition } from "../lib/recognitionSummary";
+import { videoEndpointEvidence } from "@/features/timer/lib/videoEndpointEvidence";
 import { Badge } from "@/components/ui/Badge";
 
 const PHASE_COLOR: Record<string, string> = {
@@ -32,6 +34,7 @@ export function HistorySolveDetail({
   onReplay,
   onAnalyze,
   peers = [],
+  sessions = [],
   averages = null,
   behindPb = null,
   videoPreviewHref = null,
@@ -45,6 +48,7 @@ export function HistorySolveDetail({
   videoPreviewHref?: string | null;
   /** Recent solves of the same list, newest first; used to tell what a normal pause is for this player. */
   peers?: readonly SolveHistoryEntry[];
+  sessions?: readonly SolveSession[];
   /** Ao5 và Ao12 kết thúc ở lượt này; null là không hiện. */
   averages?: AveragesAt | null;
   /** Kém PB đơn bao nhiêu ms, 0 là chính PB; null là không hiện. */
@@ -59,15 +63,17 @@ export function HistorySolveDetail({
     minute: "2-digit",
   });
   const bundle = item.multiBlindScrambles;
-  const phases = item.phaseSplits.filter(split => split.elapsedMs > 0);
+  const isVideo = item.source === "video";
+  const videoEvidence = useMemo(() => isVideo ? videoEndpointEvidence(item) : null, [item, isVideo]);
+  const phases = (isVideo ? videoEvidence?.splits ?? [] : item.phaseSplits).filter(split => split.elapsedMs > 0);
   const phaseTotal = phases.reduce((sum, split) => sum + split.elapsedMs, 0);
   const pauseRows = useMemo(() => {
     const own = recognitionOf(item);
-    return own ? summarizeRecognition(own, recognitionPeers(peers, item)) : [];
-  }, [item, peers]);
+    return own ? summarizeRecognition(own, recognitionPeers(peers, item, sessions)) : [];
+  }, [item, peers, sessions]);
   const meta = [
     item.inspectionMs ? `Inspection ${(item.inspectionMs / 1000).toFixed(1)}s` : null,
-    item.moves ? t("history.moveCount", { count: item.moves }) : null,
+    item.moves ? t(isVideo ? "analysis.videoTurns" : "history.moveCount", { count: item.moves }) : null,
     item.note || null,
   ].filter(Boolean);
   const penaltyButton = (penalty: Exclude<SolvePenalty, "none">, activeClass: string) => (
@@ -83,6 +89,7 @@ export function HistorySolveDetail({
       {penalty}
     </button>
   );
+  const phaseLabel = t(isVideo ? "analysis.videoPhaseTitle" : "history.detail.phases");
   return (
     <article aria-label={t("history.detail.title")}>
       <p className="mb-0 text-xs text-muted">
@@ -97,6 +104,7 @@ export function HistorySolveDetail({
         {formatShortSolveResult(item)}
       </strong>
       {meta.length ? <p className="mb-0 mt-1 text-xs text-muted">{meta.join(" · ")}</p> : null}
+      {isVideo ? <p className="mb-0 mt-1 text-xs text-muted">{t("analysis.videoMarkedDuration")}: {formatSeconds(item.elapsedMs)}s · {t("analysis.videoEndpointNote")}</p> : null}
       {behindPb === null ? null : (
         <p className="mb-0 mt-1 text-xs text-muted">
           {behindPb === 0 ? t("history.detail.isPb") : t("history.detail.behindPb", { time: formatShortSolveTime(behindPb) })}
@@ -164,8 +172,8 @@ export function HistorySolveDetail({
 
       {phases.length && phaseTotal > 0 ? (
         <div className="mt-5">
-          <h3 className="mb-2 text-xs font-semibold text-muted">{t("history.detail.phases")}</h3>
-          <div className="flex h-3 overflow-hidden rounded-full bg-surface-2" role="img" aria-label={t("history.detail.phases")}>
+          <h3 className="mb-2 text-xs font-semibold text-muted">{phaseLabel}</h3>
+          <div className="flex h-3 overflow-hidden rounded-full bg-surface-2" role="img" aria-label={phaseLabel}>
             {phases.map(split => (
               <span key={split.phase} style={{ width: `${(split.elapsedMs / phaseTotal) * 100}%`, background: phaseColor(split.phase) }} />
             ))}
@@ -185,6 +193,7 @@ export function HistorySolveDetail({
       {pauseRows.length ? (
         <div className="mt-5">
           <h3 className="mb-2 text-xs font-semibold text-muted">{t("history.detail.pauses")}</h3>
+          <p className="mb-2 text-xs text-muted">{t("history.detail.pauseComparisonScope")}</p>
           <ul className="m-0 grid list-none grid-cols-1 gap-1 p-0 text-sm sm:grid-cols-3">
             {pauseRows.map(row => (
               <li

@@ -11,6 +11,23 @@ export function trpcCode(error: unknown): string | undefined {
   return typeof code === "string" ? code : undefined;
 }
 
+/** Máy chủ trả lời rõ là không cho xem hay không còn nữa, khác với mạng rớt hoặc máy chủ đang trục trặc. */
+function refused(error: unknown): boolean {
+  const status = httpStatus(error);
+  return status !== undefined && status >= 400 && status < 500 && status !== 408 && status !== 429;
+}
+
+type Loaded = { data?: unknown; error: unknown; isError: boolean };
+
+/**
+ * Chỉ thay nội dung bằng lời báo lỗi khi chưa tải được gì, hoặc khi máy chủ không cho xem nữa. Mạng chập chờn lúc
+ * làm mới hay tải thêm thì giữ thứ đang đọc.
+ */
+export const mustHide = (query: Loaded) => query.isError && (query.data === undefined || refused(query.error));
+
+/** Đang hiện dữ liệu cũ vì lần làm mới gần nhất hỏng. */
+export const isStale = (query: Loaded) => query.isError && !mustHide(query);
+
 function validationMessage(message: string): string | null {
   try {
     const payload: unknown = JSON.parse(message);

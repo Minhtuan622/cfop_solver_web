@@ -141,6 +141,16 @@ function ValueChip({
   );
 }
 
+/** Tên người ngay cạnh số của họ, chỉ hiện khi thẻ quá hẹp để xếp hai cột. Trình đọc màn hình luôn nghe được. */
+function StackedName({ side, name }: { side: Side; name: string }) {
+  return (
+    <span className="inline-flex min-w-0 items-baseline gap-1.5 text-xs font-semibold text-muted @min-[12rem]:sr-only">
+      <PlayerDot side={side} />
+      <span className="min-w-0 [overflow-wrap:anywhere]">{name}</span>
+    </span>
+  );
+}
+
 /** Hạng của một bên trong một vòng, luôn kèm tên để không phải nhớ bên nào là A, bên nào là B. */
 function PlaceChip({ side, name, place, won }: { side: Side; name: string; place: number; won: boolean }) {
   return (
@@ -187,8 +197,8 @@ function PlayerCard({
       href={`/wca/persons/${person.wcaId}`}
       className="group flex h-full flex-col gap-4 overflow-hidden rounded-card bg-surface p-5 text-left transition-colors hover:bg-surface-2"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3.5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-[min(100%,10rem)] flex-1 flex-wrap items-center gap-3.5">
           <div className="relative shrink-0">
             {person.avatarUrl ? (
               <img
@@ -210,7 +220,7 @@ function PlayerCard({
               aria-hidden="true"
             />
           </div>
-          <div className="min-w-0">
+          <div className="min-w-[min(100%,5rem)] flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="min-w-0 [overflow-wrap:anywhere] font-display text-xl font-bold tracking-tight text-ink">
                 {person.name}
@@ -242,7 +252,7 @@ function PlayerCard({
         ) : null}
       </div>
 
-      <dl className="m-0 grid grid-cols-3 gap-2">
+      <dl className="m-0 grid grid-cols-[repeat(auto-fit,minmax(min(100%,4.5rem),1fr))] gap-2">
         <div className="rounded-panel bg-surface-2 px-3 py-2.5 group-hover:bg-surface-3">
           <dt className="text-xs font-medium text-muted">
             {t("wcax.person.competitions")}
@@ -465,7 +475,7 @@ export default function WcaComparePage() {
               aria-label={t("wcax.compare.swap")}
               title={t("wcax.compare.swap")}
               icon={<RefreshCw className="text-sm" aria-hidden="true" />}
-              className="px-3"
+              className="max-w-full px-3 whitespace-normal!"
             >
               <span className="md:sr-only">{t("wcax.compare.swap")}</span>
             </Button>
@@ -559,19 +569,19 @@ export default function WcaComparePage() {
               <p className="m-0 text-sm text-muted">{t("wcax.compare.never")}</p>
             ) : (
               <div className="flex flex-col gap-6">
-                <div>
-                  <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-3">
-                    <div className="flex flex-col items-start">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted">
+                <div className="@container">
+                  <div className="grid grid-cols-2 items-end gap-3 @min-[14rem]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+                    <div className="flex min-w-0 flex-col items-start">
+                      <span className="inline-flex max-w-full items-center gap-1.5 text-xs font-semibold text-muted">
                         <PlayerDot side="a" />
-                        <span className="truncate">{shortA}</span>
+                        <span className="min-w-0 [overflow-wrap:anywhere]">{shortA}</span>
                       </span>
                       <span className="font-display text-4xl font-bold leading-none tabular-nums text-ink sm:text-5xl">
                         {h2h.aWins}
                       </span>
                     </div>
 
-                    <Badge className="mb-1 text-center">
+                    <Badge className="mb-1 max-w-full text-center leading-tight! @max-[14rem]:order-last @max-[14rem]:col-span-2 @max-[14rem]:justify-self-center">
                       {t("wcax.compare.rounds", {
                         rounds: h2h.rounds,
                         comps: h2h.competitions,
@@ -579,9 +589,9 @@ export default function WcaComparePage() {
                       })}
                     </Badge>
 
-                    <div className="flex flex-col items-end">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted">
-                        <span className="truncate">{shortB}</span>
+                    <div className="flex min-w-0 flex-col items-end">
+                      <span className="inline-flex max-w-full items-center gap-1.5 text-right text-xs font-semibold text-muted">
+                        <span className="min-w-0 [overflow-wrap:anywhere]">{shortB}</span>
                         <PlayerDot side="b" />
                       </span>
                       <span className="font-display text-4xl font-bold leading-none tabular-nums text-ink sm:text-5xl">
@@ -651,7 +661,7 @@ export default function WcaComparePage() {
                               >
                                 {entry.aWins}
                               </span>
-                              <span className="truncate text-center text-xs font-medium text-muted">
+                              <span className="text-center text-xs font-medium text-muted [overflow-wrap:anywhere]">
                                 {wcaEventName(entry.eventId, language)} ·{" "}
                                 {t("wcax.compare.roundsShort", { count: entry.rounds })}
                               </span>
@@ -764,7 +774,7 @@ export default function WcaComparePage() {
             ) : (
               <div className="flex flex-col gap-4">
                 <div className="flex flex-wrap gap-2">
-                  <Badge tone="soft" className="gap-2 tabular-nums">
+                  <Badge tone="soft" className="max-w-full gap-2 leading-tight! tabular-nums">
                     <PlayerDot side="a" />
                     {t("wcax.compare.prLeads", {
                       name: shortA,
@@ -772,7 +782,7 @@ export default function WcaComparePage() {
                       avg: prLeads.aAvg,
                     })}
                   </Badge>
-                  <Badge tone="accent" className="gap-2 tabular-nums">
+                  <Badge tone="accent" className="max-w-full gap-2 leading-tight! tabular-nums">
                     <PlayerDot side="b" />
                     {t("wcax.compare.prLeads", {
                       name: shortB,
@@ -867,17 +877,17 @@ export default function WcaComparePage() {
                   </table>
                 </div>
 
-                {/* Mobile stacked event cards */}
+                {/* Thẻ xếp dọc trên điện thoại. Chữ phóng to không còn chỗ cho hai cột thì mỗi số đi kèm tên người ngay bên cạnh. */}
                 <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2 lg:hidden">
                   {data.events.map(row => (
                     <li
                       key={row.eventId}
-                      className="flex flex-col gap-2.5 rounded-panel bg-surface-2 p-3.5"
+                      className="@container flex flex-col gap-2.5 rounded-panel bg-surface-2 p-3.5"
                     >
                       <p className="m-0 font-display text-sm font-bold text-ink">
                         {wcaEventName(row.eventId, language)}
                       </p>
-                      <div className="grid grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,1fr)] items-start gap-2 text-xs font-semibold text-muted">
+                      <div className="hidden grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,1fr)] items-start gap-2 text-xs font-semibold text-muted @min-[12rem]:grid">
                         <span aria-hidden="true" />
                         <span className="inline-flex min-w-0 items-baseline gap-1.5">
                           <PlayerDot side="a" />
@@ -888,11 +898,12 @@ export default function WcaComparePage() {
                           <span className="min-w-0 [overflow-wrap:anywhere]">{shortB}</span>
                         </span>
                       </div>
-                      <div className="grid grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-2">
+                      <div className="grid items-center gap-2 @min-[12rem]:grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,1fr)]">
                         <span className="text-xs font-medium text-muted">
                           {t("wcax.compare.singleLabel")}
                         </span>
-                        <div className="flex justify-start">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <StackedName side="a" name={shortA} />
                           <ValueChip
                             eventId={row.eventId}
                             field="single"
@@ -901,7 +912,8 @@ export default function WcaComparePage() {
                             side="a"
                           />
                         </div>
-                        <div className="flex justify-end">
+                        <div className="flex flex-wrap items-center gap-1.5 @min-[12rem]:justify-end">
+                          <StackedName side="b" name={shortB} />
                           <ValueChip
                             eventId={row.eventId}
                             field="single"
@@ -911,11 +923,12 @@ export default function WcaComparePage() {
                           />
                         </div>
                       </div>
-                      <div className="grid grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-2">
+                      <div className="grid items-center gap-2 @min-[12rem]:grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,1fr)]">
                         <span className="text-xs font-medium text-muted">
                           {t("wcax.compare.averageLabel")}
                         </span>
-                        <div className="flex justify-start">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <StackedName side="a" name={shortA} />
                           <ValueChip
                             eventId={row.eventId}
                             field="average"
@@ -924,7 +937,8 @@ export default function WcaComparePage() {
                             side="a"
                           />
                         </div>
-                        <div className="flex justify-end">
+                        <div className="flex flex-wrap items-center gap-1.5 @min-[12rem]:justify-end">
+                          <StackedName side="b" name={shortB} />
                           <ValueChip
                             eventId={row.eventId}
                             field="average"
