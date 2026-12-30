@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Redirect, useLocation, useRoute, useSearch } from "wouter";
-import { EmptyState, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
+import { LoadingState, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   CommunityColumns,
@@ -118,7 +118,7 @@ export default function Community() {
     <div className={pageContainerClass("wide")}>
       <h1 className="sr-only">{t(`community.tab.${tab ?? "feed"}`)}</h1>
       {account.isPending ? (
-        <EmptyState flat title={t("community.loading")} />
+        <LoadingState title={t("community.loading")} />
       ) : account.isError && !account.data && tab !== "explore" ? (
         // Chưa biết đã đăng nhập hay chưa thì mời thử lại, không mời đăng nhập nhầm.
         <StatusFeedback tone="danger" onRetry={() => void account.refetch()}>{errorMessage(account.error, t)}</StatusFeedback>

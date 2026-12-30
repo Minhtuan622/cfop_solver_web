@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useRoute } from "wouter";
 import { buttonClass } from "@/components/ui/Button";
 import { Newspaper } from "@/components/ui/Icon";
-import { EmptyState, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
+import { EmptyState, LoadingState, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { FeedPost } from "@/features/community";
 import { errorMessage, mustHide } from "@/lib/apiError";
@@ -27,7 +27,7 @@ export default function CommunityPost() {
         ) : mustHide(post) ? (
           <StatusFeedback tone="danger" onRetry={() => void post.refetch()}>{errorMessage(post.error, t)}</StatusFeedback>
         ) : !post.data || account.isPending ? (
-          <EmptyState flat title={t("community.loading")} />
+          <LoadingState title={t("community.loading")} />
         ) : (
           <FeedPost post={post.data} signedIn={Boolean(account.data)} openComments />
         )}

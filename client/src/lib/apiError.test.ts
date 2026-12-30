@@ -83,3 +83,17 @@ describe("mustHide, isStale", () => {
     expect(isStale(query(null, []))).toBe(false);
   });
 });
+
+describe("mất mạng", () => {
+  it("máy chủ chưa trả lời mà máy mất mạng thì nói mất mạng; máy chủ đã trả lời thì giữ lời của máy chủ", () => {
+    const online = Object.getOwnPropertyDescriptor(Navigator.prototype, "onLine")!;
+    Object.defineProperty(navigator, "onLine", { configurable: true, get: () => false });
+    try {
+      expect(errorMessage(failure("Failed to fetch"), vi)).toBe("Đang mất mạng. Có mạng lại rồi hãy thử lại.");
+      expect(errorMessage(failure("x", { code: "INTERNAL_SERVER_ERROR", httpStatus: 500 }), vi)).toBe("Máy chủ đang gặp sự cố. Vui lòng thử lại sau ít phút.");
+    } finally {
+      Object.defineProperty(navigator, "onLine", online);
+    }
+    expect(errorMessage(failure("Failed to fetch"), vi)).toBe("Không thể hoàn tất. Hãy thử lại.");
+  });
+});

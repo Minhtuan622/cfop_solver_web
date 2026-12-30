@@ -11,11 +11,12 @@ import { Dropdown, DropdownItem, MENU_ITEM_CLASS, MENU_LABEL_CLASS } from "@/com
 import { Input, Textarea } from "@/components/ui/FormControls";
 import { ArrowDown, Bell, BellOff, Copy, Flag, Forward, Pencil, ImagePlus, Lock, MessageCircle, MoreHorizontal, Pin, PinOff, Reply, Search, Send, Undo2, X } from "@/components/ui/Icon";
 import { IconButton } from "@/components/ui/StudioButtons";
-import { EmptyState, PendingButton, StatusFeedback } from "@/components/ui/StudioUI";
+import { EmptyState, LoadingState, PendingButton, StatusFeedback } from "@/components/ui/StudioUI";
 import { StaleNote } from "@/components/ui/StudioFeedback";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage, isStale, mustHide } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
+import { useSendOnce } from "@/lib/useSendOnce";
 import { FilePicker } from "@/components/common/FilePicker";
 import { isImeKey } from "@/lib/imeKey";
 import { cn } from "@/lib/utils";
@@ -147,7 +148,7 @@ export function ConversationList({ live }: { live: boolean }) {
   if (mustHide(list)) {
     return <StatusFeedback tone="danger" onRetry={() => void list.refetch()}>{errorMessage(list.error, t)}</StatusFeedback>;
   }
-  if (!list.data) return <EmptyState flat title={t("community.loading")} />;
+  if (!list.data) return <LoadingState title={t("community.loading")} />;
   if (!list.data.length) {
     return (
       <EmptyState
@@ -804,7 +805,7 @@ export function ChatThread(props: ChatThreadProps) {
   const accountId = me.data?.id;
   if (accountId === undefined) {
     if (me.isError) return <StatusFeedback tone="danger" onRetry={() => void me.refetch()}>{errorMessage(me.error, t)}</StatusFeedback>;
-    if (me.isPending) return props.popup ? <p className="m-auto p-4 text-center text-sm text-muted">{t("community.loading")}</p> : <EmptyState flat title={t("community.loading")} />;
+    if (me.isPending) return props.popup ? <p className="m-auto p-4 text-center text-sm text-muted">{t("community.loading")}</p> : <LoadingState title={t("community.loading")} />;
     return null;
   }
   return <ChatThreadView key={`${accountId}:${props.conversationId}`} accountId={accountId} {...props} />;
@@ -889,6 +890,7 @@ function ChatThreadView({
     },
     onError: error => toast.error(errorMessage(error, t)),
   }));
+  const sendOnce = useSendOnce(send);
   const messagesKey = trpc.chat.messages.infiniteQueryKey({ conversationId });
   const react = useMutation(trpc.chat.react.mutationOptions({
     onMutate: async ({ messageId, reaction }) => {
@@ -1123,7 +1125,7 @@ function ChatThreadView({
     }
     if ((!content && !image) || send.isPending || preparing) return;
     sentText.current = draft.value;
-    send.mutate({ conversationId, content, image, replyToId: replying?.id ?? null, mentions: draft.mentionIds() });
+    sendOnce({ conversationId, content, image, replyToId: replying?.id ?? null, mentions: draft.mentionIds() });
   };
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     // Đang mở gợi ý "@" thì mũi tên, Enter, Tab, Esc dùng để chọn người.
@@ -1153,7 +1155,7 @@ function ChatThreadView({
     );
   }
   if (!thread.data || !messages.data) {
-    return popup ? <p className="m-auto p-4 text-center text-sm text-muted">{t("community.loading")}</p> : <EmptyState flat title={t("community.loading")} />;
+    return popup ? <p className="m-auto p-4 text-center text-sm text-muted">{t("community.loading")}</p> : <LoadingState title={t("community.loading")} />;
   }
 
   const info = thread.data;
@@ -1533,6 +1535,6 @@ export function GroupChat({ groupId, live }: { groupId: number; live: boolean })
   if (conversation.isError) {
     return <StatusFeedback tone="danger" onRetry={() => void conversation.refetch()}>{errorMessage(conversation.error, t)}</StatusFeedback>;
   }
-  if (!conversation.data) return <EmptyState flat title={t("community.loading")} />;
+  if (!conversation.data) return <LoadingState title={t("community.loading")} />;
   return <ChatThread conversationId={conversation.data.conversationId} live={live} embedded />;
 }

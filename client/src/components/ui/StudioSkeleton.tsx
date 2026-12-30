@@ -1,4 +1,6 @@
 import { cn } from "@/lib/utils";
+import { useOffline } from "@/lib/online";
+import { OfflineNotice } from "./StudioFeedback";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 export function SkeletonCard({
@@ -44,7 +46,9 @@ export function SkeletonList({
   label?: string;
 }) {
   const { t } = useLanguage();
+  const offline = useOffline();
   const label = customLabel ?? t("common.loading");
+  if (offline) return <OfflineNotice />;
   return (
     <div
       className="overflow-hidden rounded-panel bg-surface"

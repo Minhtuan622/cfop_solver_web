@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "./Button";
 import { Spinner } from "./Spinner";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useOffline } from "@/lib/online";
 
 const feedbackTones = {
   info: "bg-info-soft text-ink",
@@ -146,6 +147,11 @@ export function RefreshIndicator({
       {label ?? t("common.refreshing")}
     </span>
   );
+}
+
+/** Trang đang chờ dữ liệu đầu tiên. Mất mạng thì nói rõ, thay vì "Đang tải" mãi. */
+export function LoadingState({ title }: { title: string }) {
+  return useOffline() ? <OfflineNotice /> : <EmptyState flat title={title} />;
 }
 
 /** Đang mất mạng và chưa có dữ liệu: phép tải đang đợi mạng, tự chạy tiếp khi có lại. */

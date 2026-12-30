@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { BoxArrowRight, ChevronRight, Flag, MessageCircle, MoreHorizontal, Pencil, Trash2, UserPlus } from "@/components/ui/Icon";
-import { EmptyState, PendingButton, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
+import { EmptyState, LoadingState, PendingButton, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   FeedComposer,
@@ -95,7 +95,7 @@ export default function CommunityGroup() {
   if (!group.data) {
     return (
       <div className={pageContainerClass("default")}>
-        <EmptyState flat title={t("community.loading")} />
+        <LoadingState title={t("community.loading")} />
       </div>
     );
   }
