@@ -3,7 +3,7 @@ import { fireEvent, screen, within } from "@testing-library/dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { readSolveHistory } from "@/lib/solveHistory";
-import { createSession } from "@/lib/solveSessions";
+import { competitiveEntries, createSession, readStoredSessions } from "@/lib/solveSessions";
 import History from "./History";
 
 const toast = vi.hoisted(() => vi.fn());
@@ -75,6 +75,25 @@ describe("Kết quả: chuyển lượt đã chọn sang phiên", () => {
     act(() => options.action.onClick());
     expect(readSolveHistory().every(item => item.sessionId === undefined)).toBe(true);
   });
+  it("warns before transfers across practice and ordinary sessions, while keeping both directions and undo", () => {
+    const practice = createSession({ name: "Luyện F2L", eventId: "333", kind: "practice" });
+    render(<LanguageProvider><History /></LanguageProvider>);
+    const open = () => fireEvent.click(screen.getAllByRole("button", { name: "Chuyển lượt đã chọn sang phiên" })[0]);
+    fireEvent.click(screen.getAllByRole("checkbox", { name: /^Chọn tất cả \d+ lượt khớp$/ })[0]);
+    open();
+    expect(within(screen.getByRole("dialog")).getByText(/Chuyển từ phiên luyện sang phiên thường/)).toBeTruthy();
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /Luyện F2L/ }));
+    expect(competitiveEntries(readSolveHistory(), readStoredSessions())).toHaveLength(0);
+    expect(readSolveHistory().every(item => item.sessionId === practice.id)).toBe(true);
+    open();
+    expect(within(screen.getByRole("dialog")).getByText(/Chuyển từ phiên luyện sang phiên thường/)).toBeTruthy();
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /Mặc định/ }));
+    expect(competitiveEntries(readSolveHistory(), readStoredSessions())).toHaveLength(3);
+    const [, options] = toast.mock.calls.at(-1)!;
+    act(() => options.action.onClick());
+    expect(competitiveEntries(readSolveHistory(), readStoredSessions())).toHaveLength(0);
+  });
+
 });
 
 describe("Kết quả: chọn dải bằng Shift", () => {

@@ -9,6 +9,9 @@ const searchOf = (path: string) => path.slice(path.indexOf("?"));
 describe("one-use Coach Timer request", () => {
   it("only accepts supported setup values and refuses conflicts with an existing scramble link", () => {
     expect(parseCoachTimerSetup("?coach=oll")).toBe("oll");
+    expect(parseCoachTimerSetup("?coach=baseline")).toBe("baseline");
+    expect(createCoachTimerPath("baseline", "OLL-01")).toBeNull();
+    expect(readCoachTimerRequest("?coach=baseline")).toBeNull();
     for (const bad of ["?coach=abc", "?coach=oll&coach=f2l", "?coach=f2l&event=333", "?coach=remeasure&scramble=R"]) expect(parseCoachTimerSetup(bad)).toBeNull();
     expect(readCoachTimerRequest("?coach=oll")).toBeNull();
   });

@@ -5,6 +5,7 @@ export const commonWords: Dictionary = {
   "common.offlineTitle": ["Đang mất mạng", "You're offline"],
   "common.offlineDetail": ["Có mạng lại sẽ tự tải tiếp.", "This loads when you reconnect."],
   "common.retry": ["Thử lại", "Try again"],
+  "common.stale": ["Chưa cập nhật được, đang hiện dữ liệu tải lần trước.", "Could not refresh. Showing what was loaded before."],
   "common.saveFileFailed": ["Không lưu được file. Bạn thử lại hoặc mở web trên trình duyệt.", "Couldn't save the file. Try again or open the website in your browser."],
   "common.cancel": ["Hủy", "Cancel"],
   "common.loading": ["Đang tải…", "Loading…"],

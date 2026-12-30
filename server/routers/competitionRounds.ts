@@ -1,4 +1,5 @@
 import { TRPCError } from "@trpc/server";
+import { z } from "zod";
 import { cfopAccountProcedure } from "../_core/trpc";
 import { competitionRoundLimit, createCompetitionScrambleBundle, isFreePlayFormat, MIN_ROUND_INTERVAL_MS, ONLINE_WINDOW_MS } from "../services/competition";
 import {
@@ -38,7 +39,7 @@ import {
 
 export const roundProcedures = {
   startRound: cfopAccountProcedure
-    .input(roomCodeInput)
+    .input(roomCodeInput.extend({ expectedRound: z.object({ roomId: z.number().int().positive(), sequence: z.number().int().nonnegative() }).optional() }))
     .mutation(async ({ ctx, input }) => {
       const room = await requireCompetitionRoom(input.code);
       const free = isFreePlayFormat(room.format);
@@ -87,6 +88,8 @@ export const roundProcedures = {
           code: "BAD_REQUEST",
           message: "Cần ít nhất 2 người thi trong phòng để bắt đầu thi đấu.",
         });
+      if (input.expectedRound && (input.expectedRound.roomId !== room.id || input.expectedRound.sequence !== room.currentRound))
+        throw new TRPCError({ code: "CONFLICT", message: "Scramble mới đã được mở rồi." });
       const limit = competitionRoundLimit(room.format, room.eventId);
       if (limit !== null && room.currentRound >= limit)
         throw new TRPCError({
@@ -112,7 +115,7 @@ export const roundProcedures = {
       );
       const round = await startCompetitionRound(
         room.id,
-        room.currentRound + 1,
+        (input.expectedRound?.sequence ?? room.currentRound) + 1,
         scrambleBundle[0] ?? "",
         eventId === "333mbf" ? scrambleBundle : undefined
       );

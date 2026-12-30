@@ -178,6 +178,35 @@ for (const width of [280, 320, 399, 400, 412, 430, 448, 640]) {
   });
 }
 
+test("lịch sử thi đấu phân biệt DNF, chưa đủ lượt và MBLD 0 điểm", async ({ page }) => {
+  const date = "2026-12-22T00:00:00.000Z";
+  const cases = [
+    { name: "Ao5 DNF", eventId: "333", format: "ao5", score: null, count: 5, label: "DNF" },
+    { name: "Ao5 thiếu lượt", eventId: "333", format: "ao5", score: undefined, count: 4, label: "—" },
+    { name: "MBLD không điểm", eventId: "333mbf", format: "best_of_3", score: 0, count: 1, label: "0 điểm" },
+  ];
+  await mockApi(page, {
+    "competition.playerHistory": cases.map((fixture, index) => ({
+      room: { id: index + 1, name: fixture.name, eventId: fixture.eventId, format: fixture.format, updatedAt: date },
+      myRank: 1, myScore: fixture.score, roundLimit: fixture.eventId === "333mbf" ? 1 : 5, joinedAt: date,
+      results: Array.from({ length: fixture.count }, (_, roundIndex) => ({
+        roundId: index * 10 + roundIndex + 1, accountId: 1, roundSequence: roundIndex + 1,
+        elapsedMs: 10_000, inspectionMs: 0, submittedAt: date,
+        penalty: fixture.score === null && (roundIndex === 1 || roundIndex === 3) ? "DNF" : "none",
+        multiBlindAttempted: fixture.eventId === "333mbf" ? 4 : null,
+        multiBlindSolved: fixture.eventId === "333mbf" ? 2 : null,
+        multiBlindScore: fixture.eventId === "333mbf" ? 0 : null,
+      })),
+      standings: [{ accountId: 1, displayName: "Minh", score: fixture.score }],
+    })),
+  });
+  await page.goto("/competition/player/1");
+  for (const fixture of cases) {
+    const section = page.locator("section").filter({ has: page.getByRole("heading", { name: fixture.name, exact: true }) });
+    await expect(section.getByText(/Kết quả tổng/).locator("strong")).toHaveText(fixture.label);
+  }
+});
+
 // C05: ở 280px lưới 12 cột của hồ sơ thi đấu từng rộng hơn thẻ.
 test.describe("hồ sơ thi đấu rất hẹp", () => {
   test.use({ viewport: { width: 280, height: 653 }, hasTouch: true, isMobile: true });

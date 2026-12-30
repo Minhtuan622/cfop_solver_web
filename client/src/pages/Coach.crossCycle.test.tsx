@@ -38,7 +38,10 @@ beforeEach(()=>{
 afterEach(()=>{cleanup();vi.restoreAllMocks();window.history.replaceState(null,"","/");});
 describe("Cross cycle through Coach and remeasurement request",()=>{
   it("counts ten actual timed confirmations, requests normal 3×3 and displays only comparable full-phase data",async()=>{
-    const baseline=Array.from({length:5},(_,i)=>full("before"+i,base-DAY-i*10000,2000));
+    const baseline = [
+      ...Array.from({ length: 5 }, (_, i) => full("before" + i, base - DAY - i * 10000, 2000)),
+      ...Array.from({ length: 5 }, (_, i) => ({ ...full("smartBefore" + i, base - DAY - i * 10000, 1000), source: "smartcube" as const })),
+    ];
     localStorage.setItem("cfop-solve-history-v1",JSON.stringify(baseline));
     let view=mount();
     clickCycle("Bắt đầu theo dõi Cross");
@@ -62,14 +65,19 @@ describe("Cross cycle through Coach and remeasurement request",()=>{
     view.unmount();
     window.history.replaceState(null,"","/coach");
     now+=100000;
-    const after=Array.from({length:5},(_,i)=>full("after"+i,now-i*10000,1000));
+    const after = [
+      ...Array.from({ length: 5 }, (_, i) => full("after" + i, now - i * 10000, 1000)),
+      ...Array.from({ length: 5 }, (_, i) => ({ ...full("smartAfter" + i, now - i * 10000, 2000), source: "smartcube" as const })),
+    ];
     localStorage.setItem("cfop-solve-history-v1",JSON.stringify([...baseline,...after]));
     view=mount();
     await act(async()=>window.dispatchEvent(new Event(CFOP_CLOUD_APPLIED_EVENT)));
-    expect(cycle().getByText(/00:02.00.*00:01.00/)).toBeTruthy();
+    expect(cycle().getByText(/Cross \(ghi mốc thủ công\): trước 00:02.00 \(5 lượt\), sau 00:01.00 \(5 lượt\)/)).toBeTruthy();
+    expect(cycle().getByText(/Cross \(Smart Cube\): trước 00:01.00 \(5 lượt\), sau 00:02.00 \(5 lượt\)/)).toBeTruthy();
+    expect(cycle().getByText(/không chứng minh bài luyện gây cải thiện/)).toBeTruthy();
     clickCycle("Kết thúc theo dõi Cross");
     expect(readCrossCycle(crossPracticeKey())).toBeNull();
     expect(readCrossPractice(crossPracticeKey())).toHaveLength(10);
-    expect(JSON.parse(localStorage.getItem("cfop-solve-history-v1")!)).toHaveLength(10);
+    expect(JSON.parse(localStorage.getItem("cfop-solve-history-v1")!)).toHaveLength(20);
   });
 });

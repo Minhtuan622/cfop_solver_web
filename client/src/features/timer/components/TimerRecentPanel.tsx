@@ -16,6 +16,7 @@ import type { TimerMetricKey } from "@/lib/timerRecords";
 import { cn } from "@/lib/utils";
 import type { TimerAverages } from "../lib/useTimerMetrics";
 import { ao5Target } from "../lib/ao5Target";
+import { videoEndpointEvidence } from "../lib/videoEndpointEvidence";
 import { EmptyState } from "@/components/ui/StudioFeedback";
 
 export const RECENT_SOLVES = 10;
@@ -453,10 +454,14 @@ const PHASE_BAR: Record<string, string> = {
 
 /** Thanh 4 giai đoạn của lượt vừa giải (chỉ hiện khi lượt đó có mốc giai đoạn). */
 export function TimerPhaseStrip({ entry }: { entry: SolveHistoryEntry | null | undefined }) {
-  const phases = entry?.phaseSplits.filter(split => split.elapsedMs > 0) ?? [];
+  const { t } = useLanguage();
+  const isVideo = entry?.source === "video";
+  const evidence = useMemo(() => entry && isVideo ? videoEndpointEvidence(entry) : null, [entry, isVideo]);
+  const phases = (isVideo ? evidence?.splits ?? [] : entry?.phaseSplits ?? []).filter(split => split.elapsedMs > 0);
   if (!phases.length) return null;
   return (
     <div data-focus-hide className="mx-auto mt-2 w-full max-w-4xl max-md:shrink-0">
+      {isVideo ? <p className="mb-1 text-xs text-muted">{t("analysis.videoPhaseTitle")}</p> : null}
       <div className="flex gap-1.5" aria-hidden="true">
         {phases.map(split => (
           <span key={split.phase} className={cn("h-3 rounded-full", PHASE_BAR[split.phase])} style={{ flexGrow: split.elapsedMs }} />

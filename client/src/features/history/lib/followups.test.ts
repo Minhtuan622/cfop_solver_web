@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readSolveHistory, importSolveHistory, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { deleteWithUndo } from "./deleteWithUndo";
-import { phaseAverage, type PhaseTrendRow } from "./phaseTrend";
+import { phaseAverage, phaseSummary, type PhaseTrendRow } from "./phaseTrend";
 
 const toast = vi.hoisted(() => vi.fn());
 vi.mock("sonner", () => ({ toast }));
@@ -25,5 +25,7 @@ describe("trung bình theo giai đoạn", () => {
     const row = (f2lExecution: number | null, f2lRecognition: number | null) => ({ f2lExecution, f2lRecognition }) as PhaseTrendRow;
     expect(phaseAverage([row(3, 1), row(2, null), row(null, null)], "F2L")).toBe(3);
     expect(phaseAverage([], "F2L")).toBeNull();
+    expect(phaseSummary([row(3,1),row(0,null),row(null,null)],"F2L")).toEqual({mean:2,count:2});
+    expect(phaseSummary([],"F2L")).toEqual({mean:null,count:0});
   });
 });

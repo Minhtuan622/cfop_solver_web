@@ -399,6 +399,7 @@ export function RoomRoundPanel({
                 score: mbState?.score ?? 0,
                 unsolved: mbState?.unsolved ?? multiBlindCubes,
               })}
+              {mbState && !mbState.valid ? t("timer.multiBlindDnf") : ""}
             </p>
             <PendingButton
               type="button"

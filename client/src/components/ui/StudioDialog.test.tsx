@@ -164,4 +164,21 @@ describe("StudioDialog", () => {
 
     expect(screen.getByRole("button", { name: "Hành động" })).toBeInTheDocument();
   });
+
+  it("returns focus to the opener when the dialog is mounted already open", async () => {
+    const user = userEvent.setup();
+    function Page() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>Mở hộp</button>
+          {open ? <Dialog open onOpenChange={setOpen}><button type="button">Bên trong</button></Dialog> : null}
+        </>
+      );
+    }
+    render(<Page />);
+    await user.click(screen.getByRole("button", { name: "Mở hộp" }));
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.getByRole("button", { name: "Mở hộp" })).toHaveFocus());
+  });
 });

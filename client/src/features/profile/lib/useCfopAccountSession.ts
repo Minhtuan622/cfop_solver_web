@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { useTRPC } from "@/lib/trpc";
 import { NATIVE_SIGN_IN_FAILED_EVENT, clearNativeSession, isNativeApp, startNativeSignIn } from "@/lib/nativeApp";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -78,8 +79,11 @@ export function useCfopAccountSession() {
     },
     onSuccess: () => {
       clearNativeSession();
+      toast.success(t("account.loggedOut"));
       void queryClient.invalidateQueries(trpc.cfopAccount.me.queryFilter());
     },
+    // Máy chủ không nhận thì phiên vẫn còn: phải nói ra, kẻo tưởng đã đăng xuất trên máy dùng chung.
+    onError: next => toast.error(errorMessage(next, t)),
   }));
   const googleLogin = useMutation(trpc.cfopAccount.googleLogin.mutationOptions({
     onSuccess: complete,
@@ -105,7 +109,7 @@ export function useCfopAccountSession() {
   const signInWithWca = () => {
     setError("");
     if (isNativeApp()) {
-      void startNativeSignIn("wca");
+      startNativeSignIn("wca").catch(() => setError(t("account.nativeFailed")));
       return;
     }
     rememberWcaReturnPath();

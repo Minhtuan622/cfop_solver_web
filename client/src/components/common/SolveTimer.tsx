@@ -134,6 +134,7 @@ export function SolveTimer({
   // Guard against two stop events before React renders the completed mode.
   const runningRef = useRef(false);
   const splitCompletionPendingRef = useRef(false);
+  const stoppedAt = useRef(-Infinity);
   /** Lúc nhấn Shift khi đang giải: chưa biết là phím dừng hay phần đầu của Shift+Tab. */
   const shiftAt = useRef<number | null>(null);
   const splitRef = useRef<{ enabled: boolean; discarded: boolean; marks: readonly number[] }>({ enabled: false, discarded: false, marks: [] });
@@ -288,6 +289,7 @@ export function SolveTimer({
   ) => {
     if (!runningRef.current) return;
     runningRef.current = false;
+    stoppedAt.current = performance.now();
     carried.current = finalElapsed;
     const penalty = forcedPenalty ?? penaltyForInspection(inspectionDuration.current);
     const capture = splitRef.current;
@@ -325,6 +327,8 @@ export function SolveTimer({
     } else if (mode === "inspection") startSolve();
   };
   const toggle = () => {
+    // Phím vừa dừng đồng hồ có thể còn sinh thêm một cú bấm vào nút đang focus: đừng chạy lượt mới.
+    if (performance.now() - stoppedAt.current < 400) return;
     if (mode === "ready" || mode === "completed" || mode === "inspection")
       beginFromReady();
     else stopSolve();
@@ -721,6 +725,21 @@ export function SolveTimer({
           </p>
         ) : null}
         {/* Trang Bấm giờ (fillOnPhone) bắt đầu bằng phím hoặc chạm, không cần thêm nút. */}
+        {/* Trình đọc màn hình giữ phím cách và cú chạm giữ cho riêng nó, nên cần một nút thật. Ẩn cho tới khi được focus. */}
+        {inspectionEnabled || fillOnPhone ? (
+          <Button
+            type="button"
+            variant={isRunning ? "danger" : "primary"}
+            size="md"
+            className="sr-only focus-visible:not-sr-only focus-visible:!absolute focus-visible:bottom-2 focus-visible:min-h-11 focus-visible:!px-6"
+            data-timer-assist
+            onClick={toggle}
+          >
+            {isRunning
+              ? language === "vi" ? "Dừng đồng hồ" : "Stop the timer"
+              : inspectionEnabled && !isInspection ? labels.startInspect : labels.startSolve}
+          </Button>
+        ) : null}
         {!inspectionEnabled && !fillOnPhone && (
           <Button
             type="button"

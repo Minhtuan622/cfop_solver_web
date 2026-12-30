@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type BrowserContext, type Locator, type Page } from "@playwright/test";
 
@@ -53,10 +54,12 @@ const conversation = (id: number) => ({
 
 const group = { id: 5, name: LONG_NAME, description: "Giới thiệu rất dài của nhóm. ".repeat(12), joinPolicy: "open", memberCount: 12, myRole: "member", canRead: true, invited: false };
 
-type Options = { signedIn?: boolean; competition?: "error" | "ok" };
+type Options = { signedIn?: boolean; competition?: "error" | "ok"; sessions?: boolean; privateGroup?: boolean; groupDiscovery?: boolean; sharedSolves?: boolean };
 
-async function fixture(context: BrowserContext, { signedIn = true, competition = "error" }: Options = {}) {
-  const state = { sent: [] as unknown[], competition, saved: [1, 2, 3] };
+async function fixture(context: BrowserContext, { signedIn = true, competition = "error", sessions = false, privateGroup = false, groupDiscovery = false, sharedSolves = false }: Options = {}) {
+  const state = { sent: [] as unknown[], competition, saved: [1, 2, 3], eventReads: 0, groupSearches: [] as { query: string; excludeJoined?: boolean }[] };
+  const joinedGroups = Array.from({ length: 20 }, (_, index) => ({ ...group, id: 100 + index, name: `Joined Club ${index}`, role: "member" }));
+  const eligible = { ...group, id: 999, name: "Eligible club", memberCount: 1 };
   await context.route("**/api/trpc/**", async route => {
     const request = route.request();
     const url = new URL(request.url());
@@ -68,7 +71,14 @@ async function fixture(context: BrowserContext, { signedIn = true, competition =
       const error = (code: string, httpStatus: number) => ({ error: { json: { message: "Không tải được", code: -32603, data: { code, httpStatus } } } });
       let json: unknown = null;
       if (name === "cfopAccount.me") json = signedIn ? account : null;
-      if (name === "feed.explore") json = { posts: Array.from({ length: 12 }, (_, at) => post(at + 1)), nextCursor: null };
+      if (name === "feed.explore") json = { posts: sharedSolves ? [
+        post(1, { text: "Video fixture", achievement: { kind: "solve", eventId: "333", scramble: "R U", solution: "U' R L' R' L R'", elapsedMs: 1800,
+          penalty: "none", moves: 6, splits: [], source: "video" } }),
+        post(2, { text: "Smart fixture", achievement: { kind: "solve", eventId: "333", scramble: "R U", solution: "U' R'", elapsedMs: 2500,
+          penalty: "none", moves: 2, splits: [{ phase: "PLL", ms: 2300 }], source: "smartcube" } }),
+        post(3, { text: "Legacy fixture", achievement: { kind: "solve", eventId: "333", scramble: "R U", solution: "U' R'", elapsedMs: 2500,
+          penalty: "none", moves: 2, splits: [{ phase: "PLL", ms: 2300 }] } }),
+      ] : Array.from({ length: 12 }, (_, at) => post(at + 1)), nextCursor: null };
       if (name === "feed.saved") json = { posts: state.saved.map(id => post(id, { saved: true })), nextCursor: null };
       if (name === "feed.save") { state.saved = state.saved.filter(id => id !== input.postId); json = { saved: input.saved }; }
       if (name === "feed.post") json = post(1, { achievement: { kind: "share" }, shared: post(2) });
@@ -77,7 +87,7 @@ async function fixture(context: BrowserContext, { signedIn = true, competition =
       if (name === "feed.top") json = { posts: [] };
       if (name === "feed.trendingTags") json = { tags: [] };
       if (name === "social.privacy") json = { province: "", isPrivate: true, messagePolicy: "everyone", activityVisibility: "everyone", autoPostAchievements: true };
-      if (name === "groups.get") json = group;
+      if (name === "groups.get") json = privateGroup ? { ...group, joinPolicy: "invite", myRole: null, canRead: false } : group;
       if (name === "chat.group") json = { conversationId: 30 };
       if (name === "chat.thread") json = conversation(input.conversationId);
       if (name === "chat.messages") json = { messages: [message(50, "Chào bạn")], nextCursor: null };
@@ -87,6 +97,18 @@ async function fixture(context: BrowserContext, { signedIn = true, competition =
       if (name === "push.config") json = { enabled: false, publicKey: null, native: { android: false, ios: false } };
       if (name === "notifications.unreadCount" || name === "chat.unreadCount") json = 0;
       if (["notifications.list", "chat.conversations", "alerts.feed", "groups.mine", "groups.events"].includes(name)) json = [];
+      if (name === "groups.invites") json = [];
+      if (groupDiscovery && name === "groups.mine") json = joinedGroups;
+      if (groupDiscovery && name === "groups.search") {
+        state.groupSearches.push(input);
+        // Model the old cap before client-side membership filtering.
+        json = input.excludeJoined === true ? [eligible] : joinedGroups;
+      }
+      if (name === "groups.events") {
+        state.eventReads++;
+        if (sessions) json = [11,12].map(id => ({ id, title: "Practice " + id, place: "Club", startsAt: "2027-01-01T12:00:00.000Z",
+          going: false, goingCount: 1, canEdit: false, canDelete: false, creator: { id: 731, displayName: "Fixture" } }));
+      }
       if (name === "social.profile") return error("NOT_FOUND", 404);
       if (name === "wca.competitionInfo") {
         if (state.competition === "error") return error("SERVICE_UNAVAILABLE", 503);
@@ -115,6 +137,80 @@ const nameViolations = async (page: Page) => {
   const { violations } = await new AxeBuilder({ page }).include("#main-content").withRules(["link-name", "label"]).analyze();
   return violations.flatMap(violation => violation.nodes.map(node => `${violation.id}: ${node.html.slice(0, 120)}`));
 };
+
+test("người nhận mở đúng khung lời giải video và smart cube từ bài chia sẻ", async ({ page, context }) => {
+  await fixture(context, { signedIn: false, sharedSolves: true });
+  await page.goto("/community/explore");
+  const video = page.getByRole("article").filter({ hasText: "Video fixture" });
+  await expect(video.getByText("6 nước quy đổi")).toBeVisible();
+  await expect(video.getByText(/Thời gian đã đánh dấu.*1.80/)).toBeVisible();
+  await expect(video.getByText("PLL", { exact: true })).toHaveCount(0);
+  const legacy = page.getByRole("article").filter({ hasText: "Legacy fixture" });
+  await expect(legacy.getByText("PLL", { exact: true })).toBeVisible();
+  const legacyHref = await legacy.getByRole("link", { name: "Xem lại 3D" }).getAttribute("href");
+  const legacyQuery = new URL(legacyHref!, page.url()).searchParams;
+  expect(legacyQuery.has("source")).toBe(false);
+  expect(legacyQuery.has("frame")).toBe(false);
+
+  await video.getByRole("link", { name: "Xem lại 3D" }).click();
+  await expect(page.getByRole("button", { name: "Phát lời giải" })).toBeEnabled();
+  expect(new URL(page.url()).searchParams.get("frame")).toBe("wca");
+  expect(new URL(page.url()).searchParams.get("source")).toBe("video");
+  const stats = page.getByRole("region", { name: "Thông số" });
+  await expect(stats.getByText("Số nước quy đổi")).toBeVisible();
+  await expect(stats.getByText("TPS", { exact: true })).toHaveCount(0);
+
+  await page.goto("/community/explore");
+  const smart = page.getByRole("article").filter({ hasText: "Smart fixture" });
+  await expect(smart.getByText("PLL", { exact: true })).toBeVisible();
+  await smart.getByRole("link", { name: "Xem lại 3D" }).click();
+  await expect(page.getByRole("button", { name: "Phát lời giải" })).toBeEnabled();
+  expect(new URL(page.url()).searchParams.get("frame")).toBe("wca");
+  expect(new URL(page.url()).searchParams.has("source")).toBe(false);
+  await expect(stats.getByText("TPS", { exact: true })).toBeVisible();
+  await expect(stats.getByRole("definition").filter({ hasText: /^0.80$/ })).toBeVisible();
+});
+
+test("khám phá được CLB khác dù đã tham gia 20 nhóm đầu bảng kết quả", async ({ page, context }) => {
+  const state = await fixture(context, { groupDiscovery: true });
+  await page.goto("/community/groups");
+  await expect(page.getByRole("link", { name: /Eligible club/ })).toBeVisible();
+  await expect.poll(() => state.groupSearches.some(input => input.query === "" && input.excludeJoined === true)).toBe(true);
+  await page.getByRole("searchbox").fill("Eligible");
+  await expect.poll(() => state.groupSearches.some(input => input.query === "Eligible" && input.excludeJoined === true)).toBe(true);
+  await expect(page.getByRole("link", { name: /Eligible club/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Joined Club 0(?: |$)/ })).toHaveCount(1);
+});
+
+test("mở đúng buổi tập được liên kết và giữ đường dẫn trong tệp lịch", async ({ page, context }) => {
+  await fixture(context, { sessions: true });
+  await page.goto("/community/g/5?event=12");
+  await expect(page.locator("#group-event-row-5-12")).toBeFocused();
+  await expect(page.locator("#group-event-row-5-11")).not.toBeFocused();
+  await page.getByRole("button", { name: "Tuỳ chọn cho buổi tập Practice 12", exact: true }).click();
+  const pending = page.waitForEvent("download");
+  await page.getByRole("menuitem", { name: "Thêm vào lịch", exact: true }).click();
+  const download = await pending;
+  expect(download.suggestedFilename()).toBe("buoi-tap-12.ics");
+  const content = await readFile((await download.path())!, "utf8");
+  expect(content).toContain(`URL:${new URL(page.url()).origin}/community/g/5?event=12\r\n`);
+  expect(content).toContain("UID:group-event-12@cfopsolver");
+  expect(content).toContain("DTSTART:20270101T120000Z\r\nDTEND:20270101T140000Z");
+  expect(content).toContain("TRIGGER:-PT1H");
+  for (const href of ["/community/g/5?event=999", "/community/g/5?event=12.0", "/community/g/5?event=11&event=12", "/community/g/5"]) {
+    await page.goto(href);
+    await expect(page.getByText("Practice 12", { exact: true })).toBeVisible();
+    await expect(page.locator("#group-event-row-5-12")).not.toBeFocused();
+    await expect(page.locator("#group-event-row-5-11")).not.toBeFocused();
+  }
+});
+test("liên kết buổi tập không mở danh sách nhóm nếu khách không có quyền đọc", async ({ page, context }) => {
+  const state = await fixture(context, { sessions: true, privateGroup: true, signedIn: false });
+  await page.goto("/community/g/5?event=12");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(LONG_NAME);
+  await expect(page.getByText("Practice 12", { exact: true })).toHaveCount(0);
+  expect(state.eventReads).toBe(0);
+});
 
 test.describe("điện thoại", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });

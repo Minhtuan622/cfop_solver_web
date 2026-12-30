@@ -29,6 +29,30 @@ function guide(steps = phaseFollowSteps(phases, name => name), onSeek = vi.fn(),
 }
 
 describe("direct Follow phase selector", () => {
+  it("opens Follow on a phone without leaving a smooth page scroll in flight", () => {
+    const matches = vi.fn((query: string) => ({
+      matches: query === "(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)",
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    vi.stubGlobal("matchMedia", matches);
+    const scroll = vi.spyOn(Element.prototype, "scrollIntoView");
+    try {
+      const { container, unmount } = render(<div data-follow>{guide()}</div>);
+      expect(scroll).toHaveBeenCalledExactlyOnceWith({ block: "start", behavior: "instant" });
+      expect(scroll.mock.contexts[0]).toBe(container.querySelector("[data-follow]"));
+      unmount();
+      scroll.mockClear();
+      matches.mockImplementation(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+      render(<div data-follow>{guide()}</div>);
+      expect(scroll).not.toHaveBeenCalled();
+    } finally {
+      cleanup();
+      scroll.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("offers seven phases and reaches PLL in two actions, at its first move", async () => {
     const user = userEvent.setup();
     const steps = phaseFollowSteps(phases, name => name);

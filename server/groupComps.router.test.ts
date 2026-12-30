@@ -42,6 +42,22 @@ beforeEach(() => {
 });
 
 describe("giải CLB: quyền xem và ghi", () => {
+  it("rename maps atomic name conflict to existing conflict response", async()=>{
+    mocked.renameCompCompetitor.mockResolvedValueOnce("taken");
+    await expect(caller(2).groupComps.renameCompetitor({competitorId:11,name:" Bình "})).rejects.toMatchObject({code:"CONFLICT"});
+    expect(mocked.renameCompCompetitor).toHaveBeenCalledWith(11,"Bình");
+    expect(mocked.listCompCompetitors).not.toHaveBeenCalled();
+  });
+  it("rename preserves success and rejects a competitor deleted after lookup", async()=>{
+    mocked.renameCompCompetitor.mockResolvedValueOnce("ok");
+    await expect(caller(1).groupComps.renameCompetitor({competitorId:11,name:"An"})).resolves.toEqual({success:true});
+    mocked.renameCompCompetitor.mockResolvedValueOnce("gone");
+    await expect(caller(2).groupComps.renameCompetitor({competitorId:11,name:"Bình"})).rejects.toMatchObject({code:"NOT_FOUND"});
+  });
+  it("ordinary member cannot rename competitor", async()=>{
+    await expect(caller(3).groupComps.renameCompetitor({competitorId:11,name:"Bình"})).rejects.toMatchObject({code:"FORBIDDEN"});
+    expect(mocked.renameCompCompetitor).not.toHaveBeenCalled();
+  });
   it("nhóm cần lời mời thì chỉ thành viên xem được giải", async () => {
     await expect(caller(null).groupComps.get({ compId: 7 })).rejects.toMatchObject({ code: "FORBIDDEN" });
     await expect(caller(9).groupComps.list({ groupId: 5 })).rejects.toMatchObject({ code: "FORBIDDEN" });

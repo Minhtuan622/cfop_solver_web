@@ -104,6 +104,8 @@ export type NotificationItem = {
     postGroupId: number | null;
     postAuthorId?: number | null;
     groupId: number | null;
+    /** Buổi tập cụ thể mà thông báo nói tới. */
+    eventId?: number | null;
     groupName: string | null;
     roomCode: string | null;
     conversationId: number | null;
@@ -120,6 +122,13 @@ export function isReportResolution(value: string): value is ReportResolution {
 }
 
 type Locale = "vi" | "en";
+
+/** Keep old group links valid when an exact event is not available. */
+export function groupEventHref(groupId: number, eventId?: number | null): string {
+  const group = `/community/g/${groupId}`;
+  return typeof eventId === "number" && Number.isSafeInteger(eventId) && eventId > 0
+    ? `${group}?event=${eventId}` : group;
+}
 
 /** Đường dẫn khi bấm vào thông báo. Thông báo về một bài mở thẳng trang riêng của bài đó. */
 export function notificationHref(item: Pick<NotificationItem, "kind" | "actor" | "ref">, viewerId: number) {
@@ -140,10 +149,11 @@ export function notificationHref(item: Pick<NotificationItem, "kind" | "actor" |
     case "chat_mention":
       return item.ref.conversationId ? `/community/chat/${item.ref.conversationId}` : "/community/messages";
     case "group_invite":
+      return item.ref.groupId ? `/community/g/${item.ref.groupId}` : "/community/groups";
     case "group_event":
     case "event_reminder":
     case "event_update":
-      return item.ref.groupId ? `/community/g/${item.ref.groupId}` : "/community/groups";
+      return item.ref.groupId ? groupEventHref(item.ref.groupId, item.ref.eventId) : "/community/groups";
     case "room_invite":
       return item.ref.roomCode ? `/rooms/${item.ref.roomCode}` : "/community/friends";
     case "report_done":

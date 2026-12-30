@@ -122,9 +122,25 @@ export async function addCompCompetitors(compId: number, names: string[], max: n
   });
 }
 
-export async function renameCompCompetitor(competitorId: number, name: string) {
+/** Serialize name changes with addCompCompetitors on the same competition row. */
+export async function renameCompCompetitor(competitorId: number, name: string): Promise<"ok" | "taken" | "gone"> {
   const db = await requireDb();
-  await db.update(cfopGroupCompCompetitors).set({ name }).where(eq(cfopGroupCompCompetitors.id, competitorId));
+  const [target] = await db.select({ compId: cfopGroupCompCompetitors.compId }).from(cfopGroupCompCompetitors)
+    .where(eq(cfopGroupCompCompetitors.id, competitorId)).limit(1);
+  if (!target) return "gone";
+  return db.transaction(async tx => {
+    const [comp] = await tx.select({ id: cfopGroupComps.id }).from(cfopGroupComps)
+      .where(eq(cfopGroupComps.id, target.compId)).for("update");
+    if (!comp) return "gone";
+    const existing = await tx.select({ id: cfopGroupCompCompetitors.id, name: cfopGroupCompCompetitors.name })
+      .from(cfopGroupCompCompetitors).where(eq(cfopGroupCompCompetitors.compId, target.compId)).for("update");
+    if (!existing.some(row => row.id === competitorId)) return "gone";
+    const others = existing.filter(row => row.id !== competitorId).map(row => row.name);
+    if (!newCompetitorNames(others, [name]).length) return "taken";
+    await tx.update(cfopGroupCompCompetitors).set({ name })
+      .where(and(eq(cfopGroupCompCompetitors.id, competitorId), eq(cfopGroupCompCompetitors.compId, target.compId)));
+    return "ok";
+  });
 }
 
 export async function deleteCompCompetitor(competitorId: number) {

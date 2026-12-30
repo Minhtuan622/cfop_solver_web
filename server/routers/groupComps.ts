@@ -81,7 +81,6 @@ async function requireManagedCompetitor(competitorId: number, accountId: number)
   return { competitor, comp: await requireManagedComp(competitor.compId, accountId) };
 }
 
-const sameName = (name: string) => name.toLocaleLowerCase("vi");
 
 /** Giải CLB offline của nhóm. Ai đọc được nhóm thì xem được; chủ nhóm và quản trị viên tạo giải và nhập giờ. */
 export const groupCompsRouter = router({
@@ -128,10 +127,10 @@ export const groupCompsRouter = router({
 
   renameCompetitor: cfopAccountProcedure.input(z.object({ competitorId: id, name: competitorName })).use(action)
     .mutation(async ({ ctx, input }) => {
-      const { competitor, comp } = await requireManagedCompetitor(input.competitorId, ctx.cfopAccount.id);
-      const others = (await listCompCompetitors(comp.id)).filter(row => row.id !== competitor.id);
-      if (others.some(row => sameName(row.name) === sameName(input.name))) throw new TRPCError({ code: "CONFLICT", message: COMPETITOR_TAKEN });
-      await renameCompCompetitor(competitor.id, input.name);
+      const { competitor } = await requireManagedCompetitor(input.competitorId, ctx.cfopAccount.id);
+      const renamed = await renameCompCompetitor(competitor.id, input.name);
+      if (renamed === "taken") throw new TRPCError({ code: "CONFLICT", message: COMPETITOR_TAKEN });
+      if (renamed === "gone") throw new TRPCError({ code: "NOT_FOUND", message: COMPETITOR_GONE });
       return { success: true } as const;
     }),
 

@@ -303,6 +303,7 @@ function AdminTabs() {
     <section className="mx-auto max-w-2xl">
       <ViewPicker
         className="mb-5"
+        label={t("admin.switchTab")}
         groups={[
           viewGroup(
             t("admin.tabs"),

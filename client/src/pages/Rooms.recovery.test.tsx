@@ -7,6 +7,7 @@ import { memoryLocation } from "wouter/memory-location";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import type { RoomRoundPanel } from "@/features/rooms";
 import Rooms from "./Rooms";
+import { multiBlindResult } from "@/lib/multiBlind";
 
 type PanelProps = Parameters<typeof RoomRoundPanel>[0];
 const panel = vi.hoisted(() => ({ props: null as unknown }));
@@ -35,23 +36,24 @@ vi.mock("@/features/rooms", async importOriginal => ({
 
 const round = (id: number) => ({ id, sequence: id, scramble: "R", scrambleBundle: ["R"] });
 const baseRoomState = {
-  room: { id: 1, code: "ABCD", name: "Phòng thử", eventId: "333", format: "ao5", status: "active", currentRound: 1, multiBlindCubes: 2 },
-  activeRound: round(1),
+  room: { id: 1, code: "ABCD", hostAccountId: 2, createdAt: new Date("2026-12-29T01:00:00Z"), maxPlayers: 8, name: "Phòng thử", eventId: "333", format: "ao5", status: "active", currentRound: 1, multiBlindCubes: 2 },
+  activeRound: round(1) as ReturnType<typeof round> | null,
   canStartRound: false,
   isHost: false,
   isModerator: false,
   isSpectator: false,
   members: [] as { accountId: number; displayName: string; role: string }[],
-  players: [] as { accountId: number; displayName: string; currentResult: { elapsedMs: number; penalty: "none" | "+2" | "DNF" } | null }[],
+  players: [] as { accountId: number; displayName: string; currentResult: { elapsedMs: number; penalty: "none" | "+2" | "DNF"; multiBlindScore?: number | null } | null }[],
   messages: [],
   moderationLogs: [],
   onlineSpectators: [],
   onlineSpectatorCount: 0,
   integrityFlags: [],
   standings: [],
-  roundLimit: 5,
+  roundLimit: 5 as number | null,
 };
 let roomState = { ...baseRoomState };
+let mineRooms: { room: typeof baseRoomState.room }[] = [];
 let viewerId = 1;
 let stateError: Error | null = null;
 let stateUpdatedAt = 1;
@@ -65,7 +67,7 @@ vi.mock("@/lib/trpc", async () =>
     competition: {
       preview: { useQuery: () => ({ data: undefined }) },
       state: { useQuery: () => ({ data: hasRoomData ? roomState : undefined, isLoading: false, isSuccess: hasRoomData && !stateError, isFetching: stateFetching, isPaused: statePaused, isError: Boolean(stateError), error: stateError, dataUpdatedAt: stateUpdatedAt }) },
-      listMine: { useQuery: () => ({ data: [] }) },
+      listMine: { useQuery: () => ({ data: mineRooms }) },
       ...Object.fromEntries(
         ["create", "delete", "finish", "grantModerator", "join", "leave", "rematch", "removeSpectator", "revokeModerator", "sendMessage", "spectate", "startRound"].map(name => [name, { useMutation: () => idle }])
       ),
@@ -143,6 +145,7 @@ beforeEach(() => {
   submit.isPaused = false;
   submit.variables = undefined;
   roomState = { ...baseRoomState, activeRound: round(1) };
+  mineRooms = [];
   viewerId = 1; stateError = null; stateUpdatedAt = 1; hasRoomData = true; stateFetching = false; statePaused = false;
 });
 afterEach(cleanup);
@@ -318,7 +321,8 @@ describe("Phòng: rớt mạng và máy chủ lỗi không làm mất kết qu�
     const view = open();
     act(() => props().onSubmitDraft());
     const variables = submittedVars(1);
-    viewerId = 2; roomState = { ...baseRoomState, activeRound: round(1) }; stateUpdatedAt = 2;
+    viewerId = 2; roomState = { ...baseRoomState, activeRound: round(1) };
+  mineRooms = []; stateUpdatedAt = 2;
     view.refresh();
     expect(props().draft).toMatchObject({ elapsedMs: 18000 });
     await act(async () => { await submit.options!.onSuccess({ success: true }, variables); });
@@ -352,7 +356,8 @@ describe("Phòng: rớt mạng và máy chủ lỗi không làm mất kết qu�
     view.refresh();
     expect(props().submitPending).toBe(true);
     expect(props().submitPaused).toBe(true);
-    viewerId = 2; roomState = { ...baseRoomState, activeRound: round(1) }; stateUpdatedAt = 2;
+    viewerId = 2; roomState = { ...baseRoomState, activeRound: round(1) };
+  mineRooms = []; stateUpdatedAt = 2;
     view.refresh();
     expect.soft(props().submitPending).toBe(false);
     expect.soft(props().submitPaused).toBe(false);
@@ -508,7 +513,7 @@ describe("Phòng: mở lượt mới khi còn người chưa nộp", () => {
     expect(screen.getByRole("dialog")).toHaveTextContent("Fixture two");
     expect(start).not.toHaveBeenCalled();
     act(() => confirm(screen.getByRole("dialog")).click());
-    expect(start).toHaveBeenCalledExactlyOnceWith({ code: "ABCD" });
+    expect(start).toHaveBeenCalledExactlyOnceWith({ code: "ABCD", expectedRound: { roomId: 1, sequence: 1 } });
   });
   it("does not allow a warning from the previous round to start another round", () => {
     const start = idle.mutate; start.mockClear();
@@ -523,7 +528,7 @@ describe("Phòng: mở lượt mới khi còn người chưa nộp", () => {
     expect(start).not.toHaveBeenCalled();
     act(() => next().click());
     act(() => confirm(screen.getByRole("dialog")).click());
-    expect(start).toHaveBeenCalledExactlyOnceWith({ code: "ABCD" });
+    expect(start).toHaveBeenCalledExactlyOnceWith({ code: "ABCD", expectedRound: { roomId: 1, sequence: 2 } });
   });
 
   it("invalidates the warning when permission is lost then restored", () => {
@@ -538,7 +543,7 @@ describe("Phòng: mở lượt mới khi còn người chưa nộp", () => {
     expect(start).not.toHaveBeenCalled();
     act(() => next().click());
     act(() => confirm(screen.getByRole("dialog")).click());
-    expect(start).toHaveBeenCalledExactlyOnceWith({ code: "ABCD" });
+    expect(start).toHaveBeenCalledExactlyOnceWith({ code: "ABCD", expectedRound: { roomId: 1, sequence: 1 } });
   });
   it("does not re-use the old warning after an account switch", () => {
     const start = idle.mutate; start.mockClear();
@@ -550,5 +555,57 @@ describe("Phòng: mở lượt mới khi còn người chưa nộp", () => {
     viewerId = 1; stateUpdatedAt = 3; view.refresh();
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(start).not.toHaveBeenCalled();
+  });
+
+  it("starts an unopened room with an explicit expected sequence zero", () => {
+    const start = idle.mutate; start.mockClear();
+    roomState = { ...hostPendingRoom(), activeRound: null, room: { ...baseRoomState.room, currentRound: 0, status: "waiting" }, players: [] };
+    open();
+    act(() => props().onStartRound());
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(start).toHaveBeenCalledExactlyOnceWith({code:"ABCD",expectedRound:{roomId:1,sequence:0}});
+  });
+  it("sends the displayed round when every player has submitted without a warning", () => {
+    const start = idle.mutate; start.mockClear();
+    const state = hostPendingRoom();
+    roomState = { ...state, players: state.players.map(p => ({...p,currentResult:{elapsedMs:10_000,penalty:"none" as const}})) };
+    open();
+    act(() => props().onStartRound());
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(start).toHaveBeenCalledExactlyOnceWith({code:"ABCD",expectedRound:{roomId:1,sequence:1}});
+  });
+});
+
+describe("MBLD live room results", () => {
+  it("puts a timed-out high raw score after valid submitted results while waiting for another player", () => {
+    const player = (accountId: number, solved: number, elapsedMs: number) => {
+      const result = multiBlindResult({ attempted: 5, solved }, elapsedMs);
+      return { accountId, displayName: `P${accountId}`, currentResult: { elapsedMs, penalty: result.valid ? "none" as const : "DNF" as const, multiBlindScore: result.score } };
+    };
+    roomState = {
+      ...baseRoomState,
+      room: { ...baseRoomState.room, eventId: "333mbf", multiBlindCubes: 5, format: "free" },
+      roundLimit: null,
+      members: [1,2,3,4].map(accountId=>({ accountId, displayName: `P${accountId}`, role: "player" })),
+      players: [player(1,5,3_001_000),player(2,4,100_000),player(3,3,60_000),{accountId:4,displayName:"P4",currentResult:null}],
+    };
+    open();
+    expect(props().submitted).toBe(true);
+    expect(props().roundResults?.map(p=>p.accountId)).toEqual([2,3,1]);
+    expect(props().roundResults?.at(-1)).toMatchObject({accountId:1,label:"DNF",mine:true});
+    expect(props().waitingNames).toEqual(["P4"]);
+  });
+});
+
+
+describe("Finished room rematch navigation", () => {
+  it("shows the copied room, not another event with the same room name", () => {
+    roomState = { ...baseRoomState, room: { ...baseRoomState.room, status: "finished" }, activeRound: null };
+    const copy = { ...roomState.room, id: 2, code: "EFGH", name: `${roomState.room.name} · Đấu lại`, status: "waiting", createdAt: new Date("2026-12-29T02:00:00Z") };
+    mineRooms = [{ room: { ...copy, id: 3, code: "IJKL", eventId: "222" } }];
+    const view = open();
+    expect.soft(screen.queryByRole("link", { name: /Vào phòng đấu lại|Join the rematch/i })).not.toBeInTheDocument();
+    mineRooms.push({ room: copy }); view.refresh();
+    expect(screen.getByRole("link", { name: /Vào phòng đấu lại|Join the rematch/i })).toHaveAttribute("href", "/rooms/EFGH");
   });
 });

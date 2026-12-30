@@ -1650,3 +1650,16 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Đợt 40: Trang Xóa dữ liệu nói đúng hơn (#671, 29/12)
 - Mở đường dẫn có mã yêu cầu thì trang gọi đó là mã tham chiếu, không còn khẳng định đã nhận và xử lý xong.
 - Bước xóa trong ứng dụng gọi đúng tên nút Tùy chọn.
+
+## Đợt 41: Giữ nội dung khi mất mạng, con trỏ về đúng chỗ (#672, 29/12)
+- Rớt mạng khi đang xem bảng tin, trò chuyện hay nhập giờ ở giải câu lạc bộ thì những gì đã tải và chữ đang gõ vẫn còn, kèm lời báo và nút Thử lại.
+- Trò chuyện: chọn Trả lời hay Sửa là con trỏ vào ngay ô soạn; gõ tiếp lúc tin trước đang gửi không bị mất chữ.
+- Đóng hộp nhập giờ thì về đúng dòng của người vừa sửa. Ô viết bài giữ cả mấy chữ cuối gõ ngay trước khi tải lại trang.
+- Đăng nhập Google, Facebook, WCA bị chặn, bị đóng hay bị từ chối đều có lời báo và bấm lại được.
+- So sánh hai người: phóng chữ to trên máy nhỏ không còn cắt chữ, mỗi số đi kèm tên người đó.
+- Phiên đăng nhập hết hạn giữa chừng thì trang mời đăng nhập lại ngay, bài đang viết vẫn còn. Đăng xuất hỏng thì báo, đăng xuất xong nói rõ dữ liệu trên máy còn nguyên.
+- Gỡ liên kết Google, Facebook có hỏi lại và nói rõ hệ quả.
+- Đồng hồ: Shift+Tab không còn dừng lượt; bộ nhớ không nhận thì lượt vừa đo được giữ lại kèm nút lưu lại; số không tràn sau khi xoay máy; có nút bắt đầu và dừng cho trình đọc màn hình.
+- Thử thách ngày nộp được lượt từ tối hôm trước; đoán podium hết hạn lúc đang lưu thì hiện đã khoá.
+- Học: quay lại về đúng chỗ đọc, nhãn ở ô trang chủ không bị cắt, sao chép memo BLD theo nhóm.
+- Bản app Android: nút Back đóng đúng lớp đang mở, thanh hệ thống theo màu giao diện.
