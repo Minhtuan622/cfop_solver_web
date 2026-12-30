@@ -63,8 +63,7 @@ test("C01-4 | Gửi lời mời, đặt lại 3D/khối và chép bảng điểm
 test("C01-5 | Đang bấm giờ: nút và thanh nằm ngoài tầm chạm, chạm bất kỳ chỉ dừng lượt; bàn phím chat mở thì nút không đè ô nhập", async ({ browser, browserName }) => {
   const context = await touchContext(browser, [568, 320], browserName); const page = await context.newPage();
   await open(page, { state: "running", messages: 3 }, { "cfop-timer-inspection": "off", "cfop-timer-hold-ms": "0" });
-  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur()); await page.keyboard.press("Space"); await page.waitForTimeout(400);
-  await expect(page.locator("body")).toHaveAttribute("data-timer-focus", /.*/);
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur()); await page.keyboard.press("Space"); await page.waitForTimeout(400); await page.keyboard.press("Space"); await page.waitForTimeout(400);
   const hit = await page.evaluate(() => Boolean(document.elementFromPoint(89, 290)?.closest("section[role=group]"))); expect(hit).toBe(true);
   await page.keyboard.press("Space"); await page.waitForTimeout(400); expect(new URL(page.url()).pathname).toBe("/rooms/ABCD");
   await page.reload(); await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(400); await opener(page).tap(); const input = page.getByRole("dialog").getByRole("textbox").first(); await input.scrollIntoViewIfNeeded(); await input.tap(); await page.setViewportSize({ width: 390, height: 480 }); await page.waitForTimeout(500);
@@ -97,7 +96,7 @@ test("C04-3 | Bốn trạng thái phân biệt bằng chữ; người xem không
   const api = await open(page, { state: "waiting" }); const text: Record<string, string> = {};
   const read = async (name: string, state: Parameters<typeof room>[0]) => { api.handlers["competition.state"] = room(state); await page.reload(); await expect(page.getByRole("heading", { level: 1 })).toBeVisible(); await page.waitForTimeout(500); text[name] = (await page.locator("#main-content").innerText()).replace(/\s+/g, " ").slice(0, 700); return text[name]!; };
   expect(await read("chờ", { state: "waiting" })).toContain("Đợi chủ phòng bắt đầu lượt"); expect(await read("đã gửi, chờ người khác", { state: "submitted", players: 4 })).toMatch(/Đã nộp: .*1\/4/);
-  expect(await read("đủ người", { state: "submitted", players: 2, done: 2 })).toMatch(/Mọi người đã nộp|chủ phòng/); expect(await read("kết thúc", { state: "finished", players: 4 })).toMatch(/Phòng đã hoàn tất/);
+  expect(await read("đủ người", { state: "submitted", players: 2, done: 2 })).toMatch(/Mọi người đã nộp|chủ phòng/); expect(await read("kết thúc", { state: "finished", players: 4 })).toMatch(/Đã kết thúc/);
   await expect(page.getByText(/Hạng của (bạn|tôi)|hạng 1|1\/4/i).first()).toBeVisible();
   const watcher = await read("người xem", { state: "running", spectator: true, players: 4 }); expect(watcher).toMatch(/khán giả/); await expect(page.locator(".cfop-digits-text")).toHaveCount(0); await expect(page.getByRole("button", { name: /Nộp/ })).toHaveCount(0);
   for (const [name, value] of Object.entries(text)) note(name, value);

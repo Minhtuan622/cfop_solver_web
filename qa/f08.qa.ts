@@ -3,7 +3,7 @@ import { ME, blockedPoints, centerHit, chromiumOnly, cutX, expect, focusInfo, hi
 import { social } from "./social";
 
 const span = (target: Locator) => target.evaluate(node => {
-  node.scrollIntoView({ block: "center" }); const box = node.getBoundingClientRect(); const y = box.y + box.height / 2; let hit = 0, all = 0;
+  node.scrollIntoView({ block: "center", behavior: "instant" }); const box = node.getBoundingClientRect(); const y = box.y + box.height / 2; let hit = 0, all = 0;
   for (let x = Math.ceil(box.left); x < box.right; x += 1) { all += 1; if (node.contains(document.elementFromPoint(x, y))) hit += 1; }
   return { hit, all, w: Math.round(box.width), h: Math.round(box.height) };
 });
@@ -31,10 +31,10 @@ test("F08-1 | Logo về nhà ở 768×1024 và tên người dẫn đầu ở Cu
 
 const DAILY = { "daily.today": { dateKey: "2026-12-29", weekStart: "2026-12-28", events: [] }, "daily.scramble": { dateKey: "2026-12-29", scramble: "R U R' U'" }, "daily.me": { streak: 0, bestStreak: 5, totalDays: 7, recent: [], history: [] }, "daily.leaderboard": { dateKey: "2026-12-29", period: "day", total: 0, top: [], myRank: null, scope: "all" } };
 const ROWS: [string, string, (page: Page) => Locator, Record<string, string>?][] = [
-  ["D02 Kết quả → Tùy chọn lượt giải", "/history", page => page.getByRole("main").getByRole("button", { name: /Tùy chọn lượt giải/ }).first(), { "cfop-solve-history-v1": history(Array.from({ length: 48 }, (_, i) => ({ ms: 12_000 + i * 97 }))) }],
+  ["D02 Kết quả → Tùy chọn lượt giải", "/history", page => page.getByRole("main").getByRole("button", { name: /Tùy chọn lượt/ }).first(), { "cfop-solve-history-v1": history(Array.from({ length: 48 }, (_, i) => ({ ms: 12_000 + i * 97 }))) }],
   ["L09 Rubik ảo → Tùy chọn", "/play", page => page.getByRole("main").getByRole("button", { name: "Tùy chọn", exact: true }).first()],
   ["C02 Thử thách ngày → Tùy chọn", "/daily", page => page.getByRole("main").getByRole("button", { name: "Tùy chọn", exact: true }).first()],
-  ["S04 Giải nhóm → Tùy chọn giải", "/community/g/5/comps/7", page => page.locator("#comp-menu, [aria-controls=comp-menu]").first()],
+  ["S04 Giải nhóm → Tùy chọn giải", "/community/g/5/comps/7", page => page.getByRole("button", { name: "Tùy chọn giải" }).first()],
   ["S01 Bài viết → Bình luận", "/community/explore", page => page.getByRole("article").first().getByRole("button", { name: /[Bb]ình luận/ }).first()],
   ["S01 Bài viết → Gửi qua tin nhắn", "/community/explore", page => page.getByRole("article").first().getByRole("button", { name: /tin nhắn/ }).first()],
 ];
@@ -127,7 +127,7 @@ test("F09-3 | Bàn phím ảo thu viewport: ô đang gõ, nút chính và Đóng
   for (const target of [input, dialog.getByRole("button", { name: "Lưu", exact: true })]) { const box = (await target.boundingBox())!; expect(box.y + box.height).toBeLessThanOrEqual(510); }
   await page.evaluate(() => { const vv = window.visualViewport!; Object.defineProperty(vv, "height", { configurable: true, get: () => 844 }); vv.dispatchEvent(new Event("resize")); });
   await expect(input).toHaveValue("Khối thử");
-  await dialog.getByRole("button", { name: "Hủy" }).click(); await expect(dialog).toHaveCount(0); await page.waitForTimeout(300);
+  await dialog.getByRole("button", { name: /^H(ủy|uỷ)$/ }).click(); await expect(dialog).toHaveCount(0); await page.waitForTimeout(300);
   expect(await page.evaluate(() => document.documentElement.dataset.kb ?? "")).toBe("");
   expect(await blockedPoints(page.getByRole("navigation", { name: "Điều hướng chính" }).getByRole("button", { name: "Thêm" }))).toEqual([]);
   await context.close();

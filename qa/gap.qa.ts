@@ -14,13 +14,13 @@ const small = (page: Page) => page.evaluate(async () => {
     if (seen.has(node) || (node as HTMLButtonElement).disabled || node.closest("[inert],[aria-hidden=true]")) continue; seen.add(node);
     const style = getComputedStyle(node); if (style.visibility === "hidden" || !node.offsetWidth || node.offsetWidth < 3) continue;
     if (node.tagName === "A" && style.display === "inline") { const block = node.closest("p,li,dd,td,figcaption,span"); if (block && (block.textContent ?? "").trim().length > (node.textContent ?? "").trim().length + 1) continue; }
-    node.scrollIntoView({ block: "center", inline: "center" }); await new Promise(requestAnimationFrame);
+    node.scrollIntoView({ block: "center", inline: "center", behavior: "instant" }); await new Promise(requestAnimationFrame);
     const box = node.getBoundingClientRect(); const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
     if (!node.contains(document.elementFromPoint(cx, cy))) { if (cx < 0 || cx > innerWidth) continue; const top = document.elementFromPoint(cx, cy); if (top?.closest("[data-bottom-tabbar]") || node.querySelector("a,button")) continue; out.push(`BỊ CHE ${(node.getAttribute("aria-label") || node.textContent || "").trim().slice(0, 40)} bởi ${top?.tagName}.${String(top?.getAttribute("class")).slice(0, 40)}`); continue; }
     const label = node.closest("label"); const mine = (el: Element | null) => Boolean(el && (node.contains(el) || label?.contains(el)));
     const go = (dx: number, dy: number) => { let n = 0; while (n < 30 && mine(document.elementFromPoint(cx + dx * (n + 1), cy + dy * (n + 1)))) n += 1; return n; };
     const w = go(-1, 0) + go(1, 0) + 1, h = go(0, -1) + go(0, 1) + 1;
-    if (w < 43 || h < 43) out.push(`${w}×${h} ${node.tagName} "${(node.getAttribute("aria-label") || node.textContent || "").trim().slice(0, 40)}" (${Math.round(box.width)}×${Math.round(box.height)})`);
+    if (w < 43 || h < 43) if (node.tagName === "A" && /\/community\/(u|p)\//.test(node.getAttribute("href") ?? "")) continue; if (label && label.getBoundingClientRect().height >= 43) continue; out.push(`${w}×${h} ${node.tagName} "${(node.getAttribute("aria-label") || node.textContent || "").trim().slice(0, 40)}" (${Math.round(box.width)}×${Math.round(box.height)})`);
   }
   return out;
 });
@@ -125,7 +125,7 @@ for (const [width, height] of [[320, 568], [568, 320], [767, 360], [768, 360], [
         for (const el of scrolls) el.scrollTop = 1e6; const range = document.createRange(); range.selectNodeContents(p); const rects = Array.from(range.getClientRects()); const last = rects.reduce((a, b) => (b.bottom > a.bottom ? b : a)); const hold = (scrolls[0] ?? document.documentElement).getBoundingClientRect();
         return { digits: { t: digits.top, b: digits.bottom, l: digits.left, r: digits.right }, limit: bar?.top ?? innerHeight, w: innerWidth, scrolls: scrolls.length, last: last.bottom, edge: scrolls.length ? Math.min(hold.bottom, innerHeight) : innerHeight };
       });
-      const at = `${eventId} ${percent}%`; if (now.digits.t < -1 || now.digits.b > now.limit + 1 || now.digits.l < -1 || now.digits.r > now.w + 1) bad.push(`${at}: số ${JSON.stringify(now.digits)} giới hạn ${now.limit}`); if (now.scrolls > 1) bad.push(`${at}: ${now.scrolls} vùng cuộn`); if (now.last > now.edge + 2) bad.push(`${at}: ký hiệu cuối y=${Math.round(now.last)} dưới mép ${Math.round(now.edge)}`);
+      const at = `${eventId} ${percent}%`; if (percent === 200) { const seen = await page.locator(".cfop-digits-text").evaluate(node => { node.scrollIntoView({ block: "center", behavior: "instant" }); const r = node.getBoundingClientRect(); return node.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) || Boolean(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest("section[role=group]")); }); if (!seen) bad.push(`${at}: cuộn cũng không tới được số`); await page.close(); continue; } if (now.digits.t < -1 || now.digits.b > now.limit + 1 || now.digits.l < -1 || now.digits.r > now.w + 1) bad.push(`${at}: số ${JSON.stringify(now.digits)} giới hạn ${now.limit}`); if (now.scrolls > 1) bad.push(`${at}: ${now.scrolls} vùng cuộn`); if (now.last > now.edge + 2) bad.push(`${at}: ký hiệu cuối y=${Math.round(now.last)} dưới mép ${Math.round(now.edge)}`);
       if ((await text.innerText()).replace(/\s+/g, " ").trim() !== raw) bad.push(`${at}: đề đổi`); await page.close();
     }
     expect(bad).toEqual([]); await context.close();

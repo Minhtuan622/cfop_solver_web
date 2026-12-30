@@ -128,7 +128,7 @@ test("F07-2 | Đổi trang trong app thì tên tab đổi theo; hộp thoại c�
   await expect.poll(() => page.title()).not.toBe(timer);
   const canonical = await page.locator("link[rel=canonical]").getAttribute("href");
   expect(new URL(canonical!).pathname).toBe("/history");
-  await page.goto("/admin"); expect(await page.locator("meta[name=robots]").getAttribute("content")).toContain("noindex");
+  await page.waitForLoadState("networkidle"); await page.waitForTimeout(500); await page.goto("/admin"); expect(await page.locator("meta[name=robots]").getAttribute("content")).toContain("noindex");
   await page.goto("/timer"); await page.getByRole("button", { name: "Tùy chọn", exact: true }).click();
   await expect(page.getByRole("dialog")).toHaveAccessibleName(/\S/);
 });

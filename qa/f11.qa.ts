@@ -38,7 +38,7 @@ for (const item of CASES)
       if (percent !== 100) await setFont(page, percent);
       if (item.type) await item.type(dialog);
       const draft = item.type ? await dialog.getByRole("textbox").first().inputValue() : "";
-      const main = dialog.getByRole("button", { name: item.main(en) }).last(); const close = dialog.getByRole("button", { name: en ? /^(Close|Cancel)/ : /^(Đóng|Hủy)/ }).first();
+      const main = dialog.getByRole("button", { name: item.main(en) }).last(); const close = dialog.getByRole("button", { name: item.path === "/community?layout=1" ? item.main(en) : en ? /^(Close|Cancel)/ : /^(Đóng|Hủy|Huỷ)/ }).first();
       await expect(main).toBeVisible();
       const writes = () => api.calls.filter(call => /add|create|save|set|update/i.test(call.name) && !/cloudState/.test(call.name)).length; const before = writes();
       const table: Record<string, string> = {}; const bad: string[] = [];
@@ -69,7 +69,7 @@ test("F11-2 | Lỗi của trường đầu tiên thấy được trên màn th�
   const dialog = page.getByRole("dialog"); const save = dialog.getByRole("button", { name: "Lưu", exact: true });
   const disabled = await save.isDisabled(); note("nút Lưu khi trống tên", disabled ? "bị khóa" : "bấm được");
   if (!disabled) { await save.click(); await expect(dialog).toBeVisible(); expect((await focusInfo(page)).inDialog).toBe(true); }
-  await dialog.getByRole("button", { name: /Hủy|Đóng/ }).first().click();
+  await dialog.getByRole("button", { name: /Hủy|Huỷ|Đóng/ }).first().click();
   expect(await page.evaluate(() => localStorage.getItem("cfop-cubes-v1") ?? localStorage.getItem("cfop-cubes") ?? "[]")).toBe("[]");
 });
 
@@ -88,12 +88,12 @@ test("F11-3 | Các hộp dùng chung khác với dữ liệu dài vẫn cuộn t
     for (const [width, height] of [[320, 568], [568, 320], [844, 390]] as const) { await page.setViewportSize({ width, height }); await page.waitForTimeout(300); if ((await reachByHand(page, dialog, last, touch)) < 0) bad.push(`${name} ${width}×${height}: "${await last.innerText()}" kẹt`); }
     seen.push(name); await page.keyboard.press("Escape"); await page.waitForTimeout(300); await page.keyboard.press("Escape"); await page.waitForTimeout(200);
   };
-  await page.goto("/community/explore");
+  await page.goto("/community/explore"); await page.waitForTimeout(800);
   await probe("Báo cáo bài", async () => { await page.getByRole("article").first().getByRole("button", { name: /Tùy chọn|Thêm|khác/ }).last().click(); await page.getByRole("menuitem", { name: /Báo cáo/ }).or(page.getByRole("button", { name: /Báo cáo/ })).first().click(); });
   await page.goto("/community/groups"); await probe("Tạo nhóm", async () => { await page.getByRole("main").getByRole("button", { name: /Tạo nhóm/ }).first().click(); });
   await page.goto("/awards?tab=vote"); await probe("Thêm đề cử", async () => { await page.getByRole("main").getByRole("button", { name: /Thêm đề cử/ }).first().click(); });
   await page.goto("/history");
-  await probe("Sửa lượt có ghi chú dài", async () => { await page.getByRole("main").getByRole("button", { name: /Tùy chọn lượt giải/ }).first().click(); await page.getByRole("menuitem", { name: /Sửa|Chỉnh sửa/ }).first().click(); });
+  await probe("Sửa lượt có ghi chú dài", async () => { await page.getByRole("main").getByRole("button", { name: /Tùy chọn lượt/ }).first().click(); await page.getByRole("menuitem", { name: /Sửa|Chỉnh sửa/ }).first().click(); });
   note("hộp đã thử", seen); expect(bad).toEqual([]);
   await context.close();
 });

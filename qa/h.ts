@@ -1,6 +1,7 @@
 import { test as base, expect, type Browser, type BrowserContext, type BrowserContextOptions, type Locator, type Page } from "@playwright/test";
 export { expect, type Page, type Locator };
-export const test = base;
+/** WebKit và Firefox báo lỗi khi goto đè lên một lần chuyển trang còn dang dở: chờ rồi mở lại một lần. */
+export const test = base.extend({ page: async ({ page }, use) => { const go = page.goto.bind(page); page.goto = async (url, options) => { try { return await go(url, options); } catch (error) { if (!/interrupted|ABORTED/.test(String(error))) throw error; await page.waitForTimeout(800); return go(url, options); } }; await use(page); } });
 
 export type Size = readonly [number, number];
 export const ME = {

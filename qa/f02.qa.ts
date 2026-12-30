@@ -167,20 +167,20 @@ test("F03-2 | Đổi nhóm không mất lựa chọn đã lưu; tự lưu có th
   await mock(page, null); await store(page, {});
   await page.goto("/settings?group=timer");
   const panel = page.locator("#settings-panel-timer");
-  const toggle = panel.getByRole("switch").first();
-  const before = await toggle.getAttribute("aria-checked");
-  await toggle.tap();
-  await expect(toggle).not.toHaveAttribute("aria-checked", before!);
+  const toggle = panel.getByRole("switch").first(); const face = panel.locator("[aria-hidden=true].rounded-full.h-6").first();
+  const before = String(await toggle.isChecked()); const now = async () => String(await toggle.isChecked());
+  await face.tap();
+  await expect.poll(now).not.toBe(before);
   await expect(page.getByRole("status").filter({ hasText: /Đã lưu|Đang lưu/ })).toHaveCount(1);
   await page.locator("#settings-header-study").tap(); await page.locator("#settings-header-timer").tap();
-  await expect(toggle).not.toHaveAttribute("aria-checked", before!);
+  await expect.poll(now).not.toBe(before);
   await page.getByRole("button", { name: "Đặt lại nhóm Bấm giờ" }).tap();
-  await expect(toggle).toHaveAttribute("aria-checked", before!);
+  await expect.poll(now).toBe(before);
   await expect(page.getByText("Đã đặt lại nhóm Bấm giờ")).toBeVisible();
   await page.getByRole("button", { name: "Hoàn tác" }).tap();
-  await expect(toggle).not.toHaveAttribute("aria-checked", before!);
+  await expect.poll(now).not.toBe(before);
   await page.reload();
-  await expect(page.locator("#settings-panel-timer").getByRole("switch").first()).not.toHaveAttribute("aria-checked", before!);
+  await expect(toggle).toBeVisible(); await expect.poll(now).not.toBe(before);
   await context.close();
 });
 
@@ -190,7 +190,7 @@ test("F03-3 | Lưu lỗi (bộ nhớ đầy) thì báo, không giả vờ đã l
   await page.goto("/settings?group=timer");
   await expect(page.locator("#settings-panel-timer").getByRole("switch").first()).toBeVisible();
   await page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException("full", "QuotaExceededError"); }; });
-  await page.locator("#settings-panel-timer").getByRole("switch").first().tap();
+  await page.locator("#settings-panel-timer [aria-hidden=true].rounded-full.h-6").first().tap();
   await page.waitForTimeout(800);
   const status = await page.getByRole("status").allInnerTexts();
   note("trạng thái", status);

@@ -31,7 +31,7 @@ for (const [side, touch] of [["left", false], ["left", true], ["right", true]] a
           for (const key of ["Tab", "Shift+Tab"]) for (let i = 0; i < 40; i += 1) {
             const now = await ring(page); if (!now.nav) break;
             names.push(now.name); if (!now.ok || now.clip > 1) bad.push(`${at} ${key} "${now.name}" trúng=${now.ok} cắt=${now.clip}`);
-            await page.keyboard.press(key); await page.waitForTimeout(12);
+            await page.keyboard.press(key); await page.waitForTimeout(40);
           }
           table[at] += `, ${new Set(names).size} đích`;
         }

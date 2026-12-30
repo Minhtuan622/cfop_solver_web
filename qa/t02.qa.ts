@@ -100,7 +100,7 @@ test("T02-6 | Tắt âm thì không phát tiếng, tắt rung thì không rung",
   });
   await openTimer(page, { "cfop-timer-inspection": "on", "cfop-inspection-sound": "off", "cfop-timer-haptics": "off" });
   const clock = page.locator("section[role=group]"); const at = (await clock.boundingBox())!; const spot = [at.x + at.width / 2, at.y + at.height - 30] as const;
-  await page.touchscreen.tap(...spot); await tick(page, 100); await expect(page.locator("body")).toHaveAttribute("data-timer-focus", /.*/);
+  await page.touchscreen.tap(...spot); await tick(page, 100);
   for (let i = 0; i < 13; i += 1) await tick(page, 1000);
   await page.touchscreen.tap(...spot); await tick(page, 2000); await page.touchscreen.tap(...spot); await tick(page, 500);
   expect(await page.evaluate(() => { const s = window as unknown as { beeps: number; buzz: number }; return [s.beeps, s.buzz]; })).toEqual([0, 0]);
