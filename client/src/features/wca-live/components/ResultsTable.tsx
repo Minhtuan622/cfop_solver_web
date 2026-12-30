@@ -1,3 +1,4 @@
+import { ScrollableTable } from "@/components/common/ScrollableTable";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { ChevronRight } from "@/components/ui/Icon";
@@ -32,7 +33,8 @@ export function ResultsTable({ data, eventId }: Props) {
   const cell = "py-1.5 px-2 last:pr-3";
 
   return (
-    <div className="w-full overflow-x-auto">
+    <div className="w-full">
+      <ScrollableTable label={t("wcax.section.results")}>
       <table className="w-full text-left text-sm">
         <thead>
           <tr className="whitespace-nowrap text-xs text-muted">
@@ -105,6 +107,7 @@ export function ResultsTable({ data, eventId }: Props) {
           ))}
         </tbody>
       </table>
+      </ScrollableTable>
       {hidden > 0 ? (
         <div className="mt-3 flex justify-center">
           <Button type="button" variant="soft" size="sm" onClick={() => setShowAll(true)}>

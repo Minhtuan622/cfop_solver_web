@@ -1,3 +1,4 @@
+import { ScrollableTable } from "@/components/common/ScrollableTable";
 import { Link } from "wouter";
 import { buttonClass } from "@/components/ui/Button";
 import { ExternalLink } from "@/components/ui/Icon";
@@ -52,7 +53,7 @@ export function RoundsTable({ rounds }: { rounds: MyCompetitionDetail["rounds"] 
   return (
     <section>
       <Heading>{t("wca.mine.rounds")}</Heading>
-      <div className="overflow-x-auto">
+      <ScrollableTable label={t("wca.mine.rounds")}>
         <table className="w-full min-w-[34rem] text-left text-sm">
           <thead>
             <tr className="text-xs text-muted">
@@ -95,7 +96,7 @@ export function RoundsTable({ rounds }: { rounds: MyCompetitionDetail["rounds"] 
             )}
           </tbody>
         </table>
-      </div>
+      </ScrollableTable>
     </section>
   );
 }
@@ -192,7 +193,7 @@ export function Results({ detail }: { detail: MyCompetitionDetail }) {
       {detail.results.length === 0 ? (
         <EmptyState compact title={t("wca.mine.resultsEmpty")} />
       ) : (
-        <div className="overflow-x-auto">
+        <ScrollableTable label={t("wca.mine.results")}>
           <table className="w-full min-w-[34rem] text-left text-sm">
             <thead>
               <tr className="text-xs text-muted">
@@ -226,7 +227,7 @@ export function Results({ detail }: { detail: MyCompetitionDetail }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollableTable>
       )}
     </section>
   );

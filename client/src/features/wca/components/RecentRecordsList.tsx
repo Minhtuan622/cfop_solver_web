@@ -112,8 +112,8 @@ export function RecentRecordsList({
             >
               {record.tag}
             </span>
-            <div className="grid min-w-0 flex-1 grid-cols-[1fr_auto] gap-x-3 gap-y-0.5">
-              <p className="m-0 min-w-0 text-sm font-semibold text-ink">
+            <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5">
+              <p className="m-0 min-w-0 text-sm font-semibold text-ink [overflow-wrap:anywhere]">
                 {record.countryIso2 ? (
                   <span aria-hidden="true">
                     {flagEmoji(record.countryIso2)}{" "}

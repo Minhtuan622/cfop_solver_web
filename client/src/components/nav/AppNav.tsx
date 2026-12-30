@@ -105,7 +105,8 @@ function HorizontalNav({ bottom, path, navStyle }: { bottom: boolean; path: stri
   const menuSide = bottom ? "top" : "bottom";
   const centered = navStyle === "center";
   const { groups, chat, menuActive } = useBarItems(navStyle, path);
-  const crowded = groups.some(group => group.pinned);
+  // Đã đăng nhập thì có thêm nút tin nhắn: từ 768 tới 1023px phải thu chữ để các mục không rớt xuống hàng hai.
+  const crowded = chat || groups.some(group => group.pinned);
   return (
     <header
       data-focus-hide

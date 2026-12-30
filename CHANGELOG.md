@@ -1663,3 +1663,12 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Thử thách ngày nộp được lượt từ tối hôm trước; đoán podium hết hạn lúc đang lưu thì hiện đã khoá.
 - Học: quay lại về đúng chỗ đọc, nhãn ở ô trang chủ không bị cắt, sao chép memo BLD theo nhóm.
 - Bản app Android: nút Back đóng đúng lớp đang mở, thanh hệ thống theo màu giao diện.
+
+## Đợt 42: Sửa bố cục tìm được khi quét mọi trang ở 68 cỡ màn (#699, 30/12)
+- Màn 320px: nút Chia sẻ link của bộ giải, tên dài ở Kỷ lục mới, kết quả giải, bình chọn, bạn chung và trang quản trị không còn bị cắt ở mép.
+- Hồ sơ, Học, Cài đặt, Báo lỗi và trang giải WCA trên màn thấp: cột bên cạnh tự cuộn, nút ở cuối cột bấm được ngay mà không phải kéo hết trang.
+- Tăng cỡ chữ mặc định của trình duyệt thì thanh điều hướng và nội dung cùng đổi sang bố cục hẹp, không còn chiếm nửa màn hình.
+- Máy tính bảng: thanh điều hướng đặt bên phải không còn làm ô xem trước khối đè lên nút tạo scramble, ô tìm trong Thư viện công thức đủ rộng để gõ, thanh dưới giữ một hàng nên không che nút Bảng điểm · Chat.
+- Ôn tập trên máy không dựng được 3D thấy đủ hình 2D của trường hợp.
+- Kỷ lục WCA trong Hồ sơ: FMC hiện số bước, Multi-BLD hiện số khối và phút thay vì một con số thời gian sai.
+- Trò chuyện: tin có chuỗi rất dài xuống dòng trong khung. Bảng kết quả cuộn ngang dùng được bằng phím mũi tên.

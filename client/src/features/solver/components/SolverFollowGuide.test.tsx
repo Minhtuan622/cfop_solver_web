@@ -31,7 +31,7 @@ function guide(steps = phaseFollowSteps(phases, name => name), onSeek = vi.fn(),
 describe("direct Follow phase selector", () => {
   it("opens Follow on a phone without leaving a smooth page scroll in flight", () => {
     const matches = vi.fn((query: string) => ({
-      matches: query === "(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)",
+      matches: query === "(max-width: 39.9375rem), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)",
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
     }));

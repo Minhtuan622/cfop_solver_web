@@ -64,7 +64,7 @@ export function BackupPanel() {
         <p className="m-0 text-sm text-muted">{t("admin.backup.mailOff")}</p>
       ) : (
         <>
-          <p className="m-0 text-sm text-ink">{t("admin.backup.detail", { email: data.recipients.join(", ") })}</p>
+          <p className="m-0 text-sm text-ink [overflow-wrap:anywhere]">{t("admin.backup.detail", { email: data.recipients.join(", ") })}</p>
           {data.hasKey ? (
             <div className="flex flex-col gap-1 rounded-panel bg-surface-2 p-3 text-sm text-ink">
               <p className="m-0">
