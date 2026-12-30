@@ -85,6 +85,7 @@ function StandaloneVideoAnalysis() {
   const { t } = useLanguage();
   const player = useRef<VideoPlayerHandle>(null);
   const importInput = useRef<HTMLInputElement>(null);
+  const importIntent = useRef(0);
   const referenceInput = useRef<HTMLInputElement>(null);
   const [draft] = useState(() => readVideoDraft());
   const [shared] = useState(() => decodeShareHash(window.location.hash));
@@ -148,6 +149,7 @@ function StandaloneVideoAnalysis() {
     else if (referenceUrl.current === source.url) releaseReferenceUrl();
   }, [source, releaseReferenceUrl]);
   useEffect(() => () => {
+    importIntent.current += 1;
     abort.current?.abort();
     referenceAbort.current?.abort();
     releaseReferenceUrl();
@@ -313,6 +315,7 @@ function StandaloneVideoAnalysis() {
   useEffect(() => { if (!hasResult) detachReference(); }, [hasResult, detachReference]);
 
   const useBlob = (blob: Blob, name: string) => {
+    importIntent.current += 1;
     releaseReferenceUrl();
     setVideoError(null);
     setTimeMs(0);
@@ -322,6 +325,7 @@ function StandaloneVideoAnalysis() {
     void read(next);
   };
   const useYoutube = (id: string) => {
+    importIntent.current += 1;
     releaseReferenceUrl();
     setVideoError(null);
     setTimeMs(0);
@@ -330,6 +334,7 @@ function StandaloneVideoAnalysis() {
   };
 
   const startOver = () => {
+    importIntent.current += 1;
     abort.current?.abort();
     releaseReferenceUrl();
     setSource(null);
@@ -374,18 +379,25 @@ function StandaloneVideoAnalysis() {
   };
   const exportJson = () => downloadFile("cfop-video-session.json", "application/json", JSON.stringify({ schema: EXPORT_SCHEMA, version: 1, session }, null, 2));
   const importJson = async (file: File) => {
+    const intent = ++importIntent.current;
     try {
-      const payload = JSON.parse(await file.text()) as { schema?: string; session?: unknown };
+      const text = await file.text();
+      if (intent !== importIntent.current) return;
+      const payload = JSON.parse(text) as { schema?: string; session?: unknown };
       if (payload.schema !== EXPORT_SCHEMA) throw new Error("schema");
-      dispatch({ type: "load", session: manualSessionSchema.parse(payload.session) });
+      const imported = manualSessionSchema.parse(payload.session);
+      dispatch({ type: "load", session: imported });
       setManual(false);
-      // Import may finish after an asynchronous attachment started; never
-      // associate a previously attached reference with the imported trace.
+      // The JSON contains no media identity. Detach any previous clip,
+      // including an original read source, not only reference attachments.
       releaseReferenceUrl();
-      setSource(current => current?.kind === "file" && current.referenceOnly ? null : current);
+      setSource(null);
+      setVideoError(null);
+      setTimeMs(0);
+      setClockReady(false);
       setMessage(null);
     } catch {
-      setMessage({ tone: "error", text: t("video.importFailed") });
+      if (intent === importIntent.current) setMessage({ tone: "error", text: t("video.importFailed") });
     }
   };
 

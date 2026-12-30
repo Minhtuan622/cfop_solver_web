@@ -110,10 +110,15 @@ function HistoryDashboard() {
   const [entries, setEntries] = useState<SolveHistoryEntry[]>(() =>
     readSolveHistory()
   );
-  // Dữ liệu cloud về sau khi trang đã mở (vừa đăng nhập) thì đọc lại danh sách.
+  const [sessions, setSessions] = useState(() => readSessions());
+  // Dữ liệu cloud về sau khi trang đã mở: đọc lại lượt và phiên cùng nhau,
+  // tránh coi lượt của phiên vừa đồng bộ là phiên Mặc định.
   const cloudVersion = useCloudStateVersion();
   useEffect(() => {
-    if (cloudVersion > 0) setEntries(readSolveHistory());
+    if (cloudVersion > 0) {
+      setEntries(readSolveHistory());
+      setSessions(readSessions());
+    }
   }, [cloudVersion]);
   // Hoàn tác xoá bấm từ thông báo của trang khác: đọc lại để lượt khôi phục hiện ra.
   useEffect(() => {
@@ -154,7 +159,6 @@ function HistoryDashboard() {
   const cstimerFileRef = useRef<HTMLInputElement>(null);
   const tags = useMemo(() => historyTags(entries), [entries]);
   // Nhãn PB tính trên cả lịch sử (không theo bộ lọc), để lọc không làm đổi lượt nào là kỷ lục.
-  const [sessions, setSessions] = useState(() => readSessions());
   const historicalAverages = useMemo(() => averagesByEntry(entries), [entries]);
   const marks = useMemo(() => recordMarks(entries, historicalAverages), [entries, historicalAverages]);
   const filtered = useMemo(
