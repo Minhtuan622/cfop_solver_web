@@ -58,7 +58,7 @@ export default function ReportBug() {
   const byEmail = status.data?.email === true;
   // Chưa biết gửi qua đâu thì chưa cho gửi, kẻo bấm nhầm sang GitHub công khai.
   const checking = status.isLoading === true;
-  const channel = checking ? "checking" : byEmail ? "email" : "github";
+  const channel = checking ? "checking" : byEmail ? "email" : status.data ? "github" : "unknown";
   const mail = useMutation(
     trpc.feedback.reportBug.mutationOptions({
       onSuccess: () => {

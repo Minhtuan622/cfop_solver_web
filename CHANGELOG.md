@@ -1684,3 +1684,30 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Bấm giờ trên điện thoại nhỏ xoay ngang: dừng xong số đo hiện trọn, không còn bị hàng lượt gần đây che mất nửa. Kiểu Editorial không cắt số khi lượt rất dài.
 - Điện thoại hẹp: nút dài như Chọn trường hợp xuống dòng trong nút, chữ không tràn ra ngoài.
 - Trò chuyện: tin có chuỗi rất dài xuống dòng trong khung. Bảng kết quả cuộn ngang dùng được bằng phím mũi tên.
+
+## Đợt 44: GAN Timer kết nối được, sửa bố cục và điều hướng (#698, 30/12)
+- Kết nối GAN Timer chạy được trở lại (trước đó luôn báo không kết nối được).
+- Thử thách ngày: chữ rất lớn trên máy nhỏ không còn cắt tên môn. Điện thoại nhỏ xoay ngang chỉ còn một vùng cuộn quanh đề.
+- Chữ phóng to gấp đôi: thanh điều hướng trên máy tính bảng không còn che gần hết màn, đồng hồ trên điện thoại xoay ngang vẫn cuộn tới được.
+- Cài đặt: đổi xong mà rời trang ngay thì lựa chọn vẫn được lưu.
+- Link hồ sơ thi đấu sai thì báo rõ và có nút về bảng xếp hạng.
+- Đang chọn mục thanh điều hướng mà xoay máy thì bảng vẫn mở. Thông báo trên máy tính không che nút sửa lượt gần đây.
+
+## Đợt 45: Quay lại đúng chỗ, video và Rubik ảo (#700, 30/12)
+- Rubik ảo: chế độ Tự do có nút Hoàn tác và phím Ctrl+Z; cửa sổ máy tính thấp thì khối co lại cho vừa màn hình.
+- Thư viện công thức: mở một trường hợp để luyện rồi Quay lại thì thấy đúng trường hợp đó ở đúng chỗ, còn nguyên bộ lọc.
+- Lộ trình trên máy tính: từ bài học sang bộ giải hay Bấm giờ rồi Quay lại thì về đúng dòng đang đọc.
+- Phân tích video: mở link của người khác không ghi đè bản nháp của bạn; bấm Lưu hai lần liền chỉ ghi một lượt; camera bị từ chối thì có nút thử lại và chọn tệp.
+- Xem lại, Trang chủ: phóng chữ to trên màn hẹp thì thời gian, TPS và lời chào không bị cắt.
+- Ôn CFOP: chấm điểm xong, thông báo có nút Hoàn tác không còn biến mất ngay.
+- Ôn tập: thu nhỏ hay xoay màn hình thì khung 3D và nút đặt lại góc nhìn không bị cắt.
+- Sổ khối: xóa một khối bằng bàn phím xong vẫn thao tác tiếp được từ nút Thêm khối.
+
+## Đợt 46: Mất mạng, bấm hai lần, chữ phóng to (#701, 30/12)
+- Đang mất mạng thì các trang WCA, Cộng đồng, Tài khoản nói rõ là mất mạng thay vì "Đang tải" mãi hay "Không thể hoàn tất"; có mạng lại thì tự tải tiếp, không phải bấm.
+- Trang Báo lỗi không còn ghi "Email đang tạm tắt" khi thật ra chỉ là chưa hỏi được máy chủ.
+- Bấm nhanh hai lần nút gửi vẫn chỉ gửi một: chia sẻ bài, bình luận, tin nhắn, hẹn buổi tập, tạo giải câu lạc bộ.
+- Phóng chữ 200%: nút dài, giờ đăng bài, lựa chọn bình chọn, lịch thi, thẻ giải, hồ sơ và các hàng Cài đặt tự xuống dòng, không bị cắt.
+
+## Đợt 47: Đọc tên màu ở lưới tô (#702, 30/12)
+- Trình đọc màn hình đọc tên màu của ô và cọ khi tô khối ("màu đỏ"), không còn đọc chữ cái của mặt. TalkBack đọc mỗi ô Cross tối ưu một lần.

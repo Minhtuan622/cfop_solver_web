@@ -129,7 +129,7 @@ export function AccountIdentitiesCard() {
             type="button"
             disabled={wcaStatus.data?.configured !== true || startWca.isPending}
             aria-describedby={wcaStatus.data?.configured === false ? "identities-wca-off" : undefined}
-            className="w-full"
+            className="w-full max-w-full whitespace-normal!"
             onClick={() => startWca.mutate()}
           >
             <Globe aria-hidden="true" />

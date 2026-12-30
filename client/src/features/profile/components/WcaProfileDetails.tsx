@@ -88,7 +88,7 @@ export function WcaPrTiles({ profile, compact = false }: { profile: WcaProfileDa
   const { t } = useLanguage();
   const threeByThree = profile.personalRecords.find(record => record.eventId === "333");
   return (
-    <div className={compact ? "grid grid-cols-[repeat(auto-fit,minmax(min(100%,7.5rem),1fr))] gap-2" : "grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3"}>
+    <div className={compact ? "grid grid-cols-[repeat(auto-fit,minmax(min(100%,max(40%,6.5rem)),1fr))] gap-2" : "grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3"}>
       <PrTile compact={compact} label={t("profile.compare.single")} time={threeByThree?.singleCentiseconds} ranks={threeByThree?.singleRanks ?? NO_RANKS} />
       <PrTile compact={compact} label={t("profile.compare.average")} time={threeByThree?.averageCentiseconds} ranks={threeByThree?.averageRanks ?? NO_RANKS} />
     </div>

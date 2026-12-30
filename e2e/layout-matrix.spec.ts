@@ -58,6 +58,31 @@ test.describe("máy tính bảng xoay ngang, màn thấp", () => {
   });
 });
 
+test("cột bên cạnh dừng phía trên thanh tab dưới khi máy cảm ứng rộng mà thấp", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 1024, height: 540 }, hasTouch: true, isMobile: true, locale: "vi-VN", baseURL: "http://127.0.0.1:3000" });
+  const page = await context.newPage();
+  await page.goto("/report-bug");
+  const bar = page.locator("[data-bottom-tabbar]");
+  await expect(bar).toBeVisible();
+  await page.evaluate(() => window.scrollTo({ top: 300, behavior: "instant" }));
+  const top = (await bar.boundingBox())!.y;
+  await expect.poll(() => page.locator(".sticky-column").evaluate(node => node.getBoundingClientRect().bottom)).toBeLessThanOrEqual(top);
+  await context.close();
+});
+
+test("tên nhóm ở màn 280px không bị ép thành cột một chữ", async ({ page }) => {
+  await page.setViewportSize({ width: 280, height: 653 });
+  await mockTrpc(page, name => {
+    if (name === "cfopAccount.me") return { id: 731, email: "fixture@example.invalid", displayName: "Fixture", avatarUrl: "", wcaId: null, createdAt: "2026-01-01T00:00:00.000Z" };
+    if (name === "groups.get") return { id: 5, name: "Câu lạc bộ Rubik thành phố Hồ Chí Minh", description: "", joinPolicy: "open", memberCount: 1234, myRole: "owner", canRead: true, invited: false };
+    return undefined;
+  });
+  await page.goto("/community/g/5?tab=members");
+  const header = page.locator("[data-group-header]");
+  await expect(header.getByRole("heading", { level: 1 })).toBeVisible();
+  expect((await header.getByRole("heading", { level: 1 }).boundingBox())!.width).toBeGreaterThan(100);
+});
+
 test.describe("thanh điều hướng đặt dọc trên máy tính bảng", () => {
   test("ô xem trước khối không đè lên nút của trang Bấm giờ", async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true, locale: "vi-VN", baseURL: "http://127.0.0.1:3000" });

@@ -488,6 +488,9 @@
 @utility tile-pad-side {
   padding: min(0.75rem, 3.6cqw);
 }
+@utility tile-pad-stat {
+  padding: min(1rem, 4cqw);
+}
 @utility tile-pad-short {
   padding: min(0.625rem, 3.6cqw);
 }
@@ -554,6 +557,12 @@ html[data-kb="open"] [data-kb-hide] {
       --mobile-offset-bottom: calc(8.75rem + env(safe-area-inset-bottom)) !important;
       --offset-bottom: calc(8.75rem + env(safe-area-inset-bottom)) !important;
     }
+  }
+}
+/* Bấm giờ trên màn lớn: thông báo né dải lượt gần đây ở đáy để vẫn bấm sửa lượt được. */
+@media (min-width: 64rem) {
+  body:has([data-recent-strip]) [data-sonner-toaster][data-y-position="bottom"] {
+    --offset-bottom: 6.5rem !important;
   }
 }
 /* Thanh thao tác dính đáy trên điện thoại, nằm ngay trên thanh tab. */
@@ -671,7 +680,7 @@ html[data-large-text] .season-scene > div[aria-hidden="true"] {
     &::-webkit-scrollbar {
       display: none;
     }
-    body:has([data-app-nav="bottom"]) & {
+    body:has([data-app-nav="bottom"], [data-bottom-tabbar]) & {
       top: 1rem;
       max-height: calc(100dvh - 7.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     }

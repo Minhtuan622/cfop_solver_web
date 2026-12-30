@@ -36,11 +36,11 @@ function TodayCard({
 }) {
   return (
     <section aria-label={title} className="flex flex-col gap-3 rounded-card bg-surface px-4 py-4 sm:px-5">
-      <header className="flex items-center gap-2.5">
+      <header className="flex flex-wrap items-center gap-2.5">
         <span aria-hidden="true" className={cn("grid size-8 shrink-0 place-items-center rounded-lg text-base", TONE[tone])}>{icon}</span>
-        <h2 className="m-0 min-w-0 flex-1 text-sm font-semibold leading-snug text-ink">{title}</h2>
+        <h2 className="m-0 min-w-0 flex-1 basis-28 text-sm font-semibold leading-snug text-ink">{title}</h2>
         {action ? (
-          <Link href={action.href} className="shrink-0 text-sm font-semibold text-primary hover:underline">{action.label}</Link>
+          <Link href={action.href} className="max-w-full shrink-0 text-sm font-semibold text-primary hover:underline">{action.label}</Link>
         ) : null}
       </header>
       {children}

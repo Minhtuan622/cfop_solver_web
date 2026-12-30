@@ -4,7 +4,7 @@ import base from "./playwright.config";
 // Requires `pnpm build` first. Separate from dev tests: Vite dev does not emit the PWA precache manifest.
 export default defineConfig({
   ...base,
-  testMatch: "**/solve-offline.production.ts",
+  testMatch: "**/*.production.ts",
   globalSetup: undefined,
   workers: 1,
   use: { ...base.use, baseURL: "http://127.0.0.1:3105" },

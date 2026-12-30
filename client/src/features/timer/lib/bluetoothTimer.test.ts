@@ -74,7 +74,7 @@ describe("connectGanTimer", () => {
       configurable: true,
     });
     const timer = await connectGanTimer();
-    expect(timer.name()).toBe("GAN Timer");
+    expect(timer.name?.()).toBe("GAN Timer");
     expect(await timer.getTime()).toBe(12_340);
     delete (window.navigator as { bluetooth?: unknown }).bluetooth;
   });

@@ -622,7 +622,7 @@ export function SolveTimer({
               fillOnPhone &&
                 "max-md:flex max-md:!min-h-0 max-md:flex-1 max-md:flex-col max-md:items-center max-md:!justify-start max-md:!pt-1 max-md:!pb-2",
               // Điện thoại xoay ngang (rộng hơn md): chiều cao tối thiểu 18rem đẩy đồng hồ xuống dưới thanh điều hướng.
-              fillOnPhone && "short:md:!min-h-28 short:!pt-1 short:!pb-1",
+              fillOnPhone && "short:md:!min-h-28 short:!pt-1 short:!pb-2",
               compact && "!pt-3 !pb-3 coarse:!min-h-0 desk:!pt-2",
               armed
                   ? holding ? "bg-danger-soft" : "bg-primary-soft/60"

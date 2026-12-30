@@ -407,7 +407,7 @@ export function RankingsPanel() {
       <GlobalPeopleSearch query={query} />
       </div>
       {fromExport ? (
-        <p className="m-0 px-1 text-xs text-muted">
+        <p className="m-0 px-1 text-xs text-muted wrap-anywhere">
           {date ? t("wcax.rank.source", { date }) : t("wcax.rank.sourceNoDate")}
         </p>
       ) : null}

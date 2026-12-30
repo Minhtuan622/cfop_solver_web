@@ -52,4 +52,15 @@ describe("tự lưu và đặt lại cài đặt", () => {
     act(() => undo());
     expect(result.current.inspection).toBe(false);
   });
+
+  it("rời trang hoặc tải lại ngay sau khi đổi thì lựa chọn vẫn được lưu", () => {
+    const first = renderHook(() => useSettingsState());
+    act(() => first.result.current.setInspection(false));
+    first.unmount();
+    expect(localStorage.getItem(TIMER_INSPECTION_KEY)).toBe("off");
+    const second = renderHook(() => useSettingsState());
+    act(() => second.result.current.setInspection(true));
+    act(() => void window.dispatchEvent(new Event("pagehide")));
+    expect(localStorage.getItem(TIMER_INSPECTION_KEY)).toBe("on");
+  });
 });

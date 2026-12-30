@@ -5,7 +5,8 @@ import { useDeskLayout, type DeskColumn, type DeskPanelDef } from "@/lib/deskLay
 import { DeskLayout, type DeskPanel } from "@/components/common/DeskLayout";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Grid, RotateCcw } from "@/components/ui/Icon";
+import { invertMove } from "@/lib/invertMove";
+import { Grid, RotateCcw, Undo2 } from "@/components/ui/Icon";
 import { RoundButton } from "@/components/ui/DesignSystem";
 import { OptionsChoices, OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 import { PageHeader, pageContainerClass } from "@/components/ui/StudioUI";
@@ -89,6 +90,7 @@ export default function PlayPage() {
   const [moveCount, setMoveCount] = useState(0);
   const moveCountRef = useRef(0);
   const movesRef = useRef<string[]>([]);
+  const [canUndo, setCanUndo] = useState(false);
   const [scramble, setScramble] = useState(() => randomPlayScramble(puzzle));
   const [status, setStatus] = useState<RaceStatus>("idle");
   const statusRef = useRef<RaceStatus>(status);
@@ -114,12 +116,14 @@ export default function PlayPage() {
   const phonePortrait = useMediaQuery("(max-width: 639px)");
   const shortScreen = useMediaQuery("(orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const cubeColumnRef = useRef<HTMLDivElement>(null);
-  const fitStage = phonePortrait || shortScreen;
-  const fittedStage = useFitStage(shortScreen ? cubeColumnRef : playContentRef, {
+  /** Cửa sổ máy tính hay máy tính bảng thấp: khung khối lấy theo chiều cao còn lại, không để khối tràn dưới màn hình. */
+  const lowScreen = useMediaQuery("(min-width: 640px) and (max-height: 700px)");
+  const fitStage = phonePortrait || shortScreen || lowScreen;
+  const fittedStage = useFitStage(shortScreen || lowScreen ? cubeColumnRef : playContentRef, {
     enabled: fitStage,
     base: narrowScreen ? 300 : 420,
-    min: shortScreen ? 140 : 176,
-    max: 360,
+    min: shortScreen ? 140 : lowScreen ? 220 : 176,
+    max: shortScreen || !lowScreen ? 360 : 480,
   });
 
   const commitCube = (prev: string, next: string, token?: string) => {
@@ -149,6 +153,7 @@ export default function PlayPage() {
     setMove(undefined);
     setTransition("idle");
     movesRef.current = [];
+    setCanUndo(false);
     moveCountRef.current = 0;
     setMoveCount(0);
     resetSelection();
@@ -185,11 +190,25 @@ export default function PlayPage() {
     const next = playApplyMoves(puzzle, prev, token);
     commitCube(prev, next, token);
     movesRef.current = [...movesRef.current, token];
+    setCanUndo(true);
     if (!rotation) {
       moveCountRef.current += 1;
       setMoveCount(moveCountRef.current);
     }
     checkPatternTarget(next);
+  };
+
+  /** Chơi tự do: lùi nước vừa xoay (kể cả xoay cả khối). Giải có giờ thì không, vì nước đã đi tính vào lượt. */
+  const undoMove = () => {
+    const last = movesRef.current.at(-1);
+    if (mode !== "free" || !last) return;
+    const token = invertMove(last);
+    const prev = stateRef.current;
+    commitCube(prev, playApplyMoves(puzzle, prev, token), token);
+    movesRef.current = movesRef.current.slice(0, -1);
+    if (!/^[xyz]/.test(last)) moveCountRef.current -= 1;
+    setMoveCount(moveCountRef.current);
+    setCanUndo(movesRef.current.length > 0);
   };
 
   const checkPatternTarget = (cubeState: string) => {
@@ -270,6 +289,7 @@ export default function PlayPage() {
     setMove(undefined);
     setTransition("idle");
     movesRef.current = [];
+    setCanUndo(false);
     moveCountRef.current = 0;
     setMoveCount(0);
     resetSelection();
@@ -324,6 +344,12 @@ export default function PlayPage() {
         "input, textarea, select, [contenteditable='true'], [role='dialog']",
       )
     ) {
+      return;
+    }
+    if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === "z") {
+      if (mode !== "free") return;
+      event.preventDefault();
+      undoMove();
       return;
     }
     const key = normalizePlayKey(event);
@@ -404,6 +430,9 @@ export default function PlayPage() {
   };
   const pageTools = (
     <>
+      {mode === "free" ? (
+        <RoundButton label={t("play.undo")} icon={<Undo2 />} disabled={!canUndo} onClick={undoMove} />
+      ) : null}
       <RoundButton
         label={t("play.resetCube")}
         icon={<RotateCcw />}
