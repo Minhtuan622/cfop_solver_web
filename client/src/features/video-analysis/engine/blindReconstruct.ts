@@ -35,6 +35,10 @@ export async function reconstructBlind(input: BlindInput): Promise<BlindResult> 
 
   const palette = clusterColors(reads.flatMap(read => read?.filter(sample => !sample.occluded).map(sample => sample.rgb) ?? []));
   const looks = reads.map(read => (read ? read.map(sample => (sample.occluded ? null : palette.assign(sample.rgb).cluster)) : null));
+  // Six initialized cluster centres do not establish six observed colours.
+  // As in known mode, retain the original comparison policy when the actual
+  // observations cannot support a complete colour vocabulary.
+  const comparePartialOverlap = new Set(looks.flatMap(look => look?.filter(cluster => cluster !== null) ?? [])).size === 6;
   const opposite = oppositePairs(adjacencyCounts(looks.filter((look): look is (number | null)[] => look !== null)));
 
   // Lần dừng đầu tiên của đoạn cuối cùng mà ba mặt nhìn thấy đều đồng màu: khối vừa giải xong, đặt tên mặt theo nó.
@@ -72,7 +76,7 @@ export async function reconstructBlind(input: BlindInput): Promise<BlindResult> 
   for (let i = 1; i <= end; i += 1) {
     const still = rawSegments.stills[i];
     const observation = observe(i);
-    const difference = visibleDifference(kept[kept.length - 1], observation);
+    const difference = visibleDifference(kept[kept.length - 1], observation, comparePartialOverlap);
     if (i < end && difference !== null && difference <= SAME_LOOK) {
       const previous = stills[stills.length - 1];
       stills[stills.length - 1] = { from: previous.from, to: still.to, representative: energies[still.representative] < energies[previous.representative] ? still.representative : previous.representative };
@@ -96,7 +100,7 @@ export async function reconstructBlind(input: BlindInput): Promise<BlindResult> 
   const reversedObservations = kept.slice(0, -1).reverse();
   const runs = [...segments.runs].reverse();
   const maxMoves = runs.map(run => Math.max(1, Math.min(3, Math.floor((((run.to - run.from + 1) * 1000) / input.fps) / MS_PER_MOVE_BOUND) + 1)));
-  const allowStationary = segments.runs.map((_, i) => visibleDifference(kept[i], kept[i + 1]) === null).reverse();
+  const allowStationary = segments.runs.map((_, i) => visibleDifference(kept[i], kept[i + 1], comparePartialOverlap) === null).reverse();
   const steps = searchMoves(SOLVED_FAST_STATE, reversedObservations, { maxMoves, allowStationary, requireSolved: false });
 
   const moves: ReconstructedMove[] = [];

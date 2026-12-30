@@ -4,7 +4,7 @@ import { FLAG_BELOW } from "../lib/flaggedMoves";
 import { enginePrediction } from "../lib/benchmarkPrediction";
 import type { Rgb } from "../reader";
 import { reconstructBlind } from "./blindReconstruct";
-import { reconstructVideo } from "./reconstructVideo";
+import { reconstructVideo, visibleDifference } from "./reconstructVideo";
 
 const h = vi.hoisted(() => ({ reads: [] as Array<Array<{ rgb: [number, number, number]; occluded: boolean }> | null> }));
 
@@ -32,7 +32,7 @@ for (const move of solution) states.push(applyFastMoves(states.at(-1)!, move));
 const read = (state: string, visible = (_: number) => true) =>
   state.slice(0, 27).split("").map((letter, i) => ({ rgb: COLORS[letter], occluded: !visible(i) }));
 
-async function reconstruct(reads: Array<ReturnType<typeof read> | null>) {
+async function reconstruct(reads: Array<ReturnType<typeof read> | null>, knownScramble = scramble) {
   h.reads = reads;
   const common = {
     fps: 30, frameCount: reads.length * 5,
@@ -40,10 +40,27 @@ async function reconstruct(reads: Array<ReturnType<typeof read> | null>) {
     readFrame: (i: number) => ({ width: 1, height: 1, data: Uint8Array.of(Math.floor(i / 5), 0, 0, 255) }),
   };
   return {
-    known: await reconstructVideo({ ...common, scramble, inspection: "" }),
+    known: await reconstructVideo({ ...common, scramble: knownScramble, inspection: "" }),
     blind: await reconstructBlind(common),
   };
 }
+
+describe("partial evidence comparison", () => {
+  const look = (visible: readonly number[], changed = -1) => ({
+    letters: Array.from({ length: 27 }, (_, i) => visible.includes(i) ? (i === changed ? "R" : "U") : null),
+  });
+
+  it("preserves positive differences, identical masks, nested masks and unknown disjoint views", () => {
+    expect(visibleDifference(look([0, 1]), look([1, 2], 1))).toBe(1);
+    expect(visibleDifference(look([0, 1]), look([0, 1]))).toBe(0);
+    expect(visibleDifference(look([0, 1]), look([1]))).toBe(0);
+    expect(visibleDifference(look([0]), look([1]))).toBeNull();
+    expect(visibleDifference(look([0, 1]), look([1, 2]))).toBeNull();
+    // An uncalibrated colour vocabulary keeps the previous overlap policy.
+    expect(visibleDifference(look([0, 1]), look([1, 2]), false)).toBe(0);
+    expect(visibleDifference(look([0]), look([1]), false)).toBeNull();
+  });
+});
 
 describe("disjoint video observations", () => {
   it("preserves ordinary reconstruction when all measured observations agree with the true moves", async () => {
@@ -72,6 +89,21 @@ describe("disjoint video observations", () => {
     expect(results.blind.failure).toBeUndefined();
   });
 
+  it("keeps an actual turn when overlapping partial views share only one unchanged sticker", async () => {
+    expect(states[3][4]).toBe(states[4][4]);
+    expect(states[3]).not.toBe(states[4]);
+    const results = await reconstruct(states.map((state, i) =>
+      i === 3 ? read(state, facelet => facelet < 14) :
+      i === 4 ? read(state, facelet => facelet >= 14 || facelet === 4) : read(state)));
+    for (const result of Object.values(results)) {
+      expect(result.runs).toBe(solution.length);
+      expect(result.moves.map(move => move.move)).toEqual(solution);
+      expect(result.moves[3].confidence).toBeLessThan(FLAG_BELOW);
+      expect(applyFastMoves(states[0], result.moves.map(move => move.move).join(" "))).toBe(SOLVED_FAST_STATE);
+    }
+    expect(results.blind.failure).toBeUndefined();
+  });
+
   it("allows no motion for complementary views of the same static state without hiding ambiguity", async () => {
     const reads = [
       ...states.slice(0, 3).map(state => read(state)),
@@ -87,7 +119,7 @@ describe("disjoint video observations", () => {
     }
   });
 
-  it("still merges same-state observations that have agreeing overlap", async () => {
+  it("allows stationarity for complementary same-state observations with agreeing overlap", async () => {
     const reads = [
       ...states.slice(0, 3).map(state => read(state)),
       read(states[3], i => i <= 13), read(states[3], i => i >= 13),
@@ -96,8 +128,22 @@ describe("disjoint video observations", () => {
     const results = await reconstruct(reads);
     for (const result of Object.values(results)) {
       expect(result.moves.map(move => move.move)).toEqual(solution);
-      expect(result.runs).toBe(solution.length);
+      expect(result.runs).toBe(solution.length + 1);
+      expect(result.moves.slice(2, 4).some(move => move.confidence < FLAG_BELOW)).toBe(true);
+      expect(applyFastMoves(states[0], result.moves.map(move => move.move).join(" "))).toBe(SOLVED_FAST_STATE);
     }
+  });
+
+  it("does not invent a known turn from complementary solved views with an incomplete initial palette", async () => {
+    const results = await reconstruct([
+      read(SOLVED_FAST_STATE, i => i < 14),
+      read(SOLVED_FAST_STATE, i => i >= 14 || i === 4),
+      read(SOLVED_FAST_STATE),
+    ], "");
+    expect(results.known.moves).toEqual([]);
+    expect(results.blind.moves).toEqual([]);
+    expect(enginePrediction("known", results.known, { scramble: "", inspection: "" }).benchmark?.status).toBe("failed");
+    expect(enginePrediction("blind", results.blind).benchmark?.status).toBe("failed");
   });
 
   it("does not turn complementary views of an already solved cube into a successful solve", async () => {
