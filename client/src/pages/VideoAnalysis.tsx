@@ -89,10 +89,12 @@ function StandaloneVideoAnalysis() {
   const referenceInput = useRef<HTMLInputElement>(null);
   const [draft] = useState(() => readVideoDraft());
   const [shared] = useState(() => decodeShareHash(window.location.hash));
+  /** Mở link của người khác khi máy đang có bản nháp riêng: chỉ xem, không ghi đè bản nháp đó. */
+  const [guest, setGuest] = useState(() => Boolean(shared && draft && JSON.stringify(shared) !== JSON.stringify(draft.session)));
   useEffect(() => {
-    // Đã nạp phiên từ link thì bỏ phần `#s=…` để tải lại trang không đè lên bản đang sửa.
-    if (shared) window.history.replaceState(null, "", window.location.pathname + window.location.search);
-  }, [shared]);
+    // Đã nạp phiên từ link thì bỏ phần `#s=…` để tải lại trang không đè lên bản đang sửa. Đang xem nhờ thì giữ link lại.
+    if (shared && !guest) window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  }, [shared, guest]);
   const [session, rawDispatch] = useReducer(updateStandaloneSession, shared ?? draft?.session ?? EMPTY_SESSION);
   const [source, setSource] = useState<Source | null>(null);
   const [recording, setRecording] = useState(false);
@@ -155,10 +157,11 @@ function StandaloneVideoAnalysis() {
     releaseReferenceUrl();
   }, [releaseReferenceUrl]);
   useEffect(() => {
+    if (guest) return;
     const next = { videoName: undefined, session };
     if (isEmptyDraft(next)) clearVideoDraft();
     else writeVideoDraft(next);
-  }, [session]);
+  }, [session, guest]);
 
   const reading = progress !== null;
   const hasResult = session.moves.length > 0;
@@ -315,6 +318,7 @@ function StandaloneVideoAnalysis() {
   useEffect(() => { if (!hasResult) detachReference(); }, [hasResult, detachReference]);
 
   const useBlob = (blob: Blob, name: string) => {
+    setGuest(false);
     importIntent.current += 1;
     releaseReferenceUrl();
     setVideoError(null);
@@ -325,6 +329,7 @@ function StandaloneVideoAnalysis() {
     void read(next);
   };
   const useYoutube = (id: string) => {
+    setGuest(false);
     importIntent.current += 1;
     releaseReferenceUrl();
     setVideoError(null);
@@ -360,14 +365,18 @@ function StandaloneVideoAnalysis() {
     setSelected(index + 1);
   };
 
+  // Bấm đúp nhanh hơn một lần vẽ thì nút chưa kịp khoá, nên nhớ luôn phiên đã lưu.
+  const savedSession = useRef<typeof session | null>(null);
   const save = () => {
-    if (!entry) return;
+    if (!entry || savedSession.current === session) return;
+    savedSession.current = session;
     try {
       const stored = addSolveHistory(entry);
       setSaved(stored);
       setAnalysis(stored);
       setMessage({ tone: "ok", text: t("video.saved") });
     } catch (error) {
+      savedSession.current = null;
       if (!(error instanceof SolveHistoryStorageError)) throw error;
       setMessage({ tone: "error", text: t("timer.historySaveFailed") });
     }
@@ -386,6 +395,7 @@ function StandaloneVideoAnalysis() {
       const payload = JSON.parse(text) as { schema?: string; session?: unknown };
       if (payload.schema !== EXPORT_SCHEMA) throw new Error("schema");
       const imported = manualSessionSchema.parse(payload.session);
+      setGuest(false);
       dispatch({ type: "load", session: imported });
       setManual(false);
       // The JSON contains no media identity. Detach any previous clip,
@@ -423,6 +433,14 @@ function StandaloneVideoAnalysis() {
       <h1 className="sr-only">{t("video.title")}</h1>
       <div className="mx-auto max-w-5xl">
       <div className="space-y-4">
+        {guest && draft ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-card bg-surface-2 px-3 py-2" role="status">
+            <p className="m-0 min-w-0 text-sm">{t("video.shared.keepsDraft")}</p>
+            <Button type="button" size="xs" variant="soft" className="min-h-11" onClick={() => { startOver(); setGuest(false); dispatch({ type: "load", session: draft.session }); }}>
+              {t("video.shared.openDraft")}
+            </Button>
+          </div>
+        ) : null}
         {/* Có nước đáng ngờ thì nói ngay đầu trang, trước mô hình và các chỉ số. */}
         {flaggedCount && !reading ? (
           <div className="flex flex-wrap items-center gap-2 rounded-card border-l-2 border-warning bg-surface-2 px-3 py-2">

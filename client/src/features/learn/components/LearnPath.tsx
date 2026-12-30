@@ -78,6 +78,11 @@ function writeOpenLesson(id: string | null) {
   }
 }
 
+/** Máy tính: cột bài tự cuộn; điện thoại: cả trang cuộn. */
+function lessonPane(list: HTMLElement): Element {
+  return list.scrollHeight > list.clientHeight && /auto|scroll/.test(getComputedStyle(list).overflowY) ? list : scrollContainerOf(list);
+}
+
 /** Chỗ đang đọc, cất theo mục lịch sử: bấm Quay lại từ bài tập, thư viện hay bấm giờ thì về đúng dòng cũ. */
 const LEARN_VIEW_KEY = "cfopLearnView";
 type LearnView = { track: TrackId; lesson: string | null; stages: number[]; deskStage: number; scroll: number };
@@ -172,7 +177,7 @@ export function LearnPath() {
     // Khối 3D trong bài hiện sau nên trang chưa đủ dài ngay; thử lại tới khi về đúng dòng cũ.
     return settlePosition(() => {
       if (!listRef.current) return false;
-      const pane = scrollContainerOf(listRef.current);
+      const pane = lessonPane(listRef.current);
       if (Math.abs(pane.scrollTop - top) > 2) pane.scrollTo?.({ top, behavior: "instant" });
       return Math.abs(pane.scrollTop - top) <= 2;
     }, { onDone: () => { settling.current = false; } });
@@ -187,7 +192,7 @@ export function LearnPath() {
         lesson: openId,
         stages: Array.from(openStages),
         deskStage,
-        scroll: scrollContainerOf(listRef.current).scrollTop,
+        scroll: lessonPane(listRef.current).scrollTop,
       });
     };
     const later = () => {

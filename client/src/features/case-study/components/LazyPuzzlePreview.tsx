@@ -19,7 +19,8 @@ export function LazyPuzzlePreview({
   toggleSideOnPhone,
   only3d,
   loadingLabel,
-  frameClassName = "relative overflow-hidden rounded-xl bg-surface-2 max-sm:h-36",
+  // Chiều cao cố định: để khung tự lấy theo canvas thì thu màn hình lại nó vẫn giữ cỡ cũ và nút góc nhìn bị cắt.
+  frameClassName = "relative h-64 overflow-hidden rounded-xl bg-surface-2 max-sm:h-36",
 }: LazyPuzzlePreviewProps) {
   return (
     <div className={frameClassName}>
