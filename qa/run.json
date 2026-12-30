@@ -1,1 +1,1 @@
-{ "files": ["qa/gap"], "engines": ["chromium", "webkit", "firefox"], "shards": { "default": 2 } }
+{ "files": ["qa/"], "engines": ["chromium", "webkit", "firefox"], "shards": { "default": 6 } }
