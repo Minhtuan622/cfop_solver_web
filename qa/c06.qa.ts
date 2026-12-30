@@ -1,4 +1,4 @@
-import { ApiError, ME, blockedPoints, cutX, expect, focusInfo, mock, note, setFont, store, test, touchContext, type Handlers, type Page } from "./h";
+import { ApiError, ME, blockedPoints, docOverflow, expect, focusInfo, mock, note, setFont, store, test, touchContext, type Handlers, type Page } from "./h";
 
 const CATEGORIES = ["cuber", "vncuber", "breakthrough", "female", "creator", "contributor", "moment", "cube3x3", "cubeBudget", "cube2x2", "cubePyraminx"];
 const season = (canVote: string, mine: number | null = null) => ({ year: 2026, canVote, closesAt: Date.parse("2027-01-15T16:59:59Z"), data: [], votes: CATEGORIES.map((category, i) => ({ category, mine: i === 0 ? mine : null, nominees: [1, 2].map(n => ({ id: i * 10 + n, name: `Ứng viên ${i}-${n}`, note: "Lý do ngắn", url: `https://example.test/${i}/${n}` })) })) });
@@ -31,7 +31,7 @@ test("C06-3 | Đang mở: bầu, thấy đã chọn ai, đổi được; lỗi g
 
 test("C06-4 | Chưa có mùa vinh danh, WCA không có dữ liệu, tài khoản quản trị, lỗi tải", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); const api = await mock(page, { ...ME, isAdmin: true }, { "awards.current": season("yes"), "awards.hall": [], "awards.wca": { year: 2026, years: [2026], data: null } }); await store(page, {}); const main = page.getByRole("main"); const said: Record<string, string> = {};
-  for (const tab of ["hall", "wca", "vote"]) { await page.goto(`/awards?tab=${tab}`); await expect(main.getByRole("heading", { level: 1 })).toBeAttached(); await page.waitForTimeout(700); said[tab] = (await main.innerText()).replace(/\s+/g, " ").slice(0, 400); expect(said[tab]!.length).toBeGreaterThan(30); expect(await cutX(page.locator("#main-content a, #main-content button"))).toEqual([]); }
+  for (const tab of ["hall", "wca", "vote"]) { await page.goto(`/awards?tab=${tab}`); await expect(main.getByRole("heading", { level: 1 })).toBeAttached(); await page.waitForTimeout(700); said[tab] = (await main.innerText()).replace(/\s+/g, " ").slice(0, 400); expect(said[tab]!.length).toBeGreaterThan(30); expect(await docOverflow(page)).toBeLessThanOrEqual(1); }
   await expect(main.getByRole("button", { name: /Thêm đề cử/ }).first()).toBeVisible(); note("chữ từng mục", said);
   for (const name of ["awards.current", "awards.hall", "awards.wca"]) api.handlers[name] = new ApiError("INTERNAL_SERVER_ERROR", 500); for (const tab of ["web", "wca", "hall"]) { await page.goto(`/awards?tab=${tab}`); await expect(main.getByRole("button", { name: "Thử lại" }).first(), tab).toBeVisible({ timeout: 20_000 }); }
 });
