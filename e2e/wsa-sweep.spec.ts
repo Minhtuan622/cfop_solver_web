@@ -9,6 +9,8 @@ const RUNS = [
   { size: { width: 390, height: 844 }, font: "200%", language: "en" },
   { size: { width: 568, height: 320 }, font: "200%", language: "vi" },
   { size: { width: 1280, height: 720 }, font: "200%", language: "vi" },
+  { size: { width: 390, height: 844 }, font: "100%", language: "vi" },
+  { size: { width: 1440, height: 900 }, font: "100%", language: "vi" },
   { size: { width: 280, height: 653 }, font: "100%", language: "vi" },
 ] as const;
 for (const { size, font, language } of RUNS)
@@ -55,7 +57,7 @@ for (const { size, font, language } of RUNS)
         }),
         empty: await page.evaluate(() => /Đã xảy ra lỗi|unexpected error|Chưa tải được trang này/.test(document.querySelector("main")?.textContent ?? "")),
       };
-      if (process.env.QA_SHOTS) await page.screenshot({ path: `qa-out/shots/${size.width}-${signedIn ? "a" : "g"}-${path.replace(/[^a-z0-9]+/gi, "_").slice(0, 40)}.jpg`, type: "jpeg", quality: 45 });
+      if (process.env.QA_SHOTS) await page.screenshot({ path: `qa-out/shots/${size.width}-${parseInt(font)}-${signedIn ? "a" : "g"}-${path.replace(/[^a-z0-9]+/gi, "_").slice(0, 40)}.jpg`, type: "jpeg", quality: 45 });
       await context.close();
       expect(problems).toEqual({ crash: [], wide: false, clipped: [], buttons: [], narrow: [], empty: false });
     });

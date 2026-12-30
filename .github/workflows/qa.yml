@@ -13,8 +13,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: sweep1, args: "wsa-sweep.spec.ts --shard=1/2" }
-          - { name: sweep2, args: "wsa-sweep.spec.ts wsa-large-text.spec.ts --shard=2/2" }
+          - { name: sweep1, args: "wsa-sweep.spec.ts wsa-large-text.spec.ts wsa-gaps.spec.ts --shard=1/2" }
+          - { name: sweep2, args: "wsa-sweep.spec.ts wsa-large-text.spec.ts wsa-gaps.spec.ts --shard=2/2" }
+          - { name: prod, prod: "1", args: "--config=playwright.offline.config.ts" }
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v4
