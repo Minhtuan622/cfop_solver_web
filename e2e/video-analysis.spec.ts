@@ -60,6 +60,101 @@ test("mốc cuối nước video được lưu chính xác nhưng không diễn 
   expect(record).toMatchObject({ source: "video", elapsedMs: 1000, solution: "U' R'", moveTimes: [100, 900] });
 });
 
+test("lượt video đã lưu đi qua History, Timer và Coach mà không trở thành mẫu đo nhịp xoay", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    // Only presentation/event preferences. The history must come from the save action.
+    localStorage.setItem("cfop-language", "vi");
+    localStorage.setItem("cfop-timer-event", "333");
+    localStorage.setItem("cfop-timer-session-333", "default");
+    localStorage.setItem("cfop-layout-v1", JSON.stringify({
+      history: { preset: "focus", overrides: { detail: false, phase: true } },
+      timer: { preset: "focus" },
+    }));
+  });
+  const readHistory = () => page.evaluate(() => localStorage.getItem("cfop-solve-history-v1"));
+  await page.goto("/video");
+  await expect(page.getByTestId("video-drop")).toBeVisible();
+  expect(JSON.parse((await readHistory()) ?? "[]")).toEqual([]);
+  // Synthetic point marks: four written turns expand to six center-fixed turns,
+  // while the marked finish is later than the last move endpoint.
+  await importSession(page, {
+    ...solvedSession, endMs: 1800,
+    moves: ["U'", "M", "M'", "R'"].map((move, index) => ({
+      move, startMs: [100, 400, 600, 800][index],
+      endMs: [100, 400, 600, 800][index], confidence: 1,
+    })),
+  });
+  await expect(page.getByTestId("video-result")).toContainText("1.80");
+  await expect(page.getByTestId("video-move-list").locator("button")).toHaveCount(4);
+  await page.getByRole("button", { name: "Lưu vào lịch sử" }).click();
+  const analysis = page.getByRole("dialog");
+  await expect(analysis.getByTestId("analysis-video-endpoints")).toBeVisible();
+  await expect(analysis.getByTestId("analysis-pauses")).toHaveCount(0);
+  const raw = await readHistory();
+  expect(raw).not.toBeNull();
+  const records = JSON.parse(raw!);
+  expect(records).toHaveLength(1);
+  expect(records[0]).toMatchObject({
+    id: expect.any(String), source: "video", eventId: "333", inputKind: "scramble",
+    input: "R U", elapsedMs: 1800, moves: 6, solution: "U' R L' R' L R'",
+    moveTimes: [100, 400, 400, 600, 600, 800],
+    phaseSplits: [
+      { phase: "Cross", elapsedMs: 100, markedAtMs: 100 },
+      { phase: "F2L", elapsedMs: 0, markedAtMs: 100 },
+      { phase: "OLL", elapsedMs: 0, markedAtMs: 100 },
+      { phase: "PLL", elapsedMs: 700, markedAtMs: 800 },
+    ],
+  });
+
+  // Navigate in the same guest browser context; do not reseed the record.
+  await page.goto("/history");
+  const list = page.getByRole("region", { name: /Danh sách lượt giải/ });
+  await list.getByRole("button", { name: /^1\.80/ }).click();
+  const details = page.getByRole("dialog", { name: "Chi tiết lượt giải" });
+  await expect(details.getByText("6 nước quy đổi")).toBeVisible();
+  await expect(details.getByText(/Thời gian đã đánh dấu: 1\.80s/)).toBeVisible();
+  await expect(details.getByRole("heading", { name: "Thời gian ước tính theo mốc cuối giai đoạn" })).toBeVisible();
+  await expect(details.getByRole("heading", { name: "Thời gian ngừng trước mỗi giai đoạn" })).toHaveCount(0);
+  await expect(details.getByRole("button", { name: "Xem lại 3D" })).toBeVisible();
+  // History hides the aggregate phase trend when there are no eligible traces.
+  await expect(page.getByTestId("history-phase-trend")).toHaveCount(0);
+  expect(await readHistory()).toBe(raw);
+
+  await page.goto("/timer");
+  await page.reload();
+  await page.getByRole("button", { name: "Tùy chọn", exact: true }).click();
+  await page.getByRole("button", { name: "Phân tích", exact: true }).click();
+  const analytics = page.getByRole("dialog", { name: "Phân tích" });
+  const efficiency = analytics.getByRole("heading", { name: "HIỆU QUẢ LỜI GIẢI" }).locator("xpath=ancestor::section[1]");
+  await expect(efficiency.getByText("Chưa có lời giải ngoài video để đánh giá hiệu quả.")).toBeVisible();
+  await expect(efficiency.getByText("RATING", { exact: true })).toHaveCount(0);
+  await expect(efficiency.getByText("TPS", { exact: true })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(analytics).toHaveCount(0);
+  const best = page.getByRole("button", { name: /Tốt nhất/ });
+  await expect(best).toContainText("1.80");
+  await best.click();
+  const pb = page.getByRole("dialog", { name: "Chi tiết thành tích · PB" });
+  await expect(pb.getByText(/6 nước quy đổi/)).toBeVisible();
+  await expect(pb.getByText("Thời gian ước tính theo mốc cuối giai đoạn")).toBeVisible();
+  await expect(pb.getByText(/PLL 0\.70s/)).toBeVisible();
+  await pb.getByRole("button", { name: "Phát lời giải" }).click();
+  const replay = page.getByRole("dialog", { name: "PHÁT LẠI LỜI GIẢI THỰC TẾ" });
+  await expect(replay.getByText("U' R L' R' L R'", { exact: true })).toBeVisible();
+  await expect(replay.getByText("Số nước quy đổi")).toBeVisible();
+  await expect(replay.getByText(/Thời gian đã đánh dấu: 1\.80s/)).toBeVisible();
+  await expect(replay.getByText(/TPS 3\.33/)).toHaveCount(0);
+  expect(await readHistory()).toBe(raw);
+
+  await page.goto("/coach");
+  await expect(page.getByRole("heading", { name: "Rubik Coach" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Xây dữ liệu nền" })).toBeVisible();
+  await expect(page.getByText("0/0 lượt hợp lệ có đủ 4 mốc Cross, F2L, OLL, PLL không phạt.")).toBeVisible();
+  await expect(page.getByText("Chưa có dữ liệu thời gian theo giai đoạn. Tổng thời gian giải không đủ để biết phần nào chậm.")).toBeVisible();
+  expect(await readHistory()).toBe(raw);
+});
+
 test("gắn và gỡ video tham chiếu cục bộ cho bản nháp đã nhập", async ({ page }) => {
   await page.goto("/video");
   await importSession(page, solvedSession);

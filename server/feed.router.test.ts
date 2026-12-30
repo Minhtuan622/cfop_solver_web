@@ -531,6 +531,36 @@ describe("attaching a solve", () => {
     expect(mocked.countFeedPostsSince).toHaveBeenCalledWith(9, ["text", "solve", "share"], expect.any(Date));
   });
 
+  it("keeps explicit video and Smart Cube provenance across writing and reading the stored JSON", async () => {
+    mocked.insertFeedPost.mockResolvedValue(11);
+    const video = { eventId: "333", elapsedMs: 1800, penalty: "none" as const, scramble: "R U", solution: "U' R L' R' L R'",
+      source: "video" as const, moves: 6, splits: [{ phase: "PLL", ms: 800 }] };
+    const smart = { ...solve, source: "smartcube" as const };
+    for (const attached of [video, smart]) {
+      await caller(9).feed.create({ text: "", solve: attached });
+      const stored = mocked.insertFeedPost.mock.calls.at(-1)![0].details;
+      const expected = { ...attached, scramble: attached.scramble.replace(/\s+/g, " "), splits: attached.source === "video" ? [] : attached.splits };
+      expect(stored).toEqual(expected);
+      // The recipient deserializes the exact blob produced by create, not a separately authored test payload.
+      mocked.listFeedPosts.mockResolvedValue([postRow(11, { kind: "solve", details: JSON.parse(JSON.stringify(stored)) })]);
+      expect((await caller(null).feed.explore({})).posts[0]!.achievement).toEqual({ kind: "solve", ...expected });
+    }
+  });
+
+  it("rejects unsupported provenance on new posts without breaking the legacy reader", async () => {
+    const unsupportedSource = { ...solve, source: "unknown" };
+    const unsupportedVideoEvent = { ...solve, source: "video" };
+    await expect(caller(9).feed.create({ text: "", solve: unsupportedSource })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await expect(caller(9).feed.create({ text: "", solve: unsupportedVideoEvent })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await expect(caller(9).feed.create({ text: "", solve: { ...solve, eventId: "333", elapsedMs: 0, source: "video" as const } })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(mocked.insertFeedPost).not.toHaveBeenCalled();
+    const legacy = { ...solve, scramble: "R U R' F2" };
+    mocked.listFeedPosts.mockResolvedValue([postRow(11, { kind: "solve", details: { ...legacy, source: "unknown" } }),
+      postRow(12, { kind: "solve", details: legacy })]);
+    const { posts } = await caller(null).feed.explore({});
+    expect(posts.map(post => post.achievement)).toEqual([{ kind: "solve", ...legacy }, { kind: "solve", ...legacy }]);
+  });
+
   it("rejects scrambles with anything but move notation", async () => {
     await expect(caller(9).feed.create({ text: "", solve: { ...solve, scramble: "<img src=x>" } })).rejects.toMatchObject({ code: "BAD_REQUEST" });
     await expect(caller(9).feed.create({ text: "", solve: { ...solve, eventId: "abc" } })).rejects.toMatchObject({ code: "BAD_REQUEST" });
