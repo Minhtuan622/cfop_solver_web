@@ -418,3 +418,44 @@ export function isVerifiedSameOpeningOrderCandidate(
   }
   return solved.size === 4;
 }
+
+/** One deterministic second-target variation of an already verified path.
+ * Keep the first target, then choose a different unsolved target in canonical
+ * order. Incidental completed pairs are skipped, just as in the normal solver. */
+export function secondTargetSlotOrder(reference: SolverResult, initialState: string, crossColor: CrossColor): F2LSlot[] | null {
+  const details = verifiedF2lPhaseOrder(reference, initialState, crossColor);
+  const first = details?.phases[0], second = details?.phases[1];
+  if (!details || !first || !second) return null;
+  const solved = new Set([...details.openingSlots, ...first.gained]);
+  const slots = Object.keys(SLOT_STICKERS) as F2LSlot[];
+  const remaining = slots.filter(slot => !solved.has(slot));
+  const different = remaining.find(slot => slot !== second.target);
+  if (remaining.length < 2 || !different) return null;
+  return [first.target, different, ...slots.filter(slot => slot !== first.target && slot !== different)];
+}
+
+/** In addition to complete replay, preserve the exact opening and first F2L
+ * phase of the chosen reference, and independently verify every next target. */
+export function isVerifiedSecondTargetCandidate(reference: SolverResult, candidate: SolverResult, initialState: string, crossColor: CrossColor,
+  requested: OpeningMode, options: XCrossOptions & { openingFindResult?: boolean; lastLayer?: LastLayerMode }, order: readonly F2LSlot[]): boolean {
+  if (!isVerifiedOpeningCandidate(reference, initialState, crossColor, requested, options) ||
+      !isVerifiedOpeningCandidate(candidate, initialState, crossColor, requested, options) || sameSolutionSequence(reference, candidate)) return false;
+  const expected = secondTargetSlotOrder(reference, initialState, crossColor);
+  if (!expected || expected.join(" ") !== order.join(" ") || reference.opening.achieved !== candidate.opening.achieved) return false;
+  for (const index of [0, 1]) {
+    const before = reference.phases[index], after = candidate.phases[index];
+    if (!before || !after || before.name !== after.name || before.state_after !== after.state_after ||
+        parseFastMoves(before.moves.join(" ")).join(" ") !== parseFastMoves(after.moves.join(" ")).join(" ")) return false;
+  }
+  const details = verifiedF2lPhaseOrder(candidate, initialState, crossColor);
+  if (!details || details.phases[0]?.target !== order[0] || details.phases[1]?.target !== order[1]) return false;
+  const solved = new Set(details.openingSlots);
+  for (const phase of details.phases) {
+    if (phase.target !== order.find(slot => !solved.has(slot))) return false;
+    for (const slot of phase.gained) {
+      if (solved.has(slot)) return false;
+      solved.add(slot);
+    }
+  }
+  return solved.size === 4;
+}

@@ -6,7 +6,7 @@ import Home from "./Home";
 import type { BldResult, F2LSlot, SolverResult } from "@/lib/solverRuntime";
 import { applyFastMoves, invertAlgorithm } from "@/lib/fastCube";
 import { sameOpeningFixture } from "@/features/solver/lib/sameOpeningCandidate.fixture";
-import { isVerifiedOpeningCandidate, verifiedF2lPhaseOrder, sameOpeningSlotOrder, sameSolutionSequence } from "@/features/solver/lib/solutionComparison";
+import { isVerifiedOpeningCandidate, verifiedF2lPhaseOrder, sameOpeningSlotOrder, sameSolutionSequence, secondTargetSlotOrder, isVerifiedSecondTargetCandidate } from "@/features/solver/lib/solutionComparison";
 import { heldNotationResult, orientForCross, scrambledState, solutionSetupRotation } from "@/lib/scrambleOrientation";
 import { readStateDraft, writeStateDraft } from "@/features/solver/lib/stateDraft";
 import { toast } from "sonner";
@@ -686,7 +686,7 @@ describe("the Rubik solver workspace", () => {
   });
 
   // Real WASM fixtures, then mock only request timing/ownership at the actual Home route.
-  let moreFixturePromise: Promise<{ input: string; original: SolverResult; orders: F2LSlot[][]; variants: SolverResult[] }> | undefined;
+  let moreFixturePromise: Promise<{ input: string; original: SolverResult; orders: F2LSlot[][]; variants: SolverResult[]; refinedOrder: F2LSlot[]; refined: SolverResult }> | undefined;
   function moreFixture() {
     return moreFixturePromise ??= (async () => {
       const wasm = await import("@solver-wasm/solver_wasm.js");
@@ -719,7 +719,10 @@ describe("the Rubik solver workspace", () => {
         expect(verifiedF2lPhaseOrder(candidate, state, "D")?.phases[0]?.target).toBe(orders[index]?.[0]);
         expect([original, ...variants.slice(0, index)].some(other => sameSolutionSequence(other, candidate))).toBe(false);
       }
-      return { input, original, orders, variants };
+      const refinedOrder: F2LSlot[] = ["BR", "FL", "FR", "BL"];
+      const refined = solve(refinedOrder);
+      expect([original, ...variants].some(other => sameSolutionSequence(other, refined))).toBe(false);
+      return { input, original, orders, variants, refinedOrder, refined };
     })();
   }
   async function openMoreComparison() {
@@ -737,32 +740,112 @@ describe("the Rubik solver workspace", () => {
     return { ...fixture, panel, deterministic };
   }
 
-  it("searches at most two additional orders sequentially, keeps playback and copies the verified distinct shortlist", async () => {
-    const { panel, deterministic, orders, variants } = await openMoreComparison();
+  async function secondTargetWitness() {
+    const wasm = await import("@solver-wasm/solver_wasm.js");
+    const { readFileSync } = await import("node:fs");
+    const path = await import("node:path");
+    wasm.initSync({ module: readFileSync(path.resolve(import.meta.dirname, "../../../packages/solver/solver-wasm/pkg/solver_wasm_bg.wasm")) });
+    // Frozen independent holdout row 15, B Cross: one more target order saves
+    // 11 written turns and 2 rotations versus the best current canonical path.
+    const input = "R2 F2 U F' L2 R D2 R2 D2 F' L' U L D2 L2 R2 L2 F2 B' L D R U' R F2";
+    const state = scrambledState(input), color = "B" as const;
+    const { handleWasmRequest } = await import("@/lib/wasmSolverCore");
+    const request = { id: 1, kind: "state", value: state, crossColor: color, opening: "cross", lastLayer: "auto", openingDepth: 8, openingFindResult: false, directNodeBudget: 5000, excludedSlots: [] };
+    const solve = (order?: F2LSlot[]): SolverResult => {
+      const reply = handleWasmRequest(wasm, { ...request, ...(order ? { f2lSlotOrder: order } : {}) }, () => {});
+      if (!("ok" in reply) || !reply.ok || typeof reply.output !== "string") throw new Error("Expected real solved worker response");
+      return JSON.parse(reply.output) as SolverResult;
+    };
+    const original = solve(), first = verifiedF2lPhaseOrder(original, state, color)!.phases[0]!.target;
+    const slots: F2LSlot[] = ["FR", "FL", "BR", "BL"];
+    const orders = slots.filter(slot => slot !== first).map(slot => [slot, ...slots.filter(s => s !== slot)]);
+    const variants = orders.map(order => solve(order));
+    const refinedOrder: F2LSlot[] = ["FL", "BR", "FR", "BL"];
+    const refined = solve(refinedOrder);
+    const best = variants.find((_, index) => orders[index]!.join(" ") === "FL FR BR BL")!;
+    expect(best).toBeDefined();
+    expect(best.trace.filter(step => !/^[xyz]/.test(step.move))).toHaveLength(51);
+    expect(refined.trace.filter(step => !/^[xyz]/.test(step.move))).toHaveLength(40);
+    expect(refined.phases.slice(0, 2)).toEqual(best.phases.slice(0, 2));
+    expect(secondTargetSlotOrder(best, state, color)).toEqual(refinedOrder);
+    expect(isVerifiedSecondTargetCandidate(best, refined, state, color, "cross", { lastLayer: "auto" }, refinedOrder)).toBe(true);
+    expect(isVerifiedSecondTargetCandidate(best, refined, state, color, "cross", { lastLayer: "auto" }, ["FL", "FR", "BR", "BL"])).toBe(false);
+    expect(isVerifiedSecondTargetCandidate(best, variants.find(variant => !sameSolutionSequence(variant, best))!, state, color, "cross", { lastLayer: "auto" }, refinedOrder)).toBe(false);
+    return { input, color, state, original, orders, variants, refinedOrder, refined };
+  }
+
+  it("adds exactly one verified second-target path through the explicit Find More action", async () => {
+    const { input, color, state, original, orders, variants, refinedOrder, refined } = await secondTargetWitness();
+    localStorage.setItem("cfop-app-solver-settings-v1", JSON.stringify({ crossColor: color, opening: "cross", lastLayer: "auto" }));
+    window.history.replaceState(null, "", "/learn/solve?" + new URLSearchParams({ k: "cfop", s: input }));
+    mocks.solve.mockResolvedValueOnce(original).mockResolvedValueOnce(variants[0]);
+    render(<Home />);
+    const panel = within(await screen.findByRole("region", { name: "So sánh lời giải CFOP" }));
+    fireEvent.click(panel.getByRole("button", { name: "Tìm thêm: đổi thứ tự F2L" }));
+    const deterministic = await panel.findByRole("button", { name: "Làm theo: Cùng mở đầu, thứ tự F2L khác" });
+    fireEvent.click(deterministic);
+    fireEvent.click(within(screen.getByRole("region", { name: "Làm theo" })).getByRole("button", { name: "Tiếp" }));
+    const cursor = screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')?.textContent;
+    const share = document.querySelector("[data-share-url]")?.getAttribute("data-share-url");
+    const storage = JSON.stringify(localStorage), draft = JSON.stringify(sessionStorage);
+    expect(mocks.solve).toHaveBeenCalledTimes(2);
+    mocks.solve.mockResolvedValueOnce(variants[1]).mockResolvedValueOnce(variants[2]).mockResolvedValueOnce(refined);
+    fireEvent.click(panel.getByRole("button", { name: "Tìm thêm thứ tự F2L" }));
+    const refinedButton = await panel.findByRole("button", { name: "Làm theo: Cùng mở đầu: F2L FL → BR" });
+    expect(mocks.solve).toHaveBeenCalledTimes(5);
+    expect(mocks.solve.mock.calls[2]?.[10]).toEqual(orders[1]);
+    expect(mocks.solve.mock.calls[3]?.[10]).toEqual(orders[2]);
+    expect(mocks.solve.mock.calls[4]?.[10]).toEqual(refinedOrder);
+    expect(panel.getAllByRole("article")).toHaveLength(5);
+    expect(panel.queryByRole("button", { name: "Tìm thêm thứ tự F2L" })).toBeNull();
+    expect(deterministic).toHaveAttribute("aria-pressed", "true");
+    expect(refinedButton).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')?.textContent).toBe(cursor);
+    expect(document.querySelector("[data-share-url]")).toHaveAttribute("data-share-url", share);
+    expect(JSON.stringify(localStorage)).toBe(storage);
+    expect(JSON.stringify(sessionStorage)).toBe(draft);
+    fireEvent.click(panel.getByRole("button", { name: "Sao chép bảng so sánh" }));
+    await waitFor(() => expect((mocks.copy.mock.lastCall![0] as string).match(/Toàn bộ \(/g)).toHaveLength(5));
+    expect(mocks.copy.mock.lastCall![0]).toContain("Cùng mở đầu: F2L FL → BR");
+    fireEvent.click(refinedButton);
+    const held = heldNotationResult(refined, color), raw = held.trace.map(step => step.move).join(" ");
+    expect(refinedButton).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')).toBeNull();
+    expect(applyFastMoves(orientForCross(state, color), raw)).toBe(orientForCross(refined.final_state, color));
+    fireEvent.click(within(document.querySelector("[data-share-url]")!.parentElement!).getByRole("button", { name: "Sao chép lời giải" }));
+    expect(mocks.copy).toHaveBeenLastCalledWith(expect.stringContaining(`Toàn bộ (${held.trace.length}): ${raw}`));
+  }, 30_000);
+
+  it("searches two remaining first targets and at most one second-target path sequentially, keeps playback and copies the verified distinct shortlist", async () => {
+    const { panel, deterministic, orders, variants, refined, refinedOrder } = await openMoreComparison();
     fireEvent.click(deterministic);
     fireEvent.click(within(screen.getByRole("region", { name: "Làm theo" })).getByRole("button", { name: "Tiếp" }));
     const cursor = screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')?.textContent;
     const storage = JSON.stringify(localStorage), draft = JSON.stringify(sessionStorage);
     let resolve!: (value: SolverResult) => void;
-    mocks.solve.mockReturnValueOnce(new Promise<SolverResult>(done => { resolve = done; })).mockResolvedValueOnce(variants[2]);
+    mocks.solve.mockReturnValueOnce(new Promise<SolverResult>(done => { resolve = done; })).mockResolvedValueOnce(variants[2]).mockResolvedValueOnce(refined);
     fireEvent.click(panel.getByRole("button", { name: "Tìm thêm thứ tự F2L" }));
     await waitFor(() => expect(mocks.solve).toHaveBeenCalledTimes(3));
     expect(mocks.solve.mock.calls[2]).toEqual([...mocks.solve.mock.calls[0]!, undefined, orders[1]]);
     expect(panel.getByRole("button", { name: "Dừng" })).toBeVisible();
     await act(async () => { resolve(variants[1]!); });
     const extra = await panel.findByRole("button", { name: `Làm theo: Cùng mở đầu: F2L ${orders[2]![0]}` });
-    expect(mocks.solve).toHaveBeenCalledTimes(4);
+    const secondTarget = await panel.findByRole("button", { name: "Làm theo: Cùng mở đầu: F2L BR → FL" });
+    expect(mocks.solve).toHaveBeenCalledTimes(5);
     expect(mocks.solve.mock.calls[3]).toEqual([...mocks.solve.mock.calls[0]!, undefined, orders[2]]);
-    expect(panel.getAllByRole("article")).toHaveLength(4);
+    expect(mocks.solve.mock.calls[4]).toEqual([...mocks.solve.mock.calls[0]!, undefined, refinedOrder]);
+    expect(secondTarget).toHaveAttribute("aria-pressed", "false");
+    expect(panel.getAllByRole("article")).toHaveLength(5);
     expect(panel.queryByRole("button", { name: "Tìm thêm thứ tự F2L" })).toBeNull();
     expect(deterministic).toHaveAttribute("aria-pressed", "true");
     expect(extra).toHaveAttribute("aria-pressed", "false");
     expect(screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')?.textContent).toBe(cursor);
     fireEvent.click(panel.getByRole("button", { name: "Sao chép bảng so sánh" }));
-    await waitFor(() => expect((mocks.copy.mock.lastCall![0] as string).match(/Toàn bộ \(/g)).toHaveLength(4));
+    await waitFor(() => expect((mocks.copy.mock.lastCall![0] as string).match(/Toàn bộ \(/g)).toHaveLength(5));
     const report = mocks.copy.mock.lastCall![0] as string;
     expect(report).toContain(`Cùng mở đầu: F2L ${orders[1]![0]}`);
     expect(report).toContain(`Cùng mở đầu: F2L ${orders[2]![0]}`);
+    expect(report).toContain("Cùng mở đầu: F2L BR → FL");
     expect(JSON.stringify(localStorage)).toBe(storage);
     expect(JSON.stringify(sessionStorage)).toBe(draft);
     fireEvent.click(extra);
@@ -809,6 +892,62 @@ describe("the Rubik solver workspace", () => {
     expect(mocks.solve).toHaveBeenCalledTimes(4);
   }, 30_000);
 
+  it("cancels the optional second-target search without losing either first target or accepting a late result", async () => {
+    const { panel, orders, variants, refined } = await openMoreComparison();
+    let resolve!: (value: SolverResult) => void;
+    mocks.solve.mockResolvedValueOnce(variants[1]).mockResolvedValueOnce(variants[2])
+      .mockReturnValueOnce(new Promise<SolverResult>(done => { resolve = done; }));
+    fireEvent.click(panel.getByRole("button", { name: "Tìm thêm thứ tự F2L" }));
+    await waitFor(() => expect(mocks.solve).toHaveBeenCalledTimes(5));
+    fireEvent.click(panel.getByRole("button", { name: "Dừng" }));
+    await act(async () => { resolve(refined); });
+    expect(panel.getByRole("button", { name: `Làm theo: Cùng mở đầu: F2L ${orders[1]![0]}` })).toBeVisible();
+    expect(panel.getByRole("button", { name: `Làm theo: Cùng mở đầu: F2L ${orders[2]![0]}` })).toBeVisible();
+    expect(panel.queryByRole("button", { name: "Làm theo: Cùng mở đầu: F2L BR → FL" })).toBeNull();
+    expect(panel.getAllByRole("article")).toHaveLength(4);
+    expect(panel.queryByRole("button", { name: "Tìm thêm thứ tự F2L" })).toBeNull();
+    expect(mocks.solve).toHaveBeenCalledTimes(5);
+  }, 30_000);
+
+  it("ignores the optional second-target response after leaving Follow and editing the scramble", async () => {
+    const { panel, variants, refined } = await openMoreComparison();
+    let resolve!: (value: SolverResult) => void;
+    mocks.solve.mockResolvedValueOnce(variants[1]).mockResolvedValueOnce(variants[2])
+      .mockReturnValueOnce(new Promise<SolverResult>(done => { resolve = done; }));
+    fireEvent.click(panel.getByRole("button", { name: "Tìm thêm thứ tự F2L" }));
+    await waitFor(() => expect(mocks.solve).toHaveBeenCalledTimes(5));
+    const steps = within(screen.getByRole("navigation", { name: "Các bước giải" }));
+    fireEvent.click(steps.getByRole("button", { name: /Nhập khối/ }));
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "R" } });
+    await act(async () => { resolve(refined); });
+    expect(screen.queryByRole("region", { name: "So sánh lời giải CFOP" })).toBeNull();
+    expect(steps.getByRole("button", { name: /Làm theo/ })).toBeDisabled();
+    expect(mocks.solve).toHaveBeenCalledTimes(5);
+  }, 30_000);
+
+  it("deduplicates the optional second-target result without losing existing candidates or retrying", async () => {
+    const { panel, variants } = await openMoreComparison();
+    mocks.solve.mockResolvedValueOnce(variants[1]).mockResolvedValueOnce(variants[2]).mockResolvedValueOnce(variants[2]);
+    fireEvent.click(panel.getByRole("button", { name: "Tìm thêm thứ tự F2L" }));
+    expect(await panel.findByRole("alert")).toHaveTextContent("2/3");
+    expect(panel.getAllByRole("article")).toHaveLength(4);
+    expect(panel.queryByRole("button", { name: "Làm theo: Cùng mở đầu: F2L BR → FL" })).toBeNull();
+    expect(panel.queryByRole("button", { name: "Tìm thêm thứ tự F2L" })).toBeNull();
+    expect(mocks.solve).toHaveBeenCalledTimes(5);
+  }, 30_000);
+
+  it("does not start a second-target request when the original settings are outside the measured scope", async () => {
+    localStorage.setItem("cfop-app-solver-settings-v1", JSON.stringify({ crossColor: "D", opening: "cross", lastLayer: "auto", openingDepth: 9 }));
+    const { panel, orders, variants } = await openMoreComparison();
+    mocks.solve.mockResolvedValueOnce(variants[1]).mockResolvedValueOnce(variants[2]);
+    fireEvent.click(panel.getByRole("button", { name: "Tìm thêm thứ tự F2L" }));
+    await panel.findByRole("button", { name: `Làm theo: Cùng mở đầu: F2L ${orders[2]![0]}` });
+    await waitFor(() => expect(panel.queryByRole("button", { name: "Dừng" })).toBeNull());
+    expect(mocks.solve).toHaveBeenCalledTimes(4);
+    expect(panel.getAllByRole("article")).toHaveLength(4);
+    expect(panel.queryByRole("button", { name: "Tìm thêm thứ tự F2L" })).toBeNull();
+  }, 30_000);
+
   it("rejects a duplicate or invalid extra but retains the other verified target without selecting it", async () => {
     const { panel, orders, variants } = await openMoreComparison();
     mocks.solve.mockResolvedValueOnce(variants[0]).mockResolvedValueOnce(variants[2]);
@@ -851,15 +990,16 @@ describe("the Rubik solver workspace", () => {
   }, 30_000);
 
   it("keeps an admitted extra if a later XCross query returns its identical sequence", async () => {
-    const { panel, orders, variants } = await openMoreComparison();
-    mocks.solve.mockResolvedValueOnce(variants[1]).mockResolvedValueOnce(variants[2]);
+    const { panel, orders, variants, refined } = await openMoreComparison();
+    mocks.solve.mockResolvedValueOnce(variants[1]).mockResolvedValueOnce(variants[2]).mockResolvedValueOnce(refined);
     fireEvent.click(panel.getByRole("button", { name: "Tìm thêm thứ tự F2L" }));
+    await panel.findByRole("button", { name: "Làm theo: Cùng mở đầu: F2L BR → FL" });
     const follow = await panel.findByRole("button", { name: `Làm theo: Cùng mở đầu: F2L ${orders[2]![0]}` });
     fireEvent.click(follow);
     mocks.solve.mockResolvedValueOnce(asXCross(variants[2]!));
     fireEvent.click(panel.getByRole("button", { name: "Tìm thêm: XCROSS" }));
     expect(await panel.findByRole("alert")).toHaveTextContent(/cùng chuỗi nước/);
-    expect(panel.getAllByRole("article")).toHaveLength(4);
+    expect(panel.getAllByRole("article")).toHaveLength(5);
     expect(follow).toHaveAttribute("aria-pressed", "true");
     expect(panel.queryByRole("button", { name: "Làm theo: Phương án khác" })).toBeNull();
   }, 30_000);

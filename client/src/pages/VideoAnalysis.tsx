@@ -203,7 +203,7 @@ function StandaloneVideoAnalysis() {
       }
       if (controller.signal.aborted) throw mediaAbortError();
       if (result.failure || !result.moves.length) {
-        setMessage({ tone: "error", text: t(result.failure === "no-cube" ? "video.error.noCube" : result.failure === "no-solved-end" ? "video.error.noSolved" : "video.auto.empty") });
+        setMessage({ tone: "error", text: t(result.failure === "no-cube" ? "video.error.noCube" : result.failure === "no-solved-end" ? "video.error.noSolved" : result.failure === "no-observed-turns" ? (target.kind === "file" ? "video.error.noObservedTurns" : "video.error.noObservedTurnsLinked") : "video.auto.empty") });
         if (target.kind === "file") setManual(true);
         return;
       }

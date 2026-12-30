@@ -115,6 +115,8 @@ export const videoWords: Dictionary = {
   "video.options.analysis": ["Phân tích", "Analysis"],
   "video.options.share": ["Chia sẻ và dữ liệu", "Share and data"],
   "video.error.noCube": ["Không thấy khối Rubik rõ ràng trong video. Hãy quay gần hơn và đủ sáng.", "Could not see the cube clearly in the video. Film closer and with good light."],
+  "video.error.noObservedTurnsLinked": ["Chưa thấy thay đổi nước xoay đủ rõ. Hãy đối chiếu video hoặc chọn tệp video trên máy để nhập nước bằng tay.", "No distinguishable turn was observed. Review the video, or choose a local video file to enter moves manually."],
+  "video.error.noObservedTurns": ["Chưa thấy thay đổi nước xoay đủ rõ. Hãy đối chiếu video hoặc nhập nước bằng tay.", "No distinguishable turn was observed. Review the video or enter the moves manually."],
   "video.error.noSolved": ["Không thấy lúc khối được giải xong. Video cần kết thúc khi khối đã giải.", "Could not find the moment the cube got solved. The video must end with a solved cube."],
   "video.youtube.unsupported": ["Đọc từ YouTube cần Chrome hoặc Edge trên máy tính. Hãy dùng file video.", "Reading from YouTube needs Chrome or Edge on a computer. Use a video file instead."],
   "video.youtube.read": ["Đọc lời giải", "Read the solve"],

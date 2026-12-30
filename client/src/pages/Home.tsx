@@ -6,7 +6,7 @@ import { stateMessage } from "@/features/solver/lib/stateMessage";
 import { SolutionComparison } from "@/features/solver/components/SolutionComparison";
 import { UserSolutionComparison } from "@/features/solver/components/UserSolutionComparison";
 import { RotationFreeNotation } from "@/features/solver/components/RotationFreeNotation";
-import { alternativeOpening, isVerifiedOpeningCandidate, isVerifiedSameOpeningCandidate, isVerifiedSameOpeningOrderCandidate, sameOpeningSlotOrder, sameOpeningSlotOrders, sameSolutionSequence } from "@/features/solver/lib/solutionComparison";
+import { alternativeOpening, isVerifiedOpeningCandidate, isVerifiedSameOpeningCandidate, isVerifiedSameOpeningOrderCandidate, sameOpeningSlotOrder, sameOpeningSlotOrders, sameSolutionSequence, rankDistinctCandidates, secondTargetSlotOrder, isVerifiedSecondTargetCandidate } from "@/features/solver/lib/solutionComparison";
 import { ViewPicker, viewGroup } from "@/components/common/ViewPicker";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Spinner } from "@/components/ui/Spinner";
@@ -111,7 +111,7 @@ type ComparisonRun = {
   alternative: SolverResult | null;
   sameOpening: SolverResult | null;
   sameOpeningAttempted: boolean;
-  extraSameOpening: { firstSlot: F2LSlot; result: SolverResult }[];
+  extraSameOpening: { firstSlot: F2LSlot; secondSlot?: F2LSlot; result: SolverResult }[];
   extraAttemptedSlots: F2LSlot[];
   error: string;
   mode: SolverInputMode;
@@ -381,8 +381,8 @@ export default function Home() {
 
   const sameOpeningOrder = comparable && !comparable.sameOpeningAttempted
     ? sameOpeningSlotOrder(comparable.original, comparable.crossColor) : null;
-  // A second action offers only the remaining first targets; at most two
-  // additional requests, and never silently retries a target already started.
+  // A second explicit action offers the remaining first targets, up to two.
+  // A fully successful standard search may try one verified second target.
   const moreOrders = comparable?.sameOpeningAttempted
     ? sameOpeningSlotOrders(comparable.original, comparable.crossColor).slice(1, 3)
         .filter(order => !comparable.extraAttemptedSlots.includes(order[0]!))
@@ -437,6 +437,8 @@ export default function Home() {
     moreSearchRef.current = token;
     const known = [source.original, source.alternative, source.sameOpening, ...source.extraSameOpening.map(entry => entry.result)]
       .filter((entry): entry is SolverResult => entry !== null);
+    const sameOpeningKnown = [source.original, source.sameOpening, ...source.extraSameOpening.map(entry => entry.result)]
+      .filter((entry): entry is SolverResult => entry !== null);
     const update = (fn: (prev: ComparisonRun) => ComparisonRun) =>
       setComparison(prev => prev?.original === source.original ? fn(prev) : prev);
     let found = 0, attempted = 0;
@@ -459,6 +461,7 @@ export default function Home() {
           if (!isVerifiedSameOpeningOrderCandidate(source.original, next, source.initialState, source.crossColor,
             source.requestedOpening, options, order) || known.some(previous => sameSolutionSequence(previous, next))) continue;
           known.push(next);
+          sameOpeningKnown.push(next);
           found++;
           update(prev => run.current() ? { ...prev, extraSameOpening: [...prev.extraSameOpening, { firstSlot, result: next }] } : prev);
         } catch (reason) {
@@ -469,6 +472,36 @@ export default function Home() {
           }
           // A failed/limited target has already been attempted; the next
           // unstarted target can still be tried within this explicit batch.
+        }
+      }
+      // Keep the existing canonical requests and their cancellation contract.
+      // One extra call is eligible only after all first targets were accepted,
+      // within the exact standard Cross/Auto settings evaluated in the corpus.
+      if (run.current() && found === attempted && source.requestedOpening === "cross" && source.lastLayer === "auto" &&
+          !source.openingFindResult && source.openingDepth === 8 && source.directNodeBudget === 5000 &&
+          !source.slots.preferredSlot && !source.slots.excludedSlots?.length &&
+          sameOpeningKnown.length === sameOpeningSlotOrders(source.original, source.crossColor).length + 1) {
+        const reference = rankDistinctCandidates(source.original, sameOpeningKnown.slice(1))[0]?.result;
+        const order = reference ? secondTargetSlotOrder(reference, source.initialState, source.crossColor) : null;
+        if (reference && order) {
+          attempted++;
+          try {
+            const next = await solveInBrowser("state", source.initialState, source.crossColor, source.requestedOpening,
+              source.slots, source.lastLayer, source.openingDepth, source.openingFindResult, source.directNodeBudget, undefined, order);
+            if (!run.current()) return;
+            if (isVerifiedSecondTargetCandidate(reference, next, source.initialState, source.crossColor, source.requestedOpening, options, order) &&
+                !known.some(previous => sameSolutionSequence(previous, next))) {
+              found++;
+              update(prev => run.current() ? { ...prev, extraSameOpening: [...prev.extraSameOpening, { firstSlot: order[0]!, secondSlot: order[1]!, result: next }] } : prev);
+            }
+          } catch (reason) {
+            if (!run.current()) return;
+            if (reason instanceof SolverCancelledError) {
+              update(prev => ({ ...prev, error: t("home.solverCancelled") }));
+              return;
+            }
+            // No silent retry; all earlier verified candidates remain available.
+          }
         }
       }
       if (run.current() && found !== attempted) update(prev => ({
