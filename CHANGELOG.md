@@ -1670,5 +1670,6 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Lộ trình trên máy tính: từ bài học sang bộ giải hay Bấm giờ rồi Quay lại thì về đúng dòng đang đọc.
 - Phân tích video: mở link của người khác không ghi đè bản nháp của bạn; bấm Lưu hai lần liền chỉ ghi một lượt; camera bị từ chối thì có nút thử lại và chọn tệp.
 - Xem lại, Trang chủ: phóng chữ to trên màn hẹp thì thời gian, TPS và lời chào không bị cắt.
+- Ôn CFOP: chấm điểm xong, thông báo có nút Hoàn tác không còn biến mất ngay.
 - Ôn tập: thu nhỏ hay xoay màn hình thì khung 3D và nút đặt lại góc nhìn không bị cắt.
 - Sổ khối: xóa một khối bằng bàn phím xong vẫn thao tác tiếp được từ nút Thêm khối.
