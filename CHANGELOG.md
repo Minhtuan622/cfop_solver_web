@@ -1664,7 +1664,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Học: quay lại về đúng chỗ đọc, nhãn ở ô trang chủ không bị cắt, sao chép memo BLD theo nhóm.
 - Bản app Android: nút Back đóng đúng lớp đang mở, thanh hệ thống theo màu giao diện.
 
-## Đợt 45: Quay lại đúng chỗ, video và Rubik ảo (#PRNUM, 30/12)
+## Đợt 45: Quay lại đúng chỗ, video và Rubik ảo (#700, 30/12)
 - Rubik ảo: chế độ Tự do có nút Hoàn tác và phím Ctrl+Z; cửa sổ máy tính thấp thì khối co lại cho vừa màn hình.
 - Thư viện công thức: mở một trường hợp để luyện rồi Quay lại thì thấy đúng trường hợp đó ở đúng chỗ, còn nguyên bộ lọc.
 - Lộ trình trên máy tính: từ bài học sang bộ giải hay Bấm giờ rồi Quay lại thì về đúng dòng đang đọc.
