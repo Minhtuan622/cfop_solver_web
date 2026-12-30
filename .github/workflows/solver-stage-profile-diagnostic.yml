@@ -1,0 +1,156 @@
+# PROPOSED temporary diagnostic branch only. Do not merge or deploy.
+name: Solver stage profile diagnostic (branch only)
+on:
+  push:
+    branches: [dot/diagnostic-solver-stage-profile-697]
+permissions:
+  contents: read
+jobs:
+  profile:
+    if: github.ref == 'refs/heads/dot/diagnostic-solver-stage-profile-697'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact original parent and diagnostic-only additions
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 435757af7a19f80da1fe11ecc80cbb1bd10bbe30
+          test "$(git rev-list --parents -n 1 HEAD | wc -w)" -eq 2
+          git diff --name-status HEAD^ HEAD | sort > "$RUNNER_TEMP/actual"
+          printf 'A\t%s\n' \
+            .github/workflows/solver-stage-profile-diagnostic.yml \
+            scripts/diagnostics/disposable-source-profile-697.patch.b64 \
+            scripts/diagnostics/solver-stage-profile.mts \
+            scripts/diagnostics/solver-stage-profile-init.js \
+            scripts/diagnostics/profile-fixture-parity.mts \
+            scripts/diagnostics/validate-stage-marks.mjs \
+            scripts/diagnostics/validate-stage-marks.test.mjs \
+            scripts/diagnostics/analyze-stage-overhead.mjs \
+            scripts/diagnostics/analyze-stage-overhead.test.mjs \
+            scripts/diagnostics/profile-evidence.mjs \
+            scripts/diagnostics/profile-evidence.test.mjs \
+            scripts/diagnostics/run-isolated-stage-profile.sh \
+            scripts/diagnostics/v2-fixtures.jsonl | sort > "$RUNNER_TEMP/expected"
+          diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
+          echo '87c75675a1b31d340f8bd57e5288d4c9a3821534544ab9107a9f59924bf21e6c  scripts/diagnostics/v2-fixtures.jsonl' | sha256sum -c -
+          base64 -d scripts/diagnostics/disposable-source-profile-697.patch.b64 > "$RUNNER_TEMP/source-profile.patch"
+          echo "77652af4432d03d3a5a85ba43176123633b764dd0e0d271772d4cee4610d1af9  $RUNNER_TEMP/source-profile.patch" | sha256sum -c -
+      - name: Prove isolated measurement network is available (no fallback)
+        shell: bash
+        run: |
+          set -euo pipefail
+          unshare --user --map-root-user --net bash -euc '
+            ip link set lo up
+            test "$(ip -o link show | wc -l)" -eq 1
+            test -z "$(ip route show default)"
+            test -z "$(ip -6 route show default)"
+          '
+      - uses: dtolnay/rust-toolchain@1.97
+        with:
+          targets: wasm32-unknown-unknown
+          components: rustfmt
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack@0.15.1
+      - name: Install wasm-opt (same exact existing CI Binaryen release/checksum)
+        env:
+          BINARYEN_VERSION: '133'
+          BINARYEN_SHA256: 2dc9c7813f5375db93d96ead4b78222fcc3e2677bbb832297af4797782a37489
+        run: |
+          set -euo pipefail
+          curl -fsSL -o "$RUNNER_TEMP/binaryen.tar.gz" "https://github.com/WebAssembly/binaryen/releases/download/version_${BINARYEN_VERSION}/binaryen-version_${BINARYEN_VERSION}-x86_64-linux.tar.gz"
+          echo "${BINARYEN_SHA256}  $RUNNER_TEMP/binaryen.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/binaryen.tar.gz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/binaryen-version_${BINARYEN_VERSION}/bin" >> "$GITHUB_PATH"
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare two independent disposable exact base worktrees
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/stage-builds"
+          mkdir -p "$root"
+          git worktree add --detach "$root/baseline" 435757af7a19f80da1fe11ecc80cbb1bd10bbe30
+          git worktree add --detach "$root/instrumented" 435757af7a19f80da1fe11ecc80cbb1bd10bbe30
+          patch="$RUNNER_TEMP/source-profile.patch"
+          cd "$root/instrumented"
+          git apply --check "$patch"
+          git apply "$patch"
+          git add -N packages/solver/cfop/src/profile.rs
+          git diff --check
+          git diff --name-only | sort > "$RUNNER_TEMP/source-actual"
+          printf '%s\n' client/src/lib/solverWorker.ts packages/solver/cfop/src/last_layer.rs packages/solver/cfop/src/lib.rs packages/solver/cfop/src/pipeline.rs packages/solver/cfop/src/profile.rs packages/solver/cfop/src/tables.rs packages/solver/solver-wasm/src/lib.rs packages/solver/solver-wasm/src/studio.rs | sort > "$RUNNER_TEMP/source-expected"
+          diff -u "$RUNNER_TEMP/source-expected" "$RUNNER_TEMP/source-actual"
+          git diff --binary > "$RUNNER_TEMP/source-before"
+          cd packages/solver
+          cargo fmt --all -- --check
+      - name: Build baseline production output (untouched runtime)
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stage-builds/baseline"
+          node scripts/build-solver.mjs
+          pnpm install --frozen-lockfile
+          pnpm build
+          git diff --exit-code
+      - name: Build instrumented production output (disposable only)
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stage-builds/instrumented"
+          node scripts/build-solver.mjs
+          pnpm install --frozen-lockfile
+          pnpm build
+          git diff --binary > "$RUNNER_TEMP/source-after"
+          cmp "$RUNNER_TEMP/source-before" "$RUNNER_TEMP/source-after"
+      - name: Install exact locked Chromium and runtime system dependencies
+        timeout-minutes: 7
+        shell: bash
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/stage-chromium
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stage-builds/baseline"
+          pnpm exec playwright install chromium
+          timeout 200 pnpm exec playwright install-deps chromium
+      - name: Run validator controls on exact branch payload
+        shell: bash
+        env:
+          V2_FIXTURE_FILE: ${{ github.workspace }}/scripts/diagnostics/v2-fixtures.jsonl
+        run: node --test scripts/diagnostics/validate-stage-marks.test.mjs scripts/diagnostics/analyze-stage-overhead.test.mjs scripts/diagnostics/profile-evidence.test.mjs
+      - name: Verify exact parity and measure entirely inside isolated loopback
+        timeout-minutes: 19
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/stage-builds"
+          mkdir -p "$root/baseline/scripts/diagnostics" "$RUNNER_TEMP/stage-results" "$RUNNER_TEMP/stage-home"
+          cp "$GITHUB_WORKSPACE/scripts/diagnostics/"{solver-stage-profile.mts,solver-stage-profile-init.js,profile-fixture-parity.mts,validate-stage-marks.mjs,analyze-stage-overhead.mjs,profile-evidence.mjs} "$root/baseline/scripts/diagnostics/"
+          # No real credentials, no production or Internet egress: only local
+          # loopback in a fresh user/network namespace, including server timers.
+          # No fallback if user namespaces are unavailable.
+          env -i PATH="$PATH" HOME="$RUNNER_TEMP/stage-home" \
+            PROFILE_BUILD_ROOT="$root" \
+            V2_FIXTURE_FILE="$GITHUB_WORKSPACE/scripts/diagnostics/v2-fixtures.jsonl" \
+            DIAGNOSTIC_OUTPUT="$RUNNER_TEMP/stage-results" \
+            PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/stage-chromium" \
+            unshare --user --map-root-user --net bash -euc '
+              ip link set lo up
+              exec bash "$1"
+            ' _ "$GITHUB_WORKSPACE/scripts/diagnostics/run-isolated-stage-profile.sh"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solver-stage-profile-697-raw
+          path: ${{ runner.temp }}/stage-results/
+          if-no-files-found: warn
+          retention-days: 7
