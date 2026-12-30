@@ -9,6 +9,8 @@ export const clippedText = (page: Page) =>
       const text = node.textContent!.trim();
       const host = node.parentElement!;
       if (!text || !host.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+      // Chữ vẽ trong hình trang trí (biển năm mới…) được phép chạm mép.
+      if (host.closest("svg") && host.closest('[aria-hidden="true"]')) continue;
       const range = document.createRange();
       range.selectNodeContents(node);
       const box = range.getBoundingClientRect();
