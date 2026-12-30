@@ -7,7 +7,7 @@ const TAG = `ios-${MODE}-${DEVICE.replace(/\W+/g, "-")}`;
 const note = s => { console.log(s); appendFileSync(`${OUT}/${TAG}.md`, s + "\n"); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const APP = "com.minhtuan622.cubivance";
-const d = await remote({ hostname: "127.0.0.1", port: 4723, logLevel: "error", connectionRetryTimeout: 900_000, capabilities: { platformName: "iOS", "appium:automationName": "XCUITest", "appium:udid": UDID, "appium:deviceName": DEVICE, "appium:noReset": true, "appium:usePrebuiltWDA": false, "appium:wdaLaunchTimeout": 600_000, "appium:wdaConnectionTimeout": 600_000, "appium:newCommandTimeout": 600, "appium:connectHardwareKeyboard": false, "appium:forceSimulatorSoftwareKeyboardPresence": true, "appium:webviewConnectTimeout": 60_000, "appium:nativeWebTap": true, ...(MODE === "safari" ? { browserName: "Safari", "appium:safariInitialUrl": "http://localhost:4173/" } : { "appium:bundleId": APP }) } });
+const d = await remote({ hostname: "127.0.0.1", port: 4723, logLevel: "error", connectionRetryTimeout: 900_000, capabilities: { platformName: "iOS", "appium:automationName": "XCUITest", "appium:udid": UDID, "appium:deviceName": DEVICE, "appium:noReset": true, "appium:usePrebuiltWDA": false, "appium:wdaLaunchTimeout": 600_000, "appium:wdaConnectionTimeout": 600_000, "appium:newCommandTimeout": 600, "appium:connectHardwareKeyboard": false, "appium:forceSimulatorSoftwareKeyboardPresence": true, "appium:webviewConnectTimeout": 60_000, "appium:nativeWebTap": true, ...(MODE === "safari" ? { browserName: "Safari", "appium:safariInitialUrl": "http://localhost:4173/" } : { "appium:bundleId": APP, "appium:additionalWebviewBundleIds": ["*"], "appium:webviewConnectRetries": 8 }) } });
 let n = 0;
 const shot = async name => writeFileSync(`${OUT}/${TAG}-${String(++n).padStart(2, "0")}-${name}.png`, Buffer.from(await d.takeScreenshot(), "base64"));
 const step = async (name, fn) => { try { const r = await fn(); note(`- ${name}: ${typeof r === "string" ? r : JSON.stringify(r)}`); return r; } catch (e) { note(`- ${name}: [LỖI] ${String(e).split("\n")[0].slice(0, 220)}`); await shot("loi").catch(() => 0); await web().catch(() => 0); } };
@@ -23,7 +23,27 @@ const click = async sel => { const el = await d.$(sel); await el.waitForExist({ 
 await d.setTimeout({ script: 30000 });
 await set("user=0"); async function set(q) { await fetch(`http://localhost:4173/api/__qa/set?${q}`); }
 const caps = d.capabilities; note(`# iOS Simulator (giả lập) ${MODE}, ${DEVICE}, iOS ${caps.platformVersion ?? caps["appium:platformVersion"]}\n`);
-if (MODE === "app") { await sleep(4000); await shot("mo-lan-dau"); await step("webview", web); }
+if (MODE === "app") {
+  await sleep(4000); await shot("mo-lan-dau");
+  if (!(await step("webview", web))) { await nativeApp(); await d.deleteSession(); process.exit(0); }
+}
+// Không vào được WebView thì điều khiển app hoàn toàn bằng cây trợ năng của iOS, như người dùng chạm.
+async function nativeApp() {
+  note("\n## App điều khiển qua cây trợ năng iOS");
+  const el = async names => { for (const name of names) { const found = await d.$$(`-ios predicate string:(label == "${name}" OR name == "${name}") AND visible == 1`); if (found.length) return found[found.length - 1]; } throw new Error("không thấy " + names.join("/")); };
+  const tap = async (...names) => { await (await el(names)).click(); await sleep(2500); };
+  const frame = async (...names) => { const e = await el(names); return { ...(await e.getLocation()), ...(await e.getSize()) }; };
+  await step("thanh dưới, khung máy", async () => ({ win: await d.getWindowRect(), home: await frame("Home", "Trang chủ") }));
+  for (const [name, ...labels] of [["cong-dong", "Community", "Cộng đồng"], ["bam-gio", "Timer", "Bấm giờ"], ["ket-qua", "History", "Kết quả"], ["them", "More", "Thêm"]]) await step(`mở ${name}`, async () => { await tap(...labels); await shot(name); return "được"; });
+  await step("đóng bảng Thêm bằng vuốt xuống", async () => { const w = await d.getWindowRect(); await d.execute("mobile: dragFromToForDuration", { duration: 0.1, fromX: w.width / 2, fromY: w.height * 0.35, toX: w.width / 2, toY: w.height * 0.9 }); await sleep(1500); await shot("dong-them"); return "xem ảnh"; });
+  await step("bấm giờ bằng chạm giữ thật", async () => { await tap("Timer", "Bấm giờ").catch(() => 0); const w = await d.getWindowRect(); const x = w.width / 2, y = w.height * 0.42; await d.execute("mobile: touchAndHold", { x, y, duration: 1.2 }); await sleep(1500); await shot("app-dang-chay"); await d.execute("mobile: tap", { x, y }); await sleep(2500); await shot("app-da-dung"); return "xem ảnh"; });
+  await step("Tùy chọn", async () => { await tap("Options", "Tùy chọn"); await shot("app-tuy-chon"); return "được"; });
+  await step("xoay ngang khi bảng mở", async () => { await d.setOrientation("LANDSCAPE"); await sleep(3000); await shot("app-ngang-tuy-chon"); return d.getWindowRect(); });
+  await step("về dọc", async () => { await d.setOrientation("PORTRAIT"); await sleep(3000); await shot("app-ve-doc"); return d.getWindowRect(); });
+  await step("ra nền rồi quay lại", async () => { await d.execute("mobile: backgroundApp", { seconds: 4 }); await sleep(2000); await shot("app-quay-lai"); return "xem ảnh"; });
+  await step("máy đổi sang tối", async () => { await d.execute("mobile: setAppearance", { style: "dark" }); await sleep(2500); await shot("app-may-toi"); return "xem ảnh"; });
+  writeFileSync(`${OUT}/${TAG}-tree.xml`, await d.getPageSource());
+}
 await boot("/"); await step("UA", () => js(() => navigator.userAgent));
 await step("trang chủ dọc", geo); await shot("trang-chu");
 const PAGES = ["/timer", "/history", "/learn", "/learn/solve", "/community", "/settings", "/rooms", "/play", "/awards?tab=vote", "/wca/live/HCM2026", "/wca"];
