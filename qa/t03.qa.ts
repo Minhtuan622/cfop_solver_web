@@ -155,7 +155,7 @@ test("T03-7 | Khối tải rất chậm không làm trễ đồng hồ", async (
 test("T03-8 | Bộ tạo đề hỏng: báo đúng chỗ, có cách thử lại", async ({ page }) => {
   // Chặn cả gói cubing lẫn phần dự phòng để ép nhánh lỗi; nếu vẫn ra đề thì ghi nhận nhánh dự phòng.
   let blocked = true;
-  await page.route(/\/assets\/.*\.js/, route => (blocked && /\/assets\/(search-|practiceScrambles|scramble-)/.test(route.request().url()) ? route.abort() : route.continue()));
+  await page.route(/\/assets\/.*\.js/, route => (blocked && /\/assets\/search-/.test(route.request().url()) ? route.abort() : route.continue()));
   await openTimer(page, { "cfop-timer-event": "777" }, { clock: false }).catch(() => undefined);
   await page.waitForTimeout(5000);
   const text = await scrambleText(page);

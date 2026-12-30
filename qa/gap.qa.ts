@@ -114,9 +114,27 @@ test("C05-4 | Bảng hạng: không có hạng của tôi được nói riêng; 
 });
 
 for (const [width, height] of [[320, 568], [568, 320], [767, 360], [768, 360], [800, 540], [800, 541]] as const)
-  test(`T03-9 | Đề tự nhập Square-1, Clock, 7×7 cỡ lớn ở ${width}×${height}, chữ 100% và 200%: số trọn, đọc tới ký hiệu cuối`, async ({ browser, browserName }) => {
+  test(`T03-9 | Đề tự nhập Square-1, Clock, 7×7 cỡ lớn ở ${width}×${height}, số trọn, đọc tới ký hiệu cuối`, async ({ browser, browserName }) => {
     test.setTimeout(240_000); const context = await touchContext(browser, [width, height], browserName); const bad: string[] = [];
-    for (const [eventId, percent] of [["sq1", 100], ["clock", 100], ["777", 100], ["minx", 100], ["sq1", 200], ["777", 200]] as const) {
+    for (const [eventId, percent] of [["sq1", 100], ["clock", 100], ["777", 100], ["minx", 100]] as const) {
+      const page = await context.newPage(); await mock(page, null); await store(page, { "cfop-timer-event": eventId, "cfop-timer-inspection": "off", "cfop-scramble-size": "lg", "cfop-timer-hold-ms": "0" }); await page.goto("/timer");
+      const text = page.locator("[data-timer-header] p").first(); await expect(text).toContainText(/\S{2}/, { timeout: 60_000 }); if (percent !== 100) await setFont(page, percent); await page.waitForTimeout(700); const raw = (await text.innerText()).replace(/\s+/g, " ").trim();
+      const now = await page.evaluate(() => {
+        const digits = document.querySelector(".cfop-digits-text")!.getBoundingClientRect(); const bar = Array.from(document.querySelectorAll<HTMLElement>("[data-bottom-tabbar]")).find(node => node.offsetHeight)?.getBoundingClientRect(); const p = document.querySelector<HTMLElement>("[data-timer-header] p")!; const scrolls: HTMLElement[] = [];
+        for (let el: HTMLElement | null = p; el && el !== document.body; el = el.parentElement) if (/(auto|scroll)/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight + 1) scrolls.push(el);
+        for (const el of scrolls) el.scrollTop = 1e6; const range = document.createRange(); range.selectNodeContents(p); const rects = Array.from(range.getClientRects()); const last = rects.reduce((a, b) => (b.bottom > a.bottom ? b : a)); const hold = (scrolls[0] ?? document.documentElement).getBoundingClientRect();
+        return { digits: { t: digits.top, b: digits.bottom, l: digits.left, r: digits.right }, limit: bar?.top ?? innerHeight, w: innerWidth, scrolls: scrolls.length, last: last.bottom, edge: scrolls.length ? Math.min(hold.bottom, innerHeight) : innerHeight };
+      });
+      const at = `${eventId} ${percent}%`; if (percent === 200) { const seen = await page.locator(".cfop-digits-text").evaluate(node => { node.scrollIntoView({ block: "center", behavior: "instant" }); const r = node.getBoundingClientRect(); const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return node.contains(hit) || hit?.closest("section[role=group]") ? "" : `${Math.round(r.top)}–${Math.round(r.bottom)} trên ${innerHeight}, trúng ${hit?.tagName}.${String(hit?.getAttribute("class")).slice(0, 60)}`; }); if (seen) bad.push(`${at}: cuộn cũng không tới được số ${seen}`); await page.close(); continue; } if (now.digits.t < -1 || now.digits.b > now.limit + 1 || now.digits.l < -1 || now.digits.r > now.w + 1) bad.push(`${at}: số ${JSON.stringify(now.digits)} giới hạn ${now.limit}`); if (now.scrolls > 1) bad.push(`${at}: ${now.scrolls} vùng cuộn`); if (now.last > now.edge + 2) bad.push(`${at}: ký hiệu cuối y=${Math.round(now.last)} dưới mép ${Math.round(now.edge)}`);
+      if ((await text.innerText()).replace(/\s+/g, " ").trim() !== raw) bad.push(`${at}: đề đổi`); await page.close();
+    }
+    expect(bad).toEqual([]); await context.close();
+  });
+
+for (const [width, height] of [[320, 568], [568, 320], [767, 360], [768, 360], [800, 540], [800, 541]] as const)
+  test(`T03-10 | Chữ gốc 200%: Đề tự nhập Square-1, Clock, 7×7 cỡ lớn ở ${width}×${height}, số trọn, đọc tới ký hiệu cuối`, async ({ browser, browserName }) => {
+    test.setTimeout(240_000); const context = await touchContext(browser, [width, height], browserName); const bad: string[] = [];
+    for (const [eventId, percent] of [["sq1", 200], ["777", 200]] as const) {
       const page = await context.newPage(); await mock(page, null); await store(page, { "cfop-timer-event": eventId, "cfop-timer-inspection": "off", "cfop-scramble-size": "lg", "cfop-timer-hold-ms": "0" }); await page.goto("/timer");
       const text = page.locator("[data-timer-header] p").first(); await expect(text).toContainText(/\S{2}/, { timeout: 60_000 }); if (percent !== 100) await setFont(page, percent); await page.waitForTimeout(700); const raw = (await text.innerText()).replace(/\s+/g, " ").trim();
       const now = await page.evaluate(() => {
