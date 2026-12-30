@@ -105,9 +105,10 @@ export function CrossLengthStrip({
                 )}
                 style={{ backgroundColor: CUBE_COLORS[face] }}
                 title={label}
-                aria-label={label}
               >
-                {moves ?? "·"}
+                {/* aria-label trên span thường bị NVDA bỏ qua, chỉ nghe con số mà không biết màu nào. */}
+                <span aria-hidden="true">{moves ?? "·"}</span>
+                <span className="sr-only">{label}</span>
               </span>
               <span
                 aria-hidden="true"

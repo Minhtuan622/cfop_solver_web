@@ -731,7 +731,7 @@ export function SolveTimer({
             type="button"
             variant={isRunning ? "danger" : "primary"}
             size="md"
-            className="sr-only focus-visible:not-sr-only focus-visible:!absolute focus-visible:bottom-2 focus-visible:min-h-11 focus-visible:!px-6"
+            className="sr-only focus-visible:not-sr-only focus-visible:!absolute focus-visible:bottom-2 focus-visible:z-10 focus-visible:min-h-11 focus-visible:!px-6 desk:focus-visible:bottom-auto desk:focus-visible:top-full"
             data-timer-assist
             onClick={toggle}
           >

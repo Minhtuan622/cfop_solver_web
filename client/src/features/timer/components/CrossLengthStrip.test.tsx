@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import "@testing-library/jest-dom/vitest";
+import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import type { CrossLengths } from "@/lib/solverRuntime";
@@ -35,11 +36,13 @@ describe("CrossLengthStrip", () => {
     expect(mocks.calls).toEqual([["state", scrambledState("R U F")]]);
     await screen.findByText("7");
     const items = screen.getAllByRole("listitem");
-    expect(items.map(item => item.textContent?.replace(/\D/g, ""))).toEqual([
+    expect(items.map(item => item.querySelector("[aria-hidden]")?.textContent)).toEqual([
       "7", "6", "4", "6", "5", "4",
     ]);
     expect(items.filter(item => item.dataset.best)).toHaveLength(2);
-    expect(screen.queryByText(/tốt nhất|best/)).toBeNull();
+    // Trình đọc màn hình nghe tên màu kèm số move, không chỉ con số.
+    expect(within(items[0]!).getByText(/^Cross \p{L}+: 7 move$/u)).toBeInTheDocument();
+    expect(within(items[2]!).getByText(/^Cross .+: 4 move \(tốt nhất\)$/)).toHaveClass("sr-only");
   });
 
   it("ẩn đi khi bộ giải báo lỗi", async () => {
