@@ -54,11 +54,16 @@ test("A01: đổi cách chia cột ở desktop thì thẻ liên kết WCA vẫn 
 });
 
 test("A02: phiên hết hạn giữa chừng thì trang mời đăng nhập lại, bài đang viết còn nguyên", async ({ page }) => {
-  const { session, calls } = await setup(page);
+  // Phiên hết đúng lúc gửi bài: nếu cho hết từ trước, một lệnh chạy nền có thể gỡ ô viết trước khi kịp bấm.
+  const { session, calls } = await setup(page, name => {
+    if (name !== "feed.create") return undefined;
+    session.over = true;
+    session.account = null;
+    return expired;
+  });
   await page.goto("/community");
   const field = page.getByRole("textbox", { name: "Viết bài mới" });
   await field.fill("Bài viết dở khi phiên hết hạn");
-  session.over = true;
   await page.locator("form").filter({ has: field }).getByRole("button", { name: "Đăng", exact: true }).click();
   await expect(page.getByText("Bạn cần đăng nhập để thực hiện việc này.").first()).toBeVisible();
   await expect(field).toHaveCount(0);
@@ -78,8 +83,9 @@ test("A02: đổi người dùng trên cùng máy: dữ liệu người trước
     localStorage.setItem("cfop-account-owner-v1", "901");
     localStorage.setItem("cfop-solve-history-v1", JSON.stringify(rows));
   }, [solve("a1"), solve("a2")]);
-  const count = () => page.evaluate(() => JSON.parse(localStorage.getItem("cfop-solve-history-v1") ?? "[]").length as number);
-  const owner = () => page.evaluate(() => localStorage.getItem("cfop-account-owner-v1"));
+  // App tự tải lại trang khi đổi người, nên lần đọc trúng lúc đó thì đọc lại.
+  const count = () => page.evaluate(() => JSON.parse(localStorage.getItem("cfop-solve-history-v1") ?? "[]").length as number).catch(() => -1);
+  const owner = () => page.evaluate(() => localStorage.getItem("cfop-account-owner-v1")).catch(() => null);
   await page.goto("/profile");
   await expect.poll(count).toBe(2);
   session.account = { ...base, id: 902, displayName: "Người B", email: "nguoi-b@example.test" };

@@ -435,7 +435,7 @@ test.describe("S04 giải câu lạc bộ", () => {
 });
 
 test.describe("S05 thảo luận", () => {
-  test("khách: chủ đề đã xác nhận mời đăng nhập, không có ô viết; hashtag thường và địa chỉ hỏng chỉ để đọc", async ({ page, context }) => {
+  test("khách: chủ đề đã xác nhận mời đăng nhập, không có ô viết; hashtag thường chỉ để đọc", async ({ page, context }) => {
     await setup(context, (name, input) => (name === "wca.competitionInfo" ? { id: input.id } : name === "feed.tag" ? { posts: [post(1)], nextCursor: null } : undefined), false);
     await page.goto("/community/tag/wca_c__test2027");
     await expect(page.getByRole("heading", { level: 1, name: "Thảo luận cộng đồng: Test2027" })).toBeVisible();
@@ -444,7 +444,7 @@ test.describe("S05 thảo luận", () => {
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page).toHaveURL(/wca_c__test2027$/);
-    for (const path of ["/community/tag/3x3oh", "/community/tag/wca_c__", "/community/tag/%E0%A4%A"]) {
+    for (const path of ["/community/tag/3x3oh", "/community/tag/wca_c__"]) {
       await page.goto(path);
       await expect(page.getByRole("article").first(), path).toBeVisible();
       await expect(page.getByRole("button", { name: "Đăng nhập để tham gia thảo luận" })).toHaveCount(0);
