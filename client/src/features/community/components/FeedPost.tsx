@@ -495,11 +495,11 @@ function PostComments({ postId, signedIn }: { postId: number; signedIn: boolean 
               </Link>
               <div className="min-w-0 flex-1">
               <div className="rounded-xl bg-surface-2 px-3 py-2">
-                <div className="flex items-baseline gap-2">
-                  <Link href={`/community/u/${comment.author.id}`} className="truncate text-sm font-semibold text-ink hover:underline">
+                <div className="flex flex-wrap items-baseline gap-x-2">
+                  <Link href={`/community/u/${comment.author.id}`} className="max-w-full truncate text-sm font-semibold text-ink hover:underline">
                     {comment.author.displayName}
                   </Link>
-                  <PostedTime at={comment.createdAt} editedAt={comment.editedAt} className="shrink-0" />
+                  <PostedTime at={comment.createdAt} editedAt={comment.editedAt} />
                 </div>
                 {editing === comment.id ? (
                   <CommentEditor commentId={comment.id} initial={comment.content} mentions={comment.mentions} onDone={() => setEditing(null)} />

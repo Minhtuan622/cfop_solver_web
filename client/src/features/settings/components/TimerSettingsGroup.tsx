@@ -89,7 +89,7 @@ export function TimerSettingsGroup({
           />
         ) : (
           <SettingRow label={t("settings.timerHold")} htmlFor="setting-timer-hold">
-            <Select id="setting-timer-hold" className="w-40" value={String(holdMs)} onChange={event => onHoldMsChange(parseTimerHold(event.target.value))}>
+            <Select id="setting-timer-hold" className="w-40 max-w-full" value={String(holdMs)} onChange={event => onHoldMsChange(parseTimerHold(event.target.value))}>
               {holdOptions.map(option => (
                 <option key={option.value} value={option.value}>{option.label}</option>
               ))}
@@ -176,7 +176,7 @@ export function TimerSettingsGroup({
         >
           <Select
             id="setting-scramble-size"
-            className="w-40"
+            className="w-40 max-w-full"
             value={scrambleSize}
             onChange={event =>
               onScrambleSizeChange(event.target.value as "sm" | "md" | "lg")

@@ -127,9 +127,9 @@ export function GroupOhChallenge({ groupId }: { groupId: number }) {
           {week.data.rows.length ? (
             <ol className="m-0 flex list-none flex-col p-0" aria-label={t("groups.oh.board")}>
               {week.data.rows.map(row => (
-                <li key={row.person.id} className={cn("flex items-center gap-3 rounded-xl px-2 py-2", row.isMe && "bg-surface-2")}>
+                <li key={row.person.id} className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl px-2 py-2", row.isMe && "bg-surface-2")}>
                   <span className="w-6 shrink-0 text-center text-sm font-semibold tabular-nums text-muted">{row.rank}</span>
-                  <Link href={communityProfileHref(row.person.id)} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl">
+                  <Link href={communityProfileHref(row.person.id)} className="flex min-w-0 flex-1 basis-28 items-center gap-3 rounded-xl">
                     <PersonAvatar name={row.person.displayName} url={row.person.avatarUrl} />
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-semibold text-ink">{row.isMe ? t("friends.board.you") : row.person.displayName}</span>
@@ -138,7 +138,7 @@ export function GroupOhChallenge({ groupId }: { groupId: number }) {
                       </span>
                     </span>
                   </Link>
-                  <span className="shrink-0 text-right">
+                  <span className="ml-auto text-right">
                     <span className="block text-sm font-semibold tabular-nums text-ink">{ohValue(row.averageMs)}</span>
                     <span className="block text-xs tabular-nums text-muted">{t("groups.oh.best", { time: ohValue(row.bestMs) })}</span>
                   </span>

@@ -120,7 +120,7 @@ export function GoogleSignInButton({
         variant="soft"
         size="md"
         disabled={!ready || pending || loading}
-        className="w-full"
+        className="w-full max-w-full whitespace-normal!"
         onClick={() => void start()}
       >
         {label ?? t("account.googleSignIn")}
