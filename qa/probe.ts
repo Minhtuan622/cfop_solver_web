@@ -43,6 +43,8 @@ export function probe(options: { hits: boolean; coarse: boolean }): Probe {
     let left = r.left, right = r.right, top = r.top, bottom = r.bottom;
     let node: Element | null = el.parentElement, position = css(el).position;
     let xOk = false, yOk = false;
+    // Link nằm trong dòng rút gọn "…": phần vượt mép là chủ đích, dòng đó đã đếm ở nhóm ellipsis.
+    for (let n: Element | null = el.parentElement, i = 0; n && i < 3; n = n.parentElement, i += 1) if (css(n).textOverflow === "ellipsis") return null;
     while (node && node !== document.documentElement) {
       const s = css(node);
       const skip = position === "fixed" || (position === "absolute" && s.position === "static" && s.transform === "none" && s.containerType === "normal");
@@ -122,8 +124,8 @@ export function probe(options: { hits: boolean; coarse: boolean }): Probe {
     for (let n = el.parentElement; n && n !== document.body && n !== root; n = n.parentElement) {
       const s = css(n);
       const r = el.getBoundingClientRect(), b = n.getBoundingClientRect();
-      if (scrolls(s.overflowY) && n.scrollHeight > n.clientHeight + 1) { if (!saved.some(x => x[0] === n)) saved.push([n, n.scrollLeft, n.scrollTop]); n.scrollTop += r.top + r.height / 2 - (b.top + b.height / 2); }
-      if (scrolls(s.overflowX) && n.scrollWidth > n.clientWidth + 1) { if (!saved.some(x => x[0] === n)) saved.push([n, n.scrollLeft, n.scrollTop]); n.scrollLeft += r.left + r.width / 2 - (b.left + b.width / 2); }
+      if (scrolls(s.overflowY) && n.scrollHeight > n.clientHeight + 1) { if (!saved.some(x => x[0] === n)) saved.push([n, n.scrollLeft, n.scrollTop]); n.scrollTo({ behavior: "instant" as ScrollBehavior, top: n.scrollTop + r.top + r.height / 2 - (b.top + b.height / 2) }); }
+      if (scrolls(s.overflowX) && n.scrollWidth > n.clientWidth + 1) { if (!saved.some(x => x[0] === n)) saved.push([n, n.scrollLeft, n.scrollTop]); n.scrollTo({ behavior: "instant" as ScrollBehavior, left: n.scrollLeft + r.left + r.width / 2 - (b.left + b.width / 2) }); }
     }
     const s = css(root), sb = css(document.body);
     if (!clips(s.overflowY) && !clips(sb.overflowY)) { const r = el.getBoundingClientRect(); window.scrollTo({ left: winX, top: window.scrollY + r.top + r.height / 2 - H / 2, behavior: "instant" as ScrollBehavior }); }
@@ -148,6 +150,14 @@ export function probe(options: { hits: boolean; coarse: boolean }): Probe {
     if (!center.ok) {
       // Bộ chọn dạng khối SVG/ảnh hoặc ô nhập ẩn thị giác: nhãn thay nó nhận chạm.
       if (css(el).opacity === "0") continue;
+      // Cột dính (sticky) cao hơn màn: cuộn hết trang mới thấy phần cuối. Tách riêng khỏi lỗi che thật.
+      const boxes: Element[] = [root]; for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) if (scrolls(css(n).overflowY) && n.scrollHeight > n.clientHeight + 1) boxes.push(n);
+      let reached = "";
+      for (const [end, name] of [[1e7, "cuối"], [0, "đầu"]] as const) {
+        for (const n of boxes) { if (!saved.some(x => x[0] === n)) saved.push([n, n.scrollLeft, n.scrollTop]); n.scrollTo({ top: end, behavior: "instant" as ScrollBehavior }); }
+        const q = el.getBoundingClientRect(); if (mine(q.x + q.width / 2, q.y + q.height / 2).ok) { reached = name; break; }
+      }
+      if (reached) { push("reach-end", el, `chỉ bấm được khi cuộn tới ${reached} trang; ở giữa: ${center.hit}`, r); continue; }
       push(topModal ? "dialog-covered" : "covered", el, `tâm (${Math.round(cx)},${Math.round(cy)}) trúng ${center.hit}`, r);
       continue;
     }
@@ -156,7 +166,7 @@ export function probe(options: { hits: boolean; coarse: boolean }): Probe {
     if (edges.length) push("edge-covered", el, edges.map(p => `(${Math.round(p.x)},${Math.round(p.y)}) ${p.hit}`).join(" ; "), r);
     if (options.coarse && r.width < 24 && r.height < 24 && css(el).display !== "inline") push("target-24", el, `${r.width.toFixed(0)}×${r.height.toFixed(0)}`, r);
   }
-  for (const [n, x, y] of saved) { n.scrollLeft = x; n.scrollTop = y; }
+  for (const [n, x, y] of saved) n.scrollTo({ left: x, top: y, behavior: "instant" as ScrollBehavior });
   window.scrollTo({ left: winX, top: winY, behavior: "instant" as ScrollBehavior });
 
   const h1 = [...document.querySelectorAll("h1")].filter(h => !h.closest('[aria-hidden="true"],[inert]') && (h as HTMLElement).checkVisibility?.({ visibilityProperty: true })).map(h => (h.textContent ?? "").trim());

@@ -30,16 +30,17 @@ export const FINE = sizes(`1440×900 320×640 600×720 767×768 768×800 800×60
 if (COARSE.length !== 43 || FINE.length !== 25) throw new Error("Sai số cấu hình");
 
 type Engine = "chromium" | "webkit" | "firefox";
-type Setup = { engine: Engine; coarse: boolean; theme?: string; style?: string; language?: "vi" | "en"; store?: Record<string, unknown>; colorScheme?: "light" | "dark"; reducedMotion?: "reduce" | "no-preference"; dpr?: number };
+type Setup = { engine: Engine; coarse: boolean; theme?: string; style?: string; language?: "vi" | "en"; store?: Record<string, unknown>; colorScheme?: "light" | "dark"; reducedMotion?: "reduce" | "no-preference"; dpr?: number; font?: number };
 const browsers = new Map<Engine, Promise<Browser>>();
-const launch = (engine: Engine) => {
-  if (!browsers.has(engine)) browsers.set(engine, { chromium, webkit, firefox }[engine].launch());
-  return browsers.get(engine)!;
+const launch = (engine: Engine, font?: number) => {
+  const key = `${engine}${font ?? ""}` as Engine;
+  if (!browsers.has(key)) browsers.set(key, { chromium, webkit, firefox }[engine].launch(font ? { args: [`--blink-settings=defaultFontSize=${font}`] } : {}));
+  return browsers.get(key)!;
 };
 
 const personaOf = (s: Scenario): Persona => s.persona ?? "guest";
 async function open(s: Scenario, size: Size, setup: Setup) {
-  const browser = await launch(setup.engine);
+  const browser = await launch(setup.engine, setup.font);
   const context = await browser.newContext({
     viewport: { width: size[0], height: size[1] }, locale: setup.language === "en" ? "en-US" : "vi-VN", timezoneId: "Asia/Ho_Chi_Minh", serviceWorkers: "block",
     hasTouch: setup.coarse, ...(setup.engine === "firefox" ? {} : { isMobile: setup.coarse }), colorScheme: setup.colorScheme ?? "light", reducedMotion: setup.reducedMotion, deviceScaleFactor: setup.dpr ?? 1,
@@ -86,7 +87,7 @@ async function settle(page: Page, first = false) {
   });
 }
 
-const RED = new Set(["doc-overflow", "text-cut-x", "text-cut-y", "control-cut-x", "control-cut-y", "covered", "dialog-covered", "text-spill", "ellipsis-number", "ellipsis-label", "edge-covered", "yscroll-tiny", "safe-area", "focus-hidden"]);
+const RED = new Set(["doc-overflow", "text-cut-x", "text-cut-y", "control-cut-x", "control-cut-y", "covered", "dialog-covered", "text-spill", "ellipsis-number", "ellipsis-label", "edge-covered", "yscroll-tiny", "reach-end", "safe-area", "focus-hidden"]);
 const shot = new Set<string>();
 let shotIndex = 0;
 async function capture(page: Page, name: string, issues: Issue[], limit = 3) {
@@ -170,6 +171,11 @@ const big = (page: Page) => page.evaluate(() => { document.documentElement.style
 if (MODE === "zoom") for (const s of pool) {
   jobs.push(() => sweep(s, sizes("390×844 320×568 568×320 844×390 768×1024 1024×768"), C, "touch-200", big, undefined, true));
   jobs.push(() => sweep(s, sizes("1440×900 320×640 800×600 1024×480 1024×768 1366×768"), F, "mouse-200", big, undefined, true));
+  // Cỡ chữ mặc định của trình duyệt 32px: khác ca trên ở chỗ media query theo rem cũng đổi, giống người dùng chỉnh thật.
+  jobs.push(() => sweep(s, sizes("1440×900 1920×1080 1280×720 1024×768 800×600 390×844"), { ...F, font: 32 }, "font-32", async page => {
+    const got = await page.evaluate(() => [parseFloat(getComputedStyle(document.documentElement).fontSize), matchMedia("(min-width: 32rem)").matches, matchMedia("(min-width: 48rem)").matches, innerWidth]);
+    if (got[0] !== 32 || got[2]) throw new Error(`cỡ chữ mặc định không ăn: ${got}`);
+  }, undefined, true));
   // 1280×1024 phóng 400% và 1280×720 phóng 400%/200%: khung CSS nhỏ lại, DPR tăng tương ứng.
   jobs.push(() => sweep(s, sizes("320×256 320×180 640×360 853×480 1024×576"), { ...F, dpr: 4 }, "reflow", undefined, undefined, true));
 }

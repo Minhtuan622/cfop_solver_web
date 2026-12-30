@@ -1,7 +1,7 @@
 [
   {"mode":"matrix","shards":12},
   {"mode":"alt","shards":7,"browsers":"webkit firefox"},
-  {"mode":"zoom","shards":6},
+  {"mode":"zoom","shards":8},
   {"mode":"timer","shards":5},
   {"mode":"axe","shards":3},
   {"mode":"safe","shards":5},
