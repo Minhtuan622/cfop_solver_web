@@ -76,6 +76,7 @@ export function DonateQrPanel({ items }: { items: readonly DonateQr[] }) {
           <div className="flex flex-wrap justify-center gap-2">
             {active.copyText ? (
               <Button
+                className="max-w-full whitespace-normal!"
                 variant="secondary"
                 icon={<ClipboardCopy aria-hidden="true" />}
                 onClick={copy}
@@ -86,7 +87,7 @@ export function DonateQrPanel({ items }: { items: readonly DonateQr[] }) {
             <a
               href={active.image}
               download
-              className={buttonClass("secondary", "md")}
+              className={`${buttonClass("secondary", "md")} max-w-full whitespace-normal!`}
             >
               <Download aria-hidden="true" />
               {t("donate.qr.download")}

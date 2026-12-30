@@ -35,7 +35,7 @@ export function FriendsLeaderboard({ className }: { className?: string }) {
         ) : (
           <RankingList rows={board.data.rows} label={`${t("friends.board.title")} ${eventLabel}`} />
         )}
-        <Button type="button" variant="soft" size="sm" className="self-start" onClick={() => setInviting(true)}>
+        <Button type="button" variant="soft" size="sm" className="self-start max-w-full whitespace-normal!" onClick={() => setInviting(true)}>
           <UserPlus aria-hidden="true" />
           {t("friends.board.invite")}
         </Button>

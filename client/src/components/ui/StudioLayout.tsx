@@ -122,7 +122,7 @@ export function PageHeader({
         className
       )}
     >
-      <div className="flex min-w-0 flex-col items-center">
+      <div className="flex min-w-0 max-w-full flex-col items-center">
         {eyebrow ? (
           <span className="mb-3 inline-flex max-sm:hidden items-center gap-2 rounded-full bg-surface-2 px-3.5 py-1.5 text-xs font-semibold text-muted">
             {eyebrow}
@@ -209,7 +209,7 @@ export function PageSplit({
     <div className={cn("grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 xl:gap-24", className)}>
       <header className="min-w-0 lg:sticky lg:top-24 lg:self-start lg:pt-6 desk:!top-2 desk:!pt-2">
         {eyebrow ? <p className="m-0 mb-3 text-sm font-semibold text-muted">{eyebrow}</p> : null}
-        <h1 className="m-0 text-balance font-display text-4xl font-bold leading-[0.98] tracking-tight text-ink sm:text-6xl xl:text-7xl short:!text-4xl desk:!text-5xl">
+        <h1 className="m-0 break-words text-balance font-display text-4xl font-bold leading-[0.98] tracking-tight text-ink sm:text-6xl xl:text-7xl short:!text-4xl desk:!text-5xl">
           {title}
         </h1>
         {description ? (
