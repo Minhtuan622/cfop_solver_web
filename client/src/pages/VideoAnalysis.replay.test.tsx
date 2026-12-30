@@ -245,6 +245,26 @@ it("does not associate a just-attached reference with a subsequently imported in
 });
 
 
+it("an ambiguous linked read keeps the player and explains how to choose a local file for manual review", async () => {
+  vi.mocked(captureReadVideo).mockResolvedValueOnce({
+    moves: [], scramble: "", failure: "no-observed-turns", stills: 2, runs: 1, threshold: 0.3, lostFrames: 0,
+  });
+  mount();
+  fireEvent.click(screen.getByRole("button", { name: "Paste a YouTube link" }));
+  fireEvent.change(screen.getByLabelText("Paste a YouTube link"), { target: { value: "https://www.youtube.com/watch?v=aaaaaaaaaaa" } });
+  fireEvent.click(screen.getByRole("button", { name: /^Open$/ }));
+  expect(await screen.findByTestId("synthetic-youtube-player")).toBeTruthy();
+  fireEvent.click(screen.getByTestId("video-auto-read"));
+  await screen.findByText("No distinguishable turn was observed. Review the video, or choose a local video file to enter moves manually.");
+  expect(screen.getByTestId("synthetic-youtube-player")).toBeTruthy();
+  expect(screen.queryByTestId("video-editor")).toBeNull();
+  expect(screen.queryByTestId("video-result")).toBeNull();
+  expect(readVideoDraft()).toBeNull();
+  expect(localStorage.getItem("cfop-solve-history-v1")).toBe(history);
+  fireEvent.click(screen.getByRole("button", { name: "Choose another video" }));
+  expect(await screen.findByTestId("video-file")).toBeTruthy();
+});
+
 it.each(["file", "youtube"] as const)("detaches the original %s when importing a different reconstruction and preserves the corrected draft", async kind => {
   const page = mount();
   const attached = () => kind === "file" ? screen.queryByLabelText("Solve video") : screen.queryByTestId("synthetic-youtube-player");

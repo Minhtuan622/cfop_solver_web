@@ -284,6 +284,23 @@ it("does not let an over-capacity result arriving after cancellation replace the
   expect(localStorage.getItem("cfop-solve-history-v1")).toBe(history);
 });
 
+it("keeps reviewed draft and lets the user enter turns manually when auto-read has no distinguishable turn evidence", async () => {
+  // A restorable unfinished manual draft still has its scramble and marks.
+  const corrected = prior;
+  const oldRaw = localStorage.getItem("cfop-video-draft-v1");
+  vi.mocked(autoReadVideo).mockResolvedValue({ ...result(2), moves: [], scramble: "",
+    failure: "no-observed-turns" });
+  const page = mount();
+  file();
+  await screen.findByText("No distinguishable turn was observed. Review the video or enter the moves manually.");
+  expect(screen.getByTestId("video-editor")).toBeTruthy();
+  expect(readVideoDraft()?.session).toEqual(corrected);
+  expect(localStorage.getItem("cfop-video-draft-v1")).toBe(oldRaw);
+  expect(localStorage.getItem("cfop-solve-history-v1")).toBe(history);
+  page.unmount(); mount();
+  expect(readVideoDraft()?.session).toEqual(corrected);
+});
+
 async function openManualEditor() {
   vi.mocked(autoReadVideo).mockResolvedValue({...result(2), moves: [], failure: "no-cube"});
   const page = mount(); file();

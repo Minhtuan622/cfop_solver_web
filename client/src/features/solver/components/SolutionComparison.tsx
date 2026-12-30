@@ -10,7 +10,7 @@ import { alternativeOpening, rankDistinctCandidates, sameSolutionSequence, compa
 import { heldMoveFamilyProfile } from "../lib/moveFamilyProfile";
 import { MoveFamilyDetails } from "./MoveFamilyDetails";
 
-type ExtraCandidate = { firstSlot: F2LSlot; result: SolverResult };
+type ExtraCandidate = { firstSlot: F2LSlot; secondSlot?: F2LSlot; result: SolverResult };
 const NO_EXTRA: readonly ExtraCandidate[] = [];
 
 export function SolutionComparison({
@@ -136,10 +136,10 @@ export function SolutionComparison({
             rank={rankOf(sameOpening)} rankCount={ranked.length}
             follow={() => { if (current !== sameOpening) onFollow(sameOpening); }} />
         ) : null}
-        {extraSameOpening.map(({ firstSlot, result }, index) => (
+        {extraSameOpening.map(({ firstSlot, secondSlot, result }, index) => (
           <Candidate
-            key={firstSlot}
-            label={t("solverCompare.moreCandidate", { slot: firstSlot })}
+            key={secondSlot ? `${firstSlot}-${secondSlot}` : firstSlot}
+            label={t("solverCompare.moreCandidate", { slot: secondSlot ? `${firstSlot} → ${secondSlot}` : firstSlot })}
             result={result}
             measures={measured.extra[index]!}
             delta={rankOf(result) !== undefined ? comparisonDelta(measured.original, measured.extra[index]!) : undefined}
@@ -154,8 +154,8 @@ export function SolutionComparison({
         { label: t("solverCompare.original"), profile: heldMoveFamilyProfile(original, crossColor), ...phaseDetails.original },
         ...(alternative ? [{ label: t("solverCompare.alternative"), profile: heldMoveFamilyProfile(alternative, crossColor), ...phaseDetails.alternative! }] : []),
         ...(sameOpening ? [{ label: t("solverCompare.sameOpening"), profile: heldMoveFamilyProfile(sameOpening, crossColor), ...phaseDetails.sameOpening! }] : []),
-        ...extraSameOpening.map(({ firstSlot, result }, index) => ({
-          label: t("solverCompare.moreCandidate", { slot: firstSlot }),
+        ...extraSameOpening.map(({ firstSlot, secondSlot, result }, index) => ({
+          label: t("solverCompare.moreCandidate", { slot: secondSlot ? `${firstSlot} → ${secondSlot}` : firstSlot }),
           profile: heldMoveFamilyProfile(result, crossColor), ...phaseDetails.extra[index]!,
         })),
       ]} />
@@ -193,7 +193,7 @@ export function SolutionComparison({
             { label: t("solverCompare.original"), result: original },
             { label: t("solverCompare.alternative"), result: alternative },
             { label: t("solverCompare.sameOpening"), result: sameOpening },
-            ...extraSameOpening.map(({ firstSlot, result }) => ({ label: t("solverCompare.moreCandidate", { slot: firstSlot }), result })),
+            ...extraSameOpening.map(({ firstSlot, secondSlot, result }) => ({ label: t("solverCompare.moreCandidate", { slot: secondSlot ? `${firstSlot} → ${secondSlot}` : firstSlot }), result })),
           ], crossColor, language);
           if (!report) { toast.error(t("solverCompare.copyComparisonUnavailable")); return; }
           if (await copyText(report)) toast.success(t("solverCompare.copyComparisonDone"));
