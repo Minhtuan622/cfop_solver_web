@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "wouter";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { HOME, groupActive, type NavGroup } from "@/components/nav/navDestinations";
@@ -9,6 +10,7 @@ import { NavUtilityMenu } from "@/components/nav/NavUtilityMenu";
 import { AlertBell } from "@/features/alerts";
 import { ChatMenuButton } from "@/features/community/components/ChatMenu";
 import { NavOverflowMenu } from "@/components/nav/NavOverflowMenu";
+import { useTRPC } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 import { useNavStyle, type NavStyle, type TabletNavPosition } from "@/lib/navLayout";
 import { useRailRoom } from "./useRailRoom";
@@ -105,7 +107,10 @@ function HorizontalNav({ bottom, path, navStyle }: { bottom: boolean; path: stri
   const menuSide = bottom ? "top" : "bottom";
   const centered = navStyle === "center";
   const { groups, chat, menuActive } = useBarItems(navStyle, path);
-  const crowded = groups.some(group => group.pinned);
+  const trpc = useTRPC();
+  const account = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { staleTime: 60_000, retry: false }));
+  // Đăng nhập thì có thêm nút trò chuyện: máy tính bảng dọc không còn đủ chỗ cho một hàng cỡ thường.
+  const crowded = (chat && Boolean(account.data)) || groups.some(group => group.pinned);
   return (
     <header
       data-focus-hide

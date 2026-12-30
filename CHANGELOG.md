@@ -1664,7 +1664,15 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Học: quay lại về đúng chỗ đọc, nhãn ở ô trang chủ không bị cắt, sao chép memo BLD theo nhóm.
 - Bản app Android: nút Back đóng đúng lớp đang mở, thanh hệ thống theo màu giao diện.
 
-## Đợt 42: GAN Timer kết nối được, sửa bố cục và điều hướng (#698, 30/12)
+## Đợt 42: Sửa lỗi thấy khi thử trên iPad, Android giả lập và trình đọc màn hình (#697, 30/12)
+- App Android để giao diện tối: xoay máy xong chữ trên thanh trạng thái vẫn sáng, không chìm vào nền.
+- Bấm Back trên Android khi đồng hồ đang chạy thì lượt được dừng và lưu, không rời trang làm mất lượt.
+- Để cỡ chữ hệ thống lớn trên Android thì số của đồng hồ không còn bị cắt hai bên.
+- iPad dọc khi đã đăng nhập: thanh điều hướng nằm gọn một hàng.
+- Mất mạng mà mở bảng tin, nhóm, trò chuyện hay giải thưởng chưa từng tải thì trang báo đang mất mạng, không kẹt ở "Đang tải".
+- Trình đọc màn hình đọc tên màu ở dải Cross tối ưu, đọc nút đóng thông báo bằng tiếng Việt; nút bắt đầu dành cho nó không còn đè lên số.
+
+## Đợt 43: GAN Timer kết nối được, sửa bố cục và điều hướng (#698, 30/12)
 - Kết nối GAN Timer chạy được trở lại (trước đó luôn báo không kết nối được).
 - Thử thách ngày: chữ rất lớn trên máy nhỏ không còn cắt tên môn. Điện thoại nhỏ xoay ngang chỉ còn một vùng cuộn quanh đề.
 - Link hồ sơ thi đấu sai thì báo rõ và có nút về bảng xếp hạng.

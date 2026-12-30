@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/Button";
 import { Trophy } from "@/components/ui/Icon";
 import { EmptyState, StatusFeedback } from "@/components/ui/StudioUI";
+import { OfflineNotice } from "@/components/ui/StudioFeedback";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import { siteUrl } from "@/lib/pageMeta";
@@ -21,7 +22,7 @@ export function HallOfFame() {
   const [certificate, setCertificate] = useState<{ card: Certificate; fileName: string } | null>(null);
 
   if (hall.isError) return <StatusFeedback tone="danger" onRetry={() => void hall.refetch()}>{errorMessage(hall.error, t)}</StatusFeedback>;
-  if (hall.isPending) return <EmptyState flat title={t("community.loading")} />;
+  if (hall.isPending) return hall.isPaused ? <OfflineNotice /> : <EmptyState flat title={t("community.loading")} />;
   if (hall.data.length === 0) return <EmptyState icon={<Trophy />} title={t("awards.hall.empty")} description={t("awards.hall.emptyDetail")} />;
 
   return (
