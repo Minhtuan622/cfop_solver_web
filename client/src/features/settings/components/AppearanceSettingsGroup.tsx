@@ -128,7 +128,7 @@ function SeasonDecorSelect() {
   const { t } = useLanguage();
   const choice = useDecorChoice();
   return (
-    <Select className="w-48" aria-label={t("settings.season")} value={choice} onChange={event => writeDecorChoice(parseDecorChoice(event.target.value))}>
+    <Select className="w-48 max-w-full" aria-label={t("settings.season")} value={choice} onChange={event => writeDecorChoice(parseDecorChoice(event.target.value))}>
       {DECOR_CHOICES.map(id => (
         <option key={id} value={id}>{t(`settings.season.${id}`)}</option>
       ))}
@@ -148,7 +148,7 @@ function SeasonRegionSelect() {
   const region = useRegionChoice();
   const options = useRegionOptions();
   return (
-    <Select className="w-48" aria-label={t("settings.seasonRegion")} value={region} onChange={event => writeRegionChoice(parseRegionChoice(event.target.value))}>
+    <Select className="w-48 max-w-full" aria-label={t("settings.seasonRegion")} value={region} onChange={event => writeRegionChoice(parseRegionChoice(event.target.value))}>
       {options.map(option => (
         <option key={option.value} value={option.value}>{option.label}</option>
       ))}

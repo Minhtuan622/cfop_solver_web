@@ -774,7 +774,7 @@ export default function WcaComparePage() {
             ) : (
               <div className="flex flex-col gap-4">
                 <div className="flex flex-wrap gap-2">
-                  <Badge tone="soft" className="max-w-full gap-2 leading-tight! tabular-nums">
+                  <Badge tone="soft" className="max-w-full shrink gap-2 leading-tight! tabular-nums wrap-anywhere">
                     <PlayerDot side="a" />
                     {t("wcax.compare.prLeads", {
                       name: shortA,
@@ -782,7 +782,7 @@ export default function WcaComparePage() {
                       avg: prLeads.aAvg,
                     })}
                   </Badge>
-                  <Badge tone="accent" className="max-w-full gap-2 leading-tight! tabular-nums">
+                  <Badge tone="accent" className="max-w-full shrink gap-2 leading-tight! tabular-nums wrap-anywhere">
                     <PlayerDot side="b" />
                     {t("wcax.compare.prLeads", {
                       name: shortB,

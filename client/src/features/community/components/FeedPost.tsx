@@ -619,14 +619,15 @@ export function SharedPostCard({ post, signedIn }: { post: FeedPostView | null; 
   if (!post) return <p className="m-0 rounded-xl bg-surface-2 p-3 text-sm text-muted">{t("feed.share.gone")}</p>;
   return (
     <div className="flex flex-col gap-2.5 rounded-xl bg-surface-2 p-3 sm:p-4">
-      <div className="flex min-w-0 items-center gap-2">
+      {/* Tên giữ ít nhất một khoảng đọc được; chữ lớn thì giờ đăng xuống dòng. */}
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2">
         <Link href={`/community/u/${post.author.id}`} aria-label={t("feed.author.profile", { name: post.author.displayName })} className="flex shrink-0 rounded-full coarse:-m-2 coarse:p-2">
           <PersonAvatar name={post.author.displayName} url={post.author.avatarUrl} size="xs" />
         </Link>
-        <Link href={`/community/u/${post.author.id}`} className="min-w-0 truncate text-sm font-semibold text-ink hover:underline">
+        <Link href={`/community/u/${post.author.id}`} className="min-w-0 max-w-[calc(100%-2.75rem)] truncate text-sm font-semibold text-ink hover:underline">
           {post.author.displayName}
         </Link>
-        <Link href={communityPostHref(post.id)} className="shrink-0 hover:underline">
+        <Link href={communityPostHref(post.id)} className="max-w-full hover:underline">
           <PostedTime at={post.createdAt} editedAt={post.editedAt} />
         </Link>
       </div>

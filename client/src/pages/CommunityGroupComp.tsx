@@ -96,7 +96,7 @@ export default function CommunityGroupComp() {
           {` · ${compDateLabel(data.heldOn, language)} · ${t("groupComp.competitors", { count: data.competitors.length })}`}
         </p>
         <div className="flex flex-wrap items-center justify-center gap-1.5">
-          <Badge>{t("groupComp.unofficial")}</Badge>
+          <Badge className="max-w-full shrink text-balance leading-snug">{t("groupComp.unofficial")}</Badge>
           <Badge>{t(data.groupJoinPolicy === "open" ? "groups.policy.open" : "groups.policy.invite")}</Badge>
         </div>
       </header>

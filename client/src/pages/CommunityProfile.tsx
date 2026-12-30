@@ -110,7 +110,7 @@ export default function CommunityProfile() {
                   {person.canMessage ? <MessageButton accountId={person.id} /> : null}
                 </>
               ) : (
-                <Button type="button" variant="primary" onClick={requestSignIn}>
+                <Button type="button" variant="primary" className="max-w-full whitespace-normal!" onClick={requestSignIn}>
                   {t("community.profile.signInToFollow")}
                 </Button>
               )}
