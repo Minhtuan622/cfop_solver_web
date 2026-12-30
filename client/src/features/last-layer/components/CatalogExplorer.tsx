@@ -1,4 +1,5 @@
 import { readHistoryView, scrollContainerOf, writeHistoryView } from "@/lib/historyViewState";
+import { settlePosition } from "@/lib/settlePosition";
 import {
   ChevronLeftIcon,
   ChevronRight,
@@ -74,7 +75,8 @@ const keyOf = (catalogCase: CatalogExplorerCase) =>
 const SEARCH_RESULT_LIMIT = 40;
 /** Bảng chọn: bộ nhỏ hơn mức này thì liệt kê thẳng mọi trường hợp, khỏi mở nhóm. */
 const FLAT_PICK_LIMIT = 60;
-type CatalogView = { group: string; query: string; scroll: number };
+/** `anchor`, `offset`: case vừa mở và chỗ nó đứng trong khung, để bấm Quay lại thấy đúng case đó ở đúng chỗ. */
+type CatalogView = { group: string; query: string; anchor: string; offset: number; family: string; unmastered: boolean };
 
 export function CatalogExplorer({
   catalog,
@@ -105,19 +107,33 @@ export function CatalogExplorer({
   const pageSearch = useCatalogSearch();
   const [query, setQuery] = useState(() => pageSearch?.initialQuery ?? readHistoryView<CatalogView>(viewKey).query ?? "");
   const rootRef = useRef<HTMLDivElement>(null);
-  const pendingScroll = useRef(readHistoryView<CatalogView>(viewKey).scroll ?? 0);
+  const [restored] = useState(() => readHistoryView<CatalogView>(viewKey));
+  const [onlyUnmastered, setOnlyUnmastered] = useState(() => restored.unmastered ?? false);
   useEffect(() => {
-    writeHistoryView<CatalogView>(viewKey, { group, query });
-  }, [viewKey, group, query]);
+    // Loại (ZBLL, 1LLL…) do trang cha giữ nên khi quay lại phải báo cho trang cha trước khi ghi.
+    if (familyOptions !== null && restored.family && restored.family !== family) onFamily(restored.family);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    writeHistoryView<CatalogView>(viewKey, { group, query, family, unmastered: onlyUnmastered });
+  }, [viewKey, group, query, family, onlyUnmastered]);
   const reportQuery = pageSearch?.onQueryChange;
   useEffect(() => reportQuery?.(query), [query, reportQuery]);
-  // Danh mục nạp sau khi mở trang nên chỉ trả lại chỗ cuộn khi case đã hiện.
+  // Danh mục nạp sau khi mở trang nên chỉ trả lại chỗ đọc khi case đã hiện. Neo theo chính case vừa mở, vì hình
+  // các case phía trên dựng sau làm chỗ cuộn cũ lệch đi.
+  const catalogReady = catalog.length > 0;
   useEffect(() => {
-    if (!pendingScroll.current || !catalog.length || !rootRef.current) return;
-    scrollContainerOf(rootRef.current).scrollTop = pendingScroll.current;
-    pendingScroll.current = 0;
-  }, [catalog.length]);
-  const [onlyUnmastered, setOnlyUnmastered] = useState(false);
+    if (!restored.anchor || !catalogReady || !rootRef.current) return;
+    const root = rootRef.current;
+    return settlePosition(() => {
+      const pane = scrollContainerOf(root);
+      const card = Array.from(root.querySelectorAll<HTMLElement>("[data-catalog-case]")).find(node => node.dataset.catalogCase === restored.anchor);
+      if (!card) return false;
+      const drift = card.getBoundingClientRect().top - (restored.offset ?? 0);
+      if (Math.abs(drift) > 2) pane.scrollTop += drift;
+      return Math.abs(drift) <= 2;
+    });
+  }, [catalogReady, restored]);
   const [previewCase, setPreviewCase] = useState<CatalogExplorerCase | null>(
     null
   );
@@ -286,8 +302,14 @@ export function CatalogExplorer({
   };
 
   const selectCase = (catalogCase: CatalogExplorerCase) => {
-    if (rootRef.current)
-      writeHistoryView<CatalogView>(viewKey, { scroll: scrollContainerOf(rootRef.current).scrollTop });
+    if (rootRef.current) {
+      const anchor = keyOf(catalogCase);
+      const card = Array.from(rootRef.current.querySelectorAll<HTMLElement>("[data-catalog-case]")).find(node => node.dataset.catalogCase === anchor);
+      writeHistoryView<CatalogView>(viewKey, {
+        anchor: card ? anchor : "",
+        offset: card?.getBoundingClientRect().top ?? 0,
+      });
+    }
     onSelect(catalogCase);
     setPreviewCase(null);
     donePicking?.();
@@ -374,7 +396,7 @@ export function CatalogExplorer({
           selectedCase?.family === catalogCase.family;
         const selected = selectedKeys.has(keyOf(catalogCase));
         return (
-          <div key={`${catalogCase.family}:${catalogCase.id}`}>
+          <div key={keyOf(catalogCase)} data-catalog-case={keyOf(catalogCase)}>
             <CatalogCaseCard
               catalogCase={catalogCase}
               mastered={mastered}
