@@ -681,7 +681,7 @@ export default function Daily() {
         <span className="sr-only">{t("daily.events")}</span>
         <Select
           aria-label={t("daily.events")}
-          className="rounded-full px-[14px] py-2.5"
+          className="rounded-full px-3.5 py-2.5"
           value={eventId}
           onChange={event => {
             setEventId(event.target.value as DailyEventId);
