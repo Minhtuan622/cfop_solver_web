@@ -6,7 +6,7 @@ import { wsaFixture } from "./helpers/wsaFixture";
 const PAGES = [
   ["/wca", false], ["/wca/competitions/HCM2026", false], ["/wca/persons/2016ABCD01", false], ["/wca/compare?a=2016ABCD01&b=2018EFGH02", false], ["/community/tag/wca_c__hcm2026", false],
   ["/community/explore", true], ["/community/friends", true], ["/community/groups", true], ["/admin", true], ["/community/u/9", true], ["/community/g/5/comps/7?view=results&event=333", true],
-  ["/settings?group=appearance", true], ["/settings?group=privacy", false], ["/profile?wca=loginUnverified", false], ["/donate", false], ["/about", false], ["/khong-co-trang-nay", false],
+  ["/settings?group=appearance", true], ["/settings?group=privacy", false], ["/profile?wca=loginUnverified", false], ["/donate", false], ["/about", false], ["/community/messages", true], ["/community/g/5?tab=members", true], ["/community/g/5?tab=ranking", true], ["/settings?group=account", true], ["/khong-co-trang-nay", false],
 ] as const;
 
 for (const signedIn of [false, true])

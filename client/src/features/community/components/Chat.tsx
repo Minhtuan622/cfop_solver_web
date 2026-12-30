@@ -178,11 +178,11 @@ export function ConversationList({ live }: { live: boolean }) {
               {item.kind === "group" ? <GroupAvatar name={title} /> : <PersonAvatar name={title} url={item.person?.avatarUrl} online={item.online} />}
               {item.online ? <span className="sr-only">{t("chat.online")}</span> : null}
               <span className="min-w-0 flex-1">
-                <span className="flex items-baseline gap-2">
-                  <span className={cn("truncate text-sm text-ink", unread ? "font-bold" : "font-semibold")}>{title}</span>
+                <span className="flex flex-wrap items-baseline gap-x-2">
+                  <span className={cn("min-w-0 flex-1 basis-20 truncate text-sm text-ink", unread ? "font-bold" : "font-semibold")}>{title}</span>
                   {item.muted ? <BellOff className="shrink-0 text-xs text-muted" aria-label={t("chat.mute.badge")} /> : null}
                   {item.lastMessage ? (
-                    <span className="ml-auto shrink-0 text-xs text-muted">{feedRelativeTime(item.lastMessage.createdAt, language)}</span>
+                    <span className="ml-auto text-xs text-muted">{feedRelativeTime(item.lastMessage.createdAt, language)}</span>
                   ) : null}
                 </span>
                 <span className="mt-0.5 flex items-center gap-2">

@@ -139,7 +139,7 @@ export default function CommunityGroup() {
         className={compact ? "mx-auto flex w-full max-w-xl flex-wrap items-center gap-3" : "flex flex-col items-center gap-3 pt-4 text-center sm:gap-4 sm:pt-8"}
       >
         <GroupAvatar name={data.name} size={compact ? "sm" : "lg"} />
-        <div className={compact ? "min-w-0 flex-1" : "min-w-0"}>
+        <div className={compact ? "min-w-0 flex-1 basis-32" : "min-w-0"}>
           <h1
             title={compact ? data.name : undefined}
             className={cn("m-0 break-words font-display font-bold tracking-tight text-ink", compact ? "line-clamp-2 text-lg leading-snug" : "text-3xl sm:text-4xl")}

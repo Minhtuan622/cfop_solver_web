@@ -45,7 +45,7 @@ export default function About() {
         </p>
         <div className="mt-8 flex w-full flex-col gap-2 sm:flex-row desk:mt-5">
           <a
-            className={cn(buttonClass("primary", "md"), "w-full sm:w-auto")}
+            className={cn(buttonClass("primary", "md"), "w-full max-w-full whitespace-normal! sm:w-auto")}
             href={REPOSITORY_URL}
             target="_blank"
             rel="noopener noreferrer"

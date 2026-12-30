@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/Button";
 import { UserPlus } from "@/components/ui/Icon";
 import { SectionCard, StatusFeedback } from "@/components/ui/StudioUI";
+import { OfflineNotice } from "@/components/ui/StudioFeedback";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
@@ -26,6 +27,8 @@ export function FriendsLeaderboard({ className }: { className?: string }) {
         <LeaderboardFilters idPrefix="friends-board" filter={filter} />
         {board.isError ? (
           <StatusFeedback tone="danger" onRetry={() => void board.refetch()}>{errorMessage(board.error, t)}</StatusFeedback>
+        ) : board.isPending && board.isPaused ? (
+          <OfflineNotice />
         ) : board.isPending ? (
           <p className="m-0 text-sm text-muted">{t("community.loading")}</p>
         ) : board.data.rows.length === 0 ? (
