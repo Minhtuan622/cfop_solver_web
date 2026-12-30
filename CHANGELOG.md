@@ -1673,4 +1673,6 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Máy tính bảng: thanh điều hướng đặt bên phải không còn làm ô xem trước khối đè lên nút tạo scramble, ô tìm trong Thư viện công thức đủ rộng để gõ, thanh dưới giữ một hàng nên không che nút Bảng điểm · Chat.
 - Ôn tập trên máy không dựng được 3D thấy đủ hình 2D của trường hợp.
 - Kỷ lục WCA trong Hồ sơ: FMC hiện số bước, Multi-BLD hiện số khối và phút thay vì một con số thời gian sai.
+- Bấm giờ trên điện thoại nhỏ xoay ngang: dừng xong số đo hiện trọn, không còn bị hàng lượt gần đây che mất nửa. Kiểu Editorial không cắt số khi lượt rất dài.
+- Điện thoại hẹp: nút dài như Chọn trường hợp xuống dòng trong nút, chữ không tràn ra ngoài.
 - Trò chuyện: tin có chuỗi rất dài xuống dòng trong khung. Bảng kết quả cuộn ngang dùng được bằng phím mũi tên.

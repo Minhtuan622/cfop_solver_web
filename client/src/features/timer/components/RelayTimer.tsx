@@ -299,7 +299,7 @@ export function RelayTimer({ relayId, onSelect, coachSetup, onCoachSwitch, onCoa
               </div>
             </div>
             <div data-focus-hide className="mt-6 flex flex-col items-center gap-3 text-center pad:mt-2 max-md:mt-2 max-md:shrink-0 max-md:gap-2 short:!mt-0 short:!gap-1 lg:mt-auto lg:items-start lg:text-left">
-              <dl className="m-0 flex gap-6 sm:gap-10">
+              <dl className="m-0 flex gap-6 sm:gap-10 tiny:hidden">
                 {([["Ao5", statText(stats.ao5)], [t("timer.focus.best"), statText(stats.best)], [t("timer.focus.count"), String(stats.count)]] as const).map(([label, value]) => (
                   <div key={label}>
                     <dt className="text-xs font-semibold text-muted">{label}</dt>

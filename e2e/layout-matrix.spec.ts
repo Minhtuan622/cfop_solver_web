@@ -121,3 +121,47 @@ test.describe("chữ gốc 200% trên điện thoại hẹp", () => {
     });
   }
 });
+
+test.describe("đồng hồ", () => {
+  const visibleShare = (page: Page) => page.locator(".cfop-digits-text").first().evaluate(node => {
+    const own = node.getBoundingClientRect();
+    let top = Math.max(0, own.top), bottom = Math.min(innerHeight, own.bottom), left = Math.max(0, own.left), right = Math.min(innerWidth, own.right);
+    for (let at = node.parentElement; at && at !== document.body; at = at.parentElement) {
+      const style = getComputedStyle(at);
+      const box = at.getBoundingClientRect();
+      if (style.overflowY !== "visible") { top = Math.max(top, box.top); bottom = Math.min(bottom, box.bottom); left = Math.max(left, box.left); right = Math.min(right, box.right); }
+      if (style.position === "fixed") break;
+    }
+    return { high: Math.max(0, bottom - top) / own.height, wide: Math.max(0, right - left) / own.width };
+  });
+  const run = async (page: Page, storage: Record<string, string>) => {
+    await page.clock.install();
+    await store(page, { "cfop-timer-event": "333", "cfop-timer-inspection": "off", "cfop-timer-hold-ms": "0", ...storage });
+    await page.goto("/timer");
+    await expect(page.locator(".cfop-digits-text").first()).toBeVisible();
+    await page.keyboard.press("Space");
+    await page.clock.fastForward(36_000_000);
+    await page.clock.runFor(100);
+    await expect(page.locator(".cfop-digits-text").first()).toContainText("600:00");
+  };
+
+  for (const relay of [false, true]) {
+    test(`dừng xong ở 568×320 thì số đo hiện trọn, không bị hàng phụ che: ${relay ? "relay" : "3x3"}`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width: 568, height: 320 }, hasTouch: true, isMobile: true, locale: "vi-VN", baseURL: "http://127.0.0.1:3000" });
+      const page = await context.newPage();
+      await run(page, relay ? { "cfop-timer-relay": "relay-2-4" } : {});
+      await page.keyboard.press("Space");
+      await page.clock.runFor(1500);
+      await expect.poll(async () => (await visibleShare(page)).high).toBeGreaterThan(0.85);
+      await context.close();
+    });
+  }
+
+  test("số rất dài ở kiểu Editorial nằm trọn bề ngang", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await run(page, { "cfop-ui-style": JSON.stringify({ style: "editorial", updatedAt: 1 }) });
+    await page.evaluate(() => document.fonts.ready);
+    await page.clock.runFor(200);
+    await expect.poll(async () => (await visibleShare(page)).wide).toBeGreaterThan(0.999);
+  });
+});

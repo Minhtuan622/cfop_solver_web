@@ -617,6 +617,8 @@ html[data-kb="open"] [data-kb-hide] {
 @custom-variant coarse (@media (pointer: coarse));
 /* Điện thoại xoay ngang: màn thấp, cần dồn chiều cao cho nội dung chính. */
 @custom-variant short (@media (orientation: landscape) and (max-height: 540px) and (pointer: coarse));
+/* Điện thoại nhỏ xoay ngang (568×320, 640×360): không đủ cao cho cả số đo lẫn các hàng phụ. */
+@custom-variant tiny (@media (orientation: landscape) and (max-height: 360px) and (max-width: 47.999rem) and (pointer: coarse));
 /* Máy tính bảng: màn cảm ứng từ 768px trở lên (iPad dọc và ngang). */
 @custom-variant pad (@media (min-width: 48rem) and (pointer: coarse));
 /* Màn trình chiếu kết quả trực tiếp: đủ rộng và đủ cao cho tiêu đề cỡ lớn. */
@@ -646,6 +648,14 @@ html[data-large-text] :is(button, a).inline-flex {
   max-width: 100%;
   white-space: normal;
   line-height: 1.25;
+}
+/* Thanh trên cùng xuống nhiều hàng khi chữ lớn: để nó cuộn đi cùng trang, đừng che nội dung. */
+html[data-large-text] header[data-app-nav="top"] {
+  position: static;
+}
+/* Lời chúc ngày lễ được trọn bề ngang, hình trang trí hai bên nhường chỗ. */
+html[data-large-text] .season-scene > div[aria-hidden="true"] {
+  display: none;
 }
 
 /* Cột dính bên cạnh trên màn rộng: cao hơn khung nhìn thì tự cuộn, để nút cuối cột bấm được mà không phải cuộn hết trang.

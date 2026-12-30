@@ -6,7 +6,8 @@ const ROOM = 0.96;
 /**
  * Thu cỡ số của đồng hồ khi chuỗi dài (quá một phút, mười phút…) không vừa bề ngang.
  * CSS vẫn quyết định cỡ lớn nhất theo khung và chiều cao; hook này chỉ hạ xuống khi tràn.
- * Đo theo chuỗi mẫu (mọi chữ số là 8) nên chỉ đo lại khi độ dài đổi, không đo theo từng phần trăm giây.
+ * Đo theo chuỗi mẫu của cả mười chữ số rồi lấy bản rộng nhất, vì phông có chữ số kiểu cổ (Editorial) thì số 0
+ * rộng hơn số 8. Chỉ đo theo dạng chuỗi nên chỉ đo lại khi độ dài đổi, không đo theo từng phần trăm giây.
  */
 export function useFitDigits(
   box: RefObject<HTMLElement | null>,
@@ -23,14 +24,17 @@ export function useFitDigits(
     if (!container || !text || !digits) return;
     text.style.removeProperty("font-size");
     const size = Number.parseFloat(getComputedStyle(text).fontSize);
-    const probe = digits.cloneNode(false) as HTMLElement;
-    probe.textContent = shapeRef.current;
-    probe.setAttribute("data-ghost", shapeRef.current);
-    probe.setAttribute("aria-hidden", "true");
-    probe.style.cssText = "position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap";
-    text.appendChild(probe);
-    const width = probe.offsetWidth;
-    probe.remove();
+    const probes = Array.from("0123456789", digit => {
+      const probe = digits.cloneNode(false) as HTMLElement;
+      probe.textContent = shapeRef.current.replace(/8/g, digit);
+      probe.setAttribute("data-ghost", shapeRef.current);
+      probe.setAttribute("aria-hidden", "true");
+      probe.style.cssText = "position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap";
+      return probe;
+    });
+    text.append(...probes);
+    const width = Math.max(...probes.map(probe => probe.offsetWidth));
+    for (const probe of probes) probe.remove();
     const style = getComputedStyle(container);
     const available =
       (container.clientWidth - (Number.parseFloat(style.paddingLeft) || 0) - (Number.parseFloat(style.paddingRight) || 0)) * ROOM;

@@ -68,7 +68,7 @@ function RoundTable({ eventId, round }: { eventId: string; round: ResultRound })
   const cap = usePhoneRows(round.rows);
   const attemptCount = Math.max(0, ...round.rows.map(row => row.attempts.length));
   return (
-    <ScrollableTable label={t("wcax.section.results")}>
+    <ScrollableTable label={`${t("wcax.section.results")} · ${t(`wca.mine.round.${round.roundTypeId}`)}`}>
       <table className="w-full text-left text-sm">
         <thead>
           <tr className="text-xs text-muted">
