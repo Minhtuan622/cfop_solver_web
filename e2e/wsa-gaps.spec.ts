@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { Fail, serverDown } from "./helpers/mockTrpc";
 import { wsaAccount, wsaCompetition, wsaFixture } from "./helpers/wsaFixture";
 
@@ -100,8 +100,9 @@ test.describe("W05 dự báo và kết quả chính thức", () => {
       await page.waitForTimeout(400);
       expect(await overflow(page), section).toBeLessThanOrEqual(0);
       for (const table of await page.getByRole("main").getByRole("table").all()) {
-        const heads = await table.getByRole("columnheader").count();
-        const cells = await table.locator("tbody tr").first().locator("td, th").count();
+        const shown = (nodes: Element[]) => nodes.filter(node => node.checkVisibility()).length;
+        const heads = await table.locator("thead th").evaluateAll(shown);
+        const cells = await table.locator("tbody tr").first().locator("td, th").evaluateAll(shown);
         expect(heads, section).toBe(cells);
       }
     }
@@ -207,7 +208,7 @@ test.describe("S03 trò chuyện", () => {
   });
 
   test("chat nhóm, bàn phím giả lập mở: gợi ý @, ô soạn, Gửi đều nằm trên bàn phím", async ({ page }) => {
-    await wsaFixture(page, { reply: name => (name === "chat.mentionCandidates" ? { people: [1, 2, 3, 4, 5].map(id => ({ id, displayName: `Lan Anh ${id}`, avatarUrl: "" })) } : undefined) });
+    await wsaFixture(page, { reply: name => (name === "chat.thread" ? { id: 10, kind: "group", person: null, online: false, group: { id: 5, name: "Nhóm thử", memberCount: 12 }, canSend: true, reads: [], muted: false, mutedUntil: null, lastRead: 9999, pins: [], canPin: false } : name === "chat.mentionCandidates" ? { people: [1, 2, 3, 4, 5].map(id => ({ id, displayName: `Lan Anh ${id}`, avatarUrl: "" })) } : undefined) });
     await page.goto("/community/g/5?tab=chat");
     await expect(field(page)).toBeVisible();
     await field(page).focus();
@@ -223,10 +224,43 @@ test.describe("S03 trò chuyện", () => {
   });
 });
 
+test.describe("bấm hai lần liền nhau", () => {
+  test("tin nhắn, bình luận, buổi tập, giải câu lạc bộ đều chỉ gửi một", async ({ page }) => {
+    test.slow();
+    const calls = await wsaFixture(page, { reply: async name => {
+      if (name === "groupComps.list") return { canManage: true, comps: [] };
+      if (!["chat.send", "feed.comment", "groups.createEvent", "groupComps.create"].includes(name)) return undefined;
+      await new Promise(resolve => setTimeout(resolve, 400));
+      return { id: 7 };
+    } });
+    const sent = (name: string) => calls.filter(call => call.name === name).length;
+    const twice = async (name: string, button: Locator) => {
+      await button.evaluate(node => { (node as HTMLButtonElement).click(); (node as HTMLButtonElement).click(); });
+      await expect.poll(() => sent(name)).toBe(1);
+      await page.waitForTimeout(700);
+      expect(sent(name), name).toBe(1);
+    };
+    await page.goto("/community/chat/10");
+    await page.getByRole("textbox", { name: "Tin nhắn", exact: true }).fill("một");
+    await twice("chat.send", page.getByRole("button", { name: "Gửi", exact: true }));
+    await page.goto("/community/p/1");
+    await page.getByRole("textbox", { name: /bình luận/i }).last().fill("hai");
+    await twice("feed.comment", page.getByRole("button", { name: "Gửi bình luận" }));
+    await page.goto("/community/g/5");
+    await page.getByRole("button", { name: /^Hẹn buổi tập$/ }).first().click();
+    await page.getByRole("dialog").getByRole("textbox").first().fill("Tập tối nay");
+    await twice("groups.createEvent", page.getByRole("dialog").locator("button[type=submit]"));
+    await page.goto("/community/g/5?tab=comps");
+    await page.getByRole("main").getByRole("button", { name: /^Tạo giải$/ }).first().click();
+    await page.getByRole("dialog").getByRole("textbox").first().fill("Giải thử");
+    await twice("groupComps.create", page.getByRole("dialog").locator("button[type=submit]"));
+  });
+});
+
 test.describe("S04–S05 nhóm và thảo luận", () => {
   test.use(phone);
   test("mở giải từ mục Giải rồi quay lại vẫn ở mục Giải", async ({ page }) => {
-    await wsaFixture(page, { reply: name => (name === "groupComps.list" ? [{ id: 7, name: "Giải giao lưu", heldOn: "2026-12-20", events: [{ eventId: "333", format: "ao5" }], eventIds: ["333"], competitorCount: 2, createdAt: "2026-12-20T00:00:00.000Z" }] : undefined) });
+    await wsaFixture(page, { reply: name => (name === "groupComps.list" ? { canManage: true, comps: [{ id: 7, name: "Giải giao lưu", heldOn: "2026-12-20", events: [{ eventId: "333", format: "ao5" }], competitorCount: 2 }] } : undefined) });
     await page.goto("/community/g/5?tab=comps");
     await page.getByRole("main").getByRole("link", { name: /Giải giao lưu/ }).click();
     await expect(page).toHaveURL(/\/comps\/7/);
@@ -300,10 +334,8 @@ test.describe("A02–A04 tài khoản, cài đặt, quản trị", () => {
   test("trình duyệt chặn hẳn bộ nhớ: Cài đặt vẫn mở và chỉnh được, không báo đã lưu", async ({ page }) => {
     await wsaFixture(page, { signedIn: false });
     await page.addInitScript(() => {
-      const deny = () => { throw new DOMException("denied", "SecurityError"); };
-      Storage.prototype.getItem = deny;
-      Storage.prototype.setItem = deny;
-      Storage.prototype.removeItem = deny;
+      // Trình duyệt chặn dữ liệu trang: chỉ đọc window.localStorage đã ném lỗi.
+      for (const name of ["localStorage", "sessionStorage"]) Object.defineProperty(window, name, { configurable: true, get() { throw new DOMException("denied", "SecurityError"); } });
     });
     const crash: string[] = [];
     page.on("pageerror", error => crash.push(error.message));
@@ -315,18 +347,27 @@ test.describe("A02–A04 tài khoản, cài đặt, quản trị", () => {
     expect(crash).toEqual([]);
   });
 
-  for (const nav of ["classic", "center", "side"])
-    test(`đổi kiểu, sáng tối và kiểu thanh ${nav} ngay trong Cài đặt: mẫu chữ đổi theo, không tràn`, async ({ page }) => {
-      await page.setViewportSize({ width: 1280, height: 720 });
-      await wsaFixture(page, { signedIn: false });
-      await page.goto("/settings?group=appearance");
-      const styles = await page.evaluate(() => document.querySelectorAll('main [role="radio"], main button[aria-pressed]').length);
-      expect(styles).toBeGreaterThan(3);
-      await page.evaluate(value => localStorage.setItem("cfop-nav-style", value), nav);
-      await page.reload();
-      await expect(page.getByRole("group", { name: "Xem thử chữ và số" })).toBeAttached();
+  test("đổi kiểu, sáng tối và kiểu thanh ngay trong Cài đặt: mẫu chữ đổi theo, tải lại vẫn giữ, không tràn", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await wsaFixture(page, { signedIn: false });
+    await page.goto("/settings?group=appearance");
+    const main = page.getByRole("main");
+    const sample = page.getByRole("group", { name: "Xem thử chữ và số" });
+    const look = () => sample.evaluate(node => { const style = getComputedStyle(node.querySelector("p") ?? node); return `${style.fontFamily}|${style.color}`; });
+    const before = await look();
+    await main.getByRole("radiogroup", { name: "Phong cách" }).getByRole("radio").nth(2).click();
+    await expect.poll(look).not.toBe(before);
+    const styled = await look();
+    for (const nav of await main.getByRole("group", { name: "Kiểu thanh điều hướng" }).getByRole("button").all()) {
+      await nav.click();
+      await expect(nav).toHaveAttribute("aria-pressed", "true");
+      await expect(sample).toBeVisible();
       expect(await overflow(page)).toBeLessThanOrEqual(0);
-    });
+    }
+    await page.reload();
+    await expect(sample).toBeVisible();
+    await expect.poll(look).toBe(styled);
+  });
 
   test("quản trị: danh sách hỏng thì thử lại được; xử lý lỗi giữ nguyên báo cáo và số", async ({ page }) => {
     test.slow();
@@ -366,10 +407,10 @@ test.describe("A06–A09", () => {
       await page.setViewportSize({ width: 390, height: 844 });
       await wsaFixture(page, { signedIn: false });
       await page.goto(path);
-      const last = page.getByRole("main").getByRole("textbox").last();
+      const last = page.getByRole("main").locator("textarea").last();
       await last.focus();
       await page.setViewportSize({ width: 390, height: 490 });
-      await page.keyboard.type("nội dung thử");
+      await page.keyboard.type("noi dung thu");
       await expect(last).toBeInViewport();
       const submit = page.getByRole("main").locator("button[type=submit]").last();
       await submit.scrollIntoViewIfNeeded();

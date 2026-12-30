@@ -77,17 +77,20 @@ test("PWA mất mạng: mở thẳng và tải lại được trang chưa từng
     }
     await page.reload();
     await expect(page.getByRole("heading", { level: 1, name: "Không tìm thấy trang" })).toBeVisible();
-    for (const path of ["/wca", "/community/explore", "/profile", "/report-bug", "/contact", "/wca/persons/2016ABCD01", "/wca/live/HCM2026", "/community/p/1", "/community/messages", "/admin"]) {
+    // Đang mở web thì rớt mạng, rồi mở thẳng: mọi mục cần mạng đều nói là mất mạng, không "Đang tải" mãi.
+    for (const path of ["/wca", "/wca/persons/2016ABCD01", "/wca/live/HCM2026", "/wca/competitions/HCM2026", "/community/explore", "/community/p/1", "/community/messages", "/community/g/5", "/profile", "/admin"]) {
       await page.goto(path);
-      await page.waitForTimeout(2500);
-      const text = (await page.getByRole("main").innerText()).replace(/\s+/g, " ").slice(0, 400);
-      console.log(`OFFLINE ${path}: ${text}`);
-      expect.soft(text, path).toMatch(/mất mạng|Thử lại|Không kết nối|chưa kết nối|mạng/i);
+      await expect(page.getByRole("main").getByText(/mất mạng|Kiểm tra mạng/i).first(), path).toBeVisible();
+      await expect(page.getByText("Đã xảy ra lỗi không mong muốn.")).toHaveCount(0);
     }
+    await page.goto("/report-bug");
+    await expect(page.getByText(/^Chưa hỏi được máy chủ/)).toBeVisible();
+    await expect(page.getByText(/^Email đang tạm tắt/)).toHaveCount(0);
     await page.goto("/wca");
-    await context.setOffline(false);
+    await expect(page.getByRole("main").getByText(/mất mạng/i).first()).toBeVisible();
     await mockTrpc(page, name => (name === "wca.countries" ? [{ iso2: "VN", name: "Vietnam", continentId: "_Asia" }] : undefined));
-    await page.evaluate(() => window.dispatchEvent(new Event("online")));
+    await context.setOffline(false);
+    // Không bấm gì: có mạng lại là tự tải.
     await expect(page.getByText("Chưa có giải nào kết thúc gần đây.")).toBeVisible({ timeout: 30_000 });
   } finally {
     await context.setOffline(false);

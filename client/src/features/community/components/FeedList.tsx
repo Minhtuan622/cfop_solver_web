@@ -9,7 +9,7 @@ import type { GroupJoinPolicy } from "@shared/groups";
 import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/FormControls";
 import { Flame, Heart, MessageCircle, Newspaper } from "@/components/ui/Icon";
-import { EmptyState, PendingButton, StatusFeedback } from "@/components/ui/StudioUI";
+import { EmptyState, LoadingState, PendingButton, StatusFeedback } from "@/components/ui/StudioUI";
 import { StaleNote } from "@/components/ui/StudioFeedback";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage, isStale, mustHide } from "@/lib/apiError";
@@ -267,7 +267,7 @@ export function FeedList({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ids, feed.isSuccess]);
 
-  if (feed.isPending) return <EmptyState flat title={t("community.loading")} />;
+  if (feed.isPending) return <LoadingState title={t("community.loading")} />;
   if (mustHide(feed))
     return <StatusFeedback tone="danger" onRetry={() => void feed.refetch()}>{errorMessage(feed.error, t)}</StatusFeedback>;
   if (!posts.length && !feed.hasNextPage) {

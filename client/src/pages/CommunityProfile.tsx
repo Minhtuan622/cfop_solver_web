@@ -3,7 +3,7 @@ import { Link, Redirect, useRoute } from "wouter";
 import { PROVINCE_ABROAD, provinceName } from "@shared/provinces";
 import { Button } from "@/components/ui/Button";
 import { Calendar3, GeoAlt, Lock, Users } from "@/components/ui/Icon";
-import { EmptyState, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
+import { EmptyState, LoadingState, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { FeedList, MessageButton, PersonAvatar, ProfileWebStats, RelationshipActions } from "@/features/community";
 import { ProfileIdentity, profileChipClass, WcaPrTiles } from "@/features/profile";
@@ -58,7 +58,7 @@ export default function CommunityProfile() {
   if (!profile.data) {
     return (
       <div className={pageContainerClass("default")}>
-        <EmptyState flat title={t("community.loading")} />
+        <LoadingState title={t("community.loading")} />
       </div>
     );
   }

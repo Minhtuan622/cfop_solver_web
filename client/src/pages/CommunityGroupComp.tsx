@@ -11,7 +11,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { MoreHorizontal, Pencil, Trash2, UserPlus } from "@/components/ui/Icon";
 import { Select } from "@/components/ui/Select";
-import { EmptyState, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
+import { EmptyState, LoadingState, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { StaleNote } from "@/components/ui/StudioFeedback";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { AddCompetitorsDialog, CompFormDialog, CompStandings, ResultDialog, compDateLabel } from "@/features/groupComp";
@@ -55,7 +55,7 @@ export default function CommunityGroupComp() {
   if (!comp.data) {
     return (
       <div className={pageContainerClass("default")}>
-        <EmptyState flat title={t("community.loading")} />
+        <LoadingState title={t("community.loading")} />
       </div>
     );
   }

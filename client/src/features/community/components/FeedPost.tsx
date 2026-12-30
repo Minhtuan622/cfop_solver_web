@@ -18,6 +18,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage, isStale, mustHide } from "@/lib/apiError";
 import { requestSignIn } from "@/lib/signInRequest";
 import { useTRPC } from "@/lib/trpc";
+import { useSendOnce } from "@/lib/useSendOnce";
 import { cn } from "@/lib/utils";
 import { feedAchievementParts, feedRelativeTime } from "../lib/feedFormat";
 import { MentionSuggestions, MentionText, useMentionDraft } from "./FeedMentions";
@@ -455,6 +456,7 @@ function PostComments({ postId, signedIn }: { postId: number; signedIn: boolean 
     },
     onError: error => toast.error(errorMessage(error, t)),
   }));
+  const sendOnce = useSendOnce(send);
   const remove = useMutation(trpc.feed.deleteComment.mutationOptions({
     onSuccess: () => {
       setDeleting(null);
@@ -566,7 +568,7 @@ function PostComments({ postId, signedIn }: { postId: number; signedIn: boolean 
           onSubmit={event => {
             event.preventDefault();
             const content = draft.value.trim();
-            if (content) send.mutate({ postId, content, mentions: draft.mentionIds(), parentId: replying?.rootId ?? null });
+            if (content) sendOnce({ postId, content, mentions: draft.mentionIds(), parentId: replying?.rootId ?? null });
           }}
         >
           <div className="relative min-w-0 flex-1">
@@ -652,6 +654,7 @@ function RepostDialog({ post, onClose }: { post: FeedPostView; onClose: () => vo
     },
     onError: error => toast.error(errorMessage(error, t)),
   }));
+  const shareOnce = useSendOnce(share);
   return (
     <Dialog open onOpenChange={next => { if (!next) onClose(); }}>
       <DialogContent>
@@ -663,8 +666,7 @@ function RepostDialog({ post, onClose }: { post: FeedPostView; onClose: () => vo
           className="flex min-h-0 flex-1 flex-col"
           onSubmit={event => {
             event.preventDefault();
-            if (share.isPending) return;
-            share.mutate({ postId: post.id, text: draft.text.trim(), mentions: draft.mention.mentionIds() });
+            shareOnce({ postId: post.id, text: draft.text.trim(), mentions: draft.mention.mentionIds() });
           }}
         >
           <div className="flex min-h-0 flex-col gap-3 overflow-y-auto px-4 pb-2 sm:px-6">
