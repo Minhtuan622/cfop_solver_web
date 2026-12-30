@@ -61,7 +61,7 @@ export function CubeFaceNav({
                   TONE[tile.tone]
                 )}
               >
-                <TileIcon aria-hidden="true" className={cn("min-h-0 opacity-80 short:!text-base", big ? "text-[min(1rem,5cqw)] sm:text-[min(1.25rem,4cqw)]" : "text-[min(1.125rem,7cqw)] sm:text-[min(1.5rem,5cqw)]")} />
+                <TileIcon aria-hidden="true" className={cn("min-h-0 shrink opacity-80 short:!text-base", big ? "text-[min(1rem,5cqw)] sm:text-[min(1.25rem,4cqw)]" : "text-[min(1.125rem,7cqw)] sm:text-[min(1.5rem,5cqw)]")} />
                 <span className="min-w-0 shrink-0">
                   <span
                     className={cn(

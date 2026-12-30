@@ -29,6 +29,7 @@ export default function Cubes() {
   const [first, setFirst] = useState<Cube | null>(null);
   // Hộp bảo dưỡng và sửa khối mở bằng state, nên tự nhớ nút đã bấm để trả focus về đúng thẻ.
   const opener = useRef<HTMLElement | null>(null);
+  const addRef = useRef<HTMLButtonElement>(null);
   const openFrom = (open: () => void) => {
     opener.current = document.activeElement as HTMLElement | null;
     open();
@@ -36,7 +37,9 @@ export default function Cubes() {
   const closeTo = (close: () => void) => {
     close();
     window.setTimeout(() => {
-      if (document.activeElement === document.body && opener.current?.isConnected) opener.current.focus();
+      if (document.activeElement && document.activeElement !== document.body) return;
+      // Khối vừa bị xoá thì thẻ của nó không còn: đưa focus về nút Thêm khối thay vì rơi ra ngoài trang.
+      (opener.current?.isConnected ? opener.current : addRef.current)?.focus();
     }, 50);
   };
 
@@ -50,7 +53,7 @@ export default function Cubes() {
   const stats = useMemo(() => new Map(cubes.map(cube => [cube.id, cubeStats(cube, data.entries, data.sessions)])), [cubes, data]);
   const groups = CUBE_PUZZLES.map(puzzle => ({ puzzle, items: cubes.filter(cube => cube.puzzle === puzzle) })).filter(group => group.items.length);
   const addButton = (
-    <Button type="button" variant="primary" size="md" icon={<Plus aria-hidden="true" />} onClick={() => setAdding(true)}>
+    <Button ref={addRef} type="button" variant="primary" size="md" icon={<Plus aria-hidden="true" />} onClick={() => setAdding(true)}>
       {t("cubes.add")}
     </Button>
   );

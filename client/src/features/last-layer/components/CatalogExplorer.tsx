@@ -130,7 +130,7 @@ export function CatalogExplorer({
       const card = Array.from(root.querySelectorAll<HTMLElement>("[data-catalog-case]")).find(node => node.dataset.catalogCase === restored.anchor);
       if (!card) return false;
       const drift = card.getBoundingClientRect().top - (restored.offset ?? 0);
-      if (Math.abs(drift) > 2) pane.scrollTop += drift;
+      if (Math.abs(drift) > 2) pane.scrollTo?.({ top: pane.scrollTop + drift, behavior: "instant" });
       return Math.abs(drift) <= 2;
     });
   }, [catalogReady, restored]);

@@ -81,3 +81,97 @@ test("Lộ trình: từ bài có khối 3D sang bộ giải rồi Quay lại v�
   await page.goBack();
   await expect(async () => expect(Math.abs((await link.boundingBox())!.y - before)).toBeLessThan(40)).toPass({ timeout: 15_000 });
 });
+
+const videoSession = {
+  scramble: "R U",
+  inspection: "",
+  startMs: 0,
+  endMs: 900,
+  moves: [
+    { move: "U'", startMs: 100, endMs: 200, confidence: 1 },
+    { move: "R'", startMs: 400, endMs: 500, confidence: 1 },
+  ],
+};
+const importVideo = (page: Page, session: object) =>
+  page.locator('input[type="file"][accept*="json"]').setInputFiles({
+    name: "s.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ schema: "cfop-video-session", version: 1, session })),
+  });
+const savedSolves = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("cfop-solve-history-v1") ?? "[]").length as number);
+
+test("Video: bấm Lưu liền hai cái chỉ ghi một lượt", async ({ page }) => {
+  await page.goto("/video");
+  await importVideo(page, videoSession);
+  await page.getByRole("button", { name: "Lưu vào lịch sử" }).evaluate(button => {
+    (button as HTMLButtonElement).click();
+    (button as HTMLButtonElement).click();
+  });
+  await expect(page.getByText("Đã lưu vào lịch sử.")).toBeVisible();
+  expect(await savedSolves(page)).toBe(1);
+});
+
+test("Video: mở link của người khác không ghi đè bản nháp đang có", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/video");
+  await importVideo(page, videoSession);
+  await page.getByRole("button", { name: "Tùy chọn", exact: true }).click();
+  await page.getByTestId("video-share").click();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  await page.keyboard.press("Escape");
+  await importVideo(page, { ...videoSession, scramble: "F", moves: [{ move: "F'", startMs: 100, endMs: 200, confidence: 1 }] });
+  await expect(page.getByTestId("video-move-list").locator("button")).toHaveCount(1);
+  const draft = () => page.evaluate(() => localStorage.getItem("cfop-video-draft-v1"));
+  const mine = await draft();
+  await page.goto("/about");
+  await page.goto(link);
+  await expect(page.getByTestId("video-move-list").locator("button")).toHaveCount(2);
+  await expect(page.getByText("Bản từ link không ghi đè bản nháp")).toBeVisible();
+  expect(await draft()).toBe(mine);
+  await page.getByRole("button", { name: "Mở bản nháp của mình" }).click();
+  await expect(page.getByTestId("video-move-list").locator("button")).toHaveCount(1);
+  expect(await savedSolves(page)).toBe(0);
+});
+
+test("Video: camera bị từ chối vẫn có đường quay về chọn tệp", async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException("denied", "NotAllowedError"));
+  });
+  await page.goto("/video");
+  await page.getByRole("button", { name: "Quay trực tiếp" }).click();
+  await expect(page.getByRole("button", { name: "Thử lại camera" })).toBeVisible();
+  await page.getByRole("button", { name: "Chọn tệp video" }).click();
+  await expect(page.getByTestId("video-drop")).toBeVisible();
+});
+
+test("Sổ khối: xoá khối xong focus về nút Thêm khối, lượt cũ còn nguyên", async ({ page }) => {
+  await page.goto("/cubes");
+  for (const name of ["Khối một", "Khối hai"]) {
+    await page.getByRole("button", { name: "Thêm khối" }).click();
+    await page.getByLabel("Tên khối").fill(name);
+    await page.getByRole("button", { name: "Lưu", exact: true }).click();
+    await expect(page.getByRole("heading", { name })).toBeVisible();
+  }
+  await page.getByRole("article").nth(1).getByRole("button", { name: "Sửa khối" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Xoá khối" }).click();
+  await page.getByRole("button", { name: "Xoá khối", exact: true }).last().click();
+  await expect(page.getByRole("article")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Thêm khối" })).toBeFocused();
+});
+
+test("Xem lại: chữ 200% trên màn hẹp, thời gian, số nước và TPS vẫn nằm trọn trong thẻ", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/replay?event=222&scramble=R%20U%20F%27&solution=F%20U%27%20R%27&ms=6012340");
+  const stats = page.locator("main dl").first();
+  await expect(stats).toContainText("100:12.34", { timeout: 40_000 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  await page.waitForTimeout(300);
+  const outside = await stats.locator("dd").evaluateAll(values => values.filter(value => {
+    const card = value.parentElement!.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(value);
+    const text = range.getBoundingClientRect();
+    return text.left < card.left - 0.5 || text.right > card.right + 0.5;
+  }).map(value => value.textContent));
+  expect(outside).toEqual([]);
+});
