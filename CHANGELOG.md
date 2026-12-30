@@ -1664,13 +1664,23 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Học: quay lại về đúng chỗ đọc, nhãn ở ô trang chủ không bị cắt, sao chép memo BLD theo nhóm.
 - Bản app Android: nút Back đóng đúng lớp đang mở, thanh hệ thống theo màu giao diện.
 
-## Đợt 42: Sửa bố cục tìm được khi quét mọi trang ở 68 cỡ màn (#699, 30/12)
+## Đợt 42: Sửa lỗi thấy khi thử trên iPad, Android giả lập và trình đọc màn hình (#697, 30/12)
+- App Android để giao diện tối: xoay máy xong chữ trên thanh trạng thái vẫn sáng, không chìm vào nền.
+- Bấm Back trên Android khi đồng hồ đang chạy thì lượt được dừng và lưu, không rời trang làm mất lượt.
+- Để cỡ chữ hệ thống lớn trên Android thì số của đồng hồ không còn bị cắt hai bên.
+- iPad dọc khi đã đăng nhập: thanh điều hướng nằm gọn một hàng.
+- Mất mạng mà mở bảng tin, nhóm, trò chuyện hay giải thưởng chưa từng tải thì trang báo đang mất mạng, không kẹt ở "Đang tải".
+- Trình đọc màn hình đọc tên màu ở dải Cross tối ưu, đọc nút đóng thông báo bằng tiếng Việt; nút bắt đầu dành cho nó không còn đè lên số.
+
+## Đợt 43: Sửa bố cục tìm được khi quét mọi trang ở 68 cỡ màn (#699, 30/12)
 - Màn 320px: nút Chia sẻ link của bộ giải, tên dài ở Kỷ lục mới, kết quả giải, bình chọn, bạn chung và trang quản trị không còn bị cắt ở mép.
 - Hồ sơ, Học, Cài đặt, Báo lỗi và trang giải WCA trên màn thấp: cột bên cạnh tự cuộn, nút ở cuối cột bấm được ngay mà không phải kéo hết trang.
 - Tăng cỡ chữ mặc định của trình duyệt thì thanh điều hướng và nội dung cùng đổi sang bố cục hẹp, không còn chiếm nửa màn hình.
 - Phóng chữ gốc từ 150%: nút dài xuống dòng, ô nhập và danh sách bạn bè, nhóm, so sánh hai người nằm trọn trong màn điện thoại.
 - Trang không tìm thấy và trang báo lỗi của hồ sơ, nhóm, giải WCA có tiêu đề cho trình đọc màn hình.
-- Máy tính bảng: thanh điều hướng đặt bên phải không còn làm ô xem trước khối đè lên nút tạo scramble, ô tìm trong Thư viện công thức đủ rộng để gõ, thanh dưới giữ một hàng nên không che nút Bảng điểm · Chat.
+- Máy tính bảng: thanh điều hướng đặt bên phải không còn làm ô xem trước khối đè lên nút tạo scramble, ô tìm trong Thư viện công thức đủ rộng để gõ.
 - Ôn tập trên máy không dựng được 3D thấy đủ hình 2D của trường hợp.
 - Kỷ lục WCA trong Hồ sơ: FMC hiện số bước, Multi-BLD hiện số khối và phút thay vì một con số thời gian sai.
+- Bấm giờ trên điện thoại nhỏ xoay ngang: dừng xong số đo hiện trọn, không còn bị hàng lượt gần đây che mất nửa. Kiểu Editorial không cắt số khi lượt rất dài.
+- Điện thoại hẹp: nút dài như Chọn trường hợp xuống dòng trong nút, chữ không tràn ra ngoài.
 - Trò chuyện: tin có chuỗi rất dài xuống dòng trong khung. Bảng kết quả cuộn ngang dùng được bằng phím mũi tên.

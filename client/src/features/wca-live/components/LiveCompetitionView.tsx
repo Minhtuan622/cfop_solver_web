@@ -144,10 +144,10 @@ export function LiveCompetitionView({
       />
     ) : (
       <section>
-        <h5 className="mb-2 mt-0 text-xs font-semibold text-muted">
+        <h2 className="mb-2 mt-0 text-xs font-semibold text-muted">
           {roundLabel} · {t("wcax.rows", { count: results.data.rows.length })}
           {round.startsAt ? <> · {t("live.zone", { zone: zoneOffsetLabel(detail.data?.timezone ?? undefined, round.startsAt) })}</> : null}
-        </h5>
+        </h2>
         {stale ? <ErrorNote className="mb-2">{t("live.stale")}</ErrorNote> : null}
         <ResultsTable
           key={round.id}

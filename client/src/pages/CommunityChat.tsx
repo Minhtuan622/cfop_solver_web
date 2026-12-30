@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useRoute } from "wouter";
 import { MessageCircle } from "@/components/ui/Icon";
 import { EmptyState, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
+import { OfflineNotice } from "@/components/ui/StudioFeedback";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { ChatThread, SignInPrompt, useChatEvents } from "@/features/community";
 import { errorMessage } from "@/lib/apiError";
@@ -22,6 +23,8 @@ export default function CommunityChat() {
       <h1 className="sr-only">{t("community.tab.messages")}</h1>
       {!valid ? (
         <EmptyState icon={<MessageCircle />} title={t("chat.thread.notFoundTitle")} description={t("chat.thread.notFoundDetail")} />
+      ) : account.isPending && account.isPaused ? (
+        <OfflineNotice />
       ) : account.isPending ? (
         <EmptyState flat title={t("community.loading")} />
       ) : account.isError && !account.data ? (

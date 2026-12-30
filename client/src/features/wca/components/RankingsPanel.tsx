@@ -152,7 +152,7 @@ function StatCard({ title, count, children }: { title: string; count: number; ch
 
 function CountList({ rows, unit }: { rows: Array<{ personId: string; name: string; count: number }>; unit: string }) {
   return (
-    <ol className="m-0 flex list-none flex-col gap-0.5 p-0 text-sm">
+    <ol className="m-0 flex list-none flex-col gap-1.5 p-0 text-sm">
       {rows.map((row, index) => (
         <li key={row.personId} className="grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-2">
           <span className="tabular-nums text-muted">{index + 1}</span>
@@ -194,7 +194,7 @@ function VnStats({ query: search }: { query: string }) {
         <CountList rows={stats.mostNationalRecords} unit={t("wcax.stats.unitNr")} />
       </StatCard>
       <StatCard title={t("wcax.stats.podiums")} count={stats.podiums.length}>
-        <ol className="m-0 flex list-none flex-col gap-0.5 p-0 text-sm">
+        <ol className="m-0 flex list-none flex-col gap-1.5 p-0 text-sm">
           {stats.podiums.map((row, index) => (
             <li key={row.personId} className="grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-2">
               <span className="tabular-nums text-muted">{index + 1}</span>
@@ -205,7 +205,7 @@ function VnStats({ query: search }: { query: string }) {
         </ol>
       </StatCard>
       <StatCard title={t("wcax.stats.biggest")} count={stats.biggestCompetitions.length}>
-        <ol className="m-0 flex list-none flex-col gap-0.5 p-0 text-sm">
+        <ol className="m-0 flex list-none flex-col gap-1.5 p-0 text-sm">
           {stats.biggestCompetitions.map((row, index) => (
             <li key={row.competitionId} className="grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-2">
               <span className="tabular-nums text-muted">{index + 1}</span>
