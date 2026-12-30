@@ -54,9 +54,9 @@ const conversation = (id: number) => ({
 
 const group = { id: 5, name: LONG_NAME, description: "Giới thiệu rất dài của nhóm. ".repeat(12), joinPolicy: "open", memberCount: 12, myRole: "member", canRead: true, invited: false };
 
-type Options = { signedIn?: boolean; competition?: "error" | "ok"; sessions?: boolean; privateGroup?: boolean; groupDiscovery?: boolean };
+type Options = { signedIn?: boolean; competition?: "error" | "ok"; sessions?: boolean; privateGroup?: boolean; groupDiscovery?: boolean; sharedSolves?: boolean };
 
-async function fixture(context: BrowserContext, { signedIn = true, competition = "error", sessions = false, privateGroup = false, groupDiscovery = false }: Options = {}) {
+async function fixture(context: BrowserContext, { signedIn = true, competition = "error", sessions = false, privateGroup = false, groupDiscovery = false, sharedSolves = false }: Options = {}) {
   const state = { sent: [] as unknown[], competition, saved: [1, 2, 3], eventReads: 0, groupSearches: [] as { query: string; excludeJoined?: boolean }[] };
   const joinedGroups = Array.from({ length: 20 }, (_, index) => ({ ...group, id: 100 + index, name: `Joined Club ${index}`, role: "member" }));
   const eligible = { ...group, id: 999, name: "Eligible club", memberCount: 1 };
@@ -71,7 +71,14 @@ async function fixture(context: BrowserContext, { signedIn = true, competition =
       const error = (code: string, httpStatus: number) => ({ error: { json: { message: "Không tải được", code: -32603, data: { code, httpStatus } } } });
       let json: unknown = null;
       if (name === "cfopAccount.me") json = signedIn ? account : null;
-      if (name === "feed.explore") json = { posts: Array.from({ length: 12 }, (_, at) => post(at + 1)), nextCursor: null };
+      if (name === "feed.explore") json = { posts: sharedSolves ? [
+        post(1, { text: "Video fixture", achievement: { kind: "solve", eventId: "333", scramble: "R U", solution: "U' R L' R' L R'", elapsedMs: 1800,
+          penalty: "none", moves: 6, splits: [], source: "video" } }),
+        post(2, { text: "Smart fixture", achievement: { kind: "solve", eventId: "333", scramble: "R U", solution: "U' R'", elapsedMs: 2500,
+          penalty: "none", moves: 2, splits: [{ phase: "PLL", ms: 2300 }], source: "smartcube" } }),
+        post(3, { text: "Legacy fixture", achievement: { kind: "solve", eventId: "333", scramble: "R U", solution: "U' R'", elapsedMs: 2500,
+          penalty: "none", moves: 2, splits: [{ phase: "PLL", ms: 2300 }] } }),
+      ] : Array.from({ length: 12 }, (_, at) => post(at + 1)), nextCursor: null };
       if (name === "feed.saved") json = { posts: state.saved.map(id => post(id, { saved: true })), nextCursor: null };
       if (name === "feed.save") { state.saved = state.saved.filter(id => id !== input.postId); json = { saved: input.saved }; }
       if (name === "feed.post") json = post(1, { achievement: { kind: "share" }, shared: post(2) });
@@ -130,6 +137,39 @@ const nameViolations = async (page: Page) => {
   const { violations } = await new AxeBuilder({ page }).include("#main-content").withRules(["link-name", "label"]).analyze();
   return violations.flatMap(violation => violation.nodes.map(node => `${violation.id}: ${node.html.slice(0, 120)}`));
 };
+
+test("người nhận mở đúng khung lời giải video và smart cube từ bài chia sẻ", async ({ page, context }) => {
+  await fixture(context, { signedIn: false, sharedSolves: true });
+  await page.goto("/community/explore");
+  const video = page.getByRole("article").filter({ hasText: "Video fixture" });
+  await expect(video.getByText("6 nước quy đổi")).toBeVisible();
+  await expect(video.getByText(/Thời gian đã đánh dấu.*1.80/)).toBeVisible();
+  await expect(video.getByText("PLL", { exact: true })).toHaveCount(0);
+  const legacy = page.getByRole("article").filter({ hasText: "Legacy fixture" });
+  await expect(legacy.getByText("PLL", { exact: true })).toBeVisible();
+  const legacyHref = await legacy.getByRole("link", { name: "Xem lại 3D" }).getAttribute("href");
+  const legacyQuery = new URL(legacyHref!, page.url()).searchParams;
+  expect(legacyQuery.has("source")).toBe(false);
+  expect(legacyQuery.has("frame")).toBe(false);
+
+  await video.getByRole("link", { name: "Xem lại 3D" }).click();
+  await expect(page.getByRole("button", { name: "Phát lời giải" })).toBeEnabled();
+  expect(new URL(page.url()).searchParams.get("frame")).toBe("wca");
+  expect(new URL(page.url()).searchParams.get("source")).toBe("video");
+  const stats = page.getByRole("region", { name: "Thông số" });
+  await expect(stats.getByText("Số nước quy đổi")).toBeVisible();
+  await expect(stats.getByText("TPS", { exact: true })).toHaveCount(0);
+
+  await page.goto("/community/explore");
+  const smart = page.getByRole("article").filter({ hasText: "Smart fixture" });
+  await expect(smart.getByText("PLL", { exact: true })).toBeVisible();
+  await smart.getByRole("link", { name: "Xem lại 3D" }).click();
+  await expect(page.getByRole("button", { name: "Phát lời giải" })).toBeEnabled();
+  expect(new URL(page.url()).searchParams.get("frame")).toBe("wca");
+  expect(new URL(page.url()).searchParams.has("source")).toBe(false);
+  await expect(stats.getByText("TPS", { exact: true })).toBeVisible();
+  await expect(stats.getByRole("definition").filter({ hasText: /^0.80$/ })).toBeVisible();
+});
 
 test("khám phá được CLB khác dù đã tham gia 20 nhóm đầu bảng kết quả", async ({ page, context }) => {
   const state = await fixture(context, { groupDiscovery: true });
