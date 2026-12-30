@@ -22,7 +22,7 @@ export function PersonRow({
   const { t } = useLanguage();
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5">
-      <Link href={communityProfileHref(person.id)} className="flex min-w-[11rem] flex-1 items-center gap-3 rounded-xl">
+      <Link href={communityProfileHref(person.id)} className="flex min-w-[min(100%,11rem)] flex-1 items-center gap-3 rounded-xl">
         <PersonAvatar name={person.displayName} url={person.avatarUrl} />
         <span className="min-w-0">
           <span className="flex items-center gap-1.5 truncate text-sm font-semibold text-ink">

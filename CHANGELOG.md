@@ -1668,6 +1668,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Màn 320px: nút Chia sẻ link của bộ giải, tên dài ở Kỷ lục mới, kết quả giải, bình chọn, bạn chung và trang quản trị không còn bị cắt ở mép.
 - Hồ sơ, Học, Cài đặt, Báo lỗi và trang giải WCA trên màn thấp: cột bên cạnh tự cuộn, nút ở cuối cột bấm được ngay mà không phải kéo hết trang.
 - Tăng cỡ chữ mặc định của trình duyệt thì thanh điều hướng và nội dung cùng đổi sang bố cục hẹp, không còn chiếm nửa màn hình.
+- Phóng chữ gốc từ 150%: nút dài xuống dòng, ô nhập và danh sách bạn bè, nhóm, so sánh hai người nằm trọn trong màn điện thoại.
+- Trang không tìm thấy và trang báo lỗi của hồ sơ, nhóm, giải WCA có tiêu đề cho trình đọc màn hình.
 - Máy tính bảng: thanh điều hướng đặt bên phải không còn làm ô xem trước khối đè lên nút tạo scramble, ô tìm trong Thư viện công thức đủ rộng để gõ, thanh dưới giữ một hàng nên không che nút Bảng điểm · Chat.
 - Ôn tập trên máy không dựng được 3D thấy đủ hình 2D của trường hợp.
 - Kỷ lục WCA trong Hồ sơ: FMC hiện số bước, Multi-BLD hiện số khối và phút thay vì một con số thời gian sai.

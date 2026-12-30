@@ -439,7 +439,7 @@ export default function WcaComparePage() {
         <form
           onSubmit={submit}
           noValidate
-          className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] md:items-end"
+          className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] md:items-end"
         >
           <Field
             id="compare-wca-a"

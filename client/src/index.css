@@ -641,6 +641,13 @@ html[data-kb="open"] [data-kb-hide] {
   }
 }
 
+/* Chữ gốc phóng từ 150%: nút một dòng rộng hơn khung thì xuống dòng (lib/largeText đặt dấu này). */
+html[data-large-text] :is(button, a).inline-flex {
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.25;
+}
+
 /* Cột dính bên cạnh trên màn rộng: cao hơn khung nhìn thì tự cuộn, để nút cuối cột bấm được mà không phải cuộn hết trang.
  * 7rem là thanh trên cùng cộng khoảng hở dưới; thanh đặt ở cạnh dưới thì chừa thêm chỗ cho nó. */
 @utility sticky-column {

@@ -96,3 +96,28 @@ test("máy không dựng được 3D vẫn thấy hình 2D của trường hợp
   const frame = note.locator("xpath=ancestor::div[contains(@class,'overflow-hidden')][1]");
   expect((await frame.boundingBox())!.height).toBeGreaterThan(200);
 });
+
+test.describe("chữ gốc 200% trên điện thoại hẹp", () => {
+  test.use({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
+
+  for (const route of ["/about", "/learn/keyhole", "/wca/compare", "/coach", "/learn/review?lane=skewb"]) {
+    test(`${route}: mọi nút và ô nhập nằm trọn bề ngang màn hình`, async ({ page }) => {
+      await page.goto(route);
+      await expect(page.getByRole("heading", { level: 1 }).first()).toBeAttached();
+      await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+      await expect(page.locator("html")).toHaveAttribute("data-large-text", "");
+      await expect.poll(() => page.evaluate(() => {
+        const cut: string[] = [];
+        for (const node of document.querySelectorAll<HTMLElement>("main button, main a[href], main input, main textarea")) {
+          if (!node.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || node.closest('[aria-hidden="true"], .sr-only')) continue;
+          const box = node.getBoundingClientRect();
+          if (box.width < 3) continue;
+          let scrolls = false;
+          for (let at = node.parentElement; at; at = at.parentElement) if (/auto|scroll/.test(getComputedStyle(at).overflowX) && at.scrollWidth > at.clientWidth + 1) scrolls = true;
+          if (!scrolls && (box.left < -1 || box.right > innerWidth + 1)) cut.push(`${(node.getAttribute("aria-label") ?? node.textContent ?? "").trim().slice(0, 40)} [${Math.round(box.left)}–${Math.round(box.right)}]`);
+        }
+        return cut;
+      })).toEqual([]);
+    });
+  }
+});
