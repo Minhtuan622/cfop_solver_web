@@ -253,7 +253,7 @@ if (MODE === "timer") for (const style of UI_STYLES) for (const [coarse, size] o
       await page.keyboard.down("Space"); await page.clock.runFor(100); await look("giữ"); await page.keyboard.up("Space");
       await page.clock.runFor(300);
       // Ngày và phòng luôn có 15 giây quan sát: nhấn thêm lần nữa mới chạy.
-      if (/^0+[.,]0+$/.test((await digits.textContent()) ?? "")) { await look("quan sát"); await page.keyboard.down("Space"); await page.clock.runFor(1500); await page.keyboard.up("Space"); await page.clock.runFor(300); }
+      if (where === "room" || where === "daily") { await look("quan sát"); await page.keyboard.down("Space"); await page.clock.runFor(1500); await page.keyboard.up("Space"); await page.clock.runFor(300); }
       let clock = 300;
       for (const target of [59_900, 60_000, 599_900, 600_000, 6_000_000, 36_000_000]) { await page.clock.fastForward(target - clock); clock = target; await page.clock.runFor(40); clock += 40; await look(`chạy ${target}`); }
       await page.keyboard.press("Space"); await page.clock.runFor(700); await look("dừng");

@@ -157,6 +157,9 @@ export function probe(options: { hits: boolean; coarse: boolean }): Probe {
         for (const n of boxes) { if (!saved.some(x => x[0] === n)) saved.push([n, n.scrollLeft, n.scrollTop]); n.scrollTo({ top: end, behavior: "instant" as ScrollBehavior }); }
         const q = el.getBoundingClientRect(); if (mine(q.x + q.width / 2, q.y + q.height / 2).ok) { reached = name; break; }
       }
+      // Link trong dòng rút gọn "…": tâm của cả câu nằm ở phần đã rút, phần còn hiện vẫn bấm được.
+      let cutLine = false; for (let n: Element | null = el.parentElement, i = 0; n && i < 3; n = n.parentElement, i += 1) if (css(n).textOverflow === "ellipsis") cutLine = true;
+      if (cutLine) { bringIn(el); const q = el.getBoundingClientRect(); if (mine(q.left + 6, q.top + q.height / 2).ok) continue; }
       if (reached) { push("reach-end", el, `chỉ bấm được khi cuộn tới ${reached} trang; ở giữa: ${center.hit}`, r); continue; }
       push(topModal ? "dialog-covered" : "covered", el, `tâm (${Math.round(cx)},${Math.round(cy)}) trúng ${center.hit}`, r);
       continue;
