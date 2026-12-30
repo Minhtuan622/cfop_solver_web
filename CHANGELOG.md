@@ -1672,5 +1672,5 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Mất mạng mà mở bảng tin, nhóm, trò chuyện hay giải thưởng chưa từng tải thì trang báo đang mất mạng, không kẹt ở "Đang tải".
 - Trình đọc màn hình đọc tên màu ở dải Cross tối ưu, đọc nút đóng thông báo bằng tiếng Việt; nút bắt đầu dành cho nó không còn đè lên số.
 
-## Đợt 43: Đọc tên màu ở lưới tô (30/12)
-- Trình đọc màn hình đọc tên màu của ô và cọ khi tô khối ("màu đỏ"), không còn đọc chữ cái của mặt.
+## Đợt 43: Đọc tên màu ở lưới tô (#702, 30/12)
+- Trình đọc màn hình đọc tên màu của ô và cọ khi tô khối ("màu đỏ"), không còn đọc chữ cái của mặt. TalkBack đọc mỗi ô Cross tối ưu một lần.
