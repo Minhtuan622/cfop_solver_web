@@ -203,7 +203,7 @@ export function LeaderboardHome() {
                 {historyQuery.data.slice(0, 4).map(entry => (
                   <Link
                     key={entry.room.id}
-                    href={`/competition/player/${account.id}`}
+                    href={`/competition/player/${account.id}?room=${entry.room.id}`}
                     className="block rounded-panel px-3 py-2.5 text-sm transition-colors hover:bg-surface-2"
                   >
                     <span className="font-semibold block truncate">

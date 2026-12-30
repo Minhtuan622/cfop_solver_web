@@ -5,7 +5,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { parseTypedTime } from "../lib/typedTime";
 
 /** Ghi lượt giải bấm bằng đồng hồ ngoài (Stackmat, đồng hồ bạn bè). */
-export function TypedTimeForm({ onAdd }: { onAdd: (result: { elapsedMs: number; dnf: boolean }) => void }) {
+export function TypedTimeForm({ onAdd }: { onAdd: (result: { elapsedMs: number; dnf: boolean }) => boolean }) {
   const { t } = useLanguage();
   const [value, setValue] = useState("");
   const dnf = /^dnf$/i.test(value.trim());
@@ -16,8 +16,7 @@ export function TypedTimeForm({ onAdd }: { onAdd: (result: { elapsedMs: number; 
       onSubmit={event => {
         event.preventDefault();
         if (ms === null) return;
-        onAdd({ elapsedMs: ms, dnf });
-        setValue("");
+        if (onAdd({ elapsedMs: ms, dnf })) setValue("");
       }}
     >
       <div className="flex gap-2">

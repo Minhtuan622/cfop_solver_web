@@ -135,6 +135,14 @@ function measure(entries: Iterable<SolveHistoryEntry>, phase: SplitPhase, normal
   };
 }
 
+type CoachPhaseComparison = {
+  method: PhaseMethod;
+  beforeMs: number;
+  afterMs: number;
+  beforeCount: number;
+  afterCount: number;
+};
+
 export type CoachDrillProgress = {
   practiceAttempts: number;
   practiceValid: number;
@@ -145,7 +153,10 @@ export type CoachDrillProgress = {
   beforePhaseCount: number;
   afterPhaseCount: number;
   phaseCounts: Record<PhaseMethod, { before: number; after: number }>;
-  phaseComparison: { method: PhaseMethod; beforeMs: number; afterMs: number; beforeCount: number; afterCount: number } | null;
+  /** Strongest same-method comparison retained for existing readiness logic. */
+  phaseComparison: CoachPhaseComparison | null;
+  /** Every independently qualified method, never a pooled phase average. */
+  phaseComparisons: CoachPhaseComparison[];
 };
 
 /**
@@ -160,7 +171,7 @@ export function buildCoachDrillProgress(
   now = Date.now(),
 ): CoachDrillProgress {
   const validated = parseCoachDrillCycle(cycle, now);
-  if (!validated) return { practiceAttempts: 0, practiceValid: 0, beforeValid: 0, afterValid: 0, beforeMeanMs: null, afterMeanMs: null, beforePhaseCount: 0, afterPhaseCount: 0, phaseCounts: { manual: {before:0,after:0}, smartcube:{before:0,after:0} }, phaseComparison: null };
+  if (!validated) return { practiceAttempts: 0, practiceValid: 0, beforeValid: 0, afterValid: 0, beforeMeanMs: null, afterMeanMs: null, beforePhaseCount: 0, afterPhaseCount: 0, phaseCounts: { manual: {before:0,after:0}, smartcube:{before:0,after:0} }, phaseComparison: null, phaseComparisons: [] };
   const practice = timedPractice(entries, sessions, validated, now, true);
   return { ...practiceAsProgress(practice), ...measureCoachPhaseRemeasurement(entries, sessions, PHASE_NAME[validated.phase], validated.startedAt, validated.remeasureAt, practice.valid >= COACH_DRILL_COUNT, now) };
 }
@@ -195,18 +206,23 @@ export function measureCoachPhaseRemeasurement(
     }
   }
   const after = measure(afterEntries(), phase, normalSessions);
-  let phaseComparison: CoachDrillProgress["phaseComparison"] = null;
+  const phaseComparisons: CoachPhaseComparison[] = [];
+  let phaseComparison: CoachPhaseComparison | null = null;
   for (const method of ["manual", "smartcube"] as const) {
     const earlier = before.phaseSamples[method];
     const later = after.phaseSamples[method];
     if (earlier.length < COACH_REMEASURE_COUNT || later.length < COACH_REMEASURE_COUNT) continue;
-    if (phaseComparison && Math.min(phaseComparison.beforeCount, phaseComparison.afterCount) >= Math.min(earlier.length, later.length)) continue;
-    phaseComparison = {
+    const comparison: CoachPhaseComparison = {
       method,
       beforeCount: earlier.length, afterCount: later.length,
       beforeMs: earlier.reduce((sum, value) => sum + value, 0) / earlier.length,
       afterMs: later.reduce((sum, value) => sum + value, 0) / later.length,
     };
+    phaseComparisons.push(comparison);
+    // Preserve original readiness and tie-breaking; display all methods.
+    if (!phaseComparison || Math.min(phaseComparison.beforeCount, phaseComparison.afterCount) < Math.min(earlier.length, later.length)) {
+      phaseComparison = comparison;
+    }
   }
   return {
     beforeValid: before.valid, afterValid: after.valid,
@@ -218,5 +234,6 @@ export function measureCoachPhaseRemeasurement(
       smartcube: { before: before.phaseSamples.smartcube.length, after: after.phaseSamples.smartcube.length },
     },
     phaseComparison,
+    phaseComparisons,
   };
 }

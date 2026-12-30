@@ -106,6 +106,15 @@ export const FEED_SOLVE_SCRAMBLE_MAX = 800;
 export const FEED_SOLVE_SOLUTION_MAX = 2500;
 export const FEED_SOLVE_PENALTIES = ["none", "+2", "DNF"] as const;
 export type FeedSolvePenalty = (typeof FEED_SOLVE_PENALTIES)[number];
+export const FEED_SOLVE_SOURCES = ["smartcube", "video"] as const;
+export type FeedSolveSource = (typeof FEED_SOLVE_SOURCES)[number];
+
+/** Nguồn do người đăng cung cấp, không phải xác minh độ chính xác của dữ liệu. */
+export function feedSolveSource(source: unknown, eventId: unknown, elapsedMs: number): FeedSolveSource | undefined {
+  if (source === "smartcube") return source;
+  if (source === "video" && eventId === "333" && elapsedMs > 0 && elapsedMs <= 24 * 60 * 60 * 1000) return source;
+  return undefined;
+}
 export type FeedSolveSplit = { phase: string; ms: number };
 export type FeedSolveDetails = {
   eventId: TimerEventId;
@@ -116,6 +125,8 @@ export type FeedSolveDetails = {
   solution: string;
   moves: number;
   splits: FeedSolveSplit[];
+  /** Chỉ có ở lượt chia sẻ mới với nguồn ghi rõ; lời giải theo khung WCA. */
+  source?: FeedSolveSource;
 };
 /** Chỉ chữ ký hiệu nước xoay, để scramble và lời giải không mang theo thứ gì lạ. */
 export const FEED_SOLVE_SAFE_TEXT = /^[A-Za-z0-9'+\-(),/{}\s]*$/;
@@ -175,14 +186,15 @@ export function parseFeedAchievement(kind: string, details: unknown): FeedAchiev
     const solution = typeof data.solution === "string" ? data.solution : "";
     const penalty = (FEED_SOLVE_PENALTIES as readonly unknown[]).includes(data.penalty) ? (data.penalty as FeedSolvePenalty) : "none";
     if (isTimerEventId(data.eventId) && elapsedMs !== null && elapsedMs >= 0 && scramble && FEED_SOLVE_SAFE_TEXT.test(scramble) && FEED_SOLVE_SAFE_TEXT.test(solution)) {
-      const splits = Array.isArray(data.splits)
+      const source = feedSolveSource(data.source, data.eventId, elapsedMs);
+      const splits = source !== "video" && Array.isArray(data.splits)
         ? data.splits.flatMap(item => {
             const split = record(item);
             const ms = finite(split?.ms);
             return split && typeof split.phase === "string" && ms !== null && ms >= 0 ? [{ phase: split.phase.slice(0, 16), ms }] : [];
           }).slice(0, 8)
         : [];
-      return { kind: "solve", eventId: data.eventId, elapsedMs, penalty, scramble, solution, moves, splits };
+      return { kind: "solve", eventId: data.eventId, elapsedMs, penalty, scramble, solution, moves, splits, ...(source ? { source } : {}) };
     }
   }
   if (kind === "share" && data) {

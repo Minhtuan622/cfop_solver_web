@@ -1,7 +1,7 @@
 import type { CoachCaseInsights } from "./coachCaseInsights";
 import { COACH_MIN_VALID_SOLVES, COACH_MIN_PHASE_SAMPLES, type CoachAnalysis } from "./coachAnalysis";
 import { COACH_DRILL_COUNT, COACH_REMEASURE_COUNT, type CoachDrillProgress, type CoachDrillPhase } from "./coachDrillCycle";
-import { COACH_GOAL_MIN_ATTEMPTS, type CoachGoalTarget, type CoachGoalWeek } from "./coachGoals";
+import { COACH_GOAL_HIT_RATE, COACH_GOAL_MIN_ATTEMPTS, type CoachGoalTarget, type CoachGoalWeek } from "./coachGoals";
 
 export type WeeklyPhase = CoachDrillPhase | "cross";
 type MeasurementMethod = "manual" | "smartcube";
@@ -15,9 +15,10 @@ export type WeeklyAction =
   | { kind: "collect" | "measure"; remaining: number }
   | { kind: "penalty" | "consistency" }
   | { kind: "focus"; phase: WeeklyPhase; caseId?: string };
+type WeeklyGoalBlockers = { hits: { actual: number; required: number; total: number } | null; mean: "missing" | "notBelow" | null };
 export type WeeklyPlan = {
   action: WeeklyAction;
-  goal: { target: CoachGoalTarget; remaining: number; met: boolean } | null;
+  goal: { target: CoachGoalTarget; remaining: number; met: boolean; blockers?: WeeklyGoalBlockers } | null;
 };
 
 function cycleAction(cycle: WeeklyCycle): { action: WeeklyAction; rank: number } {
@@ -58,5 +59,18 @@ export function buildWeeklyPlan(
       : phase==="oll" || phase==="pll" ? caseInsights?.priorities.find(item=>item.family===phase)?.id : undefined;
     action={kind:"focus",phase,...(caseId?{caseId}:{})};
   }
-  return {action,goal:goal?{target:goal.target,remaining:Math.max(0,COACH_GOAL_MIN_ATTEMPTS-goal.recent.attemptCount),met:goal.recent.met}:null};
+  const summary: WeeklyPlan["goal"] = goal ? {
+    target: goal.target,
+    remaining: Math.max(0, COACH_GOAL_MIN_ATTEMPTS - goal.recent.attemptCount),
+    met: goal.recent.met,
+  } : null;
+  if (summary && goal && summary.remaining === 0 && !summary.met) {
+    const { recent, target } = goal;
+    summary.blockers = {
+      hits: recent.hitRate === null || recent.hitRate < COACH_GOAL_HIT_RATE
+        ? { actual: recent.underCount, required: Math.ceil(COACH_GOAL_HIT_RATE * recent.attemptCount), total: recent.attemptCount } : null,
+      mean: recent.meanMs === null ? "missing" : recent.meanMs >= target ? "notBelow" : null,
+    };
+  }
+  return { action, goal: summary };
 }

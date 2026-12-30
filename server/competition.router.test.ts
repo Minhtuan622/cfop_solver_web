@@ -50,6 +50,54 @@ const ctx = { cfopAccount: { id: 1, email: "host@example.com", displayName: "Hos
 describe("competition router", () => {
   beforeEach(() => { vi.clearAllMocks(); leaderboardCache.invalidate(); roundStartLimiter.reset?.(); });
 
+  describe("round start intent", () => {
+    const players = [1,2].map(accountId => ({ accountId, displayName: String(accountId), avatarUrl: "", role: "player" as const, joinedAt: new Date(), lastSeen: new Date() }));
+    const row = (sequence: number) => ({ id: 80+sequence, roomId: room.id, sequence, scramble: "R U R' U'", status: "active" as const, startedAt: new Date(), completedAt: null });
+    const snapshot = (currentRound: number) => {
+      vi.mocked(findCompetitionRoomByCode).mockResolvedValue({ ...room, currentRound, status: currentRound ? "active" : "waiting" });
+      vi.mocked(listCompetitionMembers).mockResolvedValue(players);
+      vi.mocked(createCompetitionScrambleBundle).mockResolvedValue(["R U R' U'"]);
+      vi.mocked(startCompetitionRound).mockResolvedValue(row(currentRound+1));
+    };
+    it.each([
+      { currentRound: 2, expectedRound: { roomId: room.id, sequence: 1 } },
+      { currentRound: 1, expectedRound: { roomId: room.id, sequence: 0 } },
+      { currentRound: 2, expectedRound: { roomId: room.id+1, sequence: 2 } },
+    ])("rejects stale room/round intent without scramble or writes: %o", async ({currentRound, expectedRound}) => {
+      snapshot(currentRound);
+      await expect(appRouter.createCaller(ctx).competition.startRound({ code: room.code, expectedRound })).rejects.toMatchObject({code: "CONFLICT", message: "Scramble mới đã được mở rồi."});
+      expect(createCompetitionScrambleBundle).not.toHaveBeenCalled();
+      expect(startCompetitionRound).not.toHaveBeenCalled();
+      expect(finishCompetitionRound).not.toHaveBeenCalled();
+    });
+    it("accepts a matching initial sequence zero and matching active round", async () => {
+      const c = appRouter.createCaller(ctx);
+      snapshot(0);
+      await expect(c.competition.startRound({code:room.code, expectedRound:{roomId:room.id,sequence:0}})).resolves.toMatchObject({sequence:1});
+      expect(startCompetitionRound).toHaveBeenLastCalledWith(room.id,1,"R U R' U'",undefined);
+      snapshot(1);
+      await expect(c.competition.startRound({code:room.code, expectedRound:{roomId:room.id,sequence:1}})).resolves.toMatchObject({sequence:2});
+      expect(startCompetitionRound).toHaveBeenLastCalledWith(room.id,2,"R U R' U'",undefined);
+    });
+    it("two simultaneous matching intents retain the existing sequence fence; one wins", async () => {
+      snapshot(1);
+      vi.mocked(startCompetitionRound).mockResolvedValueOnce(row(2)).mockResolvedValueOnce(null);
+      const c = appRouter.createCaller(ctx);
+      const intent = {code:room.code,expectedRound:{roomId:room.id,sequence:1}};
+      const results = await Promise.allSettled([c.competition.startRound(intent),c.competition.startRound(intent)]);
+      expect(results.filter(x => x.status === "fulfilled")).toHaveLength(1);
+      expect(results.find(x => x.status === "rejected")).toMatchObject({reason:{code:"CONFLICT"}});
+      expect(vi.mocked(startCompetitionRound).mock.calls.map(x=>x[1])).toEqual([2,2]);
+      expect(finishCompetitionRound).not.toHaveBeenCalled();
+    });
+    it("keeps existing code-only callers compatible", async () => {
+      snapshot(2);
+      await expect(appRouter.createCaller(ctx).competition.startRound({code:room.code})).resolves.toMatchObject({sequence:3});
+      expect(startCompetitionRound).toHaveBeenLastCalledWith(room.id,3,"R U R' U'",undefined);
+    });
+  });
+
+
   it("lưu event Timer được chọn khi tạo phòng", async () => {
     vi.mocked(findCompetitionRoomByCode).mockResolvedValue(null);
     vi.mocked(createCompetitionRoom).mockResolvedValue({ ...room, eventId: "555bf" });
@@ -188,6 +236,42 @@ describe("competition router", () => {
     // Trang công khai: không lộ mã phòng hay cờ chống gian lận.
     expect(JSON.stringify(history)).not.toContain(room.code);
     expect(JSON.stringify(history)).not.toContain("too_fast");
+  });
+
+  it.each(["history", "playerHistory"] as const)("preserves DNF, incomplete and valid scores in %s", async endpoint => {
+    const accountId = endpoint === "history" ? 841 : 842;
+    const cases = [
+      { eventId: "333", format: "ao5" as const, penalties: ["none", "DNF", "none", "DNF", "none"] as const, expected: null },
+      { eventId: "333", format: "ao5" as const, penalties: ["none", "DNF", "none", "none"] as const, expected: undefined },
+      { eventId: "333", format: "ao5" as const, penalties: ["none", "none", "none", "none", "none"] as const, expected: 10_000 },
+      { eventId: "333mbf", format: "best_of_3" as const, penalties: ["none"] as const, attempted: 4, solved: 2, score: 0, expected: 0 },
+      { eventId: "333mbf", format: "best_of_3" as const, penalties: ["DNF"] as const, attempted: 5, solved: 1, score: -3, expected: null },
+    ];
+    const date = new Date("2026-08-28T10:00:00Z");
+    const rooms = cases.map(({ eventId, format, penalties }, index) => ({
+      ...room, id: 900 + index, code: `TEST${index + 1}X`, hostAccountId: accountId,
+      eventId, format, status: "finished" as const, currentRound: penalties.length,
+    }));
+    vi.mocked(listFinishedCompetitionRoomsForAccount).mockResolvedValue(rooms.map(room => ({ room, joinedAt: date })));
+    vi.mocked(listCompetitionMembersForRooms).mockResolvedValue(rooms.map(room => ({
+      roomId: room.id, accountId, displayName: "History", avatarUrl: "", role: "player" as const, joinedAt: date, lastSeen: date,
+    })));
+    vi.mocked(listCompetitionResultsForRooms).mockResolvedValue(cases.flatMap((fixture, index) => fixture.penalties.map((penalty, roundIndex) => ({
+      roomId: rooms[index].id, roundId: 9100 + index * 10 + roundIndex, roundSequence: roundIndex + 1,
+      accountId, displayName: "History", avatarUrl: "", elapsedMs: 10_000, inspectionMs: 0, penalty,
+      multiBlindAttempted: "attempted" in fixture ? fixture.attempted : null,
+      multiBlindSolved: "solved" in fixture ? fixture.solved : null,
+      multiBlindScore: "score" in fixture ? fixture.score : null,
+      integrityFlags: null, submittedAt: date,
+    }))));
+    const caller = appRouter.createCaller({ ...ctx, cfopAccount: { ...ctx.cfopAccount!, id: accountId } });
+    const history = endpoint === "history" ? await caller.competition.history() : await caller.competition.playerHistory({ accountId });
+    expect(history).toHaveLength(cases.length);
+    for (const [index, fixture] of cases.entries()) {
+      const entry = history.find(item => item.room.id === rooms[index].id);
+      expect(entry?.standings[0].score).toBe(fixture.expected);
+      expect(entry?.myScore).toBe(fixture.expected);
+    }
   });
 
   it("cho khán giả vào phòng nhưng cấm nộp kết quả", async () => {

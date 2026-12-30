@@ -50,14 +50,27 @@ describe("solve posts", () => {
     expect(feedSolveLabel({ elapsedMs: 9840, penalty: "+2" })).toBe("11.84+");
   });
 
+  it("does not treat sender-declared reconstructed endpoints as measured splits, even when legacy JSON contains them", async () => {
+    const { parseFeedAchievement } = await import("@shared/feed");
+    const solve = { eventId: "333", elapsedMs: 1800, penalty: "+2", scramble: "R U",
+      solution: "U' R L' R' L R'", moves: 6, splits: [{ phase: "PLL", ms: 800 }] };
+    expect(parseFeedAchievement("solve", { ...solve, source: "video" })).toEqual({ kind: "solve", ...solve, source: "video", splits: [] });
+    expect(parseFeedAchievement("solve", { ...solve, source: "other" })).toEqual({ kind: "solve", ...solve });
+    expect(parseFeedAchievement("solve", { ...solve, source: { claimed: "video" } })).toEqual({ kind: "solve", ...solve });
+  });
+
   it("turns a timer history entry into per-phase splits", async () => {
     const { solveFromHistory } = await import("../components/FeedSolve");
-    const solve = solveFromHistory({
+    const entry = {
       id: "a", createdAt: 1, elapsedMs: 10000, inspectionMs: 0, input: "R U  F", inputKind: "scramble", moves: 40, penalty: "none",
       solution: "R U R'", note: "", tags: [], eventId: "333",
       phaseSplits: [{ phase: "Cross", markedAtMs: 2000, elapsedMs: 2000 }, { phase: "F2L", markedAtMs: 7000, elapsedMs: 7000 }],
-    });
+    } as const;
+    const solve = solveFromHistory({ ...entry, tags: [], phaseSplits: [...entry.phaseSplits] });
     expect(solve).toMatchObject({ scramble: "R U F", splits: [{ phase: "Cross", ms: 2000 }, { phase: "F2L", ms: 5000 }] });
+    expect(solveFromHistory({ ...entry, tags: [], phaseSplits: [...entry.phaseSplits], source: "manual" })).toEqual(solve);
+    expect(solveFromHistory({ ...entry, tags: [], phaseSplits: [...entry.phaseSplits], source: "video", eventId: "333oh" })).toBeNull();
+    expect(solveFromHistory({ ...entry, tags: [], phaseSplits: [...entry.phaseSplits], source: "video", elapsedMs: 0 })).toBeNull();
     expect(solveFromHistory({ id: "b", createdAt: 1, elapsedMs: 1, inspectionMs: 0, input: "x", inputKind: "state", moves: 0, penalty: "none", solution: "", note: "", tags: [], phaseSplits: [] })).toBeNull();
   });
 });

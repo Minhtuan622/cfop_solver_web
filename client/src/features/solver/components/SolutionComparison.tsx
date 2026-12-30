@@ -1,11 +1,17 @@
 import { useEffect, useId, useMemo, useRef } from "react";
+import { toast } from "sonner";
+import { copyText } from "@/lib/copyText";
+import { comparisonClipboardText } from "../lib/comparisonClipboard";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
-import type { CrossColor, SolverResult } from "@/lib/solverRuntime";
-import { alternativeOpening, rankDistinctCandidates, sameSolutionSequence, comparisonMeasures, comparisonDelta, type ComparisonMeasures, verifiedMultiSlotOutcomes } from "../lib/solutionComparison";
+import type { CrossColor, F2LSlot, SolverResult } from "@/lib/solverRuntime";
+import { alternativeOpening, rankDistinctCandidates, sameSolutionSequence, comparisonMeasures, comparisonDelta, type ComparisonMeasures, verifiedF2lPhaseOrder, verifiedMultiSlotOutcomes } from "../lib/solutionComparison";
 
 import { heldMoveFamilyProfile } from "../lib/moveFamilyProfile";
 import { MoveFamilyDetails } from "./MoveFamilyDetails";
+
+type ExtraCandidate = { firstSlot: F2LSlot; secondSlot?: F2LSlot; result: SolverResult };
+const NO_EXTRA: readonly ExtraCandidate[] = [];
 
 export function SolutionComparison({
   original,
@@ -15,6 +21,9 @@ export function SolutionComparison({
   sameOpening = null,
   canCompareSameOpening = false,
   onCompareSameOpening,
+  extraSameOpening = NO_EXTRA,
+  canCompareMoreSameOpening = false,
+  onCompareMoreSameOpening,
   loading,
   slow,
   error,
@@ -29,6 +38,9 @@ export function SolutionComparison({
   sameOpening?: SolverResult | null;
   canCompareSameOpening?: boolean;
   onCompareSameOpening?: () => void;
+  extraSameOpening?: readonly ExtraCandidate[];
+  canCompareMoreSameOpening?: boolean;
+  onCompareMoreSameOpening?: () => void;
   loading: boolean;
   slow: boolean;
   error: string;
@@ -36,19 +48,20 @@ export function SolutionComparison({
   onCancel: () => void;
   onFollow: (result: SolverResult) => void;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const titleId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const searchRef = useRef<HTMLButtonElement>(null);
   const sameSearchRef = useRef<HTMLButtonElement>(null);
+  const moreSearchRef = useRef<HTMLButtonElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
-  const restoreSearchFocus = useRef<"opening" | "sameOpening" | null>(null);
+  const restoreSearchFocus = useRef<"opening" | "sameOpening" | "more" | null>(null);
   // Search replaces an action with a new control. Keep keyboard focus in the panel
   // only if the user has not deliberately moved it elsewhere during the wait.
   useEffect(() => {
     if (!restoreSearchFocus.current) return;
     const focused = document.activeElement;
-    if (focused !== document.body && focused !== searchRef.current && focused !== sameSearchRef.current && focused !== cancelRef.current) {
+    if (focused !== document.body && focused !== searchRef.current && focused !== sameSearchRef.current && focused !== moreSearchRef.current && focused !== cancelRef.current) {
       restoreSearchFocus.current = null;
       return;
     }
@@ -56,28 +69,40 @@ export function SolutionComparison({
     else {
       // A cancelled or retryable search restores its own control. A
       // completed search that removed its control moves focus to the heading.
-      const search = restoreSearchFocus.current === "sameOpening" ? sameSearchRef.current : searchRef.current;
+      const search = restoreSearchFocus.current === "more" ? moreSearchRef.current : restoreSearchFocus.current === "sameOpening" ? sameSearchRef.current : searchRef.current;
       (search ?? headingRef.current)?.focus();
       restoreSearchFocus.current = null;
     }
-  }, [loading, alternative, sameOpening]);
+  }, [loading, alternative, sameOpening, extraSameOpening]);
   const duplicate = alternative ? sameSolutionSequence(original, alternative) : false;
   // Home only supplies request/phase-verified candidates. Compute relative
   // ranks once per candidate set, not on every playback tick. Keep cards in
   // source order and never switch the active solution based on rank.
-  const ranked = useMemo(() => rankDistinctCandidates(original, [alternative, sameOpening]), [original, alternative, sameOpening]);
+  const ranked = useMemo(() => rankDistinctCandidates(original, [alternative, sameOpening, ...extraSameOpening.map(entry => entry.result)]), [original, alternative, sameOpening, extraSameOpening]);
   const rankOf = (candidate: SolverResult) => ranked.length > 1 ? ranked.find(entry => entry.result === candidate)?.rank : undefined;
   const measured = useMemo(() => ({
     original: comparisonMeasures(original, original.initial_state, crossColor),
     alternative: alternative ? comparisonMeasures(alternative, original.initial_state, crossColor) : null,
     sameOpening: sameOpening ? comparisonMeasures(sameOpening, original.initial_state, crossColor) : null,
-  }), [original, alternative, sameOpening, crossColor]);
+    extra: extraSameOpening.map(entry => comparisonMeasures(entry.result, original.initial_state, crossColor)),
+  }), [original, alternative, sameOpening, extraSameOpening, crossColor]);
   // Candidate identities/hold change only on solve or selection, not playback ticks.
-  const multiSlot = useMemo(() => ({
-    original: verifiedMultiSlotOutcomes(original, original.initial_state, crossColor),
-    alternative: alternative ? verifiedMultiSlotOutcomes(alternative, original.initial_state, crossColor) : [],
-    sameOpening: sameOpening ? verifiedMultiSlotOutcomes(sameOpening, original.initial_state, crossColor) : [],
-  }), [original, alternative, sameOpening, crossColor]);
+  const phaseDetails = useMemo(() => {
+    const describe = (result: SolverResult) => {
+      const f2lOrder = verifiedF2lPhaseOrder(result, original.initial_state, crossColor);
+      // Reuse checked boundaries rather than replay twice in the normal case.
+      const multiSlot = f2lOrder
+        ? f2lOrder.phases.filter(phase => phase.gained.length >= 2).map(phase => ({ phase: `f2l_${phase.target}`, gained: phase.gained }))
+        : verifiedMultiSlotOutcomes(result, original.initial_state, crossColor);
+      return { f2lOrder, multiSlot };
+    };
+    return {
+      original: describe(original),
+      alternative: alternative ? describe(alternative) : null,
+      sameOpening: sameOpening ? describe(sameOpening) : null,
+      extra: extraSameOpening.map(entry => describe(entry.result)),
+    };
+  }, [original, alternative, sameOpening, extraSameOpening, crossColor]);
   return (
     <section aria-labelledby={titleId} className="flex min-w-0 flex-col gap-3 rounded-card bg-surface p-4 sm:p-6 short:sm:p-3">
       <h2 id={titleId} ref={headingRef} tabIndex={-1} className="mb-0 text-base font-semibold text-ink">{t("solverCompare.title")}</h2>
@@ -90,7 +115,7 @@ export function SolutionComparison({
           active={current === original}
           rank={rankOf(original)}
           rankCount={ranked.length}
-          follow={(!duplicate && alternative) || sameOpening ? () => { if (current !== original) onFollow(original); } : undefined}
+          follow={(!duplicate && alternative) || sameOpening || extraSameOpening.length ? () => { if (current !== original) onFollow(original); } : undefined}
         />
         {alternative ? (
           <Candidate
@@ -111,18 +136,35 @@ export function SolutionComparison({
             rank={rankOf(sameOpening)} rankCount={ranked.length}
             follow={() => { if (current !== sameOpening) onFollow(sameOpening); }} />
         ) : null}
+        {extraSameOpening.map(({ firstSlot, secondSlot, result }, index) => (
+          <Candidate
+            key={secondSlot ? `${firstSlot}-${secondSlot}` : firstSlot}
+            label={t("solverCompare.moreCandidate", { slot: secondSlot ? `${firstSlot} → ${secondSlot}` : firstSlot })}
+            result={result}
+            measures={measured.extra[index]!}
+            delta={rankOf(result) !== undefined ? comparisonDelta(measured.original, measured.extra[index]!) : undefined}
+            active={current === result}
+            rank={rankOf(result)}
+            rankCount={ranked.length}
+            follow={() => { if (current !== result) onFollow(result); }}
+          />
+        ))}
       </div>
       <MoveFamilyDetails entries={[
-        { label: t("solverCompare.original"), profile: heldMoveFamilyProfile(original, crossColor), multiSlot: multiSlot.original },
-        ...(alternative ? [{ label: t("solverCompare.alternative"), profile: heldMoveFamilyProfile(alternative, crossColor), multiSlot: multiSlot.alternative }] : []),
-        ...(sameOpening ? [{ label: t("solverCompare.sameOpening"), profile: heldMoveFamilyProfile(sameOpening, crossColor), multiSlot: multiSlot.sameOpening }] : []),
+        { label: t("solverCompare.original"), profile: heldMoveFamilyProfile(original, crossColor), ...phaseDetails.original },
+        ...(alternative ? [{ label: t("solverCompare.alternative"), profile: heldMoveFamilyProfile(alternative, crossColor), ...phaseDetails.alternative! }] : []),
+        ...(sameOpening ? [{ label: t("solverCompare.sameOpening"), profile: heldMoveFamilyProfile(sameOpening, crossColor), ...phaseDetails.sameOpening! }] : []),
+        ...extraSameOpening.map(({ firstSlot, secondSlot, result }, index) => ({
+          label: t("solverCompare.moreCandidate", { slot: secondSlot ? `${firstSlot} → ${secondSlot}` : firstSlot }),
+          profile: heldMoveFamilyProfile(result, crossColor), ...phaseDetails.extra[index]!,
+        })),
       ]} />
-      <p role="status" aria-live="polite" className={alternative || sameOpening || loading ? "mb-0 text-sm text-muted" : "sr-only"}>
+      <p role="status" aria-live="polite" className={alternative || sameOpening || extraSameOpening.length || loading ? "mb-0 text-sm text-muted" : "sr-only"}>
         {loading ? t(slow ? "otherPuzzles.solvingLong" : "solverCompare.searching")
-          : sameOpening || (alternative && !duplicate) ? t("solverCompare.ready")
+          : sameOpening || extraSameOpening.length || (alternative && !duplicate) ? t("solverCompare.ready")
           : alternative ? t("solverCompare.identical") : ""}
       </p>
-      {loading || !alternative || canCompareSameOpening ? (
+      {loading || !alternative || canCompareSameOpening || canCompareMoreSameOpening ? (
         <div className="flex flex-wrap items-center gap-2">
           {loading ? (
             <Button ref={cancelRef} variant="soft" className="min-h-11 whitespace-normal leading-normal" onClick={onCancel}>{t("home.cancelSolver")}</Button>
@@ -135,13 +177,30 @@ export function SolutionComparison({
               restoreSearchFocus.current = document.activeElement === event.currentTarget ? "sameOpening" : null;
               onCompareSameOpening?.();
             }}>{t("solverCompare.sameOpeningSearch")}</Button> : null}
+            {canCompareMoreSameOpening ? <Button ref={moreSearchRef} variant="soft" className="min-h-11 w-full whitespace-normal leading-normal sm:w-auto" onClick={event => {
+              restoreSearchFocus.current = document.activeElement === event.currentTarget ? "more" : null;
+              onCompareMoreSameOpening?.();
+            }}>{t("solverCompare.moreSearch")}</Button> : null}
           </>}
         </div>
       ) : null}
       {error ? <p role="alert" className="mb-0 text-sm text-danger">{error}</p> : null}
       {ranked.length > 1 ? <p className="mb-0 text-xs leading-relaxed text-muted">{t("solverCompare.rankHint")} {t("solverCompare.deltaHint")}</p> : null}
       <p className="mb-0 text-xs leading-relaxed text-muted">{t("solverCompare.metricsHint")} {t("solverCompare.f2lHint")}</p>
-      {(sameOpening || (alternative && !duplicate)) ? <p className="mb-0 text-xs text-muted">{t("solverCompare.sharing")}</p> : null}
+      {ranked.length > 1 ? (
+        <Button type="button" variant="soft" className="min-h-11 whitespace-normal leading-normal sm:w-fit" onClick={async () => {
+          const report = comparisonClipboardText([
+            { label: t("solverCompare.original"), result: original },
+            { label: t("solverCompare.alternative"), result: alternative },
+            { label: t("solverCompare.sameOpening"), result: sameOpening },
+            ...extraSameOpening.map(({ firstSlot, secondSlot, result }) => ({ label: t("solverCompare.moreCandidate", { slot: secondSlot ? `${firstSlot} → ${secondSlot}` : firstSlot }), result })),
+          ], crossColor, language);
+          if (!report) { toast.error(t("solverCompare.copyComparisonUnavailable")); return; }
+          if (await copyText(report)) toast.success(t("solverCompare.copyComparisonDone"));
+          else toast.error(t("home.solutionCopyFailed"));
+        }}>{t("solverCompare.copyComparison")}</Button>
+      ) : null}
+      {(sameOpening || extraSameOpening.length || (alternative && !duplicate)) ? <p className="mb-0 text-xs text-muted">{t("solverCompare.sharing")}</p> : null}
     </section>
   );
 }

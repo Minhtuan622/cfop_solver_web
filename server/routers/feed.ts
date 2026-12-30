@@ -8,6 +8,8 @@ import {
   FEED_IMAGES_MAX,
   FEED_MENTIONS_MAX,
   FEED_SOLVE_PENALTIES,
+  FEED_SOLVE_SOURCES,
+  feedSolveSource,
   FEED_SOLVE_SAFE_TEXT,
   FEED_SOLVE_SCRAMBLE_MAX,
   FEED_SOLVE_SOLUTION_MAX,
@@ -175,7 +177,9 @@ const solveInput = z.object({
   solution: moveText(FEED_SOLVE_SOLUTION_MAX).default(""),
   moves: z.number().int().min(0).max(10_000).default(0),
   splits: z.array(z.object({ phase: z.string().trim().min(1).max(16), ms: wholeMs(0, 24 * 60 * 60 * 1000) })).max(8).default([]),
-});
+  source: z.enum(FEED_SOLVE_SOURCES).optional(),
+}).refine(value => value.source === undefined || feedSolveSource(value.source, value.eventId, value.elapsedMs) === value.source)
+  .transform(value => value.source === "video" ? { ...value, splits: [] } : value);
 const mentionIds = z.array(z.number().int().positive()).max(FEED_MENTIONS_MAX).default([]);
 
 /** Kiểm từng ảnh mới (đúng định dạng, không quá cỡ) rồi gắn token để lưu. */

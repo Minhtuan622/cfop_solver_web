@@ -15,6 +15,12 @@ export function isPracticeKind(value: unknown): value is PracticeKind {
   return typeof value === "string" && (PRACTICE_KINDS as readonly string[]).includes(value);
 }
 
+/** Direct-family IDs whose catalog remains lazy. */
+export type DirectPracticeKind = "zbll" | "1lll";
+export const directPracticeKind = (tag: unknown): DirectPracticeKind | null =>
+  typeof tag !== "string" ? null :
+  /^ZBLL[A-Z]+-\d+$/i.test(tag) ? "zbll" : /^1LLL-\d{2}-\d+$/i.test(tag) ? "1lll" : null;
+
 const AUF = ["", "U", "U2", "U'"] as const;
 
 /** Same concrete scramble construction as drawPractice, not a guessed case

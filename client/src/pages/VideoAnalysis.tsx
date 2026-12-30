@@ -4,7 +4,6 @@ import { FilePicker } from "@/components/common/FilePicker";
 import { copyText } from "@/lib/copyText";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from "react";
 import { ProgressBar } from "@/components/ui/ProgressBar";
-import { invertAlgorithm } from "@/lib/fastCube";
 import { Button } from "@/components/ui/Button";
 import { PageOptions } from "@/components/common/PageOptions";
 import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
@@ -42,6 +41,8 @@ import {
   type VideoPlayerHandle,
 } from "@/features/video-analysis";
 import { SolveAnalysisDialog } from "@/features/timer";
+import { inferManualSession, type ManualSession } from "@/features/video-analysis/lib/manualSession";
+import { replayTimingValid } from "@/features/video-analysis/lib/replayCursor";
 import { LocalVideoError, mediaAbortError } from "@/features/video-analysis/lib/localMedia";
 import { autoReadVideo } from "@/features/video-analysis/engine/autoRead";
 import { CAPTURE_DENIED, CAPTURE_LAGGED, CAPTURE_STALLED, captureReadVideo, captureSupported } from "@/features/video-analysis/engine/captureRead";
@@ -49,11 +50,17 @@ import { downloadFile } from "@/lib/browserDownload";
 import { isVideoSolvePreviewHash, readVideoSolveTarget, videoSolveIdFromHash } from "@/lib/videoSolveLink";
 import { addSolveHistory, SolveHistoryStorageError, formatSolveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
 
+type StandaloneEdit = { action: SessionAction; infer: boolean };
+function updateStandaloneSession(state: ManualSession, { action, infer }: StandaloneEdit): ManualSession {
+  const next = sessionReducer(state, action);
+  return infer ? inferManualSession(next) ?? state : next;
+}
+
 const EXPORT_SCHEMA = "cfop-video-session";
 const AUTO_NOT_READY = "auto-not-ready";
 const AUTO_TOO_LONG = "auto-too-long";
 
-type Source = { kind: "file"; url: string; blob: Blob; name: string } | { kind: "youtube"; id: string };
+type Source = { kind: "file"; url: string; blob: Blob; name: string; referenceOnly?: boolean } | { kind: "youtube"; id: string };
 
 const hashEvents = ["hashchange", "popstate", "pushState", "replaceState"];
 const subscribeHash = (notify: () => void) => {
@@ -78,13 +85,15 @@ function StandaloneVideoAnalysis() {
   const { t } = useLanguage();
   const player = useRef<VideoPlayerHandle>(null);
   const importInput = useRef<HTMLInputElement>(null);
+  const importIntent = useRef(0);
+  const referenceInput = useRef<HTMLInputElement>(null);
   const [draft] = useState(() => readVideoDraft());
   const [shared] = useState(() => decodeShareHash(window.location.hash));
   useEffect(() => {
     // Đã nạp phiên từ link thì bỏ phần `#s=…` để tải lại trang không đè lên bản đang sửa.
     if (shared) window.history.replaceState(null, "", window.location.pathname + window.location.search);
   }, [shared]);
-  const [session, rawDispatch] = useReducer(sessionReducer, shared ?? draft?.session ?? EMPTY_SESSION);
+  const [session, rawDispatch] = useReducer(updateStandaloneSession, shared ?? draft?.session ?? EMPTY_SESSION);
   const [source, setSource] = useState<Source | null>(null);
   const [recording, setRecording] = useState(false);
   const [videoError, setVideoError] = useState<"play" | "long" | "youtube" | null>(null);
@@ -102,37 +111,54 @@ function StandaloneVideoAnalysis() {
   const skipToManual = useRef(false);
   const [progress, setProgress] = useState<number | null>(null);
   const abort = useRef<AbortController | null>(null);
+  const referenceAbort = useRef<AbortController | null>(null);
+  const referenceUrl = useRef<string | null>(null);
+  const releaseReferenceUrl = useCallback(() => {
+    if (referenceUrl.current) URL.revokeObjectURL(referenceUrl.current);
+    referenceUrl.current = null;
+  }, []);
+  const [referencePending, setReferencePending] = useState(false);
+  const cancelReference = useCallback(() => {
+    referenceAbort.current?.abort();
+    referenceAbort.current = null;
+    setReferencePending(false);
+  }, []);
 
   /** Mọi thay đổi phiên làm kết quả đã lưu hết còn đúng. */
   const dispatch = useCallback((action: SessionAction) => {
-    rawDispatch(action);
+    const infer = manual && ["addMoves", "editMove", "retimeMove", "removeMove", "removeLast", "clearMoves"].includes(action.type);
+    if (infer) {
+      const candidate = sessionReducer(session, action);
+      if (action.type === "addMoves" && candidate === session) return false;
+      if (!inferManualSession(candidate)) {
+        setMessage({ tone: "error", text: t("video.manual.invalidDraft") });
+        return false;
+      }
+      setMessage(null);
+    }
+    cancelReference();
+    rawDispatch({ action, infer });
     setSaved(null);
     if (action.type !== "markStart" && action.type !== "markEnd") setSelected(null);
-  }, []);
+    return true;
+  }, [manual, session, t, cancelReference]);
 
   useEffect(() => () => {
-    if (source?.kind === "file") URL.revokeObjectURL(source.url);
-  }, [source]);
-  useEffect(() => () => abort.current?.abort(), []);
+    if (source?.kind !== "file") return;
+    if (!source.referenceOnly) URL.revokeObjectURL(source.url);
+    else if (referenceUrl.current === source.url) releaseReferenceUrl();
+  }, [source, releaseReferenceUrl]);
+  useEffect(() => () => {
+    importIntent.current += 1;
+    abort.current?.abort();
+    referenceAbort.current?.abort();
+    releaseReferenceUrl();
+  }, [releaseReferenceUrl]);
   useEffect(() => {
     const next = { videoName: undefined, session };
     if (isEmptyDraft(next)) clearVideoDraft();
     else writeVideoDraft(next);
   }, [session]);
-
-  useEffect(() => {
-    // Nhập tay không có scramble: coi lời giải là đúng, scramble là nghịch đảo của nó, mốc là nước đầu và nước cuối.
-    if (!manual || !session.moves.length) return;
-    try {
-      const scramble = invertAlgorithm(session.moves.map(item => item.move).join(" "));
-      const startMs = session.moves[0].startMs;
-      const endMs = session.moves[session.moves.length - 1].endMs;
-      if (scramble !== session.scramble || startMs !== session.startMs || endMs !== session.endMs || session.inspection !== "")
-        rawDispatch({ type: "load", session: { ...session, scramble, inspection: "", startMs, endMs } });
-    } catch {
-      // nước chưa hợp lệ: giữ nguyên, nút Lưu sẽ bị khoá
-    }
-  }, [manual, session]);
 
   const reading = progress !== null;
   const hasResult = session.moves.length > 0;
@@ -177,7 +203,7 @@ function StandaloneVideoAnalysis() {
       }
       if (controller.signal.aborted) throw mediaAbortError();
       if (result.failure || !result.moves.length) {
-        setMessage({ tone: "error", text: t(result.failure === "no-cube" ? "video.error.noCube" : result.failure === "no-solved-end" ? "video.error.noSolved" : "video.auto.empty") });
+        setMessage({ tone: "error", text: t(result.failure === "no-cube" ? "video.error.noCube" : result.failure === "no-solved-end" ? "video.error.noSolved" : result.failure === "no-observed-turns" ? (target.kind === "file" ? "video.error.noObservedTurns" : "video.error.noObservedTurnsLinked") : "video.auto.empty") });
         if (target.kind === "file") setManual(true);
         return;
       }
@@ -227,7 +253,70 @@ function StandaloneVideoAnalysis() {
     }
   };
 
+  // A restored trace is independent of local media. Reattaching a reference
+  // must not run recognition, modify the trace, or certify clip identity.
+  const attachReference = async (file: File) => {
+    if (source || reading || !hasResult) return;
+    cancelReference();
+    if (!file.type.startsWith("video/")) {
+      setMessage({ tone: "error", text: t("video.drop.notVideo") });
+      return;
+    }
+    if (!replayTimingValid(session.moves)) {
+      setMessage({ tone: "error", text: t("video.reference.invalidTiming") });
+      return;
+    }
+    const controller = new AbortController();
+    referenceAbort.current = controller;
+    setReferencePending(true);
+    setMessage(null);
+    try {
+      const duration = await probeDurationMs(file, controller.signal);
+      if (controller.signal.aborted) return;
+      if (!Number.isFinite(duration) || duration <= 0) throw new LocalVideoError("duration");
+      if (duration > MAX_VIDEO_SECONDS * 1000 + 500) throw new Error(AUTO_TOO_LONG);
+      const requiredMs = Math.max(session.startMs ?? 0, session.endMs ?? 0,
+        ...session.moves.map(move => move.endMs));
+      if (requiredMs > duration) {
+        setMessage({ tone: "error", text: t("video.reference.tooShort") });
+        return;
+      }
+      const detected = await detectFps(file, 1500, controller.signal);
+      if (controller.signal.aborted) return;
+      setFps(detected);
+      setVideoError(null);
+      setTimeMs(0);
+      setClockReady(false);
+      setSelected(null);
+      releaseReferenceUrl();
+      const url = URL.createObjectURL(file);
+      referenceUrl.current = url;
+      setSource({ kind: "file", blob: file, name: file.name, url, referenceOnly: true });
+    } catch (error) {
+      if (!controller.signal.aborted) setMessage({ tone: "error", text: t(error instanceof Error && error.message === AUTO_TOO_LONG ? "video.fileTooLong" : "video.reference.unreadable") });
+    } finally {
+      if (referenceAbort.current === controller) {
+        referenceAbort.current = null;
+        setReferencePending(false);
+      }
+    }
+  };
+  const detachReference = useCallback(() => {
+    if (source?.kind !== "file" || !source.referenceOnly) return;
+    releaseReferenceUrl();
+    setSource(current => current?.kind === "file" && current.referenceOnly ? null : current);
+    setVideoError(null);
+    setTimeMs(0);
+    setClockReady(false);
+    setSelected(null);
+  }, [source, releaseReferenceUrl]);
+  // Removing the last reconstruction move leaves no trace to review and
+  // hides the result menu. Do not retain an inaccessible local reference.
+  useEffect(() => { if (!hasResult) detachReference(); }, [hasResult, detachReference]);
+
   const useBlob = (blob: Blob, name: string) => {
+    importIntent.current += 1;
+    releaseReferenceUrl();
     setVideoError(null);
     setTimeMs(0);
     setClockReady(false);
@@ -236,6 +325,8 @@ function StandaloneVideoAnalysis() {
     void read(next);
   };
   const useYoutube = (id: string) => {
+    importIntent.current += 1;
+    releaseReferenceUrl();
     setVideoError(null);
     setTimeMs(0);
     setClockReady(false);
@@ -243,7 +334,9 @@ function StandaloneVideoAnalysis() {
   };
 
   const startOver = () => {
+    importIntent.current += 1;
     abort.current?.abort();
+    releaseReferenceUrl();
     setSource(null);
     setManual(false);
     setEditing(false);
@@ -286,13 +379,25 @@ function StandaloneVideoAnalysis() {
   };
   const exportJson = () => downloadFile("cfop-video-session.json", "application/json", JSON.stringify({ schema: EXPORT_SCHEMA, version: 1, session }, null, 2));
   const importJson = async (file: File) => {
+    const intent = ++importIntent.current;
     try {
-      const payload = JSON.parse(await file.text()) as { schema?: string; session?: unknown };
+      const text = await file.text();
+      if (intent !== importIntent.current) return;
+      const payload = JSON.parse(text) as { schema?: string; session?: unknown };
       if (payload.schema !== EXPORT_SCHEMA) throw new Error("schema");
-      dispatch({ type: "load", session: manualSessionSchema.parse(payload.session) });
+      const imported = manualSessionSchema.parse(payload.session);
+      dispatch({ type: "load", session: imported });
+      setManual(false);
+      // The JSON contains no media identity. Detach any previous clip,
+      // including an original read source, not only reference attachments.
+      releaseReferenceUrl();
+      setSource(null);
+      setVideoError(null);
+      setTimeMs(0);
+      setClockReady(false);
       setMessage(null);
     } catch {
-      setMessage({ tone: "error", text: t("video.importFailed") });
+      if (intent === importIntent.current) setMessage({ tone: "error", text: t("video.importFailed") });
     }
   };
 
@@ -306,7 +411,8 @@ function StandaloneVideoAnalysis() {
 
   const sideEditor = manual && Boolean(playerNode) && !reading;
   const editorNode = (hasResult || manual) && (editing || manual) && !reading
-    ? <ManualEditor moves={session.moves} dispatch={dispatch} nowMs={now} timeMs={playerNode && clockReady ? timeMs : null} onSelect={setSelected} />
+    ? <ManualEditor moves={session.moves} dispatch={dispatch} nowMs={now} timeMs={playerNode && clockReady && !videoError ? timeMs : null} onSelect={setSelected}
+        pointMarks={source?.kind === "file" ? session : undefined} />
     : null;
   const replayNode = hasResult && !reading
     ? <VideoReplayPanel session={session} selected={selected} timeMs={clockReady && !videoError ? timeMs : null} hasVideo={Boolean(playerNode)} onSelect={selectMove} />
@@ -327,6 +433,11 @@ function StandaloneVideoAnalysis() {
             {!source ? <p className="w-full text-xs text-muted">{t("video.result.noSource")}</p> : null}
           </div>
         ) : null}
+        {source?.kind === "file" && source.referenceOnly ? <p className="text-xs text-muted">{t("video.reference.notice")}</p> : null}
+        {referencePending ? <div className="flex items-center gap-2 text-sm" role="status">
+          <span>{t("video.reference.checking")}</span>
+          <Button type="button" variant="soft" size="xs" onClick={cancelReference}>{t("video.auto.cancel")}</Button>
+        </div> : null}
         {/* Trình phát luôn nằm cùng một chỗ trong cây để không bị dựng lại (mất mốc) khi thêm nước đầu tiên. */}
         <div className={playerNode && (hasResult || manual) && !reading ? "grid grid-cols-1 items-start gap-4 md:grid-cols-2 short:grid-cols-2" : "space-y-4 empty:hidden"}>
           {playerNode ? <div className="min-w-0">{playerNode}</div> : null}
@@ -395,6 +506,8 @@ function StandaloneVideoAnalysis() {
                       <OptionsGroup title={t("video.options.analysis")}>
                         <OptionsRow icon={<Pencil aria-hidden="true" />} label={t(editing ? "video.menu.editDone" : "video.menu.edit")} onClick={pick(() => setEditing(open => !open))} />
                         <OptionsRow icon={<RotateCcw aria-hidden="true" />} label={t("video.menu.another")} onClick={pick(startOver)} />
+                        {!source && hasResult ? <OptionsRow disabled={referencePending} icon={<FileUp aria-hidden="true" />} label={t("video.reference.attach")} hint={t("video.reference.hint")} onClick={pick(() => referenceInput.current?.click())} /> : null}
+                        {source?.kind === "file" && source.referenceOnly ? <OptionsRow icon={<FileUp aria-hidden="true" />} label={t("video.reference.detach")} onClick={pick(detachReference)} /> : null}
                       </OptionsGroup>
                       <OptionsGroup title={t("video.options.share")}>
                         <OptionsRow icon={<Link2 aria-hidden="true" />} label={t("video.share")} onClick={pick(copyShareLink)} data-testid="video-share" />
@@ -440,6 +553,7 @@ function StandaloneVideoAnalysis() {
         ) : null}
       </div>
       </div>
+      <FilePicker ref={referenceInput} accept="video/*" label={t("video.reference.attach")} data-testid="video-review-file" onFile={attachReference} />
       <FilePicker ref={importInput} accept="application/json,.json" label={t("video.importJson")} onFile={importJson} />
       <SolveAnalysisDialog entry={analysis} onClose={() => setAnalysis(null)} />
     </div>

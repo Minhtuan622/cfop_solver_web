@@ -49,6 +49,19 @@ export function compactInferredScramble(scramble: string, moves: readonly Recons
   return stateFromScramble(compact) === stateFromScramble(scramble) ? compact : scramble;
 }
 
+/** Manual capture has no known scramble. Keep its inferred setup within the
+ * same restoration contract while retaining the original move evidence. */
+export function inferManualSession(session: ManualSession): ManualSession | null {
+  if (!session.moves.length) return session;
+  try {
+    const scramble = compactInferredScramble(invertAlgorithm(session.moves.map(x => x.move).join(" ")), session.moves);
+    const next = { ...session, scramble, inspection: "", startMs: session.moves[0].startMs, endMs: session.moves.at(-1)!.endMs };
+    return manualSessionSchema.safeParse(next).success ? next : null;
+  } catch {
+    return null;
+  }
+}
+
 export type SessionAction =
   | { type: "setScramble"; scramble: string }
   | { type: "setInspection"; inspection: string }
@@ -57,6 +70,7 @@ export type SessionAction =
   | { type: "addMoves"; moves: readonly string[]; ms: number }
   | { type: "editMove"; index: number; move: string }
   | { type: "retimeMove"; index: number; ms: number }
+  | { type: "markMovePoint"; index: number; ms: number }
   | { type: "removeMove"; index: number }
   | { type: "removeLast" }
   | { type: "clearMoves" }
@@ -68,6 +82,21 @@ function insertionIndex(moves: readonly ReconstructedMove[], ms: number): number
   let index = moves.length;
   while (index > 0 && moves[index - 1].endMs > ms) index -= 1;
   return index;
+}
+
+/** A review marker changes one point, not notation order or measured turn duration. */
+export function movePointAllowed(
+  moves: readonly ReconstructedMove[], marks: Pick<ManualSession, "startMs" | "endMs">,
+  index: number, ms: number,
+): boolean {
+  if (!moves[index] || !Number.isFinite(ms) || ms < 0) return false;
+  const point = Math.round(ms);
+  const previous = moves[index - 1];
+  const next = moves[index + 1];
+  return (marks.startMs === null || point >= marks.startMs) &&
+    (marks.endMs === null || point <= marks.endMs) &&
+    (!previous || point > previous.endMs) &&
+    (!next || (point <= next.startMs && point < next.endMs));
 }
 
 export function sessionReducer(state: ManualSession, action: SessionAction): ManualSession {
@@ -102,6 +131,14 @@ export function sessionReducer(state: ManualSession, action: SessionAction): Man
       const rest = state.moves.filter((_, index) => index !== action.index);
       const at = insertionIndex(rest, ms);
       return { ...state, moves: [...rest.slice(0, at), { ...target, startMs: ms, endMs: ms }, ...rest.slice(at)] };
+    }
+    case "markMovePoint": {
+      if (!movePointAllowed(state.moves, state, action.index, action.ms)) return state;
+      const point = Math.round(action.ms);
+      const target = state.moves[action.index];
+      if (target.startMs === point && target.endMs === point) return state;
+      return { ...state, moves: state.moves.map((item, index) =>
+        index === action.index ? { ...item, startMs: point, endMs: point } : item) };
     }
     case "removeMove":
       return { ...state, moves: state.moves.filter((_, index) => index !== action.index) };

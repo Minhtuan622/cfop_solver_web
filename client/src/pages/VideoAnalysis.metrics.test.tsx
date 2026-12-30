@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import VideoAnalysis from "./VideoAnalysis";
 import { LanguageProvider } from "@/contexts/LanguageContext";
@@ -133,4 +133,24 @@ it("does not enable saving an imported sub-millisecond marked total", () => {
   const save = screen.getByRole("button", { name: "Save to history and analyse" }) as HTMLButtonElement;
   expect(save.disabled).toBe(true);
   expect(readSolveHistory()).toEqual([]);
+});
+
+it("keeps video endpoint timestamps and marked total when saving without claiming a physical pause", async () => {
+  writeDraft({ scramble: "R U", inspection: "", startMs: 0, endMs: 1000, moves: [
+    { move: "U'", startMs: 100, endMs: 100, confidence: 0.8 },
+    { move: "R'", startMs: 600, endMs: 900, confidence: 0.9 },
+  ] });
+  mount();
+  fireEvent.click(screen.getByRole("button", { name: "I reviewed the moves and timestamps against the footage" }));
+  expect(screen.getByText(/Point timestamps do not measure move duration/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Save to history and analyse" }));
+  expect(readSolveHistory()[0]).toMatchObject({ source: "video", elapsedMs: 1000, solution: "U' R'", moveTimes: [100, 900] });
+  const dialog = within(screen.getByRole("dialog", { name: "Solve analysis" }));
+  expect(dialog.queryByTestId("analysis-pauses")).toBeNull();
+  expect(dialog.queryByText("Longest pauses")).toBeNull();
+  expect(dialog.getByText("1.00s")).toBeTruthy();
+  expect(dialog.getByText(/Only move-end timestamps are retained/)).toBeTruthy();
+  expect(dialog.getByTestId("analysis-video-endpoints")).toBeTruthy();
+  expect(dialog.queryByText(/TPS/)).toBeNull();
+  await waitFor(() => expect(dialog.queryByText("Loading…")).toBeNull());
 });

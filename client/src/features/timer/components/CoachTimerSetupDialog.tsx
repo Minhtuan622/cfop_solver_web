@@ -20,7 +20,7 @@ export function CoachTimerSetupDialog({ setup, caseId, blocked = false, relay = 
       <div className="flex flex-col gap-3 px-2">
         <p className="m-0 text-sm leading-relaxed text-ink">{relay
           ? t("timer.coachSetup.relay")
-          : setup === "remeasure" ? t("timer.coachSetup.remeasure") : caseId ? t("timer.coachSetup.exactCase", { id: caseId }) : t("timer.coachSetup.practice", { phase: setup.toUpperCase() })}</p>
+          : setup === "baseline" ? t("timer.coachSetup.baseline") : setup === "remeasure" ? t("timer.coachSetup.remeasure") : caseId ? t("timer.coachSetup.exactCase", { id: caseId }) : t("timer.coachSetup.practice", { phase: setup.toUpperCase() })}</p>
         <p className="m-0 text-sm text-muted">{t("timer.coachSetup.warning")}</p>
         {blocked ? <p className="m-0 text-sm text-muted" role="status">{t("timer.coachSetup.blocked")}</p> : null}
         <div className="flex flex-wrap gap-2">

@@ -66,6 +66,25 @@ describe("SolveAnalysisDialog", () => {
     expect(link.getAttribute("href")).toMatch(/^\/learn\/review\?lane=cfop&case=OLL-(26|27)$/);
   });
 
+  it("retains phase navigation but separates marked duration and last endpoint in explicit video records", async () => {
+    const sample = entry({ input: "R U", solution: "U' R'", moves: 2, elapsedMs: 1000, moveTimes: [100, 900], phaseSplits: [] });
+    const onClose = () => undefined;
+    const page = render(<SolveAnalysisDialog entry={{ ...sample, source: "video" }} onClose={onClose} />);
+    expect(screen.queryByTestId("analysis-pauses")).toBeNull();
+    expect(screen.queryByTestId("analysis-phases")).toBeNull();
+    const table = await screen.findByTestId("analysis-video-endpoints");
+    const pll = within(table).getByRole("button", { name: "PLL" }).closest("tr")!;
+    expect(Array.from(within(pll).getAllByRole("cell")).map(cell => cell.textContent)).toEqual(["PLL", "0.80s", "0.90s"]);
+    expect(screen.getByText("1.00s")).toBeTruthy();
+    fireEvent.click(within(table).getByRole("button", { name: "PLL" }));
+    expect(screen.getByTestId("stage").getAttribute("data-cursor")).toBe("2");
+    await waitFor(() => expect(screen.queryByText("Đang tải…")).toBeNull());
+    page.rerender(<SolveAnalysisDialog entry={sample} onClose={onClose} />);
+    expect(await screen.findByTestId("analysis-phases")).toBeTruthy();
+    expect(await screen.findByTestId("analysis-pauses")).toBeTruthy();
+    expect(screen.queryByTestId("analysis-video-endpoints")).toBeNull();
+  });
+
   it("plays the first move after switching to another solve record", async () => {
     const onClose = () => undefined;
     const { rerender } = render(<SolveAnalysisDialog entry={entry()} onClose={onClose} />);

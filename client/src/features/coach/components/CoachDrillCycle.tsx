@@ -129,13 +129,13 @@ export function CoachDrillCycleCard({ recommendation, entries, sessions, now, st
                   ) : (
                     <p className="m-0 text-muted">{t("coach.cycle.beforeMean", { time: formatSolveTime(progress.beforeMeanMs), count: count(progress.beforeValid) })}</p>
                   )}
-                  {progress.phaseComparison ? (
-                    <p className="m-0 text-ink">{t("coach.cycle.phaseCompare", {
-                      phase: phaseName, method: t(`coach.cycle.method.${progress.phaseComparison.method}`),
-                      before: formatSolveTime(progress.phaseComparison.beforeMs), after: formatSolveTime(progress.phaseComparison.afterMs),
-                      beforeCount: count(progress.phaseComparison.beforeCount), afterCount: count(progress.phaseComparison.afterCount),
+                  {progress.phaseComparisons.length ? progress.phaseComparisons.map(comparison => (
+                    <p key={comparison.method} className="m-0 text-ink">{t("coach.cycle.phaseCompare", {
+                      phase: phaseName, method: t(`coach.cycle.method.${comparison.method}`),
+                      before: formatSolveTime(comparison.beforeMs), after: formatSolveTime(comparison.afterMs),
+                      beforeCount: count(comparison.beforeCount), afterCount: count(comparison.afterCount),
                     })}</p>
-                  ) : (
+                  )) : (
                     <p className="m-0 text-muted">{t("coach.cycle.phaseUnknown", { before: count(progress.beforePhaseCount), after: count(progress.afterPhaseCount) })}</p>
                   )}
                   <p className="m-0 text-xs text-muted">{t("coach.cycle.noCausation")}</p>

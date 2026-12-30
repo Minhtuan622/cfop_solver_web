@@ -3,8 +3,12 @@ import { importSolveHistory, readSolveHistory, type SolveHistoryEntry } from "@/
 import { applyFastMoves, isSolvedAnyOrientation, stateFromScramble } from "@/lib/fastCube";
 import { analyzeSolve } from "@/features/timer/lib/solveAnalysis";
 import { deriveMarks } from "@/features/timer/lib/solveMarks";
+import { PLL_CASES } from "@/features/cfop/lib/cfopCatalogData";
+import { drawPractice } from "@/features/timer/lib/practiceScrambles";
+import { invertAlgorithm } from "@/lib/fastCube";
+import type { SolveSession } from "@/lib/solveSessions";
 import { phaseTrend } from "./phaseTrend";
-import { recognitionOf, recognitionPeers } from "./recognitionSummary";
+import { recognitionOf, recognitionPeers, summarizeRecognition } from "./recognitionSummary";
 
 function trace(patch: Partial<SolveHistoryEntry> = {}): SolveHistoryEntry {
   return {
@@ -68,6 +72,67 @@ describe("History phase trace evidence", () => {
     expect(recognitionOf(complete)?.PLL).toBe(500);
     expect(recognitionPeers([trace({ id: "bad", solution: "R U", moveTimes: [0, 1000] }), complete], trace({ id: "current" }))).toEqual([{ PLL: 500 }]);
     expect(phaseTrend([trace({ moveTimes: [0, 1000, 1000] })])).toHaveLength(1);
+  });
+
+  it("does not compare an ordinary transition pause against isolated practice, including a merged or deleted practice session", () => {
+    const own = trace({ id: "own" });
+    const draw = drawPractice("pll", PLL_CASES, { exactId: "PLL-T", random: () => 0 });
+    const solution = invertAlgorithm(draw.scramble);
+    const turns = solution.split(/\s+/);
+    const drill = (id: string, sessionId?: string) => trace({
+      id, sessionId, input: draw.scramble, solution, moves: turns.length,
+      moveTimes: turns.map((_, i) => i * 100), elapsedMs: (turns.length - 1) * 100, tags: [draw.caseId],
+    });
+    const sessions: SolveSession[] = [
+      { id: "normal", name: "Normal", kind: "normal", eventId: "333", createdAt: 1 },
+      { id: "old-practice", name: "Old practice", kind: "practice", eventId: "333", createdAt: 1, deletedAt: 2 },
+    ];
+    const isolated = [drill("prefix", "practice:pll"), drill("deleted-metadata", "old-practice"), drill("merged", "normal"), drill("unknown-legacy", "missing-metadata"), drill("no-metadata")];
+    expect(isolated.map(recognitionOf)).toEqual(Array(5).fill({ PLL: 0 }));
+    expect(recognitionOf(own)).toEqual({ PLL: 500 });
+    expect(summarizeRecognition(recognitionOf(own)!, recognitionPeers(isolated, own, sessions))).toEqual([
+      { phase: "PLL", ms: 500, averageMs: null, slow: false },
+    ]);
+    const ordinary = [
+      trace({ id: "normal-annotated", sessionId: "normal", tags: [draw.caseId] }),
+      trace({ id: "legacy-normal", sessionId: "unknown-normal" }),
+      trace({ id: "default" }),
+    ];
+    expect(recognitionPeers([...isolated, ...ordinary], own, sessions)).toEqual(Array(3).fill({ PLL: 500 }));
+    expect(summarizeRecognition(recognitionOf(own)!, recognitionPeers([...isolated, ...ordinary], own, sessions))).toEqual([
+      { phase: "PLL", ms: 500, averageMs: 500, slow: false },
+    ]);
+    for (const entry of isolated) {
+      expect(recognitionPeers(ordinary, entry, sessions)).toEqual([]);
+      expect(recognitionOf(entry)).toEqual({ PLL: 0 });
+    }
+  });
+
+  it("withholds comparison for unresolved direct-family annotations without changing replay or legacy unknown-source peers", () => {
+    const current = trace({ id: "own" });
+    const sessions: SolveSession[] = [{ id: "normal", name: "Normal", kind: "normal", eventId: "333", createdAt: 1 }];
+    const unresolved = [trace({ id: "zbll", tags: ["ZBLLU-1"], sessionId: "normal" }), trace({ id: "1lll", tags: ["1LLL-01-1"], sessionId: "normal" })];
+    const video = trace({ id: "legacy", source: undefined });
+    expect(unresolved.map(recognitionOf)).toEqual([{ PLL: 500 }, { PLL: 500 }]);
+    expect(recognitionPeers([...unresolved, video], current, sessions)).toEqual([{ PLL: 500 }]);
+    expect(recognitionPeers([video], unresolved[0], sessions)).toEqual([]);
+    expect(phaseTrend([...unresolved, video])).toHaveLength(3);
+  });
+
+  it("excludes saved video endpoints from pause comparisons and the trend before the cap, retaining ordinary and unknown traces", () => {
+    const ordinary = trace({ id: "ordinary", input: "R U", solution: "U' R'", moves: 2, moveTimes: [100, 900] });
+    const video = trace({ ...ordinary, id: "video", source: "video" });
+    const fullIntervalVideo = trace({ ...video, id: "full-video", moveTimes: [200, 900] });
+    expect(recognitionOf(ordinary)).toEqual({ PLL: 800 });
+    expect(recognitionOf({ ...ordinary, source: undefined })).toEqual({ PLL: 800 });
+    expect(recognitionOf(video)).toBeNull();
+    expect(recognitionOf(fullIntervalVideo)).toBeNull();
+    expect(recognitionPeers([video, fullIntervalVideo], ordinary)).toEqual([]);
+    expect(recognitionPeers([ordinary], video)).toEqual([]);
+    expect(phaseTrend([...Array.from({ length: 30 }, (_, i) => ({ ...video, id: "v" + i })), ordinary])).toHaveLength(1);
+    expect(phaseTrend([video, fullIntervalVideo])).toEqual([]);
+    expect(video.moveTimes).toEqual([100, 900]);
+    expect(video.elapsedMs).toBe(1000);
   });
 
   it("fails closed for malformed or missing trace, legacy compressed records and unverifiable state input", () => {

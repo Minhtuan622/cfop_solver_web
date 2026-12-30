@@ -2,6 +2,7 @@
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
 import { Route, Switch } from "wouter";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 vi.mock("@/components/common/CubeNet", () => ({ CubeNet: () => <div data-testid="cube-net" />, CUBE_COLOR: { U: "#fff", R: "#f00", F: "#0a0", D: "#ff0", L: "#f80", B: "#00f" } }));
@@ -32,11 +33,12 @@ vi.mock("@/lib/trpc", async () => (await import("@/test/trpcMock")).trpcModule({
 vi.mock("@tanstack/react-query", async importOriginal => (await import("@/test/trpcMock")).reactQueryModule(await importOriginal<typeof import("@tanstack/react-query")>()));;
 
 import Coach from "./Coach";
+import { f2lEntries } from "@/features/coach/lib/coachF2LInsights.fixtures";
 import TimerLab from "./TimerLab";
 import { coachDrillStorageKey, readCoachDrill, writeCoachDrill } from "@/features/coach/lib/coachDrillPreference";
 import { buildCoachDrillProgress, countCoachExactCasePractice } from "@/features/coach/lib/coachDrillCycle";
-import { createCoachTimerPath } from "@/lib/coachTimerLink";
-import { competitiveEntries, readStoredSessions } from "@/lib/solveSessions";
+import { createCoachTimerPath, readCoachTimerCase } from "@/lib/coachTimerLink";
+import { competitiveEntries, createSession, readStoredSessions } from "@/lib/solveSessions";
 import { readSolveHistory, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { ACCOUNT_OWNER_KEY } from "@/lib/accountData";
 import { writePendingScramble } from "@/features/timer/lib/pendingScramble";
@@ -82,6 +84,25 @@ async function complete(expected: number, splits = false) {
 }
 
 describe("Coach → actual Timer history → Coach", () => {
+  it("starts the tracked phase cycle with the evidenced exact case, then credits a real Timer save",async()=>{
+    const before=[...f2lEntries(now),...Array.from({length:12},(_,i)=>({...baseline()[0]!,id:"phase-"+i}))];
+    localStorage.setItem("cfop-solve-history-v1",JSON.stringify(before));
+    mount();
+    const weekly=within(screen.getByRole("region",{name:"Việc ưu tiên tuần này"}));
+    fireEvent.click(await weekly.findByRole("button",{name:"Bắt đầu vòng luyện với F2L-04-BL"}));
+    expect(readCoachTimerCase(window.location.search)).toBe("F2L-04-BL");
+    await screen.findByRole("dialog",{name:"Thiết lập luyện từ Coach"});
+    expect(readCoachDrill()?.phase).toBe("f2l");
+    expect(readSolveHistory()).toHaveLength(before.length);
+    expect(buildCoachDrillProgress(readSolveHistory(),readStoredSessions(),readCoachDrill()!,now).practiceValid).toBe(0);
+    apply();
+    await screen.findByTestId("practice-case");
+    await complete(before.length+1);
+    expect(readSolveHistory()[0].tags).toContain("F2L-04-BL");
+    expect(countCoachExactCasePractice(readSolveHistory(),readStoredSessions(),"f2l","F2L-04-BL",now)).toEqual({valid:1,attempts:1});
+    go("/coach");
+    expect(await screen.findByText(/Case hợp lệ: 1\/10/)).toBeVisible();
+  });
   it("records no progress from opening a link, then records real matching case solves and remeasures separate full solves, across reload", async () => {
     localStorage.setItem("cfop-solve-history-v1", JSON.stringify(baseline()));
     localStorage.setItem("cfop-timer-event", "222");
@@ -137,6 +158,52 @@ describe("Coach → actual Timer history → Coach", () => {
     fireEvent.click(screen.getByRole("button", { name: "Kết thúc vòng theo dõi" }));
     expect(readCoachDrill()).toBeNull();
     expect(readSolveHistory()).toHaveLength(20);
+  });
+
+  it("warns before merging a Coach practice session into ordinary records", async () => {
+    const before = baseline();
+    localStorage.setItem("cfop-solve-history-v1", JSON.stringify(before));
+    mount();
+    fireEvent.click(screen.getByRole("button", { name: "Bắt đầu luyện F2L" }));
+    await screen.findByRole("dialog", { name: "Thiết lập luyện từ Coach" });
+    apply();
+    await screen.findByTestId("practice-case");
+    await complete(6);
+    const stored = readSolveHistory()[0];
+    expect(stored.sessionId).toMatch(/^practice:/);
+    expect(competitiveEntries(readSolveHistory(), readStoredSessions())).toHaveLength(5);
+    fireEvent.click(screen.getByRole("button", { name: "Tùy chọn" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Quản lý phiên" }));
+    expect(await screen.findByText(/Chuyển từ phiên luyện sang phiên thường/)).toBeVisible();
+    fireEvent.click(await screen.findByRole("button", { name: "Gộp và xóa phiên" }));
+    const after = readSolveHistory();
+    expect(after).toHaveLength(6);
+    expect(after.find(entry => entry.id === stored.id)?.tags).toEqual(stored.tags);
+    expect(competitiveEntries(after, readStoredSessions())).toHaveLength(6);
+  });
+
+  it("warns before a normal Timer session is merged into a marked practice target", async () => {
+    const regular = createSession({ name: "Buổi sáng", eventId: "333" });
+    const practice = createSession({ name: "Luyện F2L", eventId: "333", kind: "practice" });
+    localStorage.setItem("cfop-solve-history-v1", JSON.stringify(baseline().map(entry => ({ ...entry, sessionId: regular.id }))));
+    localStorage.setItem("cfop-timer-session-333", regular.id);
+    window.history.replaceState(null, "", "/timer");
+    mount();
+    await screen.findByTestId("loop-start");
+    expect(competitiveEntries(readSolveHistory(), readStoredSessions())).toHaveLength(5);
+    fireEvent.click(screen.getByRole("button", { name: "Tùy chọn" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Quản lý phiên" }));
+    expect(await screen.findByText(/Chuyển từ phiên luyện sang phiên thường/)).toBeVisible();
+    Element.prototype.scrollIntoView ??= () => {};
+    Element.prototype.hasPointerCapture ??= () => false;
+    Element.prototype.setPointerCapture ??= () => {};
+    Element.prototype.releasePointerCapture ??= () => {};
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("combobox", { name: /Gộp 5 lượt/ }));
+    await user.click(screen.getByRole("option", { name: /◎ Luyện F2L/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Gộp và xóa phiên" }));
+    expect(readSolveHistory().every(entry => entry.sessionId === practice.id)).toBe(true);
+    expect(competitiveEntries(readSolveHistory(), readStoredSessions())).toHaveLength(0);
   });
 
   it("counts a saved typed DNF in Coach drill and exact-case attempts without crediting a valid case", async () => {

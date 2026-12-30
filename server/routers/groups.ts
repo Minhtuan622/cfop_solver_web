@@ -181,8 +181,11 @@ export const groupsRouter = router({
 
   /** Tìm nhóm theo tên; để trống thì ra nhóm đông người nhất. */
   search: publicProcedure
-    .input(z.object({ query: z.string().trim().max(GROUP_NAME_MAX).default("") }))
-    .query(async ({ ctx, input }) => (await searchGroups(input.query, ctx.cfopAccount?.id ?? null)).map(present)),
+    .input(z.object({ query: z.string().trim().max(GROUP_NAME_MAX).default(""), excludeJoined: z.boolean().default(false) }))
+    .query(async ({ ctx, input }) => {
+      const viewerId = ctx.cfopAccount?.id ?? null;
+      return (await searchGroups(input.query, viewerId, undefined, input.excludeJoined && viewerId !== null)).map(present);
+    }),
 
   /** Thông tin một nhóm và vai trò của người xem trong nhóm. */
   get: publicProcedure.input(groupInput).query(async ({ ctx, input }) => {

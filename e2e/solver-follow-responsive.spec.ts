@@ -93,6 +93,7 @@ test("Follow keeps the cube beside the wider guide in short landscape and offers
   const preview = page.locator("[data-solution-stage]");
   const picker = page.getByRole("combobox", { name: "Chọn bước lời giải" });
   await expectFollowLayout(page, "stacked");
+  await expect(page.locator("html")).toHaveCSS("scroll-behavior", "smooth");
   await picker.tap();
   const options = page.getByRole("option");
   await expect(options).toHaveCount(7);
@@ -104,6 +105,7 @@ test("Follow keeps the cube beside the wider guide in short landscape and offers
 
   await page.setViewportSize({ width: 844, height: 390 });
   await expectFollowLayout(page, "landscape");
+  await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
   const next = guide.getByRole("button", { name: "Tiếp", exact: true });
   await next.scrollIntoViewIfNeeded();
   const cube = (await preview.boundingBox())!;
@@ -117,6 +119,7 @@ test("Follow keeps the cube beside the wider guide in short landscape and offers
 
   await page.setViewportSize({ width: 820, height: 1180 });
   await expectFollowLayout(page, "tablet");
+  await expect(page.locator("html")).toHaveCSS("scroll-behavior", "smooth");
   await expect(picker).toHaveText("PLL");
   await page.getByText("Xem cả lời giải", { exact: true }).tap();
   await expect(guide.getByRole("button", { name: /^7 PLL$/ })).toBeVisible();
@@ -153,6 +156,18 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 568, height: 320 }
     for (const [name, target] of Object.entries(targets)) {
       await target.focus();
       await expectHittable(target, name);
+    }
+    // The rapid Next → Enter → picker focus sequence above remains unchanged.
+    // Require the scoped policy even when timing happens to hide the race.
+    await expect(page.locator("html")).toHaveCSS("scroll-behavior", viewport.width > viewport.height ? "auto" : "smooth");
+    if (viewport.width === 640) {
+      // Exiting Follow in the same document must also restore the policy.
+      await page.getByRole("navigation", { name: "Các bước giải" }).getByRole("button", { name: "Nhập khối", exact: true }).tap();
+      await expect(page.locator("[data-follow]")).toHaveCount(0);
+      await expect(page.locator("html")).toHaveCSS("scroll-behavior", "smooth");
+      await page.goto("/coach");
+      await expect(page.locator("[data-follow]")).toHaveCount(0);
+      await expect(page.locator("html")).toHaveCSS("scroll-behavior", "smooth");
     }
   });
 }

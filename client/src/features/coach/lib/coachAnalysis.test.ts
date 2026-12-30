@@ -61,9 +61,54 @@ describe("buildCoachAnalysis", () => {
       priorValidCount: 0,
       phaseSampleCount: 0,
       phases: [],
+      phaseSourceCounts: { manual: 0, smartcube: 0, other: 0 },
+      phaseByMethod: [],
       recommendation: "collect",
       focusPhase: null,
     });
+  });
+
+  it("counts qualified phase sources separately while preserving the pooled recommendation", () => {
+    const manual = phaseSolves([1000, 7000, 1000, 1000]).map(entry => ({ ...entry, source: "manual" as const }));
+    const smart = phaseSolves([4000, 3000, 1000, 2000]);
+    const legacy = { ...manual[0], id: "legacy-source", source: undefined };
+    const bluetooth = { ...smart[0], id: "bluetooth-source", source: "bluetooth" as const };
+    const excluded: SolveHistoryEntry[] = [
+      { ...manual[0], id: "practice", sessionId: "practice:f2l" },
+      { ...smart[0], id: "video", source: "video" },
+      { ...smart[0], id: "plus-two", penalty: "+2" },
+      { ...manual[0], id: "dnf", penalty: "DNF" },
+      { ...manual[0], id: "partial", source: undefined, phaseSplits: manual[0].phaseSplits.slice(0, 3) },
+      { ...smart[0], id: "other-event", eventId: "333oh" },
+      { ...manual[0], id: "future", createdAt: NOW + 1 },
+      { ...manual[0], id: "old", createdAt: NOW - 30 * DAY - 1 },
+    ];
+    const entries = [...manual, ...smart, legacy, bluetooth, ...excluded];
+    const result = buildCoachAnalysis(entries, [], NOW);
+    expect(result.phaseSampleCount).toBe(12);
+    expect(result.phaseSourceCounts).toEqual({ manual: 5, smartcube: 5, other: 2 });
+    expect(Object.values(result.phaseSourceCounts).reduce((sum, count) => sum + count, 0)).toBe(result.phaseSampleCount);
+    expect(result.phases[0]).toMatchObject({ phase: "Cross", meanMs: 2500, share: 0.25 });
+    expect(result.recommendation).toBe("cross");
+    expect(result.phaseByMethod).toEqual([
+      { method: "manual", count: 5, phases: [
+        { phase: "Cross", meanMs: 1000, share: 0.1 }, { phase: "F2L", meanMs: 7000, share: 0.7 },
+        { phase: "OLL", meanMs: 1000, share: 0.1 }, { phase: "PLL", meanMs: 1000, share: 0.1 },
+      ] },
+      { method: "smartcube", count: 5, phases: [
+        { phase: "Cross", meanMs: 4000, share: 0.4 }, { phase: "F2L", meanMs: 3000, share: 0.3 },
+        { phase: "OLL", meanMs: 1000, share: 0.1 }, { phase: "PLL", meanMs: 2000, share: 0.2 },
+      ] },
+    ]);
+    const fewer = buildCoachAnalysis(entries.filter(entry => entry.id !== smart[4].id), [], NOW);
+    expect(fewer.phaseSourceCounts).toEqual({ manual: 5, smartcube: 4, other: 2 });
+    expect(fewer.phaseByMethod).toEqual([result.phaseByMethod[0]]);
+    // Legacy/Bluetooth alone still contribute to the original overall view,
+    // but their coherent splits cannot establish a known method.
+    const unclear = buildCoachAnalysis(Array.from({ length: 6 }, (_, i) => ({ ...legacy, id: "unclear" + i, source: i % 2 ? "bluetooth" as const : undefined })), [], NOW);
+    expect(unclear.phaseSourceCounts).toEqual({ manual: 0, smartcube: 0, other: 6 });
+    expect(unclear.phaseByMethod).toEqual([]);
+    expect(unclear.recommendation).toBe("f2l");
   });
 
   it("uses effective +2 times, excludes DNF from means, and compares disjoint 7-day windows", () => {
@@ -278,6 +323,8 @@ describe("buildCoachAnalysis", () => {
       solveCount: entries.length,
       phaseSampleCount: 0,
       phases: [],
+      phaseSourceCounts: { manual: 0, smartcube: 0, other: 0 },
+      phaseByMethod: [],
       recommendation: "measure",
       focusPhase: null,
     });

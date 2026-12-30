@@ -425,9 +425,10 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
     [selectedMetric, visibleStatEntries]
   );
   const latestSolution = useMemo(
-    () => visibleEntries.find(entry => entry.solution.trim()),
+    () => visibleEntries.find(entry => entry.source !== "video" && entry.solution.trim()),
     [visibleEntries]
   );
+  const hasVideoSolution = visibleEntries.some(entry => entry.source === "video" && entry.solution.trim());
   const latestEfficiency = useMemo(
     () => (latestSolution ? solutionEfficiency(latestSolution) : null),
     [latestSolution]
@@ -680,7 +681,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
       navigate("/timer", { replace: true });
       return;
     }
-    const selection: PracticeSelection = coachSetup === "remeasure" ? "standard" : coachSetup;
+    const selection: PracticeSelection = coachSetup === "remeasure" || coachSetup === "baseline" ? "standard" : coachSetup;
     const session = selection === "standard" ? null : getOrCreatePracticeSession(selection, "333");
     if (selection !== "standard" && !session) return;
     const nextSession = session?.id ?? DEFAULT_SESSION_ID;
@@ -730,13 +731,13 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
       moveTimes?: number[];
     },
     source: SolveSource = "manual"
-  ) => {
+  ): boolean => {
     const captured = attemptRef.current;
     attemptRef.current = null;
     if (isMultiBlind) {
       setPendingMultiBlind({ ...completion, scrambles: multiBlindScrambles });
       setMultiBlindSolved(0);
-      return;
+      return false;
     }
     const attempt = (source === "manual" && captured) || { scramble, draw: practiceDraw };
     const item = persistNewSolve({
@@ -757,7 +758,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
       ...(activeCubeId && !attempt.draw ? { cubeId: activeCubeId } : {}),
       ...(attempt.draw ? { sessionId: practiceSessionIdForSave(activeSessionId, allSessions) } : activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
     });
-    if (!item) return;
+    if (!item) return false;
     // Nếu phiên luyện vừa biến mất, lượt vẫn được giữ trong Lịch sử nhưng không báo PB của phiên mặc định.
     const records = attempt.draw && item.sessionId !== activeSessionId ? [] : detectPersonalRecords(statEntries, item);
     announceRecords(records);
@@ -768,6 +769,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
     setEntries(readSolveHistory());
     writePendingScramble(null); // đã giải xong scramble này
     void nextScramble(false);
+    return true;
   };
   recordSolveRef.current = recordSolve;
   const saveFmc = (submission: FmcSubmission) => {
@@ -1009,6 +1011,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
         formatMetric={metric}
         latestSolution={latestSolution}
         latestEfficiency={latestEfficiency}
+        hasVideoSolution={hasVideoSolution}
       />
     </Suspense>
   );
@@ -1187,9 +1190,10 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
           <TypedTimeForm
             onAdd={({ elapsedMs, dnf }) => {
               attemptRef.current = null;
-              recordSolve({ elapsedMs, inspectionMs: 0, automaticPenalty: dnf ? "DNF" : "none", phaseSplits: [] });
-              // Không thêm thông báo: đóng bảng để thấy lượt mới ngay trong dải gần đây.
-              setMoreOpen(false);
+              const saved = recordSolve({ elapsedMs, inspectionMs: 0, automaticPenalty: dnf ? "DNF" : "none", phaseSplits: [] });
+              // Không mất số đo nhập tay nếu ghi lịch sử thất bại.
+              if (saved) setMoreOpen(false);
+              return saved;
             }}
           />
         </OptionsGroup>
