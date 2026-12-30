@@ -86,7 +86,12 @@ function ComposerForm({ groupId, group, draftKey, me, topicTag, competitionTopic
   const [solve, setSolve] = useState<FeedSolveDetails | null | undefined>(undefined);
   const [opened, setOpened] = useState(() => Boolean(saved.text));
   const expanded = opened || images.length > 0 || poll !== null || solve !== undefined;
+  // Hai lần bấm liền nhau tới trước khi `isPending` kịp đổi, nên khoá thêm bằng ref để không đăng trùng.
+  const sending = useRef(false);
   const create = useMutation(trpc.feed.create.mutationOptions({
+    onSettled: () => {
+      sending.current = false;
+    },
     onSuccess: () => {
       setOpened(false);
       // Bài gửi xong lúc đã sang trang khác thì nháp cũng phải mất, kẻo quay lại đăng trùng.
@@ -109,7 +114,9 @@ function ComposerForm({ groupId, group, draftKey, me, topicTag, competitionTopic
       onSubmit={event => {
         event.preventDefault();
         const value = topicTag ? `#${topicTag} ${text.trim()}` : text.trim();
-        if (canPost && !create.isPending) create.mutate({ text: value, images: draftPayload(images).images, poll: pollPayload(poll), solve: solve ?? null, groupId: groupId ?? null, mentions: draft.mention.mentionIds() });
+        if (!canPost || create.isPending || sending.current) return;
+        sending.current = true;
+        create.mutate({ text: value, images: draftPayload(images).images, poll: pollPayload(poll), solve: solve ?? null, groupId: groupId ?? null, mentions: draft.mention.mentionIds() });
       }}
     >
       {topicTag ? <p id={`${composerId}-hint`} className="m-0 break-words text-sm text-muted">{t("feed.case.postHint", { tag: topicTag })}</p> : null}

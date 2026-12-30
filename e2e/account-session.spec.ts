@@ -158,6 +158,7 @@ test("S02: Bạn bè tách lời mời, yêu cầu theo dõi, lời mời đã g
       };
     if (name === "social.respondFriendRequest") return fail ? serverDown : { success: true };
     if (name === "social.search") return [];
+    if (name === "friends.leaderboard") return { eventId: "333", type: "single", rows: [], friendCount: 1 };
     return undefined;
   });
   await page.goto("/community/friends");

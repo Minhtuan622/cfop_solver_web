@@ -614,6 +614,9 @@ test.describe("A09 lối tiếp tục", () => {
     await setup(page, null, name => (name === "groups.get" || name === "social.profile" ? new Fail("NOT_FOUND", 404) : undefined));
     await page.goto("/?k=cfop&s=R%20U%20R'%20U'");
     await expect(page).toHaveURL(/\/learn\/solve/);
+    // Link đủ dữ liệu thì bộ giải chạy luôn và đứng ở bước Làm theo; bước Nhập khối giữ đúng đề trong link.
+    await expect(page.getByRole("region", { name: "Làm theo" })).toBeVisible();
+    await page.getByRole("button", { name: "Nhập khối" }).click();
     await expect(page.locator("#home-scramble")).toHaveValue(/R U R' U'/);
     await page.goto("/community/g/99");
     await expect(page.getByText("Không tìm thấy nhóm")).toBeVisible();
