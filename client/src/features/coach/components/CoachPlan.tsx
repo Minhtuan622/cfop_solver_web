@@ -6,6 +6,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { formatNumber, localeOf } from "@/lib/locale";
 import type { SolveHistoryEntry } from "@/lib/solveHistory";
 import type { SolveSession } from "@/lib/solveSessions";
+import { CoachTimerButton } from "./CoachTimerButton";
 import { CoachWeeklyPlan } from "./CoachWeeklyPlan";
 import type { CoachGoalTarget } from "../lib/coachGoals";
 import type { CoachCaseInsights } from "../lib/coachCaseInsights";
@@ -62,8 +63,8 @@ export function CoachPlan({ analysis, entries, measuredEntries, sessions, now, o
       </div>
       {/* Việc chính đứng ngay sau lý do, trước kế hoạch tuần và các bài chuyên sâu. */}
       <div className="flex flex-wrap gap-2">
-        <Link href={resource.href} className={buttonClass("primary")}>{t(resource.label)}</Link>
-        {resource.href !== "/timer" ? <Link href="/timer" className={buttonClass("soft")}>{t("coach.openTimer")}</Link> : null}
+        {resource.href === "/timer" ? <CoachTimerButton owner={owner} measure={recommendation === "measure"} variant="primary">{t(resource.label)}</CoachTimerButton> : <Link href={resource.href} className={buttonClass("primary")}>{t(resource.label)}</Link>}
+        {resource.href !== "/timer" ? <CoachTimerButton owner={owner}>{t("coach.openTimer")}</CoachTimerButton> : null}
         {(recommendation === "consistency" || recommendation === "penalty") ? <Link href="/history" className={buttonClass("soft")}>{t("coach.openHistory")}</Link> : null}
       </div>
       <CoachWeeklyPlan analysis={analysis} entries={measuredEntries ?? entries} snapshotEntries={entries} sessions={sessions} now={now} owner={owner} drillKey={storageKey} crossKey={crossKey} caseInsights={caseInsights} goalSelection={goalSelection} onRefreshHistory={onRefreshHistory} />
@@ -71,7 +72,7 @@ export function CoachPlan({ analysis, entries, measuredEntries, sessions, now, o
         <li>{t(`coach.drill.${recommendation}.1`)}</li>
         <li>{t(`coach.drill.${recommendation}.2`)}</li>
       </ol>
-      </> : <Link href="/timer" className={`${buttonClass("soft")} self-start`}>{t("coach.openTimer")}</Link>}
+      </> : <CoachTimerButton owner={owner} className="self-start">{t("coach.openTimer")}</CoachTimerButton>}
       {/* Người chưa đủ dữ liệu và chưa luyện gì thì bài chuyên sâu được gấp lại cho gọn. */}
       <details className="group min-w-0" data-testid="coach-drills" open={drillsOpen} onToggle={event => setDrillsOpen(event.currentTarget.open)}>
         <summary className="flex min-h-11 cursor-pointer items-center rounded-panel bg-surface-2 px-3 text-sm font-semibold text-ink focus-visible:ring-4 focus-visible:ring-primary/20">

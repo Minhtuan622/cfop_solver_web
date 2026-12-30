@@ -15,10 +15,10 @@ vi.mock("@/lib/trpc",()=>({useTRPC:()=>({groups:{
   deleteEvent:{mutationOptions:(options:object)=>options},
 }})}));
 let client:QueryClient;
-function mount(path:string) {
+function mount(path:string, member = true) {
   window.history.replaceState(null,"",path);
   client=new QueryClient({defaultOptions:{queries:{retry:false}}});
-  render(<QueryClientProvider client={client}><input aria-label="Other control"/><GroupEvents groupId={5} groupName="Club" member/></QueryClientProvider>);
+  render(<QueryClientProvider client={client}><input aria-label="Other control"/><GroupEvents groupId={5} groupName="Club" member={member}/></QueryClientProvider>);
 }
 beforeEach(()=>{state.read.mockReset().mockResolvedValue(rows());state.download.mockReset();});
 afterEach(()=>{cleanup();client?.clear();window.history.replaceState(null,"","/");});
@@ -66,4 +66,48 @@ it("does not focus a previously missing event after a later authorized refresh",
   await act(async()=>{await client.invalidateQueries({queryKey:["events",5]});});
   await screen.findByText("Practice 12");
   expect(document.activeElement).not.toBe(row(12));
+});
+
+it("does not report an empty club schedule while the initial request is pending", async () => {
+  let resolve!: (value: ReturnType<typeof rows>) => void;
+  state.read.mockImplementation(() => new Promise(r => { resolve = r; }));
+  mount("/community/g/5");
+  await waitFor(() => expect(state.read).toHaveBeenCalledTimes(1));
+  expect(screen.queryByText("groups.events.empty")).toBeNull();
+  expect(screen.getByText("community.loading")).toBeTruthy();
+  await act(async () => resolve([]));
+  await screen.findByText("groups.events.empty");
+});
+
+it("shows a failed schedule request with retry instead of claiming there are no sessions", async () => {
+  state.read.mockRejectedValueOnce(new Error("connection lost"));
+  mount("/community/g/5?event=12");
+  const retry = await screen.findByRole("button", { name: "common.retry" });
+  expect(screen.getByRole("alert")).toBeTruthy();
+  expect(screen.queryByText("groups.events.empty")).toBeNull();
+  fireEvent.click(retry);
+  await screen.findByText("Practice 12");
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(state.read).toHaveBeenCalledTimes(2);
+});
+
+it("keeps previously loaded sessions visible and displays retry when a refresh fails", async () => {
+  mount("/community/g/5");
+  await screen.findByText("Practice 12");
+  state.read.mockRejectedValueOnce(new Error("connection lost"));
+  await act(async () => { await client.invalidateQueries({ queryKey: ["events", 5] }); });
+  expect(await screen.findByRole("alert")).toBeTruthy();
+  expect(screen.getByText("Practice 12")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "common.retry" }));
+  await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+  expect(screen.getByText("Practice 12")).toBeTruthy();
+});
+
+it("allows a visitor to retry a failed public schedule without offering member actions", async () => {
+  state.read.mockRejectedValueOnce(new Error("connection lost"));
+  mount("/community/g/5", false);
+  fireEvent.click(await screen.findByRole("button", { name: "common.retry" }));
+  await screen.findByText("Practice 11");
+  expect(screen.queryByRole("button", { name: "groups.events.new" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "groups.events.join" })).toBeNull();
 });

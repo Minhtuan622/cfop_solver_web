@@ -1,7 +1,7 @@
 import { ACCOUNT_OWNER_KEY } from "./accountData";
 import { readStoredValue } from "./browserStorage";
 
-export const COACH_TIMER_SETUPS = ["f2l", "oll", "pll", "remeasure"] as const;
+export const COACH_TIMER_SETUPS = ["f2l", "oll", "pll", "remeasure", "baseline"] as const;
 export type CoachTimerSetup = (typeof COACH_TIMER_SETUPS)[number];
 const KEY = "cfop-coach-timer-request-v1";
 
@@ -24,7 +24,7 @@ const CASE_IDS = {
   pll: /^PLL-(?:Aa|Ab|[EFHYTVZ]|Ga|Gb|Gc|Gd|Ja|Jb|Na|Nb|Ra|Rb|Ua|Ub)$/,
 };
 export function isCoachTargetCase(setup: CoachTimerSetup, id: unknown): id is string {
-  return setup !== "remeasure" && typeof id === "string" && CASE_IDS[setup].test(id);
+  return setup !== "remeasure" && setup !== "baseline" && typeof id === "string" && CASE_IDS[setup].test(id);
 }
 type PendingSetup = { token: string; setup: CoachTimerSetup; owner: string; caseId?: string };
 function readPending(): PendingSetup | null {

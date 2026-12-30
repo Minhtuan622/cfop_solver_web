@@ -1,13 +1,21 @@
 import { expect, test } from "@playwright/test";
 
 test("Rubik Coach hướng dẫn người mới ghi lượt giải, không suy diễn điểm yếu", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("cfop-timer-event", "222"));
   await page.goto("/coach");
   await expect(page.getByRole("heading", { name: "Rubik Coach" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Xây dữ liệu nền" })).toBeVisible();
   await expect(page.getByText(/Tổng thời gian giải không đủ để biết phần nào chậm/)).toBeVisible();
-  await expect(page.getByRole("link", { name: "Mở Bấm giờ" })).toHaveAttribute("href", "/timer");
-  await page.getByRole("link", { name: "Mở Bấm giờ" }).click();
-  await expect(page).toHaveURL(/\/timer(?:[/?#]|$)/);
+  await page.getByRole("button", { name: "Mở Bấm giờ" }).click();
+  await expect(page).toHaveURL(/\/timer\?coach=baseline&request=/);
+  const setup = page.getByRole("dialog", { name: "Thiết lập luyện từ Coach" });
+  await expect(setup).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("cfop-timer-event"))).toBe("222");
+  await setup.getByRole("button", { name: "Áp dụng thiết lập" }).click();
+  await expect(page).toHaveURL(/\/timer$/);
+  await expect(setup).toBeHidden();
+  expect(await page.evaluate(() => localStorage.getItem("cfop-timer-event"))).toBe("333");
+  expect(await page.evaluate(() => localStorage.getItem("cfop-timer-practice"))).toBe("standard");
 });
 
 test("Coach chọn F2L sau đủ mẫu, loại lượt luyện/video/DNF khỏi dữ liệu phase; không tràn trên mobile", async ({ page }) => {

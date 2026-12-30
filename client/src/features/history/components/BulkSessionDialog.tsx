@@ -31,12 +31,13 @@ export function BulkSessionDialog({
           <DialogDescription>{t("history.bulkSession.detail", { count })}</DialogDescription>
         </DialogHeader>
         <div className="flex max-h-[45dvh] flex-col gap-2 overflow-y-auto px-4 sm:px-6">
+          <p className="m-0 text-sm text-muted">{t("timer.session.transferClassification")}</p>
           <Button type="button" variant="soft" size="md" onClick={() => choose(DEFAULT_SESSION_ID)}>
             {t("history.bulkSession.default")}
           </Button>
           {sessions.map(session => (
             <Button key={session.id} type="button" variant="soft" size="md" onClick={() => choose(session.id)}>
-              {session.name} · {timerEventLabel(session.eventId, language)}
+              {session.kind === "practice" ? "◎ " : ""}{session.name} · {timerEventLabel(session.eventId, language)}
             </Button>
           ))}
         </div>

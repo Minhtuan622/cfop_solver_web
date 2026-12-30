@@ -32,6 +32,20 @@ describe("link chia sẻ replay", () => {
     expect(parseReplayLink(path.slice(path.indexOf("?")))).toMatchObject({ frame: "wca" });
   });
 
+  it("carries explicit video provenance only for 3×3 WCA-frame shares", () => {
+    const input = { ...entry, eventId: "333", frame: "wca" as const, source: "video" };
+    const path = buildReplayPath(input);
+    expect(parseReplayLink(path.split("?")[1])).toMatchObject({ source: "video", frame: "wca" });
+    for (const control of [
+      { ...input, source: "smartcube" },
+      { ...input, source: undefined },
+      { ...input, eventId: "222" },
+      { ...input, frame: undefined },
+    ]) expect(parseReplayLink(buildReplayPath(control).split("?")[1])).not.toHaveProperty("source");
+    expect(parseReplayLink("?event=222&scramble=R&solution=R&frame=wca&source=video")).not.toHaveProperty("source");
+    expect(parseReplayLink("?event=333&scramble=R&solution=R&source=video")).not.toHaveProperty("source");
+  });
+
   it("đi vòng Square-1 và Clock", () => {
     for (const [eventId, input, solution] of [
       ["sq1", "(1,0)/ (3,0)/", "/ (-3,0)/ (-1,0)"],
