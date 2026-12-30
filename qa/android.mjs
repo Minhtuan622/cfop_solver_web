@@ -81,7 +81,7 @@ if (MODE === "app") {
   await rotate(0); await step("về dọc", () => geometry(page));
   await step("ra nền rồi quay lại giữ trang", async () => { await route(page, "/history"); sh("input keyevent 3"); await sleep(3000); sh(`am start -n ${PKG}/.MainActivity`); await sleep(2500); return (await geometry(page)).path; });
   await step("cỡ chữ hệ thống 1.3", async () => { sh("settings put system font_scale 1.3"); await sleep(1500); sh(`am force-stop ${PKG}`); await sleep(1500); sh(`am start -W -n ${PKG}/.MainActivity`); await sleep(7000); const v = await device.webView({ pkg: PKG }); const p2 = await v.page(); await sleep(1500); await route(p2, "/timer"); const digits = await p2.evaluate(() => { const e = document.querySelector("[role=timer] .cfop-digits-text").getBoundingClientRect(); return { left: Math.round(e.left), right: Math.round(e.right), w: innerWidth, vua: e.left >= 0 && e.right <= innerWidth }; }); const r = [await clipped(p2), digits, await geometry(p2)]; shot("chu-he-thong-1-3"); sh("settings put system font_scale 1.0"); await sleep(2000); return r; });
-  await step("mất mạng rồi mở lại", async () => { sh("cmd connectivity airplane-mode enable"); adb("reverse", "--remove-all"); sh(`am force-stop ${PKG}`); sh(`am start -W -n ${PKG}/.MainActivity`); await sleep(7000); shot("ngoai-tuyen"); const v = await device.webView({ pkg: PKG }); const p2 = await v.page(); await route(p2, "/community"); shot("ngoai-tuyen-cong-dong"); const text = await p2.locator("#main-content").innerText(); sh("cmd connectivity airplane-mode disable"); adb("reverse", "tcp:4173", "tcp:4173"); return text.slice(0, 200); });
+  await step("mất mạng rồi mở lại", async () => { sh("cmd connectivity airplane-mode enable"); adb("reverse", "--remove-all"); sh(`am force-stop ${PKG}`); sh(`am start -W -n ${PKG}/.MainActivity`); await sleep(7000); shot("ngoai-tuyen"); const v = await device.webView({ pkg: PKG }); const p2 = await v.page(); await route(p2, "/community"); await sleep(12000); note("navigator.onLine: " + await p2.evaluate(() => navigator.onLine)); shot("ngoai-tuyen-cong-dong"); const text = await p2.locator("#main-content").innerText(); sh("cmd connectivity airplane-mode disable"); adb("reverse", "tcp:4173", "tcp:4173"); return text.slice(0, 200); });
 }
 if (MODE === "chrome") {
   sh("am force-stop com.android.chrome"); adb("shell", "echo 'chrome --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line");
@@ -121,7 +121,10 @@ if (MODE === "talkback") {
     const xml = sh(`cat ${dir}/${f}`); const clean = xml.replace(/<(string|boolean) name="(pref_log_level|pref_tts_overlay|pref_tts_overlay_key)"[^>]*?(\/>|>[^<]*<\/string>)/g, "").replace(/<map ?\/>/, "<map></map>");
     const next = clean.replace("</map>", '<string name="pref_log_level">2</string><boolean name="pref_tts_overlay" value="true" /></map>'); writeFileSync("/tmp/p.xml", next); const owner = sh(`stat -c %U:%G ${dir}/${f}`); adb("push", "/tmp/p.xml", `${dir}/${f}`); sh(`chown ${owner} ${dir}/${f}; restorecon ${dir}/${f}`);
   }
-  sh(`am force-stop ${TB}`); on(); await sleep(7000); shot("bat-talkback");
+  sh(`am force-stop ${TB}`); on(); await sleep(7000);
+  const bound = () => sh("dumpsys accessibility | grep -iE 'touchExplorationEnabled|Bound services|Enabled services|Crashed'").replace(/\s+/g, " ");
+  for (let i = 0; i < 6 && !/touchExplorationEnabled=true/.test(bound()); i++) { note(`TalkBack chưa chạy (${i + 1}): ` + bound().slice(0, 400)); sh("settings put secure accessibility_enabled 0"); sh("settings delete secure enabled_accessibility_services"); await sleep(3000); on(); await sleep(9000); }
+  note("trạng thái TalkBack: " + bound().slice(0, 400)); shot("bat-talkback");
   sh(`am start -n ${PKG}/.MainActivity`); await sleep(3000); shot("sau-khi-ve-app"); note("cửa sổ: " + focusApp());
   page = await (await device.webView({ pkg: PKG })).page();
   const touch = sh("getevent -pl | grep -B1 -E 'name' | grep -B1 -i 'multi_touch_1' | head -1").match(/\/dev\/input\/event\d+/)?.[0] ?? sh("getevent -pl").split("add device").find(x => /ABS_MT_POSITION_X/.test(x))?.match(/\/dev\/input\/event\d+/)?.[0];
