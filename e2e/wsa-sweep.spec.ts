@@ -3,6 +3,7 @@ import { clippedText } from "./helpers/clippedText";
 import { WSA_ROUTES, wsaFixture } from "./helpers/wsaFixture";
 
 /** Quét mọi trang W/S/A: chữ gốc 200% ở 320, 390, 568×320, 1280; thêm 280 px và tiếng Anh. */
+test.describe.configure({ mode: "parallel" });
 const RUNS = [
   { size: { width: 320, height: 568 }, font: "200%", language: "vi" },
   { size: { width: 390, height: 844 }, font: "200%", language: "en" },
