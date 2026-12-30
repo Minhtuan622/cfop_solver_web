@@ -1685,16 +1685,13 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Điện thoại hẹp: nút dài như Chọn trường hợp xuống dòng trong nút, chữ không tràn ra ngoài.
 - Trò chuyện: tin có chuỗi rất dài xuống dòng trong khung. Bảng kết quả cuộn ngang dùng được bằng phím mũi tên.
 
-## Đợt 44: Kiểm thử theo tài liệu, gộp #698, #700, #701, #702 (30/12)
-- Bấm "Kết nối GAN Timer" kết nối và ghi lượt được (trước đây luôn báo lỗi). Mới thử bằng thiết bị giả lập.
-- Link hồ sơ thi đấu sai thì nói rõ, xoay máy không tự đóng bảng chọn mục, thông báo không che nút sửa lượt, chữ 200% ở Thử thách ngày không bị cắt.
-- Thư viện công thức và Lộ trình: Quay lại về đúng chỗ đang đọc, còn bộ lọc.
-- Mở link phân tích video không ghi đè bản nháp của mình; bấm Lưu hai lần chỉ ghi một lượt; camera bị từ chối có nút thử lại và chọn tệp.
-- Rubik ảo chơi tự do có Hoàn tác (nút và Ctrl+Z), khối vừa màn hình thấp.
-- Mất mạng thì trang nói rõ và tự tải lại khi có mạng; bấm nhanh hai lần chỉ gửi một; chữ 200% ở WCA, Cộng đồng, Tài khoản tự xuống dòng.
-- Trình đọc màn hình đọc tên màu khi tô khối.
-- Đổi cài đặt rồi rời trang ngay thì lựa chọn vẫn được lưu.
-- Chữ phóng gấp đôi: thanh điều hướng trên máy tính bảng không còn che gần hết màn, đồng hồ trên điện thoại xoay ngang vẫn cuộn tới được.
+## Đợt 44: GAN Timer kết nối được, sửa bố cục và điều hướng (#698, 30/12)
+- Kết nối GAN Timer chạy được trở lại (trước đó luôn báo không kết nối được).
+- Thử thách ngày: chữ rất lớn trên máy nhỏ không còn cắt tên môn. Điện thoại nhỏ xoay ngang chỉ còn một vùng cuộn quanh đề.
+- Chữ phóng to gấp đôi: thanh điều hướng trên máy tính bảng không còn che gần hết màn, đồng hồ trên điện thoại xoay ngang vẫn cuộn tới được.
+- Cài đặt: đổi xong mà rời trang ngay thì lựa chọn vẫn được lưu.
+- Link hồ sơ thi đấu sai thì báo rõ và có nút về bảng xếp hạng.
+- Đang chọn mục thanh điều hướng mà xoay máy thì bảng vẫn mở. Thông báo trên máy tính không che nút sửa lượt gần đây.
 
 ## Đợt 45: Quay lại đúng chỗ, video và Rubik ảo (#700, 30/12)
 - Rubik ảo: chế độ Tự do có nút Hoàn tác và phím Ctrl+Z; cửa sổ máy tính thấp thì khối co lại cho vừa màn hình.
@@ -1706,8 +1703,11 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Ôn tập: thu nhỏ hay xoay màn hình thì khung 3D và nút đặt lại góc nhìn không bị cắt.
 - Sổ khối: xóa một khối bằng bàn phím xong vẫn thao tác tiếp được từ nút Thêm khối.
 
-## Đợt 43: Mất mạng, bấm hai lần, chữ phóng to (#701, 30/12)
+## Đợt 46: Mất mạng, bấm hai lần, chữ phóng to (#701, 30/12)
 - Đang mất mạng thì các trang WCA, Cộng đồng, Tài khoản nói rõ là mất mạng thay vì "Đang tải" mãi hay "Không thể hoàn tất"; có mạng lại thì tự tải tiếp, không phải bấm.
 - Trang Báo lỗi không còn ghi "Email đang tạm tắt" khi thật ra chỉ là chưa hỏi được máy chủ.
 - Bấm nhanh hai lần nút gửi vẫn chỉ gửi một: chia sẻ bài, bình luận, tin nhắn, hẹn buổi tập, tạo giải câu lạc bộ.
 - Phóng chữ 200%: nút dài, giờ đăng bài, lựa chọn bình chọn, lịch thi, thẻ giải, hồ sơ và các hàng Cài đặt tự xuống dòng, không bị cắt.
+
+## Đợt 47: Đọc tên màu ở lưới tô (#702, 30/12)
+- Trình đọc màn hình đọc tên màu của ô và cọ khi tô khối ("màu đỏ"), không còn đọc chữ cái của mặt. TalkBack đọc mỗi ô Cross tối ưu một lần.
