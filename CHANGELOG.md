@@ -1676,5 +1676,6 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Kết nối GAN Timer chạy được trở lại (trước đó luôn báo không kết nối được).
 - Thử thách ngày: chữ rất lớn trên máy nhỏ không còn cắt tên môn. Điện thoại nhỏ xoay ngang chỉ còn một vùng cuộn quanh đề.
 - Chữ phóng to gấp đôi: thanh điều hướng trên máy tính bảng không còn che gần hết màn, đồng hồ trên điện thoại xoay ngang vẫn cuộn tới được.
+- Cài đặt: đổi xong mà rời trang ngay thì lựa chọn vẫn được lưu.
 - Link hồ sơ thi đấu sai thì báo rõ và có nút về bảng xếp hạng.
 - Đang chọn mục thanh điều hướng mà xoay máy thì bảng vẫn mở. Thông báo trên máy tính không che nút sửa lượt gần đây.
