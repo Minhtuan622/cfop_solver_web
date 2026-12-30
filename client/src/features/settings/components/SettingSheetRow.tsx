@@ -1,7 +1,27 @@
-import { useState, type ReactNode } from "react";
+import { useState, type ReactNode, type Ref } from "react";
 import { Check, ChevronRight } from "@/components/ui/Icon";
 import { OptionsSheet } from "@/components/common/OptionsSheet";
 import { cn } from "@/lib/utils";
+
+/** Phần nút của hàng cài đặt: tên bên trái, giá trị hiện tại bên phải. */
+export function SettingSheetButton({ label, value, onClick, ref }: { label: string; value?: ReactNode; onClick: () => void; ref?: Ref<HTMLButtonElement> }) {
+  return (
+    <button
+      ref={ref}
+      type="button"
+      aria-haspopup="dialog"
+      onClick={onClick}
+      className="flex min-h-12 w-full items-center gap-3 rounded-panel bg-surface-2 px-3.5 py-2.5 text-left transition-colors hover:bg-surface-3 focus-visible:ring-4 focus-visible:ring-primary/20"
+    >
+      {/* Không đủ chỗ (chữ lớn, giá trị dài) thì giá trị xuống dòng, không bị cắt. */}
+      <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3">
+        <span className="text-sm font-medium text-ink">{label}</span>
+        {value ? <span className="flex min-w-0 items-center gap-2 text-sm text-muted">{value}</span> : null}
+      </span>
+      <ChevronRight className="shrink-0 text-base text-muted" aria-hidden="true" />
+    </button>
+  );
+}
 
 /**
  * Hàng cài đặt của điện thoại: tên bên trái, giá trị hiện tại bên phải. Chạm mở bảng trượt chứa
@@ -21,19 +41,7 @@ export function SettingSheetRow({
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        onClick={() => setOpen(true)}
-        className="flex min-h-12 w-full items-center gap-3 rounded-panel bg-surface-2 px-3.5 py-2.5 text-left transition-colors hover:bg-surface-3 focus-visible:ring-4 focus-visible:ring-primary/20"
-      >
-        {/* Không đủ chỗ (chữ lớn, giá trị dài) thì giá trị xuống dòng, không bị cắt. */}
-        <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3">
-          <span className="text-sm font-medium text-ink">{label}</span>
-          {value ? <span className="flex min-w-0 items-center gap-2 text-sm text-muted">{value}</span> : null}
-        </span>
-        <ChevronRight className="shrink-0 text-base text-muted" aria-hidden="true" />
-      </button>
+      <SettingSheetButton label={label} value={value} onClick={() => setOpen(true)} />
       <OptionsSheet open={open} onOpenChange={setOpen} title={label}>
         {help ? <p className="m-0 px-1 text-sm leading-relaxed text-muted">{help}</p> : null}
         {children(() => setOpen(false))}

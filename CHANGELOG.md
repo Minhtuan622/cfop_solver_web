@@ -1693,3 +1693,5 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Rubik ảo chơi tự do có Hoàn tác (nút và Ctrl+Z), khối vừa màn hình thấp.
 - Mất mạng thì trang nói rõ và tự tải lại khi có mạng; bấm nhanh hai lần chỉ gửi một; chữ 200% ở WCA, Cộng đồng, Tài khoản tự xuống dòng.
 - Trình đọc màn hình đọc tên màu khi tô khối.
+- Đổi cài đặt rồi rời trang ngay thì lựa chọn vẫn được lưu.
+- Chữ phóng gấp đôi: thanh điều hướng trên máy tính bảng không còn che gần hết màn, đồng hồ trên điện thoại xoay ngang vẫn cuộn tới được.

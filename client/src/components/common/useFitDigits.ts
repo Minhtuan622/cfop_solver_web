@@ -75,11 +75,14 @@ export function useFitDigits(
     const fonts = document.fonts;
     void fonts?.ready.then(fit);
     fonts?.addEventListener?.("loadingdone", fit);
+    // Phông không tải được thì chữ dự phòng có bề rộng khác, cũng phải đo lại.
+    fonts?.addEventListener?.("loadingerror", fit);
     return () => {
       resize?.disconnect();
       theme.disconnect();
       window.removeEventListener("resize", fit);
       fonts?.removeEventListener?.("loadingdone", fit);
+      fonts?.removeEventListener?.("loadingerror", fit);
     };
   }, [box, line]);
 }
