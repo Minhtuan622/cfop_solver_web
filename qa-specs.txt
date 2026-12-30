@@ -1,1 +1,1 @@
-e2e/account-session.spec.ts e2e/community-acceptance.spec.ts:438 e2e/wca-acceptance.spec.ts:357
+e2e/wca-acceptance.spec.ts:357 e2e/account-acceptance.spec.ts e2e/community-acceptance.spec.ts
