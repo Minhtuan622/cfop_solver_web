@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "./Button";
 import { Spinner } from "./Spinner";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useOffline } from "@/lib/online";
 
 const feedbackTones = {
   info: "bg-info-soft text-ink",
@@ -80,6 +81,7 @@ export function EmptyState({
   className,
   flat = false,
   compact = false,
+  heading = false,
 }: {
   icon?: ReactNode;
   title: ReactNode;
@@ -90,7 +92,10 @@ export function EmptyState({
   flat?: boolean;
   /** Danh sách hay ô con trống: một hai dòng gọn, không nền, không chiếm cả màn. */
   compact?: boolean;
+  /** Cả trang chỉ có khối này: câu tiêu đề là tiêu đề chính của trang. */
+  heading?: boolean;
 }) {
+  const Title = heading ? "h1" : "p";
   return (
     <div
       // Danh sách tải xong mà trống thì trình đọc màn hình cũng được báo.
@@ -110,7 +115,7 @@ export function EmptyState({
           {icon}
         </div>
       ) : null}
-      <p className={cn("m-0 max-w-md", compact ? "text-sm font-medium text-muted" : "text-base font-semibold text-ink")}>{title}</p>
+      <Title className={cn("m-0 max-w-md", heading && "font-sans tracking-normal", compact ? "text-sm font-medium text-muted" : "text-base font-semibold text-ink")}>{title}</Title>
       {description ? (
         <p className="m-0 max-w-md text-sm text-muted">{description}</p>
       ) : null}
@@ -146,6 +151,11 @@ export function RefreshIndicator({
       {label ?? t("common.refreshing")}
     </span>
   );
+}
+
+/** Trang đang chờ dữ liệu đầu tiên. Mất mạng thì nói rõ, thay vì "Đang tải" mãi. */
+export function LoadingState({ title }: { title: string }) {
+  return useOffline() ? <OfflineNotice /> : <EmptyState flat title={title} />;
 }
 
 /** Đang mất mạng và chưa có dữ liệu: phép tải đang đợi mạng, tự chạy tiếp khi có lại. */

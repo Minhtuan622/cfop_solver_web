@@ -1,6 +1,7 @@
 // Đứng đầu: thay bộ nhớ bị chặn trước khi module khác đọc nó.
 import "@/lib/storageFallback";
 import { TRPCProvider } from "@/lib/trpc";
+import { retryFailedWhenOnline } from "@/lib/online";
 import { applyTheme, readTheme } from "@/lib/theme";
 import { applyUiStyle, readUiStyleRecord } from "@/lib/uiStyle";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -11,6 +12,7 @@ import { apiBaseUrl, apiFetch, isNativeApp, listenForNativeSignIn } from "@/lib/
 import { listenForNativeBack } from "@/lib/nativeBack";
 import { syncNativeStatusBar } from "@/lib/nativeBars";
 import { listenForNativePushTap } from "@/lib/nativePush";
+import { installLargeText } from "@/lib/largeText";
 import { installVirtualKeyboard } from "@/lib/virtualKeyboard";
 import { recheckAccountOnExpiry, resetOnAccountChange } from "@/lib/resetOnAccountChange";
 import { installAudioUnlock } from "@/lib/sound";
@@ -35,6 +37,7 @@ import "./styles/uiStyleOs.css";
 import "./styles/seasonColors.css";
 
 installVirtualKeyboard();
+installLargeText();
 installAudioUnlock();
 installStaleBuildReload();
 void startSentry().catch(() => undefined);
@@ -67,6 +70,7 @@ window.addEventListener("error", event => {
 const queryClient = new QueryClient();
 resetOnAccountChange(queryClient);
 recheckAccountOnExpiry(queryClient);
+retryFailedWhenOnline(queryClient);
 
 queryClient.getQueryCache().subscribe(event => {
   if (event.type === "updated" && event.action.type === "error") {

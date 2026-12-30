@@ -16,7 +16,7 @@ const data = (rows: WcaLiveRow[]): WcaLiveRoundResults => ({ roundId: "r1", atte
 const view = (rows: WcaLiveRow[]) => <LanguageProvider><ResultsTable data={data(rows)} eventId="333" /></LanguageProvider>;
 
 function screenWidth(phone: boolean) {
-  vi.stubGlobal("matchMedia", (query: string) => ({ matches: phone && query.includes("639px"), media: query, addEventListener() {}, removeEventListener() {} }));
+  vi.stubGlobal("matchMedia", (query: string) => ({ matches: phone && query.includes("39.9375rem"), media: query, addEventListener() {}, removeEventListener() {} }));
 }
 
 afterEach(() => {

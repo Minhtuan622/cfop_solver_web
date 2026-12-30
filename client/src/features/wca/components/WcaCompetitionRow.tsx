@@ -51,7 +51,7 @@ export function WcaCompetitionRow({
   return (
     <li
       className={cn(
-        "group relative flex h-full gap-3 rounded-2xl p-3 transition-colors sm:p-4",
+        "group relative flex h-full flex-wrap gap-3 rounded-2xl p-3 transition-colors sm:p-4",
         featured ? "bg-success-soft" : "bg-surface hover:bg-surface-2/70"
       )}
     >
@@ -63,7 +63,7 @@ export function WcaCompetitionRow({
           {range.months}
         </span>
       </div>
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 basis-28 flex-col">
         <div className="flex items-start gap-2">
           <h3 className="m-0 min-w-0 flex-1">
             <Link
@@ -122,7 +122,7 @@ export function WcaCompetitionRow({
         ) : null}
         {ongoing ? (
           <div className={cn("relative z-10 mt-3 flex flex-wrap gap-2", featured ? "" : "sm:mt-auto sm:pt-3")}>
-            <Link href={`/wca/live/${encodeURIComponent(competition.id)}`} className={buttonClass("primary", "sm")}>
+            <Link href={`/wca/live/${encodeURIComponent(competition.id)}`} className={cn(buttonClass("primary", "sm"), "max-w-full whitespace-normal!")}>
               <Play className="text-sm" aria-hidden="true" />
               {t("wca.liveResults")}
             </Link>

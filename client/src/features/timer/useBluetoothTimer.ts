@@ -93,7 +93,7 @@ export function useBluetoothTimer(): BluetoothTimer {
         return;
       }
       timerRef.current = timer;
-      setDeviceName(timer.name() ?? "GAN Timer");
+      setDeviceName(timer.name?.() ?? "GAN Timer");
       setStatus("connected");
     } catch (error) {
       if (!mountedRef.current) return;

@@ -36,7 +36,7 @@ function AgendaList({ agenda }: { agenda: Agenda }) {
             <p className="mb-1 mt-0 text-xs font-semibold text-muted">
               {formatDayHeading(day.date, language)}
             </p>
-            <ul className="m-0 flex list-none flex-col gap-1 p-0">
+            <ul className="@container m-0 flex list-none flex-col gap-1 p-0">
               {day.items.map(item => (
                 <li
                   key={`${item.activityId}-${item.assignmentCode}`}
@@ -123,7 +123,7 @@ export function ScheduleView({ competitionId, personal }: { competitionId: strin
           <EmptyState compact title={t("wcax.agenda.notRegistered")} />
         )
       ) : null}
-      <Button type="button" variant="soft" size="sm" className="mb-3" onClick={exportCalendar}>
+      <Button type="button" variant="soft" size="sm" className="mb-3 max-w-full whitespace-normal!" onClick={exportCalendar}>
         {t(mineAgenda ? "wcax.ics.mine" : "wcax.ics.all")}
       </Button>
       <p className="mb-3 mt-0 text-xs text-muted">
@@ -142,7 +142,7 @@ export function ScheduleView({ competitionId, personal }: { competitionId: strin
               {day.date === today ? <span className="ml-2 text-primary">{t("wca.mine.today.mark")}</span> : null}
               {folded ? <ChevronDown className="text-sm transition-transform group-open:rotate-180" aria-hidden="true" /> : null}
             </Heading>
-            <ul className="m-0 flex list-none flex-col gap-1 p-0">
+            <ul className="@container m-0 flex list-none flex-col gap-1 p-0">
               {day.items.map(item => {
                 const eventId = parseActivityCode(item.code).eventId;
                 const highlighted = eventId !== null && mineEvents.has(eventId);
@@ -150,7 +150,7 @@ export function ScheduleView({ competitionId, personal }: { competitionId: strin
                   <li
                     key={item.id}
                     className={cn(
-                      "grid grid-cols-[6.5rem_1fr] gap-x-3 rounded-lg px-3 py-1.5 text-sm sm:grid-cols-[6.5rem_1fr_auto]",
+                      "grid grid-cols-[repeat(auto-fit,minmax(min(100%,6.5rem),1fr))] gap-x-3 rounded-lg px-3 py-1.5 text-sm @min-[14rem]:grid-cols-[6.5rem_minmax(0,1fr)] @min-[30rem]:grid-cols-[6.5rem_minmax(0,1fr)_auto]",
                       highlighted ? "bg-primary-soft text-ink" : "bg-surface-2 text-ink"
                     )}
                   >
@@ -161,7 +161,7 @@ export function ScheduleView({ competitionId, personal }: { competitionId: strin
                       {eventId ? <span className="mr-2 text-xs text-muted">{wcaEventShortName(eventId, language)}</span> : null}
                       {item.name}
                     </span>
-                    {item.roomName ? <span className="col-start-2 text-xs text-muted sm:col-start-3">{item.roomName}</span> : null}
+                    {item.roomName ? <span className="text-xs text-muted @min-[14rem]:col-start-2 @min-[30rem]:col-start-3">{item.roomName}</span> : null}
                   </li>
                 );
               })}

@@ -21,7 +21,7 @@ type PersonTotals = {
 export function PersonStatsGrid({ person, className }: { person: PersonTotals; className?: string }) {
   const { t } = useLanguage();
   return (
-    <div className={cn("grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6", className)}>
+    <div className={cn("grid grid-cols-[repeat(auto-fit,minmax(min(100%,max(40%,7.5rem)),1fr))] gap-2 sm:grid-cols-4 lg:grid-cols-6", className)}>
       <PersonStat label={t("wcax.person.competitions")} value={person.competitionCount} />
       <PersonStat label={t("wcax.person.solves")} value={person.totalSolves} />
       <PersonStat label={t("wcax.person.gold")} value={person.medals.gold} />

@@ -19,7 +19,12 @@ export function useCfopCustomAlgorithms() {
   const current = useRef(custom);
   current.current = custom;
   useEffect(() => {
-    const reload = () => setCustom(readCustomAlgorithms());
+    // Sự kiện này báo cả khi chấm điểm một case. Công thức không đổi thì giữ nguyên đối tượng cũ,
+    // nếu không cả danh mục bị dựng lại và thông báo có nút Hoàn tác vừa hiện đã đóng.
+    const reload = () => setCustom(held => {
+      const next = readCustomAlgorithms();
+      return JSON.stringify(next) === JSON.stringify(held) ? held : next;
+    });
     const onStorage = (event: StorageEvent) => {
       if (event.key === null || event.key === CUSTOM_ALGORITHMS_STORE) reload();
     };

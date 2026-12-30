@@ -227,3 +227,17 @@ test.describe("hồ sơ thi đấu rất hẹp", () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 });
+
+test("Thử thách ngày ở 320px, chữ 200%: tên môn không bị cắt", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 869 });
+  await mockApi(page, {
+    "daily.today": { dateKey: "2026-12-29", weekStart: "2026-12-28", events: [] },
+    "daily.scramble": { dateKey: "2026-12-29", scramble },
+    "daily.me": { streak: 365, bestStreak: 1204, totalDays: 1310, recent: [], history: [] },
+  });
+  await page.goto("/daily");
+  const event = page.getByRole("main").getByRole("combobox").first();
+  await expect(event).toBeVisible({ timeout: 30_000 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  await expect.poll(() => event.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+});

@@ -1,5 +1,6 @@
+import { formatWcaRecordValue } from "@/features/wca/lib/wcaRecords";
 import { describe, expect, it } from "vitest";
-import { compareBarWidths, comparisonMessage, errorMessage, formatWcaTime, rankParts, rankSummary, wcaEventName } from "@/features/profile/lib/profilePresentation";
+import { compareBarWidths, comparisonMessage, errorMessage, formatWcaTime, rankParts, wcaRecordText, rankSummary, wcaEventName } from "@/features/profile/lib/profilePresentation";
 import { translate } from "@/lib/i18n";
 
 const t = (key: string, params?: Record<string, string | number>) => translate("vi", key, params);
@@ -80,5 +81,14 @@ describe("profilePresentation", () => {
     expect(compareBarWidths(10850, 10310)).toEqual({ timer: 100, wca: 95 });
     expect(compareBarWidths(null, 8420)).toBeNull();
     expect(compareBarWidths(0, 0)).toBeNull();
+  });
+
+  it("wcaRecordText: FMC là số bước, Multi-BLD là số khối và phút, nội dung khác là thời gian", () => {
+    expect(wcaRecordText("333fm", "single", 21)).toBe("21");
+    expect(wcaRecordText("333fm", "average", 2467)).toBe("24.67");
+    expect(wcaRecordText("333mbf", "single", 850_360_002)).toBe(formatWcaRecordValue("333mbf", "single", 850_360_002));
+    expect(wcaRecordText("333mbf", "single", 850_360_002)).toMatch(/^\d+\/\d+ /);
+    expect(wcaRecordText("333mbf", "average", null)).toBe("—");
+    expect(wcaRecordText("777", "single", 15625)).toBe("02:36.25");
   });
 });
