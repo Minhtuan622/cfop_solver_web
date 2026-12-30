@@ -7,7 +7,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import { withGzipBodies } from "@/lib/gzipRequest";
 import type { AppRouter } from "../../server/routers";
-import { apiBaseUrl, apiFetch, isNativeApp, listenForNativeSignIn, syncNativeStatusBar } from "@/lib/nativeApp";
+import { apiBaseUrl, apiFetch, isNativeApp, listenForNativeSignIn } from "@/lib/nativeApp";
+import { listenForNativeBack } from "@/lib/nativeBack";
+import { syncNativeStatusBar } from "@/lib/nativeBars";
 import { listenForNativePushTap } from "@/lib/nativePush";
 import { installVirtualKeyboard } from "@/lib/virtualKeyboard";
 import { recheckAccountOnExpiry, resetOnAccountChange } from "@/lib/resetOnAccountChange";
@@ -92,6 +94,7 @@ void listenForNativeSignIn(() => void queryClient.invalidateQueries());
 
 void listenForNativePushTap(path => window.location.assign(path));
 void syncNativeStatusBar();
+void listenForNativeBack();
 
 applyTheme(readTheme());
 applyUiStyle(readUiStyleRecord().style);
