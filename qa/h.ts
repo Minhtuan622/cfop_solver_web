@@ -13,7 +13,7 @@ export function rec(id: string, ok: boolean, desc: string, detail: unknown = "")
 }
 export async function step(id: string, desc: string, fn: () => Promise<unknown>) {
   try { const v = await fn(); rec(id, v !== false, desc, v === undefined || v === true ? "" : v as never); return v; }
-  catch (e) { rec(id, false, desc, "ERR " + String((e as Error).message).replace(/\u001b\[[0-9;]*m/g, "").split("\n").slice(0, 6).join(" / ").slice(0, 600)); return undefined; }
+  catch (e) { rec(id, false, desc, "ERR " + String((e as Error).message).replace(/\u001b\[[0-9;]*m/g, "").split("\n").filter(l => !/retrying|waiting \d+ms/.test(l)).slice(0, 14).join(" / ").slice(0, 1100)); return undefined; }
 }
 export async function snap(page: Page, name: string, full = true) {
   try { writeFileSync(path.join(OUT, `${eng()}-${name}.yml`), `# ${page.url()}\n` + await page.locator("body").ariaSnapshot()); } catch (e) { console.log("snap fail", name, e); }
@@ -28,7 +28,7 @@ export const seed = (page: Page, data: Record<string, unknown>) => page.addInitS
 }, data);
 export const seedSolves = (page: Page, n: number, o: S = {}) => seed(page, { "cfop-solve-history-v1": solves(n, o) });
 export const ls = (page: Page, k: string) => page.evaluate(k => localStorage.getItem(k), k);
-export const history = async (page: Page) => JSON.parse((await ls(page, "cfop-solve-history-v1")) ?? "[]") as S[];
+export const history = async (page: Page) => JSON.parse((await ls(page, "cfop-solve-history-v1")) ?? "[]").filter((s: S) => !s.deletedAt) as S[];
 export const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 /** Tâm phần tử nhận đúng sự kiện. */
 export const hit = (l: Locator) => l.evaluate(el => { const r = el.getBoundingClientRect(); const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return Boolean(t && (el === t || el.contains(t) || t.closest("label")?.contains(el))); });

@@ -16,7 +16,7 @@ export default defineConfig({
     { name: "cr-touch", grepInvert: /@desk/, use: { browserName: "chromium", launchOptions: cr, hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } } },
     { name: "wk-desk", grepInvert: /@touch|@cr/, use: { browserName: "webkit" } },
     { name: "wk-touch", grepInvert: /@desk|@cr/, use: { browserName: "webkit", hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } } },
-    { name: "ff-desk", grepInvert: /@touch|@cr/, use: { browserName: "firefox" } },
+    { name: "ff-desk", grepInvert: /@touch|@cr/, use: { browserName: "firefox", launchOptions: { firefoxUserPrefs: { "webgl.force-enabled": true, "webgl.disabled": false } } } },
   ],
   webServer: { command: "pnpm dev", cwd: "..", url: "http://127.0.0.1:3000", reuseExistingServer: false, timeout: 120_000 },
 });

@@ -98,7 +98,7 @@ test("L02 mở mọi bài của 18 môn", async ({ page }) => {
   rec("L02", !bad.length && !errs.length, `Mở được từng bài, không tràn, không sót khoá dịch (${n} bài)`, { bad: bad.slice(0, 8), errs: errs.slice(0, 4) });
 });
 test("L02 câu hỏi ký hiệu", async ({ page }) => {
-  await page.goto("/learn"); await page.getByRole("button", { name: "Kiểm tra ký hiệu" }).click(); const li = page.locator("li", { has: page.getByRole("button", { name: "Kiểm tra ký hiệu" }) }).last(); await li.getByRole("button", { name: /Bắt đầu/ }).click();
+  await page.goto("/learn"); await page.locator("li").getByRole("button", { name: "Kiểm tra ký hiệu" }).click(); const li = page.locator("li", { has: page.getByRole("button", { name: "Kiểm tra ký hiệu" }) }).last(); await li.getByRole("button", { name: /Bắt đầu/ }).click();
   let wrong = ""; for (let i = 0; i < 10; i++) { const opts = li.locator("button.min-h-11.text-left"); await opts.first().waitFor(); await opts.first().click(); const fb = await li.locator("[aria-live=polite]").innerText(); if (!wrong && !/^Đúng/.test(fb)) wrong = fb; await page.waitForTimeout(/^Đúng/.test(fb) ? 900 : 2400); }
   rec("L02", wrong.length > 12, "Câu sai có giải thích bằng chữ", wrong); await step("L02", "Hết bài có kết quả và thử lại được", async () => { const st = li.getByRole("status"); const r = await st.innerText(); await li.getByRole("button", { name: /[Ll]ại/ }).first().click(); await li.locator("button.min-h-11.text-left").first().waitFor(); return r.replace(/\n/g, " ").slice(0, 200); });
   const p = JSON.parse((await ls(page, "cfop-learn-progress-v1")) ?? "{}"); rec("L02", !p.done?.length, "Làm bài kiểm tra không tự ghi Đã học", p);
