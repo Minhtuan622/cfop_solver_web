@@ -51,12 +51,16 @@ export function useFitDigits(
       typeof ResizeObserver === "undefined"
         ? null
         : new ResizeObserver(() => {
-            // Chỉ bề ngang mới cần đo lại; chiều cao đổi do chính cỡ chữ.
-            if (!container || container.clientWidth === width) return;
+            // Chỉ bề ngang mới cần đo lại; chiều cao đổi do chính cỡ chữ. Safari tính lại đơn vị cqw trễ một
+            // nhịp sau khi xoay máy, nên số tự rộng ra quá khung cũng phải đo lại.
+            const digits = line.current?.querySelector<HTMLElement>(".cfop-digits-text");
+            const overflowing = Boolean(container && digits && digits.offsetWidth > container.clientWidth);
+            if (!container || (container.clientWidth === width && !overflowing)) return;
             width = container.clientWidth;
             fit();
           });
     if (container) resize?.observe(container);
+    if (line.current) resize?.observe(line.current);
     // Đổi phong cách, phông hay cỡ chữ đều đi qua thẻ <html>.
     const theme = new MutationObserver(fit);
     theme.observe(document.documentElement, { attributes: true });
@@ -70,5 +74,5 @@ export function useFitDigits(
       window.removeEventListener("resize", fit);
       fonts?.removeEventListener?.("loadingdone", fit);
     };
-  }, [box]);
+  }, [box, line]);
 }

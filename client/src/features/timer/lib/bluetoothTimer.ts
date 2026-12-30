@@ -56,6 +56,26 @@ export function mapBluetoothError(error: unknown): BluetoothTimerError {
   }
 }
 
+/** Đối tượng Web Bluetooth mang theo tên và mã của máy. */
+const isBluetoothObject = (value: unknown) => Object.prototype.toString.call(value).startsWith("[object Bluetooth");
+
+/**
+ * Thư viện GAN Timer in thẳng thiết bị (có tên và mã máy) ra console lúc kết nối, và Sentry gom cả console vào báo lỗi.
+ * Trong lúc kết nối, bỏ đúng những dòng đó; dòng khác vẫn in như thường.
+ */
+async function withoutDeviceLogs<T>(connect: () => Promise<T>): Promise<T> {
+  const original = console.log;
+  const filtered = (...values: unknown[]) => {
+    if (!values.some(isBluetoothObject)) original.apply(console, values);
+  };
+  console.log = filtered;
+  try {
+    return await connect();
+  } finally {
+    if (console.log === filtered) console.log = original;
+  }
+}
+
 export async function connectGanTimer(): Promise<GanTimerHandle> {
   if (!isWebBluetoothSupported())
     throw new BluetoothTimerError("unavailable");
@@ -66,7 +86,7 @@ export async function connectGanTimer(): Promise<GanTimerHandle> {
     throw new BluetoothTimerError("failed", "cubing/bluetooth failed to load");
   }
   try {
-    const timer = await mod.connectSmartTimer();
+    const timer = await withoutDeviceLogs(() => mod.connectSmartTimer());
     return timer as unknown as GanTimerHandle;
   } catch (error) {
     throw error instanceof BluetoothTimerError

@@ -135,6 +135,8 @@ export function SolveTimer({
   const runningRef = useRef(false);
   const splitCompletionPendingRef = useRef(false);
   const stoppedAt = useRef(-Infinity);
+  /** Lúc nhấn Shift khi đang giải: chưa biết là phím dừng hay phần đầu của Shift+Tab. */
+  const shiftAt = useRef<number | null>(null);
   const splitRef = useRef<{ enabled: boolean; discarded: boolean; marks: readonly number[] }>({ enabled: false, discarded: false, marks: [] });
   const [splitState, setSplitState] = useState(splitRef.current);
   const [splitOutcome, setSplitOutcome] = useState<"saved" | "incomplete" | null>(null);
@@ -436,6 +438,9 @@ export function SolveTimer({
     releaseStart();
   };
   useEffect(() => {
+    if (mode !== "running") shiftAt.current = null;
+  }, [mode]);
+  useEffect(() => {
     const timerKey = (event: KeyboardEvent) =>
       event.code === "Space" || event.code === "Enter";
     const onKeyDown = (event: KeyboardEvent) => {
@@ -457,7 +462,17 @@ export function SolveTimer({
       // Đang giải thì phím nào cũng dừng, như Stackmat và csTimer. Trừ tổ hợp phím của
       // trình duyệt (Ctrl+R, Ctrl+W), phím chuyển cửa sổ và âm lượng, để bấm nhầm không lưu một lượt sai.
       if (mode === "running") {
-        if (event.altKey || event.metaKey || event.ctrlKey || /^(Alt|Meta|Control|Tab|Audio|Media)/.test(event.key)) return;
+        if (event.altKey || event.metaKey || event.ctrlKey || /^(Alt|Meta|Control|Tab|Audio|Media)/.test(event.key)) {
+          shiftAt.current = null;
+          return;
+        }
+        // Shift+Tab chỉ đi lùi giữa các nút đang thấy. Shift một mình vẫn dừng như mọi phím, tính từ lúc nhấn.
+        if (event.key === "Shift") {
+          if (!event.repeat) shiftAt.current ??= performance.now();
+          return;
+        }
+        const pressedAt = shiftAt.current ?? performance.now();
+        shiftAt.current = null;
         // Only an opted-in attempt reserves S for a mark. It never stops a
         // measured attempt, even after the last mark or discarding marks.
         if (splitRef.current.enabled && event.code === "KeyS") {
@@ -473,7 +488,7 @@ export function SolveTimer({
           return;
         }
         event.preventDefault();
-        if (!event.repeat) stopSolve();
+        if (!event.repeat) stopSolve(carried.current + pressedAt - startedAt.current);
         return;
       }
       if (!timerKey(event) || isInteractiveTarget(event.target) || isBehindDialog()) return;
@@ -491,11 +506,18 @@ export function SolveTimer({
       if (!event.repeat) armStart();
     };
     const onKeyUp = (event: KeyboardEvent) => {
+      if (event.key === "Shift" && shiftAt.current !== null) {
+        const pressedAt = shiftAt.current;
+        shiftAt.current = null;
+        if (mode === "running") stopSolve(carried.current + pressedAt - startedAt.current);
+        return;
+      }
       if (!timerKey(event) || isInteractiveTarget(event.target)) return;
       event.preventDefault();
       releaseStart();
     };
     const onWindowBlur = () => {
+      shiftAt.current = null;
       armedRef.current = false;
       setArmed(false);
     };
@@ -632,7 +654,7 @@ export function SolveTimer({
             isInspection ? "text-warning" : "text-ink",
             isRunning && splitState.enabled && "!text-[clamp(3rem,min(23cqw,36dvh),20rem)]",
             compact && !isFullscreen && "!text-6xl",
-            fillOnPhone && !isFullscreen && "short:max-md:!text-[3.5rem]"
+            fillOnPhone && !isFullscreen && "short:max-md:!text-[min(3.5rem,20dvh)]"
           )}
         >
           {/* data-ghost: nền số 8 mờ của màn LCD ở phong cách Stackmat. */}
@@ -737,7 +759,9 @@ export function SolveTimer({
         )}
       </div>
       {(mode === "ready" || mode === "completed") && !armed && !hideTouchHint ? (
-        <p className={cn("mt-4 mb-0 hidden text-sm text-muted coarse:block pad:landscape:!hidden", compact && "!mt-2 !text-xs", fillOnPhone && !keepTouchHint && "max-md:[@media(max-height:46rem)]:!hidden")}>
+        <p className={cn("mt-4 mb-0 hidden text-sm text-muted coarse:block pad:landscape:!hidden", compact && "!mt-2 !text-xs", fillOnPhone && !keepTouchHint && "max-md:[@media(max-height:46rem)]:!hidden",
+          // T03: xoay ngang màn nhỏ thì hướng dẫn nằm cạnh số, không đẩy đồng hồ thành thêm một vùng cuộn.
+          fillOnPhone && keepTouchHint && "short:max-md:absolute short:max-md:bottom-1 short:max-md:left-2 short:max-md:!m-0 short:max-md:max-w-[30%] short:max-md:text-left short:max-md:!text-[min(0.75rem,5dvh)] short:max-md:leading-tight")}>
           {language === "vi"
             ? "Chạm giữ vào vùng này, thả tay để bắt đầu. Chạm lần nữa để dừng."
             : "Touch and hold here, release to start. Tap again to stop."}

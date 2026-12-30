@@ -86,7 +86,7 @@ export const shellWords: Dictionary = {
   "nav.moreUnread": ["Thêm, {count} thông báo chưa đọc", "More, {count} unread notifications"],
   "nav.moreLabel": ["Các mục khác", "More pages"],
   "share.previewTitle": ["Cubivance — Giải Rubik CFOP", "Cubivance — Rubik Solver"],
-  "nav.skip": ["Bỏ qua điều hướng", "Skip to navigation"],
+  "nav.skip": ["Bỏ qua điều hướng", "Skip to main content"],
 
 
   "theme.change": ["Đổi giao diện sáng tối", "Change the light and dark theme"],

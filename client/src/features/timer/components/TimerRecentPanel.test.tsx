@@ -64,6 +64,10 @@ describe("TimerRecentContent", () => {
     view(base({ entries: many }));
     expect(screen.getAllByRole("listitem")).toHaveLength(RECENT_SOLVES);
     expect(screen.queryByRole("link", { name: /Kết quả/ })).toBeNull();
+    // T06: lượt cũ hơn vẫn tới được ngay trong bảng này.
+    fireEvent.click(screen.getByRole("button", { name: "Xem thêm" }));
+    expect(screen.getAllByRole("listitem")).toHaveLength(many.length);
+    expect(screen.queryByRole("button", { name: "Xem thêm" })).toBeNull();
   });
 
   it("menu ⋯ của dòng gọi đúng thao tác +2, DNF, sửa, xóa", () => {
@@ -71,7 +75,7 @@ describe("TimerRecentContent", () => {
     const props = base();
     view(props);
     const first = screen.getAllByRole("listitem")[0]!;
-    const open = () => fireEvent.keyDown(within(first).getByLabelText("Tùy chọn lượt giải"), { key: "Enter" });
+    const open = () => fireEvent.keyDown(within(first).getByLabelText(/^Tùy chọn lượt giải 00:12\.34 · /), { key: "Enter" });
     open();
     fireEvent.click(screen.getByRole("menuitem", { name: "DNF" }));
     expect(props.onPenalty).toHaveBeenCalledWith(props.entries[0], "DNF");

@@ -111,7 +111,7 @@ function RecentRow({
           <PenaltyBadge penalty="+2" />
         ) : null}
       </button>
-      <SolveActionsMenu entry={entry} onPenalty={onPenalty} onEdit={onEdit} onDelete={onDelete} />
+      <SolveActionsMenu entry={entry} label={t("timer.recent.menuOf", { time: `${formatSolveResult(entry)} · ${clock}` })} onPenalty={onPenalty} onEdit={onEdit} onDelete={onDelete} />
     </li>
   );
 }
@@ -120,6 +120,7 @@ function RecentRow({
 export function TimerRecentContent(props: TimerRecentProps) {
   const { entries, isMultiBlind, pb, averages, formatMetric, digest, onSelectMetric, meanOfThree } = props;
   const { t } = useLanguage();
+  const [shown, setShown] = useState(RECENT_SOLVES);
   return (
     <>
       <p className="mb-0 px-1 text-xs text-muted">
@@ -155,11 +156,18 @@ export function TimerRecentContent(props: TimerRecentProps) {
         ) : null}
       </div>
       {entries.length ? (
+        <>
         <ul className="m-0 mt-3 max-h-96 list-none overflow-y-auto p-0">
-          {entries.slice(0, RECENT_SOLVES).map(entry => (
+          {entries.slice(0, shown).map(entry => (
             <RecentRow key={entry.id} entry={entry} onPenalty={props.onPenalty} onEdit={props.onEdit} onDelete={props.onDelete} marks={props.marks?.get(entry.id)} />
           ))}
         </ul>
+        {entries.length > shown ? (
+          <Button type="button" variant="ghost" size="sm" className="mt-1 coarse:min-h-11" onClick={() => setShown(value => value + RECENT_SOLVES * 2)}>
+            {t("timer.moreSolves")}
+          </Button>
+        ) : null}
+        </>
       ) : (
         <EmptyState compact title={t("timer.recent.empty")} />
       )}
