@@ -1,6 +1,11 @@
 package com.minhtuan622.cubivance;
 
 import android.graphics.Color;
+import android.view.View;
+import android.view.Window;
+import androidx.core.graphics.ColorUtils;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -26,8 +31,23 @@ public class WindowColorPlugin extends Plugin {
         });
     }
 
-    /** Xoay máy hay đổi sáng/tối của máy thì Capacitor đặt lại nền theo máy, nên đặt lại màu của app sau đó. */
-    void apply() {
-        if (color != null) getActivity().getWindow().getDecorView().setBackgroundColor(color);
+    /**
+     * Xoay máy hay đổi sáng/tối của máy thì Capacitor đặt lại nền và màu chữ thanh trạng thái theo máy
+     * (app tối trên máy sáng thành chữ đen trên nền đen), nên đặt lại cả hai theo màu của app sau đó.
+     */
+    void applyAfterSystem() {
+        apply();
+        getActivity().getWindow().getDecorView().post(this::apply);
+    }
+
+    private void apply() {
+        if (color == null) return;
+        Window window = getActivity().getWindow();
+        View decor = window.getDecorView();
+        decor.setBackgroundColor(color);
+        boolean light = ColorUtils.calculateLuminance(color) > 0.5;
+        WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(window, decor);
+        bars.setAppearanceLightStatusBars(light);
+        bars.setAppearanceLightNavigationBars(light);
     }
 }
