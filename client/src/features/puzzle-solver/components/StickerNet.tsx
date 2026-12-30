@@ -2,6 +2,7 @@ import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { RoundButton } from "@/components/ui/DesignSystem";
 import { ChevronLeftIcon, ChevronRight, Maximize2, X } from "@/components/ui/Icon";
+import { stickerColorKey } from "../lib/stickerColorName";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import {
@@ -70,16 +71,21 @@ export function StickerNet({
       ? active
       : (shown.find(sticker => !sticker.locked) ?? shown[0])?.id;
 
+  const brushFill = drawn.find(sticker => sticker.color === brush)?.fill ?? "";
+
   const describe = (sticker: NetSticker) => {
     const face = nav.filter(item => item.face === sticker.face);
     const grid = gridPosition(face, sticker.id);
+    // Đọc tên màu thật ("đỏ") như câu báo thừa thiếu màu, không đọc chữ cái của mặt.
+    const key = stickerColorKey(sticker.fill);
+    const colorName = key ? t(key).toLowerCase() : sticker.color;
     const name = grid
-      ? t("otherPuzzles.state.stickerGrid", { face: sticker.face, row: grid.row, column: grid.column, color: sticker.color })
+      ? t("otherPuzzles.state.stickerGrid", { face: sticker.face, row: grid.row, column: grid.column, color: colorName })
       : t("otherPuzzles.state.sticker", {
           face: sticker.face,
           index: face.findIndex(item => item.id === sticker.id) + 1,
           total: face.length,
-          color: sticker.color,
+          color: colorName,
         });
     return sticker.locked ? t("otherPuzzles.state.locked", { sticker: name }) : name;
   };
@@ -91,7 +97,7 @@ export function StickerNet({
       return;
     }
     onPaint(sticker.id);
-    onAnnounce(t("otherPuzzles.state.painted", { sticker: describe({ ...sticker, color: brush }) }));
+    onAnnounce(t("otherPuzzles.state.painted", { sticker: describe({ ...sticker, color: brush, fill: brushFill }) }));
   };
 
   const focusSticker = (id: string) => {

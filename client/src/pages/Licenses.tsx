@@ -77,7 +77,7 @@ export default function Licenses() {
             </h2>
             {OTHER_PARTS.map(id => (
               <div key={id} className="rounded-card bg-surface p-5">
-                <h3 className="m-0 text-base font-semibold text-ink">
+                <h3 className="m-0 text-base font-semibold text-ink wrap-anywhere">
                   {t(`licenses.other.${id}.title`)}
                 </h3>
                 <p className="m-0 mt-2 text-sm leading-relaxed text-muted wrap-anywhere">

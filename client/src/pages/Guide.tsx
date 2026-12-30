@@ -189,11 +189,11 @@ function GuideGroupPage({ group }: { group: Group }) {
               id={anchorOf(section)}
               className="scroll-mt-24 rounded-card bg-surface p-5 sm:p-6"
             >
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-surface-2 text-ink">
                   <Icon aria-hidden="true" className="text-xl" />
                 </span>
-                <h2 id={`guide-${section.id}-title`} className="m-0 font-display text-xl font-bold tracking-tight text-ink sm:text-2xl">
+                <h2 id={`guide-${section.id}-title`} className="m-0 max-w-full min-w-0 flex-1 basis-28 break-words font-display text-xl font-bold tracking-tight text-ink sm:text-2xl">
                   {t(`guide.${section.id}.title`)}
                 </h2>
               </div>

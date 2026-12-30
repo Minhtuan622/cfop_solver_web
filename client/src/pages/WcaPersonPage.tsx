@@ -1,3 +1,4 @@
+import { ScrollableTable } from "@/components/common/ScrollableTable";
 import { WcaLoadError } from "@/features/wca/components/WcaLoadError";
 import { Link, useRoute } from "wouter";
 import { buttonClass } from "@/components/ui/Button";
@@ -29,12 +30,12 @@ export default function WcaPersonPage() {
         actions={
           <>
             {person ? (
-              <Link href={`/wca/compare?a=${person.wcaId}`} className={buttonClass("secondary", "md")}>
+              <Link href={`/wca/compare?a=${person.wcaId}`} className={`${buttonClass("secondary", "md")} max-w-full whitespace-normal!`}>
                 {t("wcax.compare.open")}
               </Link>
             ) : null}
             {person ? (
-              <a href={person.profileUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("primary", "md")}>
+              <a href={person.profileUrl} target="_blank" rel="noopener noreferrer" className={`${buttonClass("primary", "md")} max-w-full whitespace-normal!`}>
                 {t("wca.mine.link.wca")}
                 <ExternalLink className="text-sm" aria-hidden="true" />
               </a>
@@ -52,7 +53,7 @@ export default function WcaPersonPage() {
             <img src={person.avatarUrl} alt={person.name} className="mx-auto h-20 w-20 rounded-full object-cover max-sm:hidden" referrerPolicy="no-referrer" />
           ) : null}
           <PersonStatsGrid person={person} className="max-sm:hidden" />
-          <div className="grid grid-cols-3 gap-2 sm:hidden">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,max(30%,5rem)),1fr))] gap-2 sm:hidden">
             <Stat label={t("wcax.person.competitions")} value={person.competitionCount} />
             <Stat label={t("wcax.person.medals")} value={person.medals.gold + person.medals.silver + person.medals.bronze} />
             <Stat label={t("wcax.person.records")} value={person.records.total} />
@@ -62,7 +63,7 @@ export default function WcaPersonPage() {
             {person.personalRecords.length === 0 ? (
               <p className="m-0 text-sm text-muted">{t("wcax.person.noPr")}</p>
             ) : (
-              <div className="w-full overflow-x-auto">
+              <ScrollableTable label={t("wcax.person.pr")}>
                 <table className="w-full text-left text-sm">
                   <thead>
                     <tr className="text-xs text-muted">
@@ -85,7 +86,7 @@ export default function WcaPersonPage() {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </ScrollableTable>
             )}
           </section>
           <Link

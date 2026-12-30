@@ -37,7 +37,7 @@ import { buildTimerPath } from "@/lib/timerLink";
 import { cn } from "@/lib/utils";
 
 const statValueClass =
-  "m-0 whitespace-nowrap font-display text-2xl font-bold leading-none tabular-nums tracking-tight text-ink @[30rem]:text-4xl";
+  "m-0 whitespace-nowrap font-display text-[min(1.5rem,11cqw)] font-bold leading-none tabular-nums tracking-tight text-ink @[30rem]:text-4xl";
 
 type Checked =
   | { status: "checking" }
@@ -274,13 +274,13 @@ export default function Replay() {
             <h2 className="sr-only">{t("replay.stats")}</h2>
             {/* Khung hẹp: thời gian chiếm một hàng, số nước và TPS chia đôi hàng sau. */}
             <dl className={cn("m-0 grid grid-cols-2 gap-2 sm:gap-3", !isVideo && "@[22rem]:grid-cols-[repeat(3,minmax(max-content,1fr))]")}>
-              <div className={cn("col-span-2 flex flex-col-reverse rounded-card p-4 @[22rem]:col-span-1 sm:p-5", resultTone)}>
+              <div className={cn("col-span-2 flex flex-col-reverse rounded-card tile-pad-stat @[22rem]:col-span-1 sm:p-5", resultTone)}>
                 <dt className="mt-1 text-xs font-semibold text-muted">
                   {t("replay.result")}
                 </dt>
                 <dd className={statValueClass}>{result}</dd>
               </div>
-              <div className={cn("flex flex-col-reverse rounded-card bg-surface p-4 sm:p-5", isVideo && "col-span-2 @[22rem]:col-span-1")}>
+              <div className={cn("flex flex-col-reverse rounded-card bg-surface tile-pad-stat sm:p-5", isVideo && "col-span-2 @[22rem]:col-span-1")}>
                 <dt className="mt-1 text-xs font-semibold text-muted">
                   {t(isVideo ? "analysis.videoNotationLabel" : "timer.moves")}
                 </dt>
@@ -288,7 +288,7 @@ export default function Replay() {
                   {checked.status === "ok" ? String(checked.moves) : "—"}
                 </dd>
               </div>
-              {isVideo ? null : <div className="flex flex-col-reverse rounded-card bg-surface p-4 sm:p-5">
+              {isVideo ? null : <div className="flex flex-col-reverse rounded-card bg-surface tile-pad-stat sm:p-5">
                 <dt className="mt-1 text-xs font-semibold text-muted">
                   {t("timer.tps")}
                 </dt>

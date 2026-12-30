@@ -108,7 +108,7 @@ export function BottomTabBar() {
         data-kb-hide
         aria-label={t("nav.main")}
         data-bottom-tabbar=""
-        className="fixed inset-x-2 bottom-2 z-40 flex items-stretch gap-0.5 rounded-card bg-surface px-1.5 pt-1.5 max-[22rem]:gap-0 max-[22rem]:px-0.5 pb-tabbar-bar short:inset-x-auto short:left-1/2 short:w-[min(30rem,calc(100%-1rem))] short:-translate-x-1/2 short:pt-1"
+        className="fixed inset-x-[min(0.5rem,2.5vw)] bottom-2 z-40 flex items-stretch gap-0.5 rounded-card bg-surface px-1.5 pt-1.5 max-[22rem]:gap-0 max-[22rem]:px-0.5 pb-tabbar-bar short:inset-x-auto short:left-1/2 short:w-[min(30rem,calc(100%-1rem))] short:-translate-x-1/2 short:pt-1"
       >
         {tabs.map((tab, index) => (
           <TabLink

@@ -332,6 +332,8 @@
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
     line-height: 1.55;
+    /* Tên hay mã không có khoảng trắng thì xuống dòng trong khung thay vì tràn ra ngoài. */
+    overflow-wrap: break-word;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
   }
@@ -486,6 +488,9 @@
 @utility tile-pad-side {
   padding: min(0.75rem, 3.6cqw);
 }
+@utility tile-pad-stat {
+  padding: min(1rem, 4cqw);
+}
 @utility tile-pad-short {
   padding: min(0.625rem, 3.6cqw);
 }
@@ -621,6 +626,8 @@ html[data-kb="open"] [data-kb-hide] {
 @custom-variant coarse (@media (pointer: coarse));
 /* Điện thoại xoay ngang: màn thấp, cần dồn chiều cao cho nội dung chính. */
 @custom-variant short (@media (orientation: landscape) and (max-height: 540px) and (pointer: coarse));
+/* Điện thoại nhỏ xoay ngang (568×320, 640×360): không đủ cao cho cả số đo lẫn các hàng phụ. */
+@custom-variant tiny (@media (orientation: landscape) and (max-height: 360px) and (max-width: 47.999rem) and (pointer: coarse));
 /* Máy tính bảng: màn cảm ứng từ 768px trở lên (iPad dọc và ngang). */
 @custom-variant pad (@media (min-width: 48rem) and (pointer: coarse));
 /* Màn trình chiếu kết quả trực tiếp: đủ rộng và đủ cao cho tiêu đề cỡ lớn. */
@@ -642,6 +649,41 @@ html[data-kb="open"] [data-kb-hide] {
     inset: auto 0 0 auto;
     width: 0.75rem;
     height: 0.75rem;
+  }
+}
+
+/* Chữ gốc phóng từ 150%: nút một dòng rộng hơn khung thì xuống dòng (lib/largeText đặt dấu này). */
+html[data-large-text] :is(button, a).inline-flex {
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.25;
+}
+/* Thanh trên cùng xuống nhiều hàng khi chữ lớn: để nó cuộn đi cùng trang, đừng che nội dung. */
+html[data-large-text] header[data-app-nav="top"] {
+  position: static;
+}
+/* Lời chúc ngày lễ được trọn bề ngang, hình trang trí hai bên nhường chỗ. */
+html[data-large-text] .season-scene {
+  justify-content: center;
+}
+html[data-large-text] .season-scene > div[aria-hidden="true"] {
+  display: none;
+}
+
+/* Cột dính bên cạnh trên màn rộng: cao hơn khung nhìn thì tự cuộn, để nút cuối cột bấm được mà không phải cuộn hết trang.
+ * 7rem là thanh trên cùng cộng khoảng hở dưới; thanh đặt ở cạnh dưới thì chừa thêm chỗ cho nó. */
+@utility sticky-column {
+  @media (min-width: 64rem) {
+    max-height: calc(100dvh - 7rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+    body:has([data-app-nav="bottom"], [data-bottom-tabbar]) & {
+      top: 1rem;
+      max-height: calc(100dvh - 7.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    }
   }
 }
 

@@ -111,7 +111,16 @@ export function RecorderPanel({ onRecorded, onCancel }: { onRecorded: (blob: Blo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (phase === "idle" && onCancel) return error ? <ErrorNote>{t(error === "denied" ? "video.recordDenied" : "video.recordUnsupported")}</ErrorNote> : null;
+  // Không mở được camera thì vẫn phải có đường đi tiếp: thử lại hoặc quay về chọn tệp.
+  if (phase === "idle" && onCancel) return error ? (
+    <div className="space-y-3" data-testid="recorder-error">
+      <ErrorNote>{t(error === "denied" ? "video.recordDenied" : "video.recordUnsupported")}</ErrorNote>
+      <div className="flex flex-wrap gap-2">
+        {error === "denied" ? <Button type="button" variant="soft" className="min-h-11" onClick={open}>{t("video.recordRetry")}</Button> : null}
+        <Button type="button" variant="primary" className="min-h-11" onClick={cancel}>{t("video.recordPickFile")}</Button>
+      </div>
+    </div>
+  ) : null;
   if (phase === "idle") {
     return (
       <div className="space-y-2">

@@ -1,3 +1,4 @@
+import { ScrollableTable } from "@/components/common/ScrollableTable";
 import { WcaLoadError } from "@/features/wca/components/WcaLoadError";
 import { formatNumber } from "@/lib/locale";
 import { useState } from "react";
@@ -82,7 +83,7 @@ export function PsychSheetView({
           <p className="m-0 text-xs text-muted">
             {t(query.data?.sortBy === "single" ? "wcax.psych.sortSingle" : "wcax.psych.sortAverage", { count: rows.length })}
           </p>
-          <div className="w-full overflow-x-auto">
+          <ScrollableTable label={t("wcax.section.psych")}>
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="text-xs text-muted">
@@ -126,7 +127,7 @@ export function PsychSheetView({
                 {t("wcax.showMoreRows", { count: cap.hidden })}
               </Button>
             ) : null}
-          </div>
+          </ScrollableTable>
         </>
       ) : null}
     </div>

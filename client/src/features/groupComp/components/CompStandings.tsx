@@ -41,8 +41,8 @@ export function CompStandings({ event, people, onPick }: {
                 );
               })}
             </span>
-            <span className="flex shrink-0 flex-col items-end whitespace-nowrap tabular-nums max-lg:col-start-3 max-lg:row-start-1 lg:w-28">
-              <b className="text-base text-ink">{main}</b>
+            <span className="flex shrink-0 flex-col items-end text-right tabular-nums lg:whitespace-nowrap max-lg:col-start-3 max-lg:row-start-1 lg:w-28">
+              <b className="whitespace-nowrap text-base text-ink">{main}</b>
               {event.format !== "bo3" && entered ? <span className="text-xs text-muted">{`${t("groupComp.best")} ${bestText}`}</span> : null}
             </span>
           </>

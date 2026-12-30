@@ -41,12 +41,13 @@ const buttonVariants: Record<ButtonVariant, string> = {
   link: "bg-transparent text-primary hover:underline",
 };
 
+// Máy chạm đặt bề ngang tối thiểu 44px nên nút co được nhỏ hơn chữ của nó: khi đó cho xuống dòng, đừng để chữ tràn ra ngoài nút.
 const buttonSizes: Record<ButtonSize, string> = {
   plain: "",
-  xs: "px-3 py-1.5 text-xs whitespace-nowrap leading-none",
-  sm: "px-4 py-2 text-xs whitespace-nowrap leading-none",
-  md: "px-4 py-2 text-sm whitespace-nowrap leading-none",
-  lg: "px-5 py-3 text-base whitespace-nowrap leading-none",
+  xs: "px-3 py-1.5 text-xs whitespace-nowrap leading-none coarse:whitespace-normal coarse:leading-tight",
+  sm: "px-4 py-2 text-xs whitespace-nowrap leading-none coarse:whitespace-normal coarse:leading-tight",
+  md: "px-4 py-2 text-sm whitespace-nowrap leading-none coarse:whitespace-normal coarse:leading-tight",
+  lg: "px-5 py-3 text-base whitespace-nowrap leading-none coarse:whitespace-normal coarse:leading-tight",
 };
 
 export function buttonClass(variant: ButtonVariant = "secondary", size: ButtonSize = "md"): string {

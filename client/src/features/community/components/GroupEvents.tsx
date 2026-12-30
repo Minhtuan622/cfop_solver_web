@@ -15,6 +15,7 @@ import { SectionCard } from "@/components/ui/StudioLayout";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
+import { useSendOnce } from "@/lib/useSendOnce";
 import { cn } from "@/lib/utils";
 import { Link, useSearch } from "wouter";
 import { groupEventHref } from "@shared/notifications";
@@ -108,6 +109,7 @@ function EventDialog({ groupId, editing, onClose }: { groupId: number; editing?:
     onSuccess: () => done(t("groups.events.created")),
     onError: next => setError(errorMessage(next, t)),
   }));
+  const createOnce = useSendOnce(create);
   const edit = useMutation(trpc.groups.editEvent.mutationOptions({
     onSuccess: () => done(t("groups.events.edited")),
     onError: next => setError(errorMessage(next, t)),
@@ -128,7 +130,7 @@ function EventDialog({ groupId, editing, onClose }: { groupId: number; editing?:
             event.preventDefault();
             if (!ready) return;
             if (editing) edit.mutate({ eventId: editing.id, title: title.trim(), place: place.trim(), startsAt: startsAt! });
-            else create.mutate({ groupId, title: title.trim(), place: place.trim(), startsAt: startsAt! });
+            else createOnce({ groupId, title: title.trim(), place: place.trim(), startsAt: startsAt! });
           }}
         >
           <div className="flex flex-col gap-4 px-4 sm:px-6">

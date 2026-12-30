@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { BoxArrowRight, ChevronRight, Flag, MessageCircle, MoreHorizontal, Pencil, Trash2, UserPlus } from "@/components/ui/Icon";
-import { EmptyState, PendingButton, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
+import { EmptyState, LoadingState, PendingButton, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   FeedComposer,
@@ -88,6 +88,7 @@ export default function CommunityGroup() {
   if (mustHide(group)) {
     return (
       <div className={pageContainerClass("default")}>
+        <h1 className="sr-only">{t("community.tab.groups")}</h1>
         <StatusFeedback tone="danger" onRetry={() => void group.refetch()}>{errorMessage(group.error, t)}</StatusFeedback>
       </div>
     );
@@ -95,7 +96,7 @@ export default function CommunityGroup() {
   if (!group.data) {
     return (
       <div className={pageContainerClass("default")}>
-        <EmptyState flat title={t("community.loading")} />
+        <LoadingState title={t("community.loading")} />
       </div>
     );
   }
@@ -139,7 +140,7 @@ export default function CommunityGroup() {
         className={compact ? "mx-auto flex w-full max-w-xl flex-wrap items-center gap-3" : "flex flex-col items-center gap-3 pt-4 text-center sm:gap-4 sm:pt-8"}
       >
         <GroupAvatar name={data.name} size={compact ? "sm" : "lg"} />
-        <div className={compact ? "min-w-0 flex-1" : "min-w-0"}>
+        <div className={compact ? "min-w-0 flex-1 basis-32" : "min-w-0"}>
           <h1
             title={compact ? data.name : undefined}
             className={cn("m-0 break-words font-display font-bold tracking-tight text-ink", compact ? "line-clamp-2 text-lg leading-snug" : "text-3xl sm:text-4xl")}
