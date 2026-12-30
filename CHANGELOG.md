@@ -1663,3 +1663,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Thử thách ngày nộp được lượt từ tối hôm trước; đoán podium hết hạn lúc đang lưu thì hiện đã khoá.
 - Học: quay lại về đúng chỗ đọc, nhãn ở ô trang chủ không bị cắt, sao chép memo BLD theo nhóm.
 - Bản app Android: nút Back đóng đúng lớp đang mở, thanh hệ thống theo màu giao diện.
+
+## Đợt 42: GAN Timer kết nối được, sửa bố cục và điều hướng (#698, 30/12)
+- Kết nối GAN Timer chạy được trở lại (trước đó luôn báo không kết nối được).
+- Thử thách ngày: chữ rất lớn trên máy nhỏ không còn cắt tên môn. Điện thoại nhỏ xoay ngang chỉ còn một vùng cuộn quanh đề.
+- Link hồ sơ thi đấu sai thì báo rõ và có nút về bảng xếp hạng.
+- Đang chọn mục thanh điều hướng mà xoay máy thì bảng vẫn mở. Thông báo trên máy tính không che nút sửa lượt gần đây.

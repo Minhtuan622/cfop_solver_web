@@ -5,7 +5,7 @@ import { StylePicker } from "./StylePicker";
 import { useTheme } from "@/contexts/ThemeContext";
 import { BackgroundImageSetting } from "./BackgroundImageSetting";
 import { SettingRow } from "./SettingRow";
-import { SettingChoiceRow, SettingSheetRow } from "./SettingSheetRow";
+import { SettingChoiceRow, SettingSheetButton, SettingSheetRow } from "./SettingSheetRow";
 import {
   DECOR_CHOICES,
   REGION_CHOICES,
@@ -24,7 +24,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { SectionCard } from "@/components/ui/StudioUI";
 import { Button } from "@/components/ui/Button";
 import { readExperience, writeExperience, type Experience } from "@/lib/experience";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Sheet } from "@/components/ui/Sheet";
 import { useNavCustom } from "@/lib/navCustom";
 import { NavItemsEditor } from "./NavItemsEditor";
@@ -81,24 +81,6 @@ function useNavItemsState() {
   const phone = useNavMode() === "phone";
   const changed = phone ? Boolean(custom.tabs) : custom.hidden.length > 0 || custom.pinned.length > 0;
   return t(changed ? "nav.custom.changed" : "nav.custom.default");
-}
-
-/** Máy tính, máy tính bảng: nút mở bảng chọn mục, để trang Cài đặt không phải bày cả danh sách. */
-function NavItemsButton() {
-  const { t } = useLanguage();
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <Button size="sm" variant="secondary" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-        {t("nav.custom.edit")}
-      </Button>
-      <Sheet open={open} onOpenChange={setOpen} title={t("nav.custom.label")} closeLabel={t("common.close")}>
-        <div className="px-2 pt-1">
-          <NavItemsEditor />
-        </div>
-      </Sheet>
-    </>
-  );
 }
 
 function ExperienceSwitch() {
@@ -166,10 +148,21 @@ export function AppearanceSettingsGroup() {
   const region = useRegionChoice();
   const regionOptions = useRegionOptions();
   const navItemsState = useNavItemsState();
+  // Một bảng dùng chung cho hai bố cục: xoay máy khi đang chọn mục thì bảng vẫn mở.
+  const [navItemsOpen, setNavItemsOpen] = useState(false);
+  const navItemsOpener = useRef<HTMLButtonElement>(null);
+  const navItemsSheet = (
+    <Sheet key="nav-items" open={navItemsOpen} onOpenChange={setNavItemsOpen} title={t("nav.custom.label")} closeLabel={t("common.close")} returnFocusRef={navItemsOpener}>
+      <div className="px-2 pt-1">
+        <NavItemsEditor />
+      </div>
+    </Sheet>
+  );
 
   // Điện thoại: ngôn ngữ và giao diện sáng/tối nằm ở thẻ tài khoản trong tab "Thêm".
   if (phone)
     return (
+      <>
       <div className="flex flex-col gap-4">
         <SectionCard title={t("settings.group.appearance")}>
           <div className="flex flex-col gap-2">
@@ -183,9 +176,7 @@ export function AppearanceSettingsGroup() {
               options={NAV_STYLES.map(id => ({ value: id, label: t(`nav.style.${id}`) }))}
               onChange={setNavStyle}
             />
-            <SettingSheetRow label={t("nav.custom.label")} value={navItemsState}>
-              {() => <NavItemsEditor />}
-            </SettingSheetRow>
+            <SettingSheetButton ref={navItemsOpener} label={t("nav.custom.label")} value={navItemsState} onClick={() => setNavItemsOpen(true)} />
             <SettingChoiceRow
               label={t("settings.season")}
               help={t("settings.seasonHelp")}
@@ -212,9 +203,12 @@ export function AppearanceSettingsGroup() {
         </SectionCard>
         <LayoutSettingsSection />
       </div>
+      {navItemsSheet}
+      </>
     );
 
   return (
+    <>
     <div className="flex flex-col gap-5">
     <SectionCard
       title={t("settings.group.appearance")}
@@ -249,7 +243,9 @@ export function AppearanceSettingsGroup() {
           <NavStyleSwitch />
         </SettingRow>
         <SettingRow label={t("nav.custom.label")} help={t("nav.custom.help")}>
-          <NavItemsButton />
+          <Button ref={navItemsOpener} size="sm" variant="secondary" aria-haspopup="dialog" onClick={() => setNavItemsOpen(true)}>
+            {t("nav.custom.edit")}
+          </Button>
         </SettingRow>
         {tablet ? (
           <SettingRow label={t("nav.position.label")} help={t("nav.position.hint")}>
@@ -274,5 +270,7 @@ export function AppearanceSettingsGroup() {
     </SectionCard>
     <LayoutSettingsSection />
     </div>
+    {navItemsSheet}
+    </>
   );
 }

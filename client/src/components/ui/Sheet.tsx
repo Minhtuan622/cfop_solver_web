@@ -61,9 +61,11 @@ export function Sheet({
             }
             const active = document.activeElement;
             // Bảng này đóng để mở hộp thoại khác thì để hộp thoại đó giữ focus.
-            if (!opener.current?.isConnected || (active && active !== document.body)) return;
+            // Bố cục đổi khi bảng đang mở (xoay máy) thì nút cũ mất, về nút mở đang hiện.
+            const back = opener.current?.isConnected ? opener.current : returnFocusRef?.current;
+            if (!back?.isConnected || (active && active !== document.body)) return;
             event.preventDefault();
-            opener.current.focus();
+            back.focus();
           }}
           className={cn(
             phone
