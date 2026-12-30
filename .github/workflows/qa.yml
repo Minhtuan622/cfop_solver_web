@@ -1,0 +1,85 @@
+name: QA ldv
+on:
+  push:
+    branches: [tmp/qa-ldv]
+permissions:
+  contents: read
+concurrency:
+  group: qa-ldv-${{ github.sha }}
+jobs:
+  solver:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.plan.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: plan
+        run: echo "jobs=$(node -e 'console.log(JSON.stringify(JSON.parse(require("fs").readFileSync("qa/jobs.json","utf8"))))')" >> "$GITHUB_OUTPUT"
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: packages/solver/solver-wasm/pkg
+          key: wasm-${{ hashFiles('packages/solver/**/*.rs','packages/solver/**/Cargo.*','scripts/build-solver.mjs') }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: dtolnay/rust-toolchain@1.97
+        with:
+          targets: wasm32-unknown-unknown
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack@0.15.1
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: node scripts/build-solver.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wasm
+          path: packages/solver/solver-wasm/pkg
+          include-hidden-files: true
+  run:
+    needs: solver
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.solver.outputs.jobs) }}
+    name: ${{ matrix.job.name }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with:
+          name: wasm
+          path: packages/solver/solver-wasm/pkg
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium ${{ matrix.job.browser }}
+      - run: ${{ matrix.job.cmd }}
+        env:
+          RUN_VIDEO_INGEST_SMOKE: "1"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: out-${{ matrix.job.name }}
+          path: |
+            qa-out
+            test-results
+          if-no-files-found: ignore
+  collect:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: out-*
+          path: collected
+      - run: |
+          git config user.name "shots-bot"; git config user.email "shots@users.noreply.github.com"
+          git checkout --orphan out && git rm -rfq --cached . && git add -f collected && git commit -qm "qa ${{ github.run_id }}" && git push -f origin out:tmp/qa-ldv-out
