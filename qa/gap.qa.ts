@@ -116,7 +116,7 @@ test("C05-4 | Bảng hạng: không có hạng của tôi được nói riêng; 
 for (const [width, height] of [[320, 568], [568, 320], [767, 360], [768, 360], [800, 540], [800, 541]] as const)
   test(`T03-9 | Đề tự nhập Square-1, Clock, 7×7 cỡ lớn ở ${width}×${height}, số trọn, đọc tới ký hiệu cuối`, async ({ browser, browserName }) => {
     test.setTimeout(240_000); const context = await touchContext(browser, [width, height], browserName); const bad: string[] = [];
-    for (const [eventId, percent] of [["sq1", 100], ["clock", 100], ["777", 100], ["minx", 100]] as const) {
+    for (const [eventId, percent] of [["sq1", 100], ["clock", 100], ["777", 100], ["minx", 100]] as [string, number][]) {
       const page = await context.newPage(); await mock(page, null); await store(page, { "cfop-timer-event": eventId, "cfop-timer-inspection": "off", "cfop-scramble-size": "lg", "cfop-timer-hold-ms": "0" }); await page.goto("/timer");
       const text = page.locator("[data-timer-header] p").first(); await expect(text).toContainText(/\S{2}/, { timeout: 60_000 }); if (percent !== 100) await setFont(page, percent); await page.waitForTimeout(700); const raw = (await text.innerText()).replace(/\s+/g, " ").trim();
       const now = await page.evaluate(() => {
@@ -134,7 +134,7 @@ for (const [width, height] of [[320, 568], [568, 320], [767, 360], [768, 360], [
 for (const [width, height] of [[320, 568], [568, 320], [767, 360], [768, 360], [800, 540], [800, 541]] as const)
   test(`T03-10 | Chữ gốc 200%: Đề tự nhập Square-1, Clock, 7×7 cỡ lớn ở ${width}×${height}, số trọn, đọc tới ký hiệu cuối`, async ({ browser, browserName }) => {
     test.setTimeout(240_000); const context = await touchContext(browser, [width, height], browserName); const bad: string[] = [];
-    for (const [eventId, percent] of [["sq1", 200], ["777", 200]] as const) {
+    for (const [eventId, percent] of [["sq1", 200], ["777", 200]] as [string, number][]) {
       const page = await context.newPage(); await mock(page, null); await store(page, { "cfop-timer-event": eventId, "cfop-timer-inspection": "off", "cfop-scramble-size": "lg", "cfop-timer-hold-ms": "0" }); await page.goto("/timer");
       const text = page.locator("[data-timer-header] p").first(); await expect(text).toContainText(/\S{2}/, { timeout: 60_000 }); if (percent !== 100) await setFont(page, percent); await page.waitForTimeout(700); const raw = (await text.innerText()).replace(/\s+/g, " ").trim();
       const now = await page.evaluate(() => {
