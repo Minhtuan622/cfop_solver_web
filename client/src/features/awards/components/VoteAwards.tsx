@@ -182,7 +182,7 @@ export function VoteAwards({ awards, canVote, isAdmin, closesAt }: { awards: Vot
         </ul>
       )}
       {mine !== null && canVote !== "notOpen" ? (
-        <p className="m-0 text-xs font-semibold text-ink">
+        <p className="m-0 text-xs font-semibold text-ink [overflow-wrap:anywhere]">
           {t("awards.vote.mine", { name: nominees.find(nominee => nominee.id === mine)?.name ?? "" })}
         </p>
       ) : blocked && nominees.length ? (

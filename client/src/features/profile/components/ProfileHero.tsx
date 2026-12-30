@@ -44,7 +44,7 @@ export function ProfileIdentity({
     </div>
   );
   return (
-    <div className="flex min-w-0 flex-col items-center gap-3 px-10 text-center sm:gap-4 max-md:flex-1 max-md:flex-row max-md:px-0 max-md:text-left md:max-lg:flex-1 md:max-lg:flex-row md:max-lg:gap-5 md:max-lg:px-0 md:max-lg:text-left">
+    <div className="flex min-w-0 flex-col items-center gap-3 px-10 text-center sm:gap-4 max-md:flex-1 max-md:flex-row max-md:flex-wrap max-md:px-0 max-md:text-left md:max-lg:flex-1 md:max-lg:flex-row md:max-lg:gap-5 md:max-lg:px-0 md:max-lg:text-left">
       {onEdit ? (
         <button type="button" onClick={onEdit} aria-label={t("profile.editProfile")} title={t("profile.editProfile")} className="relative shrink-0 rounded-full">
           {avatar}
@@ -55,7 +55,7 @@ export function ProfileIdentity({
       ) : (
         avatar
       )}
-      <div className="min-w-0">
+      <div className="min-w-0 max-md:flex-1 max-md:basis-28">
         <h1 className="m-0 break-words font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl lg:text-4xl short:!text-3xl max-md:line-clamp-2 max-md:text-xl max-md:leading-tight md:max-lg:line-clamp-2 md:max-lg:text-4xl md:max-lg:leading-tight">
           {displayName}
           {titleAddon}

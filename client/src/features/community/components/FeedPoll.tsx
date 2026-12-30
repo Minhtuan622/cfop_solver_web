@@ -120,7 +120,7 @@ export function FeedPollBlock({ postId, poll: initial, signedIn }: { postId: num
             disabled={vote.isPending}
             onClick={() => (signedIn ? vote.mutate({ postId, optionId: mine ? null : option.id }) : requestSignIn())}
             className={cn(
-              "relative flex min-h-11 w-full items-center gap-2 overflow-hidden rounded-xl bg-surface-2 px-3 py-2 text-left text-sm text-ink transition-colors hover:bg-menu-hover disabled:cursor-wait",
+              "relative flex min-h-11 w-full flex-wrap items-center gap-2 overflow-hidden rounded-xl bg-surface-2 px-3 py-2 text-left text-sm text-ink transition-colors hover:bg-menu-hover disabled:cursor-wait",
               mine && "font-semibold",
             )}
           >
@@ -131,11 +131,11 @@ export function FeedPollBlock({ postId, poll: initial, signedIn }: { postId: num
                 style={{ width: `${percent}%` }}
               />
             ) : null}
-            <span className="relative flex min-w-0 flex-1 items-center gap-2">
+            <span className="relative flex min-w-0 flex-1 basis-24 items-center gap-2">
               {mine ? <Check className="shrink-0 text-primary" aria-hidden="true" /> : null}
-              <span className="break-words">{option.label}</span>
+              <span className="min-w-0 wrap-anywhere">{option.label}</span>
             </span>
-            {voted ? <span className="relative shrink-0 tabular-nums text-muted">{percent}%</span> : null}
+            {voted ? <span className="relative ml-auto shrink-0 tabular-nums text-muted">{percent}%</span> : null}
           </button>
         );
       })}

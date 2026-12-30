@@ -369,7 +369,8 @@ function RecentStrip({
   return (
     <div
       ref={boxRef}
-      className="scroll-fade-x-narrow min-w-0 overflow-x-auto [grid-area:strip] lg:self-end lg:overflow-hidden"
+      data-recent-strip
+      className="scroll-fade-x-narrow min-w-0 overflow-x-auto [grid-area:strip] tiny:hidden lg:self-end lg:overflow-hidden"
       // Rời dải thì trả về đầu, lượt mới nhất luôn nhìn thấy.
       onBlur={event => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) event.currentTarget.scrollLeft = 0;

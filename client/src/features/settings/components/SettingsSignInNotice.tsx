@@ -36,10 +36,10 @@ export function SettingsSignInNotice({
         {failed ? t("settings.account.errorHelp") : t("settings.account.signInHelp")}
       </p>
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="primary" size="md" onClick={failed ? onRetry : requestSignIn}>
+        <Button type="button" variant="primary" size="md" className="max-w-full whitespace-normal!" onClick={failed ? onRetry : requestSignIn}>
           {failed ? t("settings.account.retry") : t("settings.account.signIn")}
         </Button>
-        <Button type="button" variant="soft" size="md" onClick={onLeave}>
+        <Button type="button" variant="soft" size="md" className="max-w-full whitespace-normal!" onClick={onLeave}>
           {t("settings.account.leave")}
         </Button>
       </div>

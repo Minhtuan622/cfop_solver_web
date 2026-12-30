@@ -16,13 +16,14 @@ export function SettingRow({
 }) {
   const Label = htmlFor ? "label" : "p";
   return (
+    <div className="@container">
     <div
       className={cn(
-        "flex flex-row items-center justify-between gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6",
+        "flex flex-wrap items-center justify-between gap-3 sm:gap-6",
         className
       )}
     >
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 basis-24">
         <Label
           {...(htmlFor ? { htmlFor } : {})}
           className="mb-0 block text-sm font-medium text-ink"
@@ -31,7 +32,8 @@ export function SettingRow({
         </Label>
         {help ? <p className="mb-0 mt-0.5 text-xs leading-relaxed text-muted max-sm:hidden">{help}</p> : null}
       </div>
-      <div className="shrink-0 sm:max-w-[60%]">{children}</div>
+      <div className="max-w-full shrink-0 @min-[26rem]:max-w-[60%]">{children}</div>
+    </div>
     </div>
   );
 }

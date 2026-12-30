@@ -86,6 +86,14 @@ describe("CompetitionLeaderboard", () => {
     expect.soft(screen.getAllByRole("heading", { name: /^Trận [5-8]$/ }).map(node => node.textContent)).toEqual(["Trận 5", "Trận 8", "Trận 7", "Trận 6"]);
   });
 
+  it.each(["abc", "0", "-3", "1e9x"])("says the player link is invalid instead of showing the rankings: %s", accountId => {
+    mocks.routeMatch = true;
+    mocks.routeParams = { accountId };
+    render(<CompetitionLeaderboard />);
+    expect(screen.getByRole("heading", { level: 1, name: "Không tìm thấy người chơi" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Về bảng xếp hạng" })).toHaveAttribute("href", "/leaderboard");
+  });
+
   it.each(["", "room=999", "room=5.5"])("preserves ordinary history order without a known room selection: %s", search => {
     const date = new Date("2026-08-28T10:00:00Z");
     mocks.routeMatch = true;

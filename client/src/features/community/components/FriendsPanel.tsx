@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormControls";
 import { Search } from "@/components/ui/Icon";
-import { EmptyState, PendingButton, SectionCard, StatusFeedback } from "@/components/ui/StudioUI";
+import { LoadingState, PendingButton, SectionCard, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage, mustHide } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
@@ -128,7 +128,7 @@ export function FriendsPanel({ leaderboard, accountId = null }: { leaderboard?: 
       {mustHide(overview) ? (
         <StatusFeedback tone="danger" onRetry={() => void overview.refetch()}>{errorMessage(overview.error, t)}</StatusFeedback>
       ) : !data ? (
-        <EmptyState flat title={t("community.loading")} />
+        <LoadingState title={t("community.loading")} />
       ) : (
         <div className="grid gap-4 sm:gap-6 lg:grid-cols-2 lg:items-start">
           <div className="flex min-w-0 flex-col gap-4 sm:gap-6">

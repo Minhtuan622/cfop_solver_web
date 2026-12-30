@@ -37,6 +37,28 @@ beforeEach(() => {
 });
 
 describe("useBluetoothTimer", () => {
+  it("connects through the real cubing GAN Timer class, which has no name()", async () => {
+    const actual = await vi.importActual<typeof import("cubing/bluetooth")>("cubing/bluetooth");
+    const mod = await import("cubing/bluetooth");
+    vi.mocked(mod.connectSmartTimer).mockImplementationOnce(() => actual.connectSmartTimer());
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const characteristic = { readValue: () => new Promise(resolve => setTimeout(() => resolve({ buffer: new Uint8Array(16).buffer }), 20)) };
+    const device = Object.assign(new EventTarget(), { name: "GAN-TEST" }) as EventTarget & { name: string; gatt?: unknown };
+    const server = { device, connect: async () => server, disconnect: vi.fn(), getPrimaryService: async () => ({ getCharacteristic: async () => characteristic }) };
+    device.gatt = server;
+    setBluetooth({ requestDevice: async () => device });
+    const { result } = renderHook(() => useBluetoothTimer());
+    await act(async () => {
+      await result.current.connect();
+    });
+    expect(result.current.errorKey).toBeNull();
+    expect(result.current.status).toBe("connected");
+    expect(result.current.deviceName).toBe("GAN Timer");
+    act(() => result.current.disconnect());
+    expect(server.disconnect).toHaveBeenCalled();
+    log.mockRestore();
+  });
+
   it("starts as unsupported when Web Bluetooth is unavailable", () => {
     const { result } = renderHook(() => useBluetoothTimer());
     expect(result.current.status).toBe("unsupported");

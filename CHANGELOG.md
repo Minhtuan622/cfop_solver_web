@@ -1672,6 +1672,27 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Mất mạng mà mở bảng tin, nhóm, trò chuyện hay giải thưởng chưa từng tải thì trang báo đang mất mạng, không kẹt ở "Đang tải".
 - Trình đọc màn hình đọc tên màu ở dải Cross tối ưu, đọc nút đóng thông báo bằng tiếng Việt; nút bắt đầu dành cho nó không còn đè lên số.
 
+## Đợt 43: Sửa bố cục tìm được khi quét mọi trang ở 68 cỡ màn (#699, 30/12)
+- Màn 320px: nút Chia sẻ link của bộ giải, tên dài ở Kỷ lục mới, kết quả giải, bình chọn, bạn chung và trang quản trị không còn bị cắt ở mép.
+- Hồ sơ, Học, Cài đặt, Báo lỗi và trang giải WCA trên màn thấp: cột bên cạnh tự cuộn, nút ở cuối cột bấm được ngay mà không phải kéo hết trang.
+- Tăng cỡ chữ mặc định của trình duyệt thì thanh điều hướng và nội dung cùng đổi sang bố cục hẹp, không còn chiếm nửa màn hình.
+- Phóng chữ gốc từ 150%: nút dài xuống dòng, ô nhập và danh sách bạn bè, nhóm, so sánh hai người nằm trọn trong màn điện thoại.
+- Trang không tìm thấy và trang báo lỗi của hồ sơ, nhóm, giải WCA có tiêu đề cho trình đọc màn hình.
+- Máy tính bảng: thanh điều hướng đặt bên phải không còn làm ô xem trước khối đè lên nút tạo scramble, ô tìm trong Thư viện công thức đủ rộng để gõ.
+- Ôn tập trên máy không dựng được 3D thấy đủ hình 2D của trường hợp.
+- Kỷ lục WCA trong Hồ sơ: FMC hiện số bước, Multi-BLD hiện số khối và phút thay vì một con số thời gian sai.
+- Bấm giờ trên điện thoại nhỏ xoay ngang: dừng xong số đo hiện trọn, không còn bị hàng lượt gần đây che mất nửa. Kiểu Editorial không cắt số khi lượt rất dài.
+- Điện thoại hẹp: nút dài như Chọn trường hợp xuống dòng trong nút, chữ không tràn ra ngoài.
+- Trò chuyện: tin có chuỗi rất dài xuống dòng trong khung. Bảng kết quả cuộn ngang dùng được bằng phím mũi tên.
+
+## Đợt 44: GAN Timer kết nối được, sửa bố cục và điều hướng (#698, 30/12)
+- Kết nối GAN Timer chạy được trở lại (trước đó luôn báo không kết nối được).
+- Thử thách ngày: chữ rất lớn trên máy nhỏ không còn cắt tên môn. Điện thoại nhỏ xoay ngang chỉ còn một vùng cuộn quanh đề.
+- Chữ phóng to gấp đôi: thanh điều hướng trên máy tính bảng không còn che gần hết màn, đồng hồ trên điện thoại xoay ngang vẫn cuộn tới được.
+- Cài đặt: đổi xong mà rời trang ngay thì lựa chọn vẫn được lưu.
+- Link hồ sơ thi đấu sai thì báo rõ và có nút về bảng xếp hạng.
+- Đang chọn mục thanh điều hướng mà xoay máy thì bảng vẫn mở. Thông báo trên máy tính không che nút sửa lượt gần đây.
+
 ## Đợt 45: Quay lại đúng chỗ, video và Rubik ảo (#700, 30/12)
 - Rubik ảo: chế độ Tự do có nút Hoàn tác và phím Ctrl+Z; cửa sổ máy tính thấp thì khối co lại cho vừa màn hình.
 - Thư viện công thức: mở một trường hợp để luyện rồi Quay lại thì thấy đúng trường hợp đó ở đúng chỗ, còn nguyên bộ lọc.
@@ -1681,3 +1702,12 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Ôn CFOP: chấm điểm xong, thông báo có nút Hoàn tác không còn biến mất ngay.
 - Ôn tập: thu nhỏ hay xoay màn hình thì khung 3D và nút đặt lại góc nhìn không bị cắt.
 - Sổ khối: xóa một khối bằng bàn phím xong vẫn thao tác tiếp được từ nút Thêm khối.
+
+## Đợt 46: Mất mạng, bấm hai lần, chữ phóng to (#701, 30/12)
+- Đang mất mạng thì các trang WCA, Cộng đồng, Tài khoản nói rõ là mất mạng thay vì "Đang tải" mãi hay "Không thể hoàn tất"; có mạng lại thì tự tải tiếp, không phải bấm.
+- Trang Báo lỗi không còn ghi "Email đang tạm tắt" khi thật ra chỉ là chưa hỏi được máy chủ.
+- Bấm nhanh hai lần nút gửi vẫn chỉ gửi một: chia sẻ bài, bình luận, tin nhắn, hẹn buổi tập, tạo giải câu lạc bộ.
+- Phóng chữ 200%: nút dài, giờ đăng bài, lựa chọn bình chọn, lịch thi, thẻ giải, hồ sơ và các hàng Cài đặt tự xuống dòng, không bị cắt.
+
+## Đợt 47: Đọc tên màu ở lưới tô (#702, 30/12)
+- Trình đọc màn hình đọc tên màu của ô và cọ khi tô khối ("màu đỏ"), không còn đọc chữ cái của mặt. TalkBack đọc mỗi ô Cross tối ưu một lần.

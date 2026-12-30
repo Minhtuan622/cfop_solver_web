@@ -20,13 +20,13 @@ export function LazyPuzzlePreview({
   only3d,
   loadingLabel,
   // Chiều cao cố định: để khung tự lấy theo canvas thì thu màn hình lại nó vẫn giữ cỡ cũ và nút góc nhìn bị cắt.
-  frameClassName = "relative h-64 overflow-hidden rounded-xl bg-surface-2 max-sm:h-36",
+  frameClassName = "relative overflow-hidden rounded-xl bg-surface-2 h-64 max-sm:h-36 short:h-44",
 }: LazyPuzzlePreviewProps) {
   return (
     <div className={frameClassName}>
       <LazyPuzzle3DCanvas
         fallback={
-          <div className="flex h-64 max-sm:h-36 items-center justify-center text-sm text-muted">
+          <div className="flex h-full items-center justify-center text-sm text-muted">
             {loadingLabel}
           </div>
         }

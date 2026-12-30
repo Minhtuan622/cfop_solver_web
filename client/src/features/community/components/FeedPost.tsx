@@ -18,6 +18,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage, isStale, mustHide } from "@/lib/apiError";
 import { requestSignIn } from "@/lib/signInRequest";
 import { useTRPC } from "@/lib/trpc";
+import { useSendOnce } from "@/lib/useSendOnce";
 import { cn } from "@/lib/utils";
 import { feedAchievementParts, feedRelativeTime } from "../lib/feedFormat";
 import { MentionSuggestions, MentionText, useMentionDraft } from "./FeedMentions";
@@ -455,6 +456,7 @@ function PostComments({ postId, signedIn }: { postId: number; signedIn: boolean 
     },
     onError: error => toast.error(errorMessage(error, t)),
   }));
+  const sendOnce = useSendOnce(send);
   const remove = useMutation(trpc.feed.deleteComment.mutationOptions({
     onSuccess: () => {
       setDeleting(null);
@@ -493,11 +495,11 @@ function PostComments({ postId, signedIn }: { postId: number; signedIn: boolean 
               </Link>
               <div className="min-w-0 flex-1">
               <div className="rounded-xl bg-surface-2 px-3 py-2">
-                <div className="flex items-baseline gap-2">
-                  <Link href={`/community/u/${comment.author.id}`} className="truncate text-sm font-semibold text-ink hover:underline">
+                <div className="flex flex-wrap items-baseline gap-x-2">
+                  <Link href={`/community/u/${comment.author.id}`} className="max-w-full truncate text-sm font-semibold text-ink hover:underline">
                     {comment.author.displayName}
                   </Link>
-                  <PostedTime at={comment.createdAt} editedAt={comment.editedAt} className="shrink-0" />
+                  <PostedTime at={comment.createdAt} editedAt={comment.editedAt} />
                 </div>
                 {editing === comment.id ? (
                   <CommentEditor commentId={comment.id} initial={comment.content} mentions={comment.mentions} onDone={() => setEditing(null)} />
@@ -566,7 +568,7 @@ function PostComments({ postId, signedIn }: { postId: number; signedIn: boolean 
           onSubmit={event => {
             event.preventDefault();
             const content = draft.value.trim();
-            if (content) send.mutate({ postId, content, mentions: draft.mentionIds(), parentId: replying?.rootId ?? null });
+            if (content) sendOnce({ postId, content, mentions: draft.mentionIds(), parentId: replying?.rootId ?? null });
           }}
         >
           <div className="relative min-w-0 flex-1">
@@ -617,14 +619,15 @@ export function SharedPostCard({ post, signedIn }: { post: FeedPostView | null; 
   if (!post) return <p className="m-0 rounded-xl bg-surface-2 p-3 text-sm text-muted">{t("feed.share.gone")}</p>;
   return (
     <div className="flex flex-col gap-2.5 rounded-xl bg-surface-2 p-3 sm:p-4">
-      <div className="flex min-w-0 items-center gap-2">
+      {/* Tên giữ ít nhất một khoảng đọc được; chữ lớn thì giờ đăng xuống dòng. */}
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2">
         <Link href={`/community/u/${post.author.id}`} aria-label={t("feed.author.profile", { name: post.author.displayName })} className="flex shrink-0 rounded-full coarse:-m-2 coarse:p-2">
           <PersonAvatar name={post.author.displayName} url={post.author.avatarUrl} size="xs" />
         </Link>
-        <Link href={`/community/u/${post.author.id}`} className="min-w-0 truncate text-sm font-semibold text-ink hover:underline">
+        <Link href={`/community/u/${post.author.id}`} className="min-w-0 max-w-[calc(100%-2.75rem)] truncate text-sm font-semibold text-ink hover:underline">
           {post.author.displayName}
         </Link>
-        <Link href={communityPostHref(post.id)} className="shrink-0 hover:underline">
+        <Link href={communityPostHref(post.id)} className="min-w-0 max-w-full hover:underline">
           <PostedTime at={post.createdAt} editedAt={post.editedAt} />
         </Link>
       </div>
@@ -652,6 +655,7 @@ function RepostDialog({ post, onClose }: { post: FeedPostView; onClose: () => vo
     },
     onError: error => toast.error(errorMessage(error, t)),
   }));
+  const shareOnce = useSendOnce(share);
   return (
     <Dialog open onOpenChange={next => { if (!next) onClose(); }}>
       <DialogContent>
@@ -663,8 +667,7 @@ function RepostDialog({ post, onClose }: { post: FeedPostView; onClose: () => vo
           className="flex min-h-0 flex-1 flex-col"
           onSubmit={event => {
             event.preventDefault();
-            if (share.isPending) return;
-            share.mutate({ postId: post.id, text: draft.text.trim(), mentions: draft.mention.mentionIds() });
+            shareOnce({ postId: post.id, text: draft.text.trim(), mentions: draft.mention.mentionIds() });
           }}
         >
           <div className="flex min-h-0 flex-col gap-3 overflow-y-auto px-4 pb-2 sm:px-6">
