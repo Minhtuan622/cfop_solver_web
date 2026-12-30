@@ -34,3 +34,7 @@ jobs:
           name: results
           path: test-results
           if-no-files-found: ignore
+      - name: In ngữ cảnh lỗi ra log
+        if: always()
+        run: |
+          find test-results -name error-context.md 2>/dev/null | while read -r f; do echo "=== $f"; grep -v "^ *- img" "$f" | head -130; done
