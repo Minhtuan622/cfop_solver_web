@@ -143,7 +143,18 @@ if (MODE === "talkback") {
   const kbd = sh("getevent -pl").split("add device").find(x => /KEY_LEFTALT/.test(x) && /KEY_RIGHT /.test(x))?.match(/\/dev\/input\/event\d+/)?.[0]; note("bàn phím: " + kbd);
   const keys = (...codes) => sh(play(kbd, [...codes.map((c, i) => [[[1, c, 1], [0, 0, 0]], i === codes.length - 1 ? 0.05 : 0.03]), ...[...codes].reverse().map(c => [[[1, c, 0], [0, 0, 0]], 0.02])]));
   const next = () => gesture(Array.from({ length: 6 }, (_, i) => [250 + i * 110, 1200])); const prev = () => gesture(Array.from({ length: 6 }, (_, i) => [800 - i * 110, 1200]));
-  const doubleTap = () => sh(play(touch, [...touchFrames([[540, 1200], [540, 1200]], 0.03), ...touchFrames([[540, 1200], [540, 1200]], 0.03)]));
+  // Thử vài nhịp chạm đúp, dừng ở nhịp mà TalkBack nhận (có TYPE_VIEW_CLICKED).
+  const tapFrames = (hold, gap) => { const down = id => [[3, 47, 0], [3, 57, id], [3, 53, Math.round(540 / W * M)], [3, 54, Math.round(1200 / H * M)], [3, 58, 1024], [1, 330, 1], [0, 0, 0]], up = [[3, 57, 0xffffffff], [1, 330, 0], [0, 0, 0]]; return [[down(21), hold], [up, gap], [down(22), hold], [up, 0.05]]; };
+  let rhythm = null;
+  const rhythms = [[0.01, 0.05], [0.02, 0.1], [0.04, 0.12], [0.001, 0.02]];
+  const doubleTap = async () => {
+    for (const r of rhythm ? [rhythm] : rhythms) {
+      sh(play(touch, tapFrames(...r))); await sleep(900);
+      const log = sh("logcat -d -v brief"); const seen = [...new Set([...log.matchAll(/(TYPE_VIEW_CLICKED|GESTURE_[A-Z_]*TAP[A-Z_]*|ACTION_CLICK)/g)].map(m => m[1]))];
+      note(`  chạm đúp ${r.join("/")}: ${seen.join(", ") || "không thấy"}`);
+      if (/TYPE_VIEW_CLICKED|ACTION_CLICK/.test(seen.join())) { rhythm = r; return; }
+    }
+  };
   const spoken = () => [...sh("logcat -d -v brief").matchAll(/(?:Speaking fragment text|text)="?([^"\n]*?)"?(?: |,|$)|talkback: .*?speak.*?"([^"]+)"/gim)].map(m => m[1] ?? m[2]).filter(Boolean);
   const said = () => [...sh("logcat -d -v brief").matchAll(/ act\(\).*?action=SPEAK\s+text="(.*?)"\s+options=/g)].map(m => m[1]);
   const hear = async (name, act, wait = 2500) => { sh("logcat -c"); await act(); await sleep(wait); note(`- ${name}\n${said().map(l => `    - "${l.slice(0, 240)}"`).join("\n") || "    - (im lặng)"}`); };
@@ -168,7 +179,7 @@ if (MODE === "talkback") {
   note("đang chạy: " + await page.evaluate(() => document.body.dataset.timerFocus ?? ""));
   await hear("để chạy 6 giây", () => sleep(6000), 0);
   await hear("chạm đúp để dừng", async () => doubleTap(), 3500); shot("dung"); note("lượt: " + await page.evaluate(() => JSON.parse(localStorage.getItem("cfop-solve-history-v1") ?? "[]").length));
-  await hear("mở Tùy chọn", async () => { await page.getByRole("button", { name: /Tùy chọn/ }).first().focus(); await sleep(1500); doubleTap(); }, 3000); shot("tuy-chon");
+  await hear("mở Tùy chọn", async () => { await page.getByRole("button", { name: /Tùy chọn/ }).first().focus(); await sleep(1500); await doubleTap(); }, 3000); shot("tuy-chon");
   await hear("vuốt trong hộp", async () => { next(); await sleep(900); next(); }, 1500);
   await hear("Back", () => back(), 2500); note("hộp còn mở: " + JSON.stringify(await dialogs(page)) + " " + (await geometry(page)).path);
   await set("user=1"); await page.evaluate(() => location.assign("/community")); await sleep(5000);
@@ -176,7 +187,7 @@ if (MODE === "talkback") {
   await page.evaluate(() => location.assign("/awards?tab=vote")); await sleep(5000);
   await hear("nút bầu", () => page.getByRole("button", { name: /^Bầu / }).first().focus()); await hear("chạm đúp bầu", async () => doubleTap(), 3500); shot("bau");
   await page.evaluate(() => location.assign("/report-bug")); await sleep(5000);
-  await hear("gửi khi trống", async () => { const b = page.locator("#main-content").getByRole("button", { name: /^Gửi/ }).first(); await b.focus(); await sleep(1500); doubleTap(); }, 3500); shot("loi-bieu-mau");
+  await hear("gửi khi trống", async () => { const b = page.locator("#main-content").getByRole("button", { name: /^Gửi/ }).first(); await b.focus(); await sleep(1500); await doubleTap(); }, 3500); shot("loi-bieu-mau");
 }
 const dump = sh("uiautomator dump /sdcard/u.xml >/dev/null; cat /sdcard/u.xml"); writeFileSync(`${OUT}/android-${MODE}-tree.xml`, dump);
 writeFileSync(`${OUT}/android-${MODE}-mock.json`, await (await fetch("http://localhost:4173/api/__qa/log")).text());
