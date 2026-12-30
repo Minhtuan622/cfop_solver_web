@@ -1,14 +1,14 @@
 [
-  {"mode":"matrix","shards":12},
-  {"mode":"alt","shards":7,"browsers":"webkit firefox"},
-  {"mode":"zoom","shards":8},
-  {"mode":"timer","shards":5},
-  {"mode":"axe","shards":3},
-  {"mode":"safe","shards":5},
+  {"mode":"matrix","shards":10,"workers":4},
+  {"mode":"zoom","shards":6,"workers":4},
+  {"mode":"timer","shards":4,"workers":4},
+  {"mode":"axe","shards":2,"workers":4},
   {"mode":"tab","shards":1},
-  {"mode":"prefs","shards":2},
-  {"mode":"nav","shards":5},
-  {"mode":"styles","shards":8},
-  {"mode":"edges","shards":10},
-  {"mode":"fresh","shards":5}
+  {"mode":"nav","shards":4,"workers":4},
+  {"mode":"safe","shards":4,"workers":4},
+  {"mode":"prefs","shards":2,"workers":4},
+  {"mode":"styles","shards":6,"workers":4},
+  {"mode":"alt","shards":6,"browsers":"webkit firefox"},
+  {"mode":"fresh","shards":4,"workers":4},
+  {"mode":"edges","shards":8,"workers":4}
 ]

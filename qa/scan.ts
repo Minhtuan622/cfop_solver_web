@@ -104,7 +104,7 @@ async function capture(page: Page, name: string, issues: Issue[], limit = 3) {
       el.dataset.qaOutline = el.style.outline; el.style.outline = "3px solid magenta"; el.scrollIntoView({ block: "center", behavior: "instant" });
     }, index);
     await page.screenshot({ path: `${OUT}/${file}`, type: "jpeg", quality: 60 }).catch(() => undefined);
-    await page.evaluate(i => { const el = (window as unknown as { __qa: HTMLElement[] }).__qa[i]; if (el?.dataset) { el.style.outline = el.dataset.qaOutline ?? ""; delete el.dataset.qaOutline; } scrollTo(0, 0); document.querySelector("main")?.scrollTo(0, 0); }, index);
+    await page.evaluate(i => { const el = (window as unknown as { __qa: HTMLElement[] }).__qa[i]; if (el?.dataset) { el.style.outline = el.dataset.qaOutline ?? ""; delete el.dataset.qaOutline; } scrollTo(0, 0); for (const n of document.querySelectorAll("body *")) if (n.scrollTop || n.scrollLeft) n.scrollTo({ top: 0, left: 0, behavior: "instant" }); }, index);
     paths[index] = file;
   }
   void name;
@@ -242,7 +242,7 @@ if (MODE === "timer") for (const style of UI_STYLES) for (const [coarse, size] o
         const box = await digits.evaluate(node => {
           const range = document.createRange(); range.selectNodeContents(node); const r = range.getBoundingClientRect(); const own = node.getBoundingClientRect();
           let over = Math.max(-r.left, r.right - innerWidth, -r.top, r.bottom - innerHeight), by = "khung nhìn";
-          for (let n = node.parentElement; n && n !== document.body; n = n.parentElement) { const c = getComputedStyle(n); if (c.overflowX === "visible" && c.overflowY === "visible") continue; const b = n.getBoundingClientRect(); const o = Math.max(c.overflowX === "visible" ? -9999 : Math.max(b.left - r.left, r.right - b.right), c.overflowY === "visible" ? -9999 : Math.max(b.top - own.top - own.height * 0.2, own.bottom - own.height * 0.2 - b.bottom)); if (o > over) { over = o; by = (n.getAttribute("class") ?? n.tagName).slice(0, 90); } }
+          let fixed = getComputedStyle(node).position === "fixed"; for (let n = node.parentElement; n && n !== document.body && !fixed; n = n.parentElement) { const c = getComputedStyle(n); if (c.position === "fixed") fixed = true; if (c.overflowX === "visible" && c.overflowY === "visible") continue; const b = n.getBoundingClientRect(); const o = Math.max(c.overflowX === "visible" ? -9999 : Math.max(b.left - r.left, r.right - b.right), c.overflowY === "visible" ? -9999 : Math.max(b.top - own.top - own.height * 0.2, own.bottom - own.height * 0.2 - b.bottom)); if (o > over) { over = o; by = (n.getAttribute("class") ?? n.tagName).slice(0, 90); } }
           return { text: node.textContent, x: r.left, w: r.width, h: own.height, font: parseFloat(getComputedStyle(node).fontSize), lines: Math.round(node.getClientRects().length), over, by, count: (JSON.parse(localStorage.getItem("cfop-solve-history-v1") ?? "[]") as unknown[]).length };
         });
         seenRows.push({ state, ...box });
@@ -253,7 +253,7 @@ if (MODE === "timer") for (const style of UI_STYLES) for (const [coarse, size] o
       await page.keyboard.down("Space"); await page.clock.runFor(100); await look("giữ"); await page.keyboard.up("Space");
       await page.clock.runFor(300);
       // Ngày và phòng luôn có 15 giây quan sát: nhấn thêm lần nữa mới chạy.
-      if (/^0+[.,]0+$/.test((await digits.textContent()) ?? "")) { await look("quan sát"); await page.keyboard.press("Space"); await page.clock.runFor(300); }
+      if (/^0+[.,]0+$/.test((await digits.textContent()) ?? "")) { await look("quan sát"); await page.keyboard.down("Space"); await page.clock.runFor(1500); await page.keyboard.up("Space"); await page.clock.runFor(300); }
       let clock = 300;
       for (const target of [59_900, 60_000, 599_900, 600_000, 6_000_000, 36_000_000]) { await page.clock.fastForward(target - clock); clock = target; await page.clock.runFor(40); clock += 40; await look(`chạy ${target}`); }
       await page.keyboard.press("Space"); await page.clock.runFor(700); await look("dừng");
