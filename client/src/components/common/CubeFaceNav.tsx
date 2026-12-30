@@ -56,8 +56,8 @@ export function CubeFaceNav({
               <Link
                 href={tile.href}
                 className={cn(
-                  "group flex h-full flex-col justify-between overflow-hidden transition-transform duration-200 hover:-translate-y-1 focus-visible:-translate-y-1 motion-reduce:transition-none short:!rounded-2xl short:!px-[min(0.625rem,3.6cqw)] short:!py-[min(0.625rem,3.6cqw)] @max-[15rem]:!p-[6px]",
-                  big ? "rounded-2xl px-[min(0.625rem,1.6cqw)] py-[min(0.625rem,2.4cqw)] sm:rounded-[1.5rem] sm:p-4 sm:@max-[40rem]:!p-2.5" : "rounded-[1.25rem] p-[min(0.75rem,3.6cqw)] sm:rounded-[1.75rem] sm:p-5",
+                  "group flex h-full flex-col justify-between overflow-hidden transition-transform duration-200 hover:-translate-y-1 focus-visible:-translate-y-1 motion-reduce:transition-none short:!rounded-2xl short:!tile-pad-short @max-[15rem]:!p-1.5",
+                  big ? "rounded-2xl tile-pad-big sm:rounded-[1.5rem] sm:p-4 sm:@max-[40rem]:!p-2.5" : "rounded-[1.25rem] tile-pad-side sm:rounded-[1.75rem] sm:p-5",
                   TONE[tile.tone]
                 )}
               >
