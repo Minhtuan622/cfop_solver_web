@@ -1664,7 +1664,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Học: quay lại về đúng chỗ đọc, nhãn ở ô trang chủ không bị cắt, sao chép memo BLD theo nhóm.
 - Bản app Android: nút Back đóng đúng lớp đang mở, thanh hệ thống theo màu giao diện.
 
-## Đợt 42: Sửa bố cục tìm được khi quét mọi trang ở 68 cỡ màn (#PRNUM, 30/12)
+## Đợt 42: Sửa bố cục tìm được khi quét mọi trang ở 68 cỡ màn (#699, 30/12)
 - Màn 320px: nút Chia sẻ link của bộ giải, tên dài ở Kỷ lục mới, kết quả giải, bình chọn, bạn chung và trang quản trị không còn bị cắt ở mép.
 - Hồ sơ, Học, Cài đặt, Báo lỗi và trang giải WCA trên màn thấp: cột bên cạnh tự cuộn, nút ở cuối cột bấm được ngay mà không phải kéo hết trang.
 - Tăng cỡ chữ mặc định của trình duyệt thì thanh điều hướng và nội dung cùng đổi sang bố cục hẹp, không còn chiếm nửa màn hình.
