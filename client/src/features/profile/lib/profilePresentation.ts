@@ -1,6 +1,7 @@
 import { formatNumber, localeOf } from "@/lib/locale";
 import { formatSolveTime } from "@/lib/solveHistory";
 import type { Language, Translate } from "@/lib/i18n";
+import { formatWcaRecordValue } from "@/features/wca/lib/wcaRecords";
 
 export { errorMessage } from "@/lib/apiError";
 export { wcaEventName } from "@/lib/wcaEvents";
@@ -29,6 +30,11 @@ export type WcaProfileData = {
 
 export function formatWcaTime(centiseconds: number | null | undefined) {
   return centiseconds ? formatSolveTime(centiseconds * 10) : "—";
+}
+
+/** FMC đếm số bước và Multi-BLD có mã riêng của WCA, không phải phần trăm giây như các nội dung khác. */
+export function wcaRecordText(eventId: string, field: "single" | "average", value: number | null | undefined) {
+  return eventId === "333fm" || eventId === "333mbf" ? formatWcaRecordValue(eventId, field, value ?? null) : formatWcaTime(value);
 }
 
 export function rankSummary(ranks: WcaRecordRow["singleRanks"], language: Language) {

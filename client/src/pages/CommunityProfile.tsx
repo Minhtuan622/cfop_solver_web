@@ -44,13 +44,14 @@ export default function CommunityProfile() {
   if (!valid || (profile.isError && isNotFound(profile.error))) {
     return (
       <div className={pageContainerClass("default")}>
-        <EmptyState title={t("community.profile.notFoundTitle")} description={t("community.profile.notFoundDetail")} />
+        <EmptyState heading title={t("community.profile.notFoundTitle")} description={t("community.profile.notFoundDetail")} />
       </div>
     );
   }
   if (mustHide(profile)) {
     return (
       <div className={pageContainerClass("default")}>
+        <h1 className="sr-only">{t("account.profile")}</h1>
         <StatusFeedback tone="danger" onRetry={() => void profile.refetch()}>{errorMessage(profile.error, t)}</StatusFeedback>
       </div>
     );
@@ -71,7 +72,7 @@ export default function CommunityProfile() {
 
   return (
     <div className={pageContainerClass("wide", "grid items-start gap-4 lg:grid-cols-12 lg:gap-6 max-md:gap-3")}>
-      <div className="min-w-0 rounded-card bg-surface p-5 sm:p-6 lg:sticky lg:top-24 lg:col-span-4 max-md:p-4">
+      <div className="min-w-0 rounded-card bg-surface p-5 sm:p-6 lg:sticky lg:top-24 lg:col-span-4 max-md:p-4 sticky-column">
         <section className="px-1 py-4 sm:py-8 max-md:py-0 md:max-lg:py-2">
           <div className="flex items-start justify-center max-md:items-center md:max-lg:items-center">
             <ProfileIdentity
@@ -139,7 +140,7 @@ export default function CommunityProfile() {
                       <PersonAvatar key={friend.id} name={friend.displayName} url={friend.avatarUrl} size="xs" />
                     ))}
                   </span>
-                  <span className="min-w-0">
+                  <span className="min-w-0 [overflow-wrap:anywhere]">
                     {mutualSentence(details.mutual.friends.map(friend => friend.displayName), details.mutual.friendCount, "friends", t)}
                   </span>
                 </p>
@@ -147,7 +148,7 @@ export default function CommunityProfile() {
               {details.mutual.groupCount > 0 ? (
                 <p className="m-0 flex items-center gap-2">
                   <Users className="shrink-0 text-base" aria-hidden="true" />
-                  <span className="min-w-0">
+                  <span className="min-w-0 [overflow-wrap:anywhere]">
                     {t("community.profile.sharedGroups")}{" "}
                     {details.mutual.groups.map((group, index) => (
                       <span key={group.id}>

@@ -676,7 +676,8 @@ export default function Daily() {
 
       <div className="@container mb-3 w-full sm:mx-auto sm:mb-5 sm:max-w-xl desk:mb-4 desk:shrink-0">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <label className="block min-w-0 flex-1">
+      {/* Chữ lớn trên máy hẹp: nút Tùy chọn xuống dòng, tên môn không bị cắt. */}
+      <label className="block min-w-0 flex-[1_1_9rem]">
         <span className="sr-only">{t("daily.events")}</span>
         <Select
           aria-label={t("daily.events")}

@@ -12,6 +12,7 @@ import { apiBaseUrl, apiFetch, isNativeApp, listenForNativeSignIn } from "@/lib/
 import { listenForNativeBack } from "@/lib/nativeBack";
 import { syncNativeStatusBar } from "@/lib/nativeBars";
 import { listenForNativePushTap } from "@/lib/nativePush";
+import { installLargeText } from "@/lib/largeText";
 import { installVirtualKeyboard } from "@/lib/virtualKeyboard";
 import { recheckAccountOnExpiry, resetOnAccountChange } from "@/lib/resetOnAccountChange";
 import { installAudioUnlock } from "@/lib/sound";
@@ -36,6 +37,7 @@ import "./styles/uiStyleOs.css";
 import "./styles/seasonColors.css";
 
 installVirtualKeyboard();
+installLargeText();
 installAudioUnlock();
 installStaleBuildReload();
 void startSentry().catch(() => undefined);

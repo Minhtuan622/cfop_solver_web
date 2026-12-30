@@ -150,10 +150,10 @@ function ReportCard({ report, onLock }: { report: AdminReport; onLock: (request:
         {autoHidden ? <Badge tone="danger">{t("admin.autoHiddenBadge")}</Badge> : null}
         <span className="ml-auto text-xs text-muted">{feedRelativeTime(report.createdAt, language)}</span>
       </div>
-      <p className="m-0 text-xs text-muted">
+      <p className="m-0 text-xs text-muted [overflow-wrap:anywhere]">
         {report.reporter ? t("admin.reportedBy", { name: report.reporter.displayName }) : t("admin.reportedByGone")}
       </p>
-      {report.details ? <p className="m-0 whitespace-pre-wrap text-sm text-ink">“{report.details}”</p> : null}
+      {report.details ? <p className="m-0 whitespace-pre-wrap text-sm text-ink [overflow-wrap:anywhere]">“{report.details}”</p> : null}
       <div className="flex flex-col gap-2 rounded-panel bg-surface-2 p-3">
         {target.gone ? (
           <p className="m-0 text-sm text-muted">{t("admin.gone")}</p>

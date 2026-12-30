@@ -1,5 +1,6 @@
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
+import { stickerColorKey } from "../lib/stickerColorName";
 
 /**
  * Hàng cọ tô màu. Đủ chỗ thì một hàng, hẹp hơn (tính theo chiều rộng khung) thì sáu màu chia 3+3.
@@ -37,7 +38,7 @@ export function PaintPalette({
             key={face.name}
             type="button"
             aria-pressed={brush === face.name}
-            aria-label={t("otherPuzzles.state.color", { face: face.name })}
+            aria-label={t("otherPuzzles.state.color", { face: face.name }) + (stickerColorKey(face.color) ? `, ${t(stickerColorKey(face.color)!).toLowerCase()}` : "")}
             disabled={disabled}
             onClick={() => onBrushChange(face.name)}
             className={cn(

@@ -1166,7 +1166,7 @@ function ChatThreadView({
   return (
     <div
       className={cn(
-        "flex min-h-0 flex-col overflow-hidden bg-surface",
+        "flex min-h-0 flex-col overflow-clip bg-surface",
         popup ? "h-full" : embedded
           // Chừa đầu nhóm đã thu gọn ở trên và thanh dưới, để ô soạn thấy ngay khi mở. Bàn phím phủ lên trang thì thêm chỗ cuộn bên dưới.
           ? "mb-kb h-[clamp(18rem,calc(100dvh-20rem),32rem)] rounded-card"
@@ -1335,7 +1335,7 @@ function ChatThreadView({
                   {!message.hidden && !message.recalled && message.content ? (
                     <p
                       className={cn(
-                        "m-0 whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm",
+                        "m-0 max-w-full whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm",
                         message.mine ? "bg-primary text-on-primary" : message.mentionsMe ? "bg-primary/15 text-ink" : "bg-surface-2 text-ink",
                       )}
                       title={timeLabel(message.createdAt, language)}

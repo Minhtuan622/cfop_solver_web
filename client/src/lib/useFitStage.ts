@@ -1,4 +1,5 @@
 import { useEffect, useState, type RefObject } from "react";
+import { scrollContainerOf } from "./historyViewState";
 
 /**
  * Chỉnh chiều cao khung 3D để khối nội dung kết thúc ngay trên thanh tab dưới đáy,
@@ -32,7 +33,9 @@ export function useFitStage(
         }
         trailing += parseFloat(getComputedStyle(element).marginBottom) || 0;
         const limit = Math.min(tabTop - 12, window.innerHeight - trailing - 1);
-        const bottom = element.getBoundingClientRect().bottom + window.scrollY;
+        // Máy tính cuộn trong khung riêng, không phải cả trang.
+        const pane = scrollContainerOf(element);
+        const bottom = element.getBoundingClientRect().bottom + window.scrollY + (pane === document.documentElement ? 0 : pane.scrollTop);
         const delta = limit - bottom;
         setStage(previous => {
           const next = Math.round(Math.min(max, Math.max(min, previous + delta)));

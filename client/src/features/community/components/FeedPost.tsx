@@ -627,7 +627,7 @@ export function SharedPostCard({ post, signedIn }: { post: FeedPostView | null; 
         <Link href={`/community/u/${post.author.id}`} className="min-w-0 max-w-[calc(100%-2.75rem)] truncate text-sm font-semibold text-ink hover:underline">
           {post.author.displayName}
         </Link>
-        <Link href={communityPostHref(post.id)} className="max-w-full hover:underline">
+        <Link href={communityPostHref(post.id)} className="min-w-0 max-w-full hover:underline">
           <PostedTime at={post.createdAt} editedAt={post.editedAt} />
         </Link>
       </div>

@@ -433,13 +433,13 @@ export default function WcaComparePage() {
       />
 
       <section
-        aria-label={t("wcax.compare.title")}
+        aria-label={t("wcax.compare.open")}
         className="mb-6 rounded-card bg-surface p-4 sm:p-6"
       >
         <form
           onSubmit={submit}
           noValidate
-          className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] md:items-end"
+          className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] md:items-end"
         >
           <Field
             id="compare-wca-a"

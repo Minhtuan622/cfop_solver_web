@@ -56,13 +56,13 @@ export function CubeFaceNav({
               <Link
                 href={tile.href}
                 className={cn(
-                  "group flex h-full flex-col justify-between overflow-hidden transition-transform duration-200 hover:-translate-y-1 focus-visible:-translate-y-1 motion-reduce:transition-none short:!rounded-2xl short:!tile-pad-short @max-[15rem]:!p-1.5",
-                  big ? "rounded-2xl tile-pad-big sm:rounded-[1.5rem] sm:p-4 sm:@max-[40rem]:!p-2.5" : "rounded-[1.25rem] tile-pad-side sm:rounded-[1.75rem] sm:p-5",
+                  "group flex h-full flex-col justify-between overflow-hidden transition-transform duration-200 hover:-translate-y-1 focus-visible:-translate-y-1 motion-reduce:transition-none short:!rounded-[min(var(--radius-2xl),7cqw)] short:!tile-pad-short @max-[15rem]:!p-1.5",
+                  big ? "rounded-[min(var(--radius-2xl),6cqw)] tile-pad-big sm:rounded-[1.5rem] sm:p-4 sm:@max-[40rem]:!p-2.5" : "rounded-[min(1.25rem,7cqw)] tile-pad-side sm:rounded-[1.75rem] sm:p-5",
                   TONE[tile.tone]
                 )}
               >
-                <TileIcon aria-hidden="true" className={cn("opacity-80 short:!text-base", big ? "text-[min(1rem,5cqw)] sm:text-[min(1.25rem,4cqw)]" : "text-[min(1.125rem,7cqw)] sm:text-[min(1.5rem,5cqw)]")} />
-                <span className="min-w-0">
+                <TileIcon aria-hidden="true" className={cn("min-h-0 shrink opacity-80 short:!text-base", big ? "text-[min(1rem,5cqw)] sm:text-[min(1.25rem,4cqw)]" : "text-[min(1.125rem,7cqw)] sm:text-[min(1.5rem,5cqw)]")} />
+                <span className="min-w-0 shrink-0">
                   <span
                     className={cn(
                       // Mặt khối nhỏ (điện thoại ngang hẹp, hay phóng chữ to): cỡ chữ theo bề rộng ô để tên hành động không bị cắt.

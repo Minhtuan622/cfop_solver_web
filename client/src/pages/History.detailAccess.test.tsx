@@ -17,9 +17,9 @@ const history = JSON.stringify([base, {
 
 function setMedia(device: "phone" | "tablet" | "desktop") {
   vi.stubGlobal("matchMedia", (query: string) => ({
-    matches: query === "(min-width: 1024px)" ? device !== "phone"
+    matches: query === "(min-width: 64rem)" ? device !== "phone"
       : query === "(min-width: 64rem) and (pointer: fine)" ? device === "desktop"
-      : query.includes("max-width: 639px") ? device === "phone" : false,
+      : query.includes("max-width: 39.9375rem") ? device === "phone" : false,
     media: query, onchange: null, addEventListener: vi.fn(), removeEventListener: vi.fn(),
     addListener: vi.fn(), removeListener: vi.fn(), dispatchEvent: vi.fn(),
   }));

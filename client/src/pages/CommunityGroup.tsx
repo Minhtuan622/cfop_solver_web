@@ -88,6 +88,7 @@ export default function CommunityGroup() {
   if (mustHide(group)) {
     return (
       <div className={pageContainerClass("default")}>
+        <h1 className="sr-only">{t("community.tab.groups")}</h1>
         <StatusFeedback tone="danger" onRetry={() => void group.refetch()}>{errorMessage(group.error, t)}</StatusFeedback>
       </div>
     );

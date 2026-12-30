@@ -30,9 +30,10 @@ const MEDAL_ROW: Record<number, string> = {
 };
 const DEFAULT_FILTERS: RankingsFilterState = { view: "top", query: "", scope: "VN", eventId: "333", recordsEventId: "", type: "single", tag: "ALL" };
 
-function Person({ id, name }: { id: string; name: string }) {
+/** `inline`: đứng giữa dòng chữ khác nên có gạch chân, không chỉ phân biệt bằng màu. */
+function Person({ id, name, inline = false }: { id: string; name: string; inline?: boolean }) {
   return (
-    <Link href={`/wca/persons/${id}`} className="text-ink hover:text-primary hover:underline">
+    <Link href={`/wca/persons/${id}`} className={cn("text-ink hover:text-primary hover:underline", inline && "underline decoration-line underline-offset-2")}>
       {name}
     </Link>
   );
@@ -127,7 +128,7 @@ function WrHistory({ eventId, type, query: search }: { eventId: string; type: Ex
               </div>
               <div className="mt-0.5 flex items-center justify-between gap-3 text-xs text-muted">
                 <span className="min-w-0 [overflow-wrap:anywhere]">
-                  <Person id={step.personId} name={step.name} /> · {step.date}
+                  <Person inline id={step.personId} name={step.name} /> · {step.date}
                 </span>
                 {days > 0 && days === longest ? <span className="shrink-0 font-semibold text-primary">{t("wcax.rank.longest")}</span> : null}
               </div>
@@ -151,7 +152,7 @@ function StatCard({ title, count, children }: { title: string; count: number; ch
 
 function CountList({ rows, unit }: { rows: Array<{ personId: string; name: string; count: number }>; unit: string }) {
   return (
-    <ol className="m-0 flex list-none flex-col gap-0.5 p-0 text-sm">
+    <ol className="m-0 flex list-none flex-col gap-1.5 p-0 text-sm">
       {rows.map((row, index) => (
         <li key={row.personId} className="grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-2">
           <span className="tabular-nums text-muted">{index + 1}</span>
@@ -193,7 +194,7 @@ function VnStats({ query: search }: { query: string }) {
         <CountList rows={stats.mostNationalRecords} unit={t("wcax.stats.unitNr")} />
       </StatCard>
       <StatCard title={t("wcax.stats.podiums")} count={stats.podiums.length}>
-        <ol className="m-0 flex list-none flex-col gap-0.5 p-0 text-sm">
+        <ol className="m-0 flex list-none flex-col gap-1.5 p-0 text-sm">
           {stats.podiums.map((row, index) => (
             <li key={row.personId} className="grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-2">
               <span className="tabular-nums text-muted">{index + 1}</span>
@@ -204,7 +205,7 @@ function VnStats({ query: search }: { query: string }) {
         </ol>
       </StatCard>
       <StatCard title={t("wcax.stats.biggest")} count={stats.biggestCompetitions.length}>
-        <ol className="m-0 flex list-none flex-col gap-0.5 p-0 text-sm">
+        <ol className="m-0 flex list-none flex-col gap-1.5 p-0 text-sm">
           {stats.biggestCompetitions.map((row, index) => (
             <li key={row.competitionId} className="grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-2">
               <span className="tabular-nums text-muted">{index + 1}</span>
@@ -220,7 +221,7 @@ function VnStats({ query: search }: { query: string }) {
             <li key={`${row.eventId}-${row.type}`} className="flex items-baseline justify-between gap-3">
               <span className="min-w-0 [overflow-wrap:anywhere]">
                 <span className="font-medium">{wcaEventName(row.eventId, language)}</span>{" "}
-                <span className="text-xs text-muted">{t(row.type === "single" ? "wca.mine.pr.single" : "wca.mine.pr.average")} · <Person id={row.personId} name={row.name} /></span>
+                <span className="text-xs text-muted">{t(row.type === "single" ? "wca.mine.pr.single" : "wca.mine.pr.average")} · <Person inline id={row.personId} name={row.name} /></span>
               </span>
               <span className="shrink-0 tabular-nums text-xs text-muted">
                 {formatWcaRecordValue(row.eventId, row.type, row.value)} · {holdLabel(holdDuration(row.date, today), language)}
