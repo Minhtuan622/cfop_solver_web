@@ -486,6 +486,9 @@
 @utility tile-pad-side {
   padding: min(0.75rem, 3.6cqw);
 }
+@utility tile-pad-stat {
+  padding: min(1rem, 4cqw);
+}
 @utility tile-pad-short {
   padding: min(0.625rem, 3.6cqw);
 }

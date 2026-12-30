@@ -12,7 +12,7 @@ import { Input, Textarea } from "@/components/ui/FormControls";
 import { ArrowDown, Bell, BellOff, Copy, Flag, Forward, Pencil, ImagePlus, Lock, MessageCircle, MoreHorizontal, Pin, PinOff, Reply, Search, Send, Undo2, X } from "@/components/ui/Icon";
 import { IconButton } from "@/components/ui/StudioButtons";
 import { EmptyState, PendingButton, StatusFeedback } from "@/components/ui/StudioUI";
-import { StaleNote } from "@/components/ui/StudioFeedback";
+import { OfflineNotice, StaleNote } from "@/components/ui/StudioFeedback";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage, isStale, mustHide } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
@@ -804,6 +804,7 @@ export function ChatThread(props: ChatThreadProps) {
   const accountId = me.data?.id;
   if (accountId === undefined) {
     if (me.isError) return <StatusFeedback tone="danger" onRetry={() => void me.refetch()}>{errorMessage(me.error, t)}</StatusFeedback>;
+    if (me.isPending && me.isPaused) return <OfflineNotice />;
     if (me.isPending) return props.popup ? <p className="m-auto p-4 text-center text-sm text-muted">{t("community.loading")}</p> : <EmptyState flat title={t("community.loading")} />;
     return null;
   }

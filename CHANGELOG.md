@@ -1663,3 +1663,21 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Thử thách ngày nộp được lượt từ tối hôm trước; đoán podium hết hạn lúc đang lưu thì hiện đã khoá.
 - Học: quay lại về đúng chỗ đọc, nhãn ở ô trang chủ không bị cắt, sao chép memo BLD theo nhóm.
 - Bản app Android: nút Back đóng đúng lớp đang mở, thanh hệ thống theo màu giao diện.
+
+## Đợt 42: Sửa lỗi thấy khi thử trên iPad, Android giả lập và trình đọc màn hình (#697, 30/12)
+- App Android để giao diện tối: xoay máy xong chữ trên thanh trạng thái vẫn sáng, không chìm vào nền.
+- Bấm Back trên Android khi đồng hồ đang chạy thì lượt được dừng và lưu, không rời trang làm mất lượt.
+- Để cỡ chữ hệ thống lớn trên Android thì số của đồng hồ không còn bị cắt hai bên.
+- iPad dọc khi đã đăng nhập: thanh điều hướng nằm gọn một hàng.
+- Mất mạng mà mở bảng tin, nhóm, trò chuyện hay giải thưởng chưa từng tải thì trang báo đang mất mạng, không kẹt ở "Đang tải".
+- Trình đọc màn hình đọc tên màu ở dải Cross tối ưu, đọc nút đóng thông báo bằng tiếng Việt; nút bắt đầu dành cho nó không còn đè lên số.
+
+## Đợt 45: Quay lại đúng chỗ, video và Rubik ảo (#700, 30/12)
+- Rubik ảo: chế độ Tự do có nút Hoàn tác và phím Ctrl+Z; cửa sổ máy tính thấp thì khối co lại cho vừa màn hình.
+- Thư viện công thức: mở một trường hợp để luyện rồi Quay lại thì thấy đúng trường hợp đó ở đúng chỗ, còn nguyên bộ lọc.
+- Lộ trình trên máy tính: từ bài học sang bộ giải hay Bấm giờ rồi Quay lại thì về đúng dòng đang đọc.
+- Phân tích video: mở link của người khác không ghi đè bản nháp của bạn; bấm Lưu hai lần liền chỉ ghi một lượt; camera bị từ chối thì có nút thử lại và chọn tệp.
+- Xem lại, Trang chủ: phóng chữ to trên màn hẹp thì thời gian, TPS và lời chào không bị cắt.
+- Ôn CFOP: chấm điểm xong, thông báo có nút Hoàn tác không còn biến mất ngay.
+- Ôn tập: thu nhỏ hay xoay màn hình thì khung 3D và nút đặt lại góc nhìn không bị cắt.
+- Sổ khối: xóa một khối bằng bàn phím xong vẫn thao tác tiếp được từ nút Thêm khối.

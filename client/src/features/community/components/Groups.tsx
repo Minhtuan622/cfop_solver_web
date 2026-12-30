@@ -9,6 +9,7 @@ import { Input, Textarea } from "@/components/ui/FormControls";
 import { Lock, MoreHorizontal, Plus, Search, ShieldCheck, Trash2, Trophy, Users } from "@/components/ui/Icon";
 import { Select } from "@/components/ui/Select";
 import { EmptyState, Field, PendingButton, SectionCard, StatusFeedback } from "@/components/ui/StudioUI";
+import { OfflineNotice } from "@/components/ui/StudioFeedback";
 import {
   Dialog,
   DialogContent,
@@ -384,7 +385,9 @@ export function GroupsPanel() {
         >
           {mine.isError ? (
             <StatusFeedback tone="danger" onRetry={() => void mine.refetch()}>{errorMessage(mine.error, t)}</StatusFeedback>
-          ) : mine.isPending ? (
+          ) : mine.isPending && mine.isPaused ? (
+          <OfflineNotice />
+        ) : mine.isPending ? (
             <p className="m-0 text-sm text-muted">{t("community.loading")}</p>
           ) : mine.data.length === 0 ? (
             <p className="m-0 text-sm text-muted">{t("groups.mine.empty")}</p>
@@ -441,6 +444,8 @@ export function GroupLeaderboard({ groupId }: { groupId: number }) {
         <LeaderboardFilters idPrefix="group-board" filter={filter} />
         {board.isError ? (
           <StatusFeedback tone="danger" onRetry={() => void board.refetch()}>{errorMessage(board.error, t)}</StatusFeedback>
+        ) : board.isPending && board.isPaused ? (
+          <OfflineNotice />
         ) : board.isPending ? (
           <p className="m-0 text-sm text-muted">{t("community.loading")}</p>
         ) : board.data.rows.length === 0 ? (
@@ -496,7 +501,9 @@ export function GroupMembers({ groupId, myRole, meId }: { groupId: number; myRol
     <SectionCard title={members.data ? `${t("groups.page.tab.members")} (${members.data.length})` : t("groups.page.tab.members")}>
       {members.isError ? (
         <StatusFeedback tone="danger" onRetry={() => void members.refetch()}>{errorMessage(members.error, t)}</StatusFeedback>
-      ) : members.isPending ? (
+      ) : members.isPending && members.isPaused ? (
+          <OfflineNotice />
+        ) : members.isPending ? (
         <p className="m-0 text-sm text-muted">{t("community.loading")}</p>
       ) : (
         <ul className="m-0 flex list-none flex-col p-0">

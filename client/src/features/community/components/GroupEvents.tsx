@@ -10,6 +10,7 @@ import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdow
 import { Calendar3, CalendarPlus, GeoAlt, MoreHorizontal, Pencil, Plus, Trash2, Users } from "@/components/ui/Icon";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/StudioDialog";
 import { Field, PendingButton, StatusFeedback } from "@/components/ui/StudioUI";
+import { OfflineNotice } from "@/components/ui/StudioFeedback";
 import { SectionCard } from "@/components/ui/StudioLayout";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
@@ -274,6 +275,8 @@ export function GroupEvents({ groupId, groupName, member }: { groupId: number; g
     >
       {events.isError ? (
         <StatusFeedback tone="danger" onRetry={() => void events.refetch()}>{errorMessage(events.error, t)}</StatusFeedback>
+      ) : events.isPending && events.isPaused ? (
+        <OfflineNotice />
       ) : events.isPending ? (
         <StatusFeedback tone="plain">{t("community.loading")}</StatusFeedback>
       ) : null}
