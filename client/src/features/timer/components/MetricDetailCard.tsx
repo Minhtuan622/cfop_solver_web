@@ -1,10 +1,12 @@
 import { formatDateTime, localeOf } from "@/lib/locale";
+import { formatSeconds } from "@/lib/formatShortSolveTime";
 import { ClipboardCheck, ImageDown, Play } from "@/components/ui/Icon";
 import { useEffect, useMemo, useState } from "react";
 import { CubeNet } from "@/components/common/CubeNet";
 import { validateEntrySolution } from "@/lib/entrySolution";
 import { isThreeByThreeEvent, normalizeTimerEventId } from "@/lib/timerEvents";
 import { splitSummary } from "../lib/timerAnalysis";
+import { videoEndpointEvidence } from "../lib/videoEndpointEvidence";
 import { formatSolveResult, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { IconButton } from "@/components/ui/StudioUI";
@@ -46,6 +48,8 @@ export function MetricDetailCard({
     () => safeScrambleState(entry.input),
     [entry.input]
   );
+  const isVideo = entry.source === "video";
+  const videoEvidence = useMemo(() => isVideo ? videoEndpointEvidence(entry) : null, [entry, isVideo]);
   const [canReplay, setCanReplay] = useState(false);
   useEffect(() => {
     let cancelled = false;
@@ -122,7 +126,16 @@ export function MetricDetailCard({
             </div>
           </div>
           <p className="font-mono break-words mt-2 mb-2">{entry.input}</p>
-          {entry.phaseSplits.length > 0 || entry.moves > 0 ? (
+          {isVideo ? (
+            <div className="text-xs text-muted mb-1">
+              <p className="mb-1">{t("analysis.videoMarkedDuration")}: {formatSeconds(entry.elapsedMs)}s · {t("analysis.videoTurns", { count: entry.moves })}</p>
+              {videoEvidence?.splits.length ? (
+                <><p className="mb-1">{t("analysis.videoPhaseTitle")}</p>
+                <p className="font-mono mb-1">{splitSummary({ ...entry, phaseSplits: videoEvidence.splits })}</p></>
+              ) : null}
+              <p className="mb-1">{t("analysis.videoEndpointNote")}</p>
+            </div>
+          ) : entry.phaseSplits.length > 0 || entry.moves > 0 ? (
             <p className="text-xs text-muted mb-1 font-mono">
               {entry.phaseSplits.length ? `${splitSummary(entry)} · ` : ""}
               {entry.moves} {t("timer.smartCube.moves")} ·{" "}

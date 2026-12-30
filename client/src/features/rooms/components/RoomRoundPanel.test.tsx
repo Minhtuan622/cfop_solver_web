@@ -72,6 +72,24 @@ describe("RoomRoundPanel", () => {
     expect(given.onSubmitDraft).toHaveBeenCalled();
   });
 
+  it.each([
+    [5, 5, 50 * 60_000 + 1000, 5, 0, true],
+    [5, 5, 50 * 60_000, 5, 0, false],
+    [4, 1, 25 * 60_000, -2, 3, true],
+    [4, 2, 25 * 60_000, 0, 2, false],
+  ])("cho biết DNF trước khi nộp Multi-BLD %i/%i (%i ms)", async (attempted, solved, elapsedMs, score, unsolved, dnf) => {
+    const user = userEvent.setup();
+    const given = props();
+    render(<LanguageProvider><RoomRoundPanel {...given} eventId="333mbf" multiBlindCubes={attempted}
+      multiBlindSolved={solved} pendingMultiBlind={{ elapsedMs, inspectionMs: 0, automaticPenalty: "none" }} /></LanguageProvider>);
+    expect(screen.getByText(translate("vi", "rooms.round.mbldScore", { score, unsolved }), { exact: false })).toBeInTheDocument();
+    const warning = screen.queryByText(translate("vi", "timer.multiBlindDnf").trim(), { exact: false });
+    if (dnf) expect(warning).toBeVisible();
+    else expect(warning).toBeNull();
+    await user.click(screen.getByRole("button", { name: translate("vi", "rooms.round.mbldSubmit") }));
+    expect(given.onSubmitMultiBlind).toHaveBeenCalledOnce();
+  });
+
   it("đã nộp thì hiện tên người còn chưa nộp", () => {
     render(
       <LanguageProvider>

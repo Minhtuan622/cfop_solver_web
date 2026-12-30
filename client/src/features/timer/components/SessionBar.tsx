@@ -163,7 +163,7 @@ export function SessionBar({
                       <option value={DEFAULT_SESSION_ID}>{t("timer.session.default")}</option>
                       {targets.map(session => (
                         <option key={session.id} value={session.id}>
-                          {session.name}
+                          {session.kind === "practice" ? "◎ " : ""}{session.name}
                         </option>
                       ))}
                     </Select>
@@ -179,6 +179,7 @@ export function SessionBar({
                     </Button>
                   </div>
                   <p className="m-0 text-xs text-muted">{t("timer.session.deleteNote")}</p>
+                  <p className="m-0 text-xs text-muted">{t("timer.session.transferClassification")}</p>
                 </div>
               </>
             ) : (

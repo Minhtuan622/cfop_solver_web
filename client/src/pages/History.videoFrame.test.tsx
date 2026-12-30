@@ -110,6 +110,6 @@ it("shares a saved video replay in the original WCA frame", async () => {
   await waitFor(() => expect(shareOrCopy).toHaveBeenCalled());
   const url = vi.mocked(shareOrCopy).mock.calls.at(-1)![0].url;
   expect(parseReplayLink(new URL(url).search)).toMatchObject({
-    scramble: "R U", solution: "U' R'", frame: "wca", elapsedMs: 4000,
+    scramble: "R U", solution: "U' R'", frame: "wca", elapsedMs: 4000, source: "video",
   });
 });

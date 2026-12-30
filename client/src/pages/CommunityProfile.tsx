@@ -9,7 +9,7 @@ import { FeedList, MessageButton, PersonAvatar, ProfileWebStats, RelationshipAct
 import { ProfileIdentity, profileChipClass, WcaPrTiles } from "@/features/profile";
 import { AwardBadges } from "@/features/awards";
 import { PodiumBadges } from "@/features/podium";
-import { errorMessage } from "@/lib/apiError";
+import { errorMessage, mustHide } from "@/lib/apiError";
 import { requestSignIn } from "@/lib/signInRequest";
 import { useTRPC } from "@/lib/trpc";
 
@@ -48,7 +48,7 @@ export default function CommunityProfile() {
       </div>
     );
   }
-  if (profile.isError) {
+  if (mustHide(profile)) {
     return (
       <div className={pageContainerClass("default")}>
         <StatusFeedback tone="danger" onRetry={() => void profile.refetch()}>{errorMessage(profile.error, t)}</StatusFeedback>

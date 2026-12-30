@@ -138,6 +138,32 @@ describe("recorded Coach drills", () => {
     expect(penalized).toMatchObject({ afterMeanMs: 8_400, afterPhaseCount: 4, phaseComparison: null });
   });
 
+  it("retains separate adequate phase comparisons even if the methods disagree", () => {
+    const before = [
+      ...Array.from({ length: 5 }, () => measured(START - DAY, 7000, "manual")),
+      ...Array.from({ length: 5 }, () => measured(START - DAY, 4000, "smartcube")),
+    ];
+    const after = [
+      ...Array.from({ length: 5 }, () => measured(START + 30000, 5000, "manual")),
+      ...Array.from({ length: 5 }, () => measured(START + 30000, 6000, "smartcube")),
+    ];
+    const practice = manyPractice(10);
+    const result = buildCoachDrillProgress([...before, ...practice, ...after], [], measuring, NOW);
+    expect(result.phaseComparisons).toEqual([
+      { method: "manual", beforeMs: 7000, afterMs: 5000, beforeCount: 5, afterCount: 5 },
+      { method: "smartcube", beforeMs: 4000, afterMs: 6000, beforeCount: 5, afterCount: 5 },
+    ]);
+    expect(result.phaseComparison).toEqual(result.phaseComparisons[0]);
+    // +2 and DNF remain excluded from phase samples even when a separate
+    // method already has enough evidence and the recorded total is positive.
+    for (const penalty of ["+2", "DNF"] as const) {
+      const penalized = { ...after[9], penalty };
+      expect(buildCoachDrillProgress([...before, ...practice, ...after.slice(0, 9), penalized], [], measuring, NOW).phaseComparisons)
+        .toEqual([result.phaseComparisons[0]]);
+    }
+    expect(buildCoachDrillProgress([...before, ...practice.slice(0, 9), ...after], [], measuring, NOW).phaseComparisons).toEqual([]);
+  });
+
   it("discards invalid phase evidence and old baseline records rather than claiming progress", () => {
     const old = Array.from({ length: 5 }, () => measured(START - 8 * DAY, 7_000));
     const after = Array.from({ length: 5 }, () => measured(START + 30_000, 5_000, "manual", { phaseSplits: [] }));

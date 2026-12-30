@@ -80,7 +80,7 @@ export function DonateQrPanel({ items }: { items: readonly DonateQr[] }) {
                 icon={<ClipboardCopy aria-hidden="true" />}
                 onClick={copy}
               >
-                <span role="status">{copied ? t("donate.qr.copied") : t("donate.qr.copy")}</span>
+                {copied ? t("donate.qr.copied") : t("donate.qr.copy")}
               </Button>
             ) : null}
             <a
@@ -92,6 +92,8 @@ export function DonateQrPanel({ items }: { items: readonly DonateQr[] }) {
               {t("donate.qr.download")}
             </a>
           </div>
+          {/* Vùng báo nằm ngoài nút: nội dung trong nút không được trình đọc màn hình coi là lời báo. */}
+          <span role="status" className="sr-only">{copied ? t("donate.qr.copied") : ""}</span>
           {copyFailed ? <ErrorNote className="text-center">{t("donate.qr.copyFailed")}</ErrorNote> : null}
         </>
       ) : (

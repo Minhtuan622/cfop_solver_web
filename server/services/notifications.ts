@@ -106,7 +106,7 @@ async function pushTo(accountIds: readonly number[], event: NotifyEvent, snippet
       count: 1,
       snippet,
       actor: { id: actor.id, displayName: actor.displayName, avatarUrl: actor.avatarUrl },
-      ref: { postGroupId: null, groupId: null, groupName: null, roomCode: null, conversationId: null, ...event.ref },
+      ref: { postGroupId: null, groupId: null, groupName: null, roomCode: null, conversationId: null, ...event.ref, ...(isEvent ? { eventId: event.refId ?? null } : {}) },
     };
     const text = notificationPushText(item, locale);
     const message: PushMessage = { ...text, url: notificationHref(item, device.accountId), tag: `community-${notificationGroupKey(event.kind, event.actorId, event.refId ?? null)}` };

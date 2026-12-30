@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { errorMessage, translateServerText } from "@/lib/apiError";
+import { errorMessage, isStale, mustHide, translateServerText } from "@/lib/apiError";
 import { translate } from "@/lib/i18n";
 
 const vi = (key: string, params?: Record<string, string | number>) => translate("vi", key, params);
@@ -63,5 +63,23 @@ describe("errorMessage", () => {
   it("falls back to the generic wording for anything it does not know", () => {
     expect(errorMessage(failure("Mạng bị ngắt."), vi)).toBe("Không thể hoàn tất. Hãy thử lại.");
     expect(errorMessage("not an error", vi)).toBe("Không thể hoàn tất. Hãy thử lại.");
+  });
+});
+
+describe("mustHide, isStale", () => {
+  const query = (error: unknown, data?: unknown) => ({ isError: error !== null, error, data });
+
+  it("keeps loaded content through network and server trouble", () => {
+    for (const error of [new TypeError("Failed to fetch"), failure("x", { httpStatus: 500 }), failure("x", { httpStatus: 429 }), failure("x", { httpStatus: 408 })]) {
+      expect(mustHide(query(error, []))).toBe(false);
+      expect(isStale(query(error, []))).toBe(true);
+    }
+  });
+
+  it("shows the error when nothing was loaded, or when access was taken away", () => {
+    expect(mustHide(query(new TypeError("Failed to fetch")))).toBe(true);
+    for (const httpStatus of [400, 401, 403, 404]) expect(mustHide(query(failure("x", { httpStatus }), []))).toBe(true);
+    expect(mustHide(query(null, []))).toBe(false);
+    expect(isStale(query(null, []))).toBe(false);
   });
 });

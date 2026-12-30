@@ -51,6 +51,119 @@ describe.skipIf(!url)("ghi đồng thời trên MySQL", () => {
   const save = (competitorId: number, attempts: CompAttempts, base: CompAttempts = empty) =>
     db.saveCompResult({ compId, competitorId, eventId: "333", format: "mo3", attempts, base });
 
+  it("does not let 20 already-joined groups exhaust discovery before eligible clubs", async () => {
+    const handle = await db.requireDb();
+    const fixtureAccounts: number[] = [], groupIds: number[] = [];
+    let viewer = 0, blockedOwner = 0;
+    try {
+      for (let i = 0; i < 7; i++) {
+        const [row] = await handle.insert(cfopAccounts).values({
+          email: `discover-${run}-${i}@example.test`, displayName: `Discovery fixture ${i}`, passwordHash: "x",
+        });
+        fixtureAccounts.push(Number(row.insertId));
+      }
+      viewer = fixtureAccounts[0]!;
+      blockedOwner = fixtureAccounts[6]!;
+      const make = async (ownerId: number, label: string, joinPolicy: "open" | "invite" = "open") => {
+        const id = await db.createGroup({ ownerId, name: `ZDiscovery-${run}-${label}`, description: "", joinPolicy });
+        groupIds.push(id);
+        return id;
+      };
+      const joined: number[] = [];
+      for (let i = 0; i < 20; i++) {
+        const id = await make(fixtureAccounts[1 + Math.floor(i / 5)]!, `joined-${i}`);
+        await db.addGroupMember(id, viewer);
+        joined.push(id);
+      }
+      const open = await make(fixtureAccounts[5]!, "open"), invite = await make(fixtureAccounts[5]!, "invite", "invite");
+      const blocked = await make(blockedOwner, "blocked");
+      await db.blockAccount(viewer, blockedOwner);
+      // Single-character input exercises the indexed prefix path (not ngram).
+      const legacy = await db.searchGroups("Z", viewer);
+      expect(legacy.map(group => group.id)).toHaveLength(20);
+      expect(legacy.every(group => joined.includes(group.id))).toBe(true);
+      expect(legacy.some(group => group.id === open || group.id === invite)).toBe(false);
+      const found = await db.searchGroups("Z", viewer, 20, true);
+      expect(found.map(group => group.id)).toEqual(expect.arrayContaining([open, invite]));
+      expect(found.every(group => !joined.includes(group.id) && group.id !== blocked)).toBe(true);
+      expect(found.find(group => group.id === invite)?.joinPolicy).toBe("invite");
+      expect(found.length).toBeLessThanOrEqual(20);
+      // Same account's unfiltered list remains distinct from its discovery list.
+      expect(await db.searchGroups("Z", viewer, 20, false)).toEqual(legacy);
+      const guest = await db.searchGroups("Z", null, 50, true);
+      expect(guest).toEqual(await db.searchGroups("Z", null, 50));
+      expect(guest.map(group => group.id)).toEqual(expect.arrayContaining([open, invite, blocked, ...joined]));
+      await db.removeGroupMember(joined[0]!, viewer);
+      await db.addGroupMember(open, viewer);
+      const changed = await db.searchGroups("Z", viewer, 20, true);
+      expect(changed.map(group => group.id)).toEqual(expect.arrayContaining([joined[0], invite]));
+      expect(changed.some(group => group.id === open || group.id === blocked)).toBe(false);
+    } finally {
+      if (viewer && blockedOwner) await db.unblockAccount(viewer, blockedOwner);
+      for (const id of groupIds) await db.deleteGroup(id);
+      for (const id of fixtureAccounts) await handle.delete(cfopAccounts).where(eq(cfopAccounts.id, id));
+    }
+  }, 20_000);
+
+  it("keeps all 20 future practice sessions visible ahead of recent grace sessions", async () => {
+    const [owner, member] = accounts;
+    const groupId = await db.createGroup({ ownerId: owner!, name: `schedule-cap-${run}`, description: "", joinPolicy: "open" });
+    const now = new Date("2026-01-01T12:00:00.000Z"), hour = 3600000;
+    const make = (title: string, offset: number) => db.insertGroupEvent({ groupId, creatorId: owner!, title, place: "", startsAt: new Date(now.getTime() + offset) });
+    try {
+      await db.addGroupMember(groupId, member!);
+      const expired = await make("Expired", -4 * hour), recent = await make("Recent", -hour);
+      const future: number[] = [];
+      for (let i = 0; i < 20; i++) future.push(await make(`Future ${i+1}`, (i+1) * hour));
+      await db.setGroupEventRsvp(future[19]!, member!, true);
+      expect(await db.countUpcomingGroupEvents(groupId, now)).toBe(20);
+      const full = await db.listUpcomingGroupEvents(groupId, member!, now);
+      expect(full.map(row => row.id)).toEqual(future);
+      expect(full.at(-1)).toMatchObject({ id: future[19], going: true, goingCount: 2 });
+      expect(await db.deleteGroupEvent(future[0]!, {groupId, accountId: owner!})).toBe("ok");
+      const available = await db.listUpcomingGroupEvents(groupId, member!, now);
+      expect(available.map(row => row.id)).toEqual([recent, ...future.slice(1)]);
+      expect(available.some(row => row.id === expired)).toBe(false);
+      const atBoundary = await make("At boundary", 0);
+      expect(await db.countUpcomingGroupEvents(groupId, now)).toBe(20);
+      expect((await db.listUpcomingGroupEvents(groupId, member!, now)).map(row => row.id)).toEqual([atBoundary, ...future.slice(1)]);
+    } finally { await db.deleteGroup(groupId); }
+  });
+
+  it("hai trọng tài đổi tên hai người thành cùng một tên thì chỉ một người được đổi", async () => {
+    for (let round = 0; round < ROUNDS; round++) {
+      const a = await competitor(`rename-a-${round}`), b = await competitor(`rename-b-${round}`);
+      const wanted = `Đổi tên ${round}`;
+      await save(a, [time(10000), null, null]);
+      await save(b, [time(11000), null, null]);
+      const outcomes = await Promise.all([db.renameCompCompetitor(a,wanted), db.renameCompCompetitor(b,wanted.toLocaleUpperCase("vi"))]);
+      const rows = await db.listCompCompetitors(compId);
+      expect(rows.filter(row => row.name.toLocaleLowerCase("vi") === wanted.toLocaleLowerCase("vi"))).toHaveLength(1);
+      expect([...outcomes].sort()).toEqual(["ok", "taken"]);
+      expect(rows.find(row=>row.id===a)?.name).toBe(outcomes[0]==="ok"?wanted:`rename-a-${round}`);
+      expect(rows.find(row=>row.id===b)?.name).toBe(outcomes[1]==="ok"?wanted.toLocaleUpperCase("vi"):`rename-b-${round}`);
+      expect(await stored(a)).toEqual([time(10000), null, null]);
+      expect(await stored(b)).toEqual([time(11000), null, null]);
+    }
+  });
+  it("thêm người và sửa tên đồng thời không tạo hai tên trùng", async () => {
+    for (let round = 0; round < ROUNDS; round++) {
+      const id=await competitor(`rename-v-add-${round}`), wanted=`Thêm ${round}`;
+      const [renamed, added]=await Promise.all([db.renameCompCompetitor(id,wanted),db.addCompCompetitors(compId,[wanted.toLocaleUpperCase("vi")],1000)]);
+      const rows=await db.listCompCompetitors(compId);
+      expect(rows.filter(row=>row.name.toLocaleLowerCase("vi")===wanted.toLocaleLowerCase("vi"))).toHaveLength(1);
+      expect(renamed==="ok"?added===0:renamed==="taken"&&added===1).toBe(true);
+    }
+  });
+  it("đổi hoa thường của chính mình được, người đã bị xoá không thể đổi", async()=>{
+    const id=await competitor("Rename self");
+    await expect(db.renameCompCompetitor(id,"RENAME SELF")).resolves.toBe("ok");
+    expect((await db.findCompCompetitor(id))?.name).toBe("RENAME SELF");
+    await db.deleteCompCompetitor(id);
+    await expect(db.renameCompCompetitor(id,"New name")).resolves.toBe("gone");
+    expect(await db.findCompCompetitor(id)).toBeNull();
+  });
+
   it("hai trọng tài nhập hai ô khác nhau cùng lúc thì giữ cả hai", async () => {
     for (let round = 0; round < ROUNDS; round += 1) {
       const id = await competitor(`a${round}`);
@@ -239,6 +352,27 @@ describe.skipIf(!url)("ghi đồng thời trên MySQL", () => {
     expect(await db.groupEventNotificationRecipients(eventId, [owner!, active!], true)).toEqual(new Set());
   });
 
+
+  it("round trips precise event references for all three notices and keeps group invites generic", async () => {
+    const [owner, member] = accounts;
+    const groupId = await db.createGroup({ ownerId: owner!, name: `event-notice-${run}`, description: "", joinPolicy: "open" });
+    const eventId = await db.insertGroupEvent({ groupId, creatorId: owner!, title: "Fixture", place: "Club", startsAt: new Date("2027-01-01T12:00:00Z") });
+    await db.addGroupMember(groupId, member!);
+    const kinds = ["group_event", "event_update", "event_reminder"] as const;
+    try {
+      for (const kind of kinds) await db.upsertNotifications({ kind, groupKey: `${kind}:${eventId}`, actorId: owner!, refId: eventId, snippet: "fixture" }, [member!]);
+      await db.upsertNotifications({ kind: "group_invite", groupKey: `group_invite:${groupId}`, actorId: owner!, refId: groupId, snippet: "fixture" }, [member!]);
+      const notices = await db.listNotifications(member!, 100);
+      for (const kind of kinds) expect(notices.find(n => n.kind === kind && n.ref.groupId === groupId)?.ref.eventId).toBe(eventId);
+      expect(notices.find(n => n.kind === "group_invite" && n.ref.groupId === groupId)?.ref.eventId).toBeUndefined();
+      await db.deleteGroupEvent(eventId, { groupId, accountId: owner! });
+      expect((await db.listNotifications(member!, 100)).some(n => kinds.some(k => k === n.kind) && n.ref.groupId === groupId)).toBe(false);
+    } finally {
+      for (const kind of kinds) await db.deleteNotificationGroup(member!, `${kind}:${eventId}`);
+      await db.deleteNotificationGroup(member!, `group_invite:${groupId}`);
+      await db.deleteGroup(groupId);
+    }
+  });
 
   it("account deletion keeps surviving group event RSVP counters consistent", async () => {
     const handle = await db.requireDb();

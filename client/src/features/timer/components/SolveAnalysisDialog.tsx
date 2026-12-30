@@ -24,6 +24,7 @@ import {
   type SolveCases,
 } from "../lib/solveAnalysis";
 import { deriveMarks } from "../lib/solveMarks";
+import { videoEndpointEvidence } from "../lib/videoEndpointEvidence";
 import {
   compareWithSolver,
   type SolverComparison,
@@ -85,24 +86,25 @@ export function SolveAnalysisDialog({
     [entry]
   );
   const times = entry?.moveTimes;
+  const isVideo = entry?.source === "video";
+  const videoEvidence = useMemo(() => entry && isVideo ? videoEndpointEvidence(entry) : null, [entry, isVideo]);
   const marks = useMemo(
     () =>
-      entry && entry.inputKind === "scramble"
-        ? deriveMarks(entry.input, moves)
-        : null,
-    [entry, moves]
+      isVideo ? videoEvidence?.marks ?? null :
+      entry && entry.inputKind === "scramble" ? deriveMarks(entry.input, moves) : null,
+    [entry, moves, isVideo, videoEvidence]
   );
   const analysis = useMemo(
     () =>
-      entry && times
-        ? analyzeSolve({ moves, moveTimes: times, phaseSplits: entry.phaseSplits, marks })
+      entry && times && (!isVideo || videoEvidence)
+        ? analyzeSolve({ moves, moveTimes: times, phaseSplits: isVideo ? videoEvidence!.splits : entry.phaseSplits, marks })
         : null,
-    [entry, moves, times, marks]
+    [entry, moves, times, marks, isVideo, videoEvidence]
   );
 
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   useEffect(() => {
-    if (!entry) return;
+    if (!entry || !analysis) return;
     let cancelled = false;
     void import("@/features/cfop/lib/cfopCatalog").then(({ CFOP_CATALOG }) => {
       if (cancelled) return;
@@ -114,7 +116,7 @@ export function SolveAnalysisDialog({
     return () => {
       cancelled = true;
     };
-  }, [entry]);
+  }, [entry, analysis]);
   const cases: SolveCases | null = useMemo(
     () =>
       entry && analysis && catalog
@@ -183,7 +185,7 @@ export function SolveAnalysisDialog({
                   onViewChange={() => undefined}
                   hideViewSwitch
                   title={currentPhase ? currentPhase.phase : t("analysis.start")}
-                  subtitle={t("analysis.rhythmNote")}
+                  subtitle={t(isVideo ? "analysis.videoRhythmNote" : "analysis.rhythmNote")}
                   eyebrow={`${t("guide.moveCounter")} · ${String(cursor).padStart(2, "0")} / ${String(moves.length).padStart(2, "0")}`}
                   move={stepMove}
                   moveLabel={t("guide.step")}
@@ -218,16 +220,19 @@ export function SolveAnalysisDialog({
               <div className="col-span-12 flex flex-col gap-4 lg:col-span-5">
                 <section className="rounded-card bg-surface p-5">
                   <p className="mb-1 text-sm font-semibold text-muted">
-                    {t("analysis.overview")}
+                    {t(isVideo ? "analysis.videoMarkedDuration" : "analysis.overview")}
                   </p>
                   <p className="mb-0 font-mono text-3xl font-bold tracking-tight">
                     {seconds(entry.elapsedMs)}
                   </p>
                   <p className="mb-0 text-sm text-muted">
-                    {analysis.totalTurns} {t("analysis.turns")} ·{" "}
-                    {analysis.tps ? `${analysis.tps.toFixed(2)} TPS` : "—"} ·{" "}
-                    {t("analysis.recognitionTotal")} {seconds(analysis.recognitionMs)}
+                    {isVideo ? t("analysis.videoTurns", { count: analysis.totalTurns }) : <>
+                      {analysis.totalTurns} {t("analysis.turns")} ·{" "}
+                      {analysis.tps ? `${analysis.tps.toFixed(2)} TPS` : "—"} ·{" "}
+                      {t("analysis.recognitionTotal")} {seconds(analysis.recognitionMs)}
+                    </>}
                   </p>
+                  {isVideo ? <p className="mt-1 mb-0 text-sm text-muted">{t("analysis.videoEndpointNote")}</p> : null}
                   <p className="mt-1 mb-0 text-sm text-muted">
                     {t("analysis.crossFace")}: <strong className="text-ink">{analysis.face}</strong>
                     {analysis.rotations ? (
@@ -236,6 +241,28 @@ export function SolveAnalysisDialog({
                   </p>
                 </section>
 
+                {isVideo ? (
+                  <section className="rounded-card bg-surface p-5">
+                    <p className="mb-2 text-sm font-semibold text-muted">{t("analysis.videoPhaseTitle")}</p>
+                    <table className="w-full text-sm" data-testid="analysis-video-endpoints">
+                      <thead><tr className="text-left text-muted">
+                        <th>{t("analysis.phase")}</th>
+                        <th>{t("analysis.videoPhaseElapsed")}</th>
+                        <th>{t("analysis.videoPhaseEnd")}</th>
+                      </tr></thead>
+                      <tbody>{videoEvidence!.splits.map(split => {
+                        const phase = analysis.phases.find(row => row.phase === split.phase);
+                        return <tr key={split.phase}>
+                          <td className="py-1"><button type="button" className="font-semibold underline-offset-2 hover:underline disabled:no-underline" disabled={!phase?.turns}
+                            onClick={() => { if (phase) playback.selectCursor(phase.end, "phase"); }}>{split.phase}</button></td>
+                          <td className="py-1">{seconds(split.elapsedMs)}</td>
+                          <td className="py-1">{seconds(split.markedAtMs)}</td>
+                        </tr>;
+                      })}</tbody>
+                    </table>
+                  </section>
+                ) : (
+                <>
                 <section className="rounded-card bg-surface p-5">
                   <p className="mb-2 text-sm font-semibold text-muted">
                     {t("analysis.phases")}
@@ -328,9 +355,12 @@ export function SolveAnalysisDialog({
                   )}
                 </section>
 
+                </>
+                )}
+
                 <section className="rounded-card bg-surface p-5">
                   <p className="mb-1 text-sm font-semibold text-muted">
-                    {t("analysis.cases")}
+                    {t(isVideo ? "analysis.videoCases" : "analysis.cases")}
                   </p>
                   {cases ? (
                     <>
@@ -344,7 +374,7 @@ export function SolveAnalysisDialog({
 
                 <section className="rounded-card bg-surface p-5">
                   <p className="mb-2 text-sm font-semibold text-muted">
-                    {t("analysis.vsSolver")}
+                    {t(isVideo ? "analysis.videoVsSolver" : "analysis.vsSolver")}
                   </p>
                   {comparison.status === "ready" ? (
                     <table className="w-full text-sm" data-testid="analysis-comparison">
@@ -406,7 +436,10 @@ export function SolveAnalysisDialog({
             </div>
           ) : (
             <div className="rounded-panel bg-surface-2 px-4 py-3 text-sm text-ink">
-              {t("analysis.noData")}
+              {isVideo && entry ? <>
+                <p>{t("analysis.videoMarkedDuration")}: {seconds(entry.elapsedMs)}</p>
+                <p>{t("analysis.videoNoEndpoints")}</p>
+              </> : t("analysis.noData")}
             </div>
           )}
         </div>

@@ -5,7 +5,7 @@ import { fireEvent, screen, within } from "@testing-library/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import type { SolveHistoryEntry } from "@/lib/solveHistory";
-import { TimerFocusStats, TimerRecentContent, RECENT_SOLVES, type TimerRecentProps } from "./TimerRecentPanel";
+import { TimerFocusStats, TimerRecentContent, TimerPhaseStrip, RECENT_SOLVES, type TimerRecentProps } from "./TimerRecentPanel";
 
 const solve = (id: string, elapsedMs: number, extra: Partial<SolveHistoryEntry> = {}): SolveHistoryEntry => ({
   id,
@@ -64,6 +64,10 @@ describe("TimerRecentContent", () => {
     view(base({ entries: many }));
     expect(screen.getAllByRole("listitem")).toHaveLength(RECENT_SOLVES);
     expect(screen.queryByRole("link", { name: /Kết quả/ })).toBeNull();
+    // T06: lượt cũ hơn vẫn tới được ngay trong bảng này.
+    fireEvent.click(screen.getByRole("button", { name: "Xem thêm" }));
+    expect(screen.getAllByRole("listitem")).toHaveLength(many.length);
+    expect(screen.queryByRole("button", { name: "Xem thêm" })).toBeNull();
   });
 
   it("menu ⋯ của dòng gọi đúng thao tác +2, DNF, sửa, xóa", () => {
@@ -71,7 +75,7 @@ describe("TimerRecentContent", () => {
     const props = base();
     view(props);
     const first = screen.getAllByRole("listitem")[0]!;
-    const open = () => fireEvent.keyDown(within(first).getByLabelText("Tùy chọn lượt giải"), { key: "Enter" });
+    const open = () => fireEvent.keyDown(within(first).getByLabelText(/^Tùy chọn lượt giải 00:12\.34 · /), { key: "Enter" });
     open();
     fireEvent.click(screen.getByRole("menuitem", { name: "DNF" }));
     expect(props.onPenalty).toHaveBeenCalledWith(props.entries[0], "DNF");
@@ -136,3 +140,32 @@ describe("mốc phá kỷ lục ao5 ở màn bấm giờ", () => {
   });
 });
 
+
+
+it("labels valid video endpoints and hides invalid ones while preserving ordinary phase strips", () => {
+  localStorage.setItem("cfop-language", "en");
+  const video = solve("video", 1800, {
+    source: "video", input: "R U", solution: "U' R L' R' L R'", moves: 6,
+    moveTimes: [100, 400, 400, 600, 600, 800],
+    phaseSplits: [
+      { phase: "Cross", elapsedMs: 100, markedAtMs: 100 }, { phase: "F2L", elapsedMs: 0, markedAtMs: 100 },
+      { phase: "OLL", elapsedMs: 0, markedAtMs: 100 }, { phase: "PLL", elapsedMs: 700, markedAtMs: 800 },
+    ],
+  });
+  const content = (entry: SolveHistoryEntry) => <LanguageProvider><TimerPhaseStrip entry={entry} /></LanguageProvider>;
+  const page = render(content(video));
+  expect(screen.getByText("Estimated phase endpoint times")).toBeInTheDocument();
+  expect(screen.getByText("Cross")).toBeInTheDocument();
+  expect(screen.getByText("0.10")).toBeInTheDocument();
+  expect(screen.getByText("PLL")).toBeInTheDocument();
+  expect(screen.getByText("0.70")).toBeInTheDocument();
+  page.rerender(content({ ...video, moveTimes: undefined }));
+  expect(screen.queryByText("Cross")).toBeNull();
+  expect(screen.queryByText("PLL")).toBeNull();
+  for (const source of ["smartcube", undefined] as const) {
+    page.rerender(content({ ...video, source }));
+    expect(screen.getByText("Cross")).toBeInTheDocument();
+    expect(screen.getByText("0.70")).toBeInTheDocument();
+    expect(screen.queryByText("Estimated phase endpoint times")).toBeNull();
+  }
+});

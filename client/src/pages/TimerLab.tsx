@@ -425,9 +425,10 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
     [selectedMetric, visibleStatEntries]
   );
   const latestSolution = useMemo(
-    () => visibleEntries.find(entry => entry.solution.trim()),
+    () => visibleEntries.find(entry => entry.source !== "video" && entry.solution.trim()),
     [visibleEntries]
   );
+  const hasVideoSolution = visibleEntries.some(entry => entry.source === "video" && entry.solution.trim());
   const latestEfficiency = useMemo(
     () => (latestSolution ? solutionEfficiency(latestSolution) : null),
     [latestSolution]
@@ -680,7 +681,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
       navigate("/timer", { replace: true });
       return;
     }
-    const selection: PracticeSelection = coachSetup === "remeasure" ? "standard" : coachSetup;
+    const selection: PracticeSelection = coachSetup === "remeasure" || coachSetup === "baseline" ? "standard" : coachSetup;
     const session = selection === "standard" ? null : getOrCreatePracticeSession(selection, "333");
     if (selection !== "standard" && !session) return;
     const nextSession = session?.id ?? DEFAULT_SESSION_ID;
@@ -714,14 +715,40 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
     !activeSessionId.startsWith("practice:") &&
     !eventSessions.some(session => session.id === activeSessionId && session.kind === "practice") &&
     !smartCubeActive && !bleTimer;
-  const persistNewSolve = (input: Parameters<typeof addSolveHistory>[0]) => {
+  const persistNewSolve = (input: Parameters<typeof addSolveHistory>[0], keepForRetry = false) => {
     try {
       return addSolveHistory(input);
     } catch (error) {
       if (!(error instanceof SolveHistoryStorageError)) throw error;
-      toast.error(t("timer.historySaveFailed"));
+      if (keepForRetry) {
+        unsavedSolves.current.push(input);
+        warnUnsaved();
+      } else toast.error(t("timer.historySaveFailed"));
       return null;
     }
+  };
+  // Lượt vừa đo mà bộ nhớ không nhận: giữ trong trang, thông báo ở lại tới khi lưu lại được.
+  const unsavedSolves = useRef<Parameters<typeof addSolveHistory>[0][]>([]);
+  const retryUnsaved = () => {
+    while (unsavedSolves.current.length) {
+      try {
+        addSolveHistory(unsavedSolves.current[0]!);
+      } catch (error) {
+        if (!(error instanceof SolveHistoryStorageError)) throw error;
+        warnUnsaved();
+        return;
+      }
+      unsavedSolves.current.shift();
+    }
+    setEntries(readSolveHistory());
+    toast.success(t("timer.retrySaveDone"));
+  };
+  const warnUnsaved = () => {
+    toast.error(t("timer.historySaveFailed"), {
+      id: "solve-unsaved",
+      duration: Number.POSITIVE_INFINITY,
+      action: { label: t("timer.retrySave"), onClick: retryUnsaved },
+    });
   };
   const recordSolve = (
     completion: TimerCompletion & {
@@ -729,17 +756,19 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
       solution?: string;
       moveTimes?: number[];
     },
-    source: SolveSource = "manual"
-  ) => {
+    source: SolveSource = "manual",
+    // Gõ tay: ô nhập còn nguyên để bấm lại, không xếp hàng chờ lưu (tránh lưu trùng).
+    typed = false
+  ): boolean => {
     const captured = attemptRef.current;
     attemptRef.current = null;
     if (isMultiBlind) {
       setPendingMultiBlind({ ...completion, scrambles: multiBlindScrambles });
       setMultiBlindSolved(0);
-      return;
+      return false;
     }
     const attempt = (source === "manual" && captured) || { scramble, draw: practiceDraw };
-    const item = persistNewSolve({
+    const solve: Parameters<typeof addSolveHistory>[0] = {
       elapsedMs: completion.elapsedMs,
       inspectionMs: completion.inspectionMs,
       penalty: completion.automaticPenalty,
@@ -756,8 +785,9 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
       // Đề luyện case ngắn hơn đề thường nên không tính cho ao của con khối.
       ...(activeCubeId && !attempt.draw ? { cubeId: activeCubeId } : {}),
       ...(attempt.draw ? { sessionId: practiceSessionIdForSave(activeSessionId, allSessions) } : activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
-    });
-    if (!item) return;
+    };
+    const item = persistNewSolve(solve, !typed);
+    if (!item) return false;
     // Nếu phiên luyện vừa biến mất, lượt vẫn được giữ trong Lịch sử nhưng không báo PB của phiên mặc định.
     const records = attempt.draw && item.sessionId !== activeSessionId ? [] : detectPersonalRecords(statEntries, item);
     announceRecords(records);
@@ -768,6 +798,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
     setEntries(readSolveHistory());
     writePendingScramble(null); // đã giải xong scramble này
     void nextScramble(false);
+    return true;
   };
   recordSolveRef.current = recordSolve;
   const saveFmc = (submission: FmcSubmission) => {
@@ -1009,6 +1040,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
         formatMetric={metric}
         latestSolution={latestSolution}
         latestEfficiency={latestEfficiency}
+        hasVideoSolution={hasVideoSolution}
       />
     </Suspense>
   );
@@ -1187,9 +1219,10 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
           <TypedTimeForm
             onAdd={({ elapsedMs, dnf }) => {
               attemptRef.current = null;
-              recordSolve({ elapsedMs, inspectionMs: 0, automaticPenalty: dnf ? "DNF" : "none", phaseSplits: [] });
-              // Không thêm thông báo: đóng bảng để thấy lượt mới ngay trong dải gần đây.
-              setMoreOpen(false);
+              const saved = recordSolve({ elapsedMs, inspectionMs: 0, automaticPenalty: dnf ? "DNF" : "none", phaseSplits: [] }, "manual", true);
+              // Không mất số đo nhập tay nếu ghi lịch sử thất bại.
+              if (saved) setMoreOpen(false);
+              return saved;
             }}
           />
         </OptionsGroup>

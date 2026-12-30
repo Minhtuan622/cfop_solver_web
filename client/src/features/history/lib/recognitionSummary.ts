@@ -1,4 +1,7 @@
 import type { SolveHistoryEntry, SplitPhase } from "@/lib/solveHistory";
+import type { SolveSession } from "@/lib/solveSessions";
+import { coachOrdinarySessionPredicate } from "@/features/coach/lib/coachAnalysis";
+import { directPracticeKind } from "@/features/timer/lib/practiceScrambles";
 import { analyzeHistoryTrace, PHASE_TREND_SOLVES } from "./phaseTrend";
 
 export type PhaseRecognition = Partial<Record<SplitPhase, number>>;
@@ -42,12 +45,20 @@ export function summarizeRecognition(own: PhaseRecognition, peers: readonly Phas
 
 export function recognitionPeers(
   entries: readonly SolveHistoryEntry[],
-  current: SolveHistoryEntry
+  current: SolveHistoryEntry,
+  sessions: readonly SolveSession[] = [],
 ): PhaseRecognition[] {
+  const ordinarySession = coachOrdinarySessionPredicate(sessions);
+  // Direct ZBLL/1LLL provenance requires lazy catalog resolution. Do not
+  // imply that an unresolved tagged trace is a comparable full solve; its
+  // recorded pause remains visible, and the general phase trend is unchanged.
+  const comparable = (entry: SolveHistoryEntry) => entry.source !== "video" && ordinarySession(entry) &&
+    !(Array.isArray(entry.tags) && entry.tags.some(tag => directPracticeKind(tag)));
+  if (!comparable(current)) return [];
   const peers: PhaseRecognition[] = [];
   for (const entry of entries) {
     if (peers.length >= PHASE_TREND_SOLVES) break;
-    if (entry.id === current.id) continue;
+    if (entry.id === current.id || !comparable(entry)) continue;
     const value = recognitionOf(entry);
     if (value) peers.push(value);
   }

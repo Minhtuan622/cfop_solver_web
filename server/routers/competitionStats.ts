@@ -120,7 +120,7 @@ export async function playerHistoryQuery(input: { accountId: number }) {
         standings: standings.map(player => ({ ...player, history: player.history.map(withoutFlags) })),
         results: results.map(withoutFlags),
         myRank: mine.rank,
-        myScore: mine.score ?? undefined,
+        myScore: mine.score,
       };
     })
   );

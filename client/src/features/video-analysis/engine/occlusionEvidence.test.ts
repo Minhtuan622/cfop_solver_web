@@ -110,6 +110,20 @@ describe("disjoint video observations", () => {
     expect(enginePrediction("blind", blind).benchmark?.status).toBe("failed");
   });
 
+  it("refuses an invented solve when a camera-sweep gap separates identical fully observed solved states", async () => {
+    // A gap in visibility splits the motion segments without a layer turn;
+    // the endpoint is retained separately even though all 27 stickers agree.
+    const { blind } = await reconstruct([
+      read(SOLVED_FAST_STATE),
+      null,
+      read(SOLVED_FAST_STATE, i => i < 9),
+      null,
+      read(SOLVED_FAST_STATE),
+    ]);
+    expect(blind).toMatchObject({ failure: "no-observed-turns", moves: [], scramble: "", stills: 2, runs: 1 });
+    expect(enginePrediction("blind", blind).benchmark?.status).toBe("failed");
+  });
+
   it("does not manufacture a solved ending from clearly mixed or wholly unreadable views", async () => {
     const mixed = await reconstruct(states.slice(0, 3).map(state => read(state)));
     expect(mixed.blind).toMatchObject({ failure: "no-solved-end", moves: [], scramble: "" });

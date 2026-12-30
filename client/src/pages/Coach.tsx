@@ -37,6 +37,9 @@ export default function Coach() {
   const evidence = useResolvedDirectPracticeEntries(data.entries,data.sessions,now);
   const analysis = useMemo(() => evidence.state === "ready" ? buildCoachAnalysis(evidence.entries, data.sessions, now) : null, [evidence, data.sessions, now]);
   const { solveCount, validCount, meanMs, dnfCount, plusTwoCount, recentMeanMs, priorMeanMs, recentValidCount, priorValidCount, phaseSampleCount, phases } = analysis ?? buildCoachAnalysis([],[],now);
+  const phaseSourceCounts = analysis?.phaseSourceCounts;
+  const showSourceBreakdown = phaseSourceCounts && (phaseSourceCounts.other > 0 ||
+    (phaseSourceCounts.manual > 0 && phaseSourceCounts.smartcube > 0));
   const locale = localeOf(language);
   const percent = (value: number) => formatNumber(value, locale, { style: "percent", maximumFractionDigits: 1 });
   const count = (value: number) => formatNumber(value, locale);
@@ -95,6 +98,27 @@ export default function Coach() {
               ))}
             </ul>
           ) : <p className="m-0 text-sm text-muted">{t("coach.phaseNone")}</p>}
+          {phaseSampleCount > 0 && phaseSourceCounts ? (
+            <p className="m-0 text-xs leading-relaxed text-muted">{t("coach.phaseSourceCoverage", {
+              manual: count(phaseSourceCounts.manual), smartcube: count(phaseSourceCounts.smartcube), other: count(phaseSourceCounts.other),
+            })}</p>
+          ) : null}
+          {showSourceBreakdown ? (
+            <>
+              <p className="m-0 text-xs leading-relaxed text-muted">{t("coach.phaseSourcePooled")}</p>
+              {(["manual", "smartcube"] as const).map(method => {
+                if (!phaseSourceCounts[method]) return null;
+                const group = analysis.phaseByMethod.find(item => item.method === method);
+                const methodName = t(`coach.cycle.method.${method}`);
+                return <p key={method} className="m-0 break-words text-sm text-muted">{group
+                  ? t("coach.phaseSourceSummary", {
+                      method: methodName, count: count(group.count),
+                      phases: group.phases.map(phase => `${phase.phase} ${numberOfMs(phase.meanMs)} (${percent(phase.share)})`).join(" · "),
+                    })
+                  : t("coach.phaseSourceLow", { method: methodName, count: count(phaseSourceCounts[method]), min: count(COACH_MIN_PHASE_SAMPLES) })}</p>;
+              })}
+            </>
+          ) : null}
           {phaseSampleCount > 0 && phaseSampleCount < COACH_MIN_PHASE_SAMPLES ? <p className="m-0 text-sm text-muted">{t("coach.phaseLow")}</p> : null}
           <p className="m-0 text-xs leading-relaxed text-muted">{t("coach.phaseBaseline")}</p>
           </> : withholding}

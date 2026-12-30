@@ -7,10 +7,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import { withGzipBodies } from "@/lib/gzipRequest";
 import type { AppRouter } from "../../server/routers";
-import { apiBaseUrl, apiFetch, isNativeApp, listenForNativeSignIn, syncNativeStatusBar } from "@/lib/nativeApp";
+import { apiBaseUrl, apiFetch, isNativeApp, listenForNativeSignIn } from "@/lib/nativeApp";
+import { listenForNativeBack } from "@/lib/nativeBack";
+import { syncNativeStatusBar } from "@/lib/nativeBars";
 import { listenForNativePushTap } from "@/lib/nativePush";
 import { installVirtualKeyboard } from "@/lib/virtualKeyboard";
-import { resetOnAccountChange } from "@/lib/resetOnAccountChange";
+import { recheckAccountOnExpiry, resetOnAccountChange } from "@/lib/resetOnAccountChange";
 import { installAudioUnlock } from "@/lib/sound";
 import { installStaleBuildReload } from "@/lib/staleBuildReload";
 import { startErrorReports, startWebVitals } from "@/lib/webVitals";
@@ -64,6 +66,7 @@ window.addEventListener("error", event => {
 
 const queryClient = new QueryClient();
 resetOnAccountChange(queryClient);
+recheckAccountOnExpiry(queryClient);
 
 queryClient.getQueryCache().subscribe(event => {
   if (event.type === "updated" && event.action.type === "error") {
@@ -91,6 +94,7 @@ void listenForNativeSignIn(() => void queryClient.invalidateQueries());
 
 void listenForNativePushTap(path => window.location.assign(path));
 void syncNativeStatusBar();
+void listenForNativeBack();
 
 applyTheme(readTheme());
 applyUiStyle(readUiStyleRecord().style);

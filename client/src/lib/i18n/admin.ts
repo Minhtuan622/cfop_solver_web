@@ -10,6 +10,7 @@ export const adminWords: Dictionary = {
     "Your account can't manage the community.",
   ],
   "admin.tabs": ["Mục quản trị", "Admin sections"],
+  "admin.switchTab": ["Đổi mục quản trị", "Change admin section"],
   "admin.tab.open": ["Đang chờ", "Waiting"],
   "admin.tab.resolved": ["Đã xử lý", "Handled"],
   "admin.tab.locked": ["Tài khoản bị khóa", "Locked accounts"],

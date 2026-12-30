@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { isNativeApp, startNativeSignIn } from "@/lib/nativeApp";
 import { isInAppBrowser } from "@/lib/inAppBrowser";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -33,7 +34,12 @@ function loadGoogleScript(): Promise<void> {
     script.src = SCRIPT_URL;
     script.async = true;
     script.onload = () => resolve();
-    script.onerror = () => reject(new Error("google script failed"));
+    script.onerror = () => {
+      // Lần sau bấm thì tải lại từ đầu, không giữ mãi lần hỏng này.
+      scriptPromise = null;
+      script.remove();
+      reject(new Error("google script failed"));
+    };
     document.head.appendChild(script);
   });
   return scriptPromise;
@@ -56,14 +62,20 @@ export function GoogleSignInButton({
   const { t } = useLanguage();
   const [loading, setLoading] = useState(false);
   const [showFallback, setShowFallback] = useState(false);
+  const [failed, setFailed] = useState(false);
   const fallbackRef = useRef<HTMLDivElement | null>(null);
   const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? "";
   const ready = enabled && Boolean(clientId);
 
   const start = useCallback(async () => {
     if (!ready) return;
+    setFailed(false);
     if (isNativeApp()) {
-      void startNativeSignIn("google");
+      try {
+        await startNativeSignIn("google");
+      } catch {
+        setFailed(true);
+      }
       return;
     }
     setLoading(true);
@@ -84,6 +96,7 @@ export function GoogleSignInButton({
       });
     } catch {
       setLoading(false);
+      setFailed(true);
     }
   }, [clientId, onCredential, ready]);
 
@@ -113,6 +126,7 @@ export function GoogleSignInButton({
         {label ?? t("account.googleSignIn")}
       </Button>
       )}
+      {failed ? <ErrorNote className="mt-2">{t("account.providerFailed", { name: "Google" })}</ErrorNote> : null}
       {showFallback ? <div ref={fallbackRef} className="mt-3 flex justify-center" /> : null}
     </div>
   );

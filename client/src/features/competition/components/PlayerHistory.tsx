@@ -1,5 +1,6 @@
 import { pageContainerClass } from "@/components/ui/StudioUI";
 import { useState } from "react";
+import { useSearch } from "wouter";
 import {
   PageHeader,
   SectionCard,
@@ -26,6 +27,7 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
   const { language, t } = useLanguage();
   const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const [showAll, setShowAll] = useState(false);
+  const requestedRoom = new URLSearchParams(useSearch()).get("room");
   const trpc = useTRPC();
   const historyQuery = useQuery(trpc.competition.playerHistory.queryOptions(
     { accountId },
@@ -60,7 +62,11 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
         : best,
     null
   );
-  const visibleHistory = phone && !showAll ? history.slice(0, 3) : history;
+  // A named history link should open that room even when the mobile list
+  // initially shows only three cards. Never load extra data from a room ID.
+  const selectedRoom = history.find(entry => String(entry.room.id) === requestedRoom);
+  const orderedHistory = selectedRoom ? [selectedRoom, ...history.filter(entry => entry !== selectedRoom)] : history;
+  const visibleHistory = phone && !showAll ? orderedHistory.slice(0, 3) : orderedHistory;
   const totalRounds = history.reduce(
     (total, entry) =>
       total +

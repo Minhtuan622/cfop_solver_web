@@ -37,3 +37,37 @@ test("điện thoại nằm ngang: đầu trang giải không chiếm chỗ", as
   await expect(title.locator("xpath=following-sibling::p")).toBeHidden();
   await context.close();
 });
+
+test("giữ thời gian nhập tay và scramble nếu chưa ghi được lịch sử", async ({ page }) => {
+  await page.goto("/timer?event=333&scramble=R+U+R%27");
+  await page.getByRole("button", { name: "Tùy chọn", exact: true }).click();
+  const options = page.getByRole("dialog", { name: "Tùy chọn" });
+  const time = options.getByRole("textbox", { name: "Nhập thời gian" });
+  await time.fill("12.347");
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    sessionStorage.setItem("test-fail-history-write", "yes");
+    Storage.prototype.setItem = function(key, value) {
+      if (this === localStorage && key === "cfop-solve-history-v1" && sessionStorage.getItem("test-fail-history-write")) {
+        throw new DOMException("quota", "QuotaExceededError");
+      }
+      original.call(this, key, value);
+    };
+  });
+  const before = await page.evaluate(() => localStorage.getItem("cfop-solve-history-v1"));
+  await options.getByRole("button", { name: "Lưu lượt" }).click();
+  await expect(page.getByText(/Không lưu được lịch sử vì bộ nhớ trình duyệt/)).toBeVisible();
+  await expect(options).toBeVisible();
+  await expect(time).toHaveValue("12.347");
+  expect(await page.evaluate(() => localStorage.getItem("cfop-solve-history-v1"))).toBe(before);
+  await page.evaluate(() => sessionStorage.removeItem("test-fail-history-write"));
+  await options.getByRole("button", { name: "Lưu lượt" }).click();
+  await expect(options).toBeHidden();
+  const history = await page.evaluate(() => JSON.parse(localStorage.getItem("cfop-solve-history-v1") ?? "[]"));
+  expect(history).toEqual([expect.objectContaining({
+    eventId: "333", input: "R U R'", elapsedMs: 12347, inspectionMs: 0,
+    source: "manual", penalty: "none", phaseSplits: [], moves: 0,
+  })]);
+  await page.getByRole("button", { name: "Tùy chọn", exact: true }).click();
+  await expect(options.getByRole("textbox", { name: "Nhập thời gian" })).toHaveValue("");
+});

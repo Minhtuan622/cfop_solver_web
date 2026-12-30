@@ -49,7 +49,11 @@ function EventGuess({ competitionId, competitionName, eventId, saved, guessed, s
       await queryClient.invalidateQueries({ queryKey: trpc.podium.competition.queryKey({ id: competitionId }) });
       setDraft(null);
     },
-    onError: error => toast.error(errorMessage(error, t)),
+    onError: error => {
+      toast.error(errorMessage(error, t));
+      // Giải vừa hết hạn đoán: hỏi lại để trang hiện đúng là đã khóa, dự đoán đang chọn vẫn giữ.
+      void queryClient.invalidateQueries({ queryKey: trpc.podium.competition.queryKey({ id: competitionId }) });
+    },
   }));
   if (sheet.isLoading) return <SkeletonList rows={4} label={t("community.loading")} />;
   if (!sheet.data) return <StatusFeedback tone="danger" onRetry={() => void sheet.refetch()}>{errorMessage(sheet.error, t)}</StatusFeedback>;

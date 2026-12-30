@@ -19,7 +19,8 @@ export function Dialog({
 }: DialogShellProps) {
   useCloseRequest(open, () => onOpenChange(false));
   const restoreFocusRef = useRef<HTMLElement | null>(null);
-  const wasOpenRef = useRef(open);
+  // Bắt đầu từ "đóng" để hộp được dựng sẵn ở trạng thái mở cũng nhớ nút đã mở nó.
+  const wasOpenRef = useRef(false);
   if (open !== wasOpenRef.current) {
     if (open) {
       const previous = document.activeElement;

@@ -44,6 +44,7 @@ export function TimerAnalyticsPanel({
   formatMetric,
   latestSolution,
   latestEfficiency,
+  hasVideoSolution,
   defaultOpen = false,
   bare = false,
 }: {
@@ -65,6 +66,7 @@ export function TimerAnalyticsPanel({
   formatMetric: (value: number | null | undefined) => string;
   latestSolution: SolveHistoryEntry | undefined;
   latestEfficiency: ReturnType<typeof solutionEfficiency> | null;
+  hasVideoSolution: boolean;
   /** Trong bảng Tùy chọn trên điện thoại: mở sẵn, bỏ khoảng cách phía trên. */
   defaultOpen?: boolean;
 }) {
@@ -267,6 +269,9 @@ export function TimerAnalyticsPanel({
                     </span>
                   )}
                 </div>
+                {hasVideoSolution && latestEfficiency ? (
+                  <p className="text-xs text-muted mt-2 mb-0">{t("timer.efficiency.videoExcluded")}</p>
+                ) : null}
                 {latestEfficiency ? (
                   <div className="grid grid-cols-12 max-md:!gap-x-[min(0.75rem,3vw)] gap-4 mt-1">
                     <div className="col-span-12 md:col-span-6">
@@ -293,7 +298,7 @@ export function TimerAnalyticsPanel({
                   </div>
                 ) : (
                   <div className="rounded-panel px-4 py-3 text-sm bg-surface-2 text-ink mt-4 mb-0">
-                    {t("timer.noSolutionToAnalyze")}
+                    {t(hasVideoSolution ? "timer.efficiency.videoOnly" : "timer.noSolutionToAnalyze")}
                   </div>
                 )}
               </div>
