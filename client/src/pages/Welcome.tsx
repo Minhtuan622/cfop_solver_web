@@ -275,7 +275,7 @@ export default function Welcome() {
         ) : null}
         {/* Người lần đầu vào (không tên, chưa có lượt giải) cần biết trang này làm gì hơn là biết ngày. */}
         <p className={cn("m-0 text-sm font-semibold text-muted first-letter:uppercase", mascotBeside)}>{!name && !statItems.length ? t("welcome.title") : today}</p>
-        <h1 className="mt-3 text-balance font-display text-4xl font-bold leading-[0.95] tracking-tight text-ink sm:text-7xl xl:text-8xl sm:portrait:!text-5xl lg:portrait:!text-6xl short:!text-4xl short:max-sm:!text-3xl">
+        <h1 className="mt-3 text-balance font-display text-[min(2.25rem,16vw)] font-bold leading-[0.95] tracking-tight text-ink sm:text-7xl xl:text-8xl sm:portrait:!text-5xl lg:portrait:!text-6xl short:!text-4xl short:max-sm:!text-3xl">
           <span className={cn("block", mascotBeside)}>{name ? t("welcome.greeting.named", { name }) : t("welcome.greeting")}</span>
           <span className="block text-muted">{t("welcome.greeting.question")}</span>
         </h1>
@@ -341,7 +341,7 @@ export default function Welcome() {
         ) : (
           <div className="max-w-md lg:landscape:mt-8">
             <p className="m-0 text-xs font-semibold text-muted">{t("welcome.phases.title")}</p>
-            <ol className="m-0 mt-3 grid list-none grid-cols-4 gap-2 p-0">
+            <ol className="m-0 mt-3 grid list-none grid-cols-[repeat(auto-fit,minmax(3.25rem,1fr))] gap-2 p-0">
               {PHASES.map(phase => (
                 <li key={phase.id}>
                   <span aria-hidden="true" className={cn("block h-2.5 rounded-full", phase.bar)} />

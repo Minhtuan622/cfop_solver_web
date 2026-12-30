@@ -71,6 +71,7 @@ export function PlayKeyMap({ puzzle = "333" }: { puzzle?: PlayPuzzle }) {
   const controls: { keys: string[]; labelKey: string }[] = [
     { keys: ["Space"], labelKey: "play.keyControlSpace" },
     { keys: ["Esc"], labelKey: "play.keyControlEscape" },
+    { keys: ["Ctrl+Z"], labelKey: "play.keyControlUndo" },
     ...(usesLayerSelection(puzzle)
       ? [
           { keys: ["3", "4"], labelKey: "play.keyControlLeftLayer" },

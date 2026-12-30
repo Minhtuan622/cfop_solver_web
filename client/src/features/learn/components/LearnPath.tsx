@@ -11,6 +11,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { formatTimerReadout, readSolveHistory } from "@/lib/solveHistory";
 import { cn } from "@/lib/utils";
 import { readHistoryView, scrollContainerOf, writeHistoryView } from "@/lib/historyViewState";
+import { settlePosition } from "@/lib/settlePosition";
 import { OptionsChoices } from "@/components/common/OptionsSheet";
 import { DESK_QUERY, useDesk } from "@/lib/useDesk";
 import {
@@ -161,19 +162,26 @@ export function LearnPath() {
   }, [openId]);
 
   const listRef = useRef<HTMLDivElement>(null);
+  /** Đang trả về chỗ đọc cũ: chưa ghi chỗ cuộn, kẻo đè mất bằng một chỗ dở dang. */
+  const settling = useRef(false);
   useEffect(() => {
     if (!returned && resumed) scrollToLesson(resumed.id);
-    if (!returned?.scroll) return;
-    const frame = window.requestAnimationFrame(() => {
-      if (listRef.current) scrollContainerOf(listRef.current).scrollTop = returned.scroll ?? 0;
-    });
-    return () => window.cancelAnimationFrame(frame);
+    const top = returned?.scroll;
+    if (!top) return;
+    settling.current = true;
+    // Khối 3D trong bài hiện sau nên trang chưa đủ dài ngay; thử lại tới khi về đúng dòng cũ.
+    return settlePosition(() => {
+      if (!listRef.current) return false;
+      const pane = scrollContainerOf(listRef.current);
+      if (Math.abs(pane.scrollTop - top) > 2) pane.scrollTo?.({ top, behavior: "instant" });
+      return Math.abs(pane.scrollTop - top) <= 2;
+    }, { onDone: () => { settling.current = false; } });
   }, [resumed, returned]);
 
   useEffect(() => {
     let timer = 0;
     const save = () => {
-      if (!listRef.current) return;
+      if (!listRef.current || settling.current) return;
       writeHistoryView<LearnView>(LEARN_VIEW_KEY, {
         track,
         lesson: openId,
