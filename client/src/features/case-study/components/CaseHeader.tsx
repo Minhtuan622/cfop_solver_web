@@ -29,9 +29,9 @@ export function CaseHeader({
   const { t } = useLanguage();
   const openPicker = useContext(OpenCasePickerContext);
   return (
-    <div className={`flex items-center justify-between gap-3 px-4 py-3 sm:flex-wrap sm:px-6 sm:py-4 ${SHORT_SPLIT.header}`}>
+    <div className={`flex items-center justify-between gap-3 px-4 py-3 sm:flex-wrap [html[data-large-text]_&]:flex-wrap sm:px-6 sm:py-4 ${SHORT_SPLIT.header}`}>
       {thumbnail ? <div className="w-24 shrink-0 sm:w-32">{thumbnail}</div> : null}
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 [html[data-large-text]_&]:basis-32">
         <p className="mb-1 text-xs font-semibold text-muted max-sm:hidden short:hidden">{label}</p>
         <h2 className="break-words text-base font-semibold tracking-tight text-ink lg:text-xl">{name}</h2>
         <CaseStatsLine record={record} />

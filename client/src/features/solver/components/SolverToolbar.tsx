@@ -59,7 +59,7 @@ export function SolverToolbar({
       {hideMode ? null : (
         <Select
           aria-label={t("home.inputLabel")}
-          className="min-w-44"
+          className="min-w-[min(100%,11rem)]"
           value={mode}
           onChange={event => onModeChange(event.target.value as SolverInputMode)}
         >
