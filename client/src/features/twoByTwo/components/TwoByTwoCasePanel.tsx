@@ -48,7 +48,7 @@ export function TwoByTwoCasePanel({
             </div>
           ) : (
             <LazyPuzzlePreview
-              frameClassName="relative min-w-0 flex-1 overflow-hidden rounded-xl bg-surface-2 h-64 max-sm:h-36 short:h-44"
+              frameClassName="relative h-56 min-w-0 flex-1 overflow-hidden rounded-xl bg-surface-2 max-sm:h-36 short:h-44 md:flex-none"
               eventId="222"
               puzzle="2x2x2"
               scramble={invertAlgorithm(activeCase.algorithm)}
