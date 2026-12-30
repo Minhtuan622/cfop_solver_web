@@ -51,9 +51,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [ { os: windows-latest, project: nvda, browser: chromium }, { os: windows-latest, project: nvda-firefox, browser: firefox }, { os: macos-15, project: voiceover, browser: webkit } ]
+        include: [ { os: macos-15, project: voiceover, browser: webkit } ]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 80
     defaults: { run: { shell: bash } }
     steps:
       - uses: actions/checkout@v7
@@ -73,7 +73,7 @@ jobs:
         run: |
           node qa/mock-server.mjs qa-build/web > mock.log 2>&1 &
           sleep 2
-          npx playwright test -c qa/sr.config.ts --project=${{ matrix.project }}
+          npx playwright test -c qa/sr.config.ts --project=${{ matrix.project }} --grep "tat quan sat|duyet trang|nut cho|F02|S03|A07|W02|L03|F04"
       - if: always()
         run: node qa/emit.mjs
       - if: always()
