@@ -3,6 +3,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type PointerEvent,
 import { audioContext } from "@/lib/sound";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatTimerReadout, type SolvePhaseSplit } from "@/lib/solveHistory";
+import { useCloseRequest } from "@/lib/useCloseRequest";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 import { isolateElement } from "./isolateElement";
@@ -549,6 +550,8 @@ export function SolveTimer({
     if (focused && focused !== document.body && !section.contains(focused)) focused.blur();
     return isolateElement(section);
   }, [isFullscreen]);
+  // Nút Back của Android khi đang giải cũng là một phím: dừng và lưu lượt, không rời trang làm mất lượt.
+  useCloseRequest(isFullscreen, () => (mode === "running" ? stopSolve() : cancelInspection()));
   // T01: chuỗi dài hơn một phút phải vừa bề ngang.
   useFitDigits(
     sectionRef,

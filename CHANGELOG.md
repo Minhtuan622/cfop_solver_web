@@ -1664,8 +1664,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Học: quay lại về đúng chỗ đọc, nhãn ở ô trang chủ không bị cắt, sao chép memo BLD theo nhóm.
 - Bản app Android: nút Back đóng đúng lớp đang mở, thanh hệ thống theo màu giao diện.
 
-## Đợt 42: Sửa lỗi thấy khi thử trên iPad, Android giả lập và trình đọc màn hình (30/12)
+## Đợt 42: Sửa lỗi thấy khi thử trên iPad, Android giả lập và trình đọc màn hình (#697, 30/12)
 - App Android để giao diện tối: xoay máy xong chữ trên thanh trạng thái vẫn sáng, không chìm vào nền.
+- Bấm Back trên Android khi đồng hồ đang chạy thì lượt được dừng và lưu, không rời trang làm mất lượt.
 - Để cỡ chữ hệ thống lớn trên Android thì số của đồng hồ không còn bị cắt hai bên.
 - iPad dọc khi đã đăng nhập: thanh điều hướng nằm gọn một hàng.
 - Mất mạng mà mở bảng tin, nhóm, trò chuyện hay giải thưởng chưa từng tải thì trang báo đang mất mạng, không kẹt ở "Đang tải".
