@@ -1684,3 +1684,12 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Bấm giờ trên điện thoại nhỏ xoay ngang: dừng xong số đo hiện trọn, không còn bị hàng lượt gần đây che mất nửa. Kiểu Editorial không cắt số khi lượt rất dài.
 - Điện thoại hẹp: nút dài như Chọn trường hợp xuống dòng trong nút, chữ không tràn ra ngoài.
 - Trò chuyện: tin có chuỗi rất dài xuống dòng trong khung. Bảng kết quả cuộn ngang dùng được bằng phím mũi tên.
+
+## Đợt 44: Kiểm thử theo tài liệu, gộp #698, #700, #701, #702 (30/12)
+- Bấm "Kết nối GAN Timer" kết nối và ghi lượt được (trước đây luôn báo lỗi). Mới thử bằng thiết bị giả lập.
+- Link hồ sơ thi đấu sai thì nói rõ, xoay máy không tự đóng bảng chọn mục, thông báo không che nút sửa lượt, chữ 200% ở Thử thách ngày không bị cắt.
+- Thư viện công thức và Lộ trình: Quay lại về đúng chỗ đang đọc, còn bộ lọc.
+- Mở link phân tích video không ghi đè bản nháp của mình; bấm Lưu hai lần chỉ ghi một lượt; camera bị từ chối có nút thử lại và chọn tệp.
+- Rubik ảo chơi tự do có Hoàn tác (nút và Ctrl+Z), khối vừa màn hình thấp.
+- Mất mạng thì trang nói rõ và tự tải lại khi có mạng; bấm nhanh hai lần chỉ gửi một; chữ 200% ở WCA, Cộng đồng, Tài khoản tự xuống dòng.
+- Trình đọc màn hình đọc tên màu khi tô khối.
