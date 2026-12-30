@@ -57,7 +57,7 @@ export function ChatMenuButton({ side, align }: { side?: "top" | "right" | "bott
       }
     >
       <div className={MENU_LABEL_CLASS}>{t("chat.menu.label")}</div>
-      {list.isPending ? <p className="px-3 py-2 text-sm text-muted">{t("community.loading")}</p> : null}
+      {list.isPending ? <p className="px-3 py-2 text-sm text-muted">{t(list.isPaused ? "common.offlineTitle" : "community.loading")}</p> : null}
       {list.data && !items.length ? <p className="px-3 py-2 text-sm text-muted">{t("chat.list.emptyTitle")}</p> : null}
       {items.map(item => {
         const title = item.kind === "group" ? item.groupName ?? "" : item.person?.displayName ?? "";
