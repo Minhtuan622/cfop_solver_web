@@ -32,7 +32,7 @@ export default function DataDeletion() {
         description={t("dataDeletion.subtitle")}
         eyebrow={t("privacy.updated")}
       >
-        <article className="flex max-w-3xl flex-col gap-10">
+        <article className="flex max-w-3xl flex-col gap-10 break-words">
           {code ? (
             <section
               aria-labelledby="deletion-status"

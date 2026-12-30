@@ -79,7 +79,7 @@ export function GroupRow({ group, role, actions }: { group: GroupSummaryView; ro
   const { t } = useLanguage();
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5">
-      <Link href={communityGroupHref(group.id)} className="flex min-w-[11rem] flex-1 items-center gap-3 rounded-xl">
+      <Link href={communityGroupHref(group.id)} className="flex min-w-[min(11rem,100%)] flex-1 items-center gap-3 rounded-xl">
         <GroupAvatar name={group.name} />
         <span className="min-w-0">
           <span className="flex items-center gap-1.5 text-sm font-semibold text-ink">
