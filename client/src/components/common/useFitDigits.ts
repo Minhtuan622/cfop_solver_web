@@ -23,7 +23,7 @@ export function useFitDigits(
     const digits = text?.querySelector<HTMLElement>(".cfop-digits-text");
     if (!container || !text || !digits) return;
     text.style.removeProperty("font-size");
-    const size = Number.parseFloat(getComputedStyle(text).fontSize);
+    let size = Number.parseFloat(getComputedStyle(text).fontSize);
     const probes = Array.from("0123456789", digit => {
       const probe = digits.cloneNode(false) as HTMLElement;
       probe.textContent = shapeRef.current.replace(/8/g, digit);
@@ -33,14 +33,17 @@ export function useFitDigits(
       return probe;
     });
     text.append(...probes);
-    const width = Math.max(...probes.map(probe => probe.offsetWidth));
-    for (const probe of probes) probe.remove();
     const style = getComputedStyle(container);
     const available =
       (container.clientWidth - (Number.parseFloat(style.paddingLeft) || 0) - (Number.parseFloat(style.paddingRight) || 0)) * ROOM;
-    if (width > 0 && available > 0 && width > available) {
-      text.style.setProperty("font-size", `${Math.floor((size * available) / width)}px`, "important");
+    // App Android nhân thêm cỡ chữ của máy vào mọi font-size, kể cả cỡ vừa đặt, nên phải đo lại một lần nữa.
+    for (let pass = 0; pass < 2; pass++) {
+      const width = Math.max(...probes.map(probe => probe.offsetWidth));
+      if (!(width > 0 && available > 0 && width > available)) break;
+      size = Math.floor((size * available) / width);
+      text.style.setProperty("font-size", `${size}px`, "important");
     }
+    for (const probe of probes) probe.remove();
   });
 
   useLayoutEffect(() => {
