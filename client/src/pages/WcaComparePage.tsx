@@ -433,7 +433,7 @@ export default function WcaComparePage() {
       />
 
       <section
-        aria-label={t("wcax.compare.title")}
+        aria-label={t("wcax.compare.open")}
         className="mb-6 rounded-card bg-surface p-4 sm:p-6"
       >
         <form

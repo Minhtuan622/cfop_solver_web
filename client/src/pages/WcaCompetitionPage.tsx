@@ -76,7 +76,10 @@ export default function WcaCompetitionPage() {
       </div>
       {query.isLoading ? <SkeletonList rows={4} label={t("wcax.loading")} /> : null}
       {query.isError ? (
-        <WcaLoadError error={query.error} onRetry={() => void query.refetch()} />
+        <>
+          <h1 className="sr-only">{t("nav.wca")}</h1>
+          <WcaLoadError error={query.error} onRetry={() => void query.refetch()} />
+        </>
       ) : null}
       {info ? (
         <>

@@ -574,7 +574,7 @@ export function GroupMembers({ groupId, myRole, meId }: { groupId: number; myRol
 export function GroupEmpty({ kind }: { kind: "notFound" | "membersOnly" }) {
   const { t } = useLanguage();
   return kind === "notFound" ? (
-    <EmptyState title={t("groups.page.notFoundTitle")} description={t("groups.page.notFoundDetail")} />
+    <EmptyState heading title={t("groups.page.notFoundTitle")} description={t("groups.page.notFoundDetail")} />
   ) : (
     <EmptyState icon={<Lock />} title={t("groups.page.membersOnlyTitle")} description={t("groups.page.membersOnlyDetail")} />
   );
