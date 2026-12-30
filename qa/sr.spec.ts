@@ -179,8 +179,9 @@ test("A01 loi dang nhap", async (page, sr, say) => {
   await say("gửi, máy chủ báo sai", () => page.keyboard.press("Enter"), 4000);
 });
 test("L03 luoi mau", async (page, sr, say) => {
-  await open(page, sr, "/learn/solve?k=cfop");
-  await say("mở Tô màu", async () => { await page.locator("#main-content").getByText("Tô màu", { exact: true }).first().click(); });
-  await say("vào lưới", () => page.locator('[data-sticker][tabindex="0"]').first().focus());
+  await open(page, sr, "/learn/solve");
+  await say("chọn CFOP", async () => { await page.getByRole("button", { name: /^CFOP/ }).click(); await page.getByRole("group", { name: "Bảng màu" }).waitFor({ timeout: 60_000 }); });
+  await say("chọn cọ thứ hai", () => page.getByRole("group", { name: "Bảng màu" }).getByRole("button").nth(1).focus());
+  await say("vào lưới", () => page.getByRole("group", { name: "Lưới sticker của khối" }).locator('button[tabindex="0"]').first().focus());
   for (const key of ["ArrowRight", "ArrowDown", "Enter"]) await say(key, () => page.keyboard.press(key), 1500);
 });

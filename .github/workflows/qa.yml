@@ -51,7 +51,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [ { os: macos-15, project: voiceover, browser: webkit } ]
+        include: [ { os: macos-15, project: voiceover, browser: webkit, grep: "tat quan sat", n: 0 }, { os: macos-15, project: voiceover, browser: webkit, grep: "duyet trang", n: 1 }, { os: macos-15, project: voiceover, browser: webkit, grep: "nut cho", n: 2 }, { os: macos-15, project: voiceover, browser: webkit, grep: "F02", n: 3 }, { os: macos-15, project: voiceover, browser: webkit, grep: "S03", n: 4 }, { os: macos-15, project: voiceover, browser: webkit, grep: "A07", n: 5 }, { os: macos-15, project: voiceover, browser: webkit, grep: "W02", n: 6 }, { os: macos-15, project: voiceover, browser: webkit, grep: "L03", n: 7 }, { os: macos-15, project: voiceover, browser: webkit, grep: "F04", n: 8 } ]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 80
     defaults: { run: { shell: bash } }
@@ -73,12 +73,12 @@ jobs:
         run: |
           node qa/mock-server.mjs qa-build/web > mock.log 2>&1 &
           sleep 2
-          npx playwright test -c qa/sr.config.ts --project=${{ matrix.project }} --grep "tat quan sat|duyet trang|nut cho|F02|S03|A07|W02|L03|F04"
+          npx playwright test -c qa/sr.config.ts --project=${{ matrix.project }} --grep "${{ matrix.grep }}"
       - if: always()
         run: node qa/emit.mjs
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: "sr-${{ matrix.project }}", path: qa/out, retention-days: 14 }
+        with: { name: "sr-${{ matrix.project }}-${{ matrix.n }}", path: qa/out, retention-days: 14 }
 
   android:
     needs: build
