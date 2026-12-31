@@ -1671,3 +1671,6 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - iPad dọc khi đã đăng nhập: thanh điều hướng nằm gọn một hàng.
 - Mất mạng mà mở bảng tin, nhóm, trò chuyện hay giải thưởng chưa từng tải thì trang báo đang mất mạng, không kẹt ở "Đang tải".
 - Trình đọc màn hình đọc tên màu ở dải Cross tối ưu, đọc nút đóng thông báo bằng tiếng Việt; nút bắt đầu dành cho nó không còn đè lên số.
+
+## Đợt 45: Bản mới build được trên máy chủ (31/12)
+- Web nhận bản mới trở lại: lúc dựng bản không còn phải tự biên dịch công cụ của bộ giải (tải sẵn bản chính thức, có kiểm tra mã băm), nên không còn quá giờ khi máy chủ mất bộ nhớ đệm.
