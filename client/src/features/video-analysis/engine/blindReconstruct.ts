@@ -72,10 +72,11 @@ export async function reconstructBlind(input: BlindInput): Promise<BlindResult> 
 
   // Chỉ giữ tới lần giải xong; gộp các lần dừng liền nhau trông y hệt (nhiễu chia đôi một lần dừng thật).
   const stills: MotionSegments["stills"] = [rawSegments.stills[0]];
-  const kept: Observation[] = [observe(0)];
+  const rawObservations = Array.from({ length: end + 1 }, (_, index) => observe(index));
+  const kept: Observation[] = [rawObservations[0]];
   for (let i = 1; i <= end; i += 1) {
     const still = rawSegments.stills[i];
-    const observation = observe(i);
+    const observation = rawObservations[i];
     const difference = visibleDifference(kept[kept.length - 1], observation, comparePartialOverlap);
     if (i < end && difference !== null && difference <= SAME_LOOK) {
       const previous = stills[stills.length - 1];
@@ -91,8 +92,17 @@ export async function reconstructBlind(input: BlindInput): Promise<BlindResult> 
   // or a visibility gap. The final still is retained to anchor real solves,
   // but in this case a mandatory search move would only invent a scramble.
   // This is an ambiguous read, not proof that hidden/cancelling turns never happened.
-  if (kept.every(observation => observation.letters.length === 27 &&
-    observation.letters.every((letter, index) => letter === SOLVED_FAST_STATE[index]))) {
+  const fullyObservedSolved = (observation: Observation) => observation.letters.length === 27 &&
+    observation.letters.every((letter, index) => letter === SOLVED_FAST_STATE[index]);
+  if (kept.every(fullyObservedSolved)) return fail("no-observed-turns", segments);
+  // A complete solved endpoint can also agree with every visible sticker in
+  // partial earlier views. Do not force a move from that evidence either.
+  // Examine all raw observations: a contradictory view may have been merged
+  // away. Require readable evidence in each and a fully observed endpoint;
+  // sparse/unknown endpoints or any observed contradiction are not this case.
+  if (fullyObservedSolved(rawObservations[end]) && rawObservations.every(observation =>
+    observation.letters.length === 27 && observation.letters.some(letter => letter !== null) &&
+    observation.letters.every((letter, index) => letter === null || letter === SOLVED_FAST_STATE[index]))) {
     return fail("no-observed-turns", segments);
   }
 

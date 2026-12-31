@@ -170,6 +170,58 @@ describe("disjoint video observations", () => {
     expect(enginePrediction("blind", blind).benchmark?.status).toBe("failed");
   });
 
+  const partialFirst = (i: number) => i < 15 && i !== 8;
+  const partialSecond = (i: number) => i >= 15 || i === 4 || i === 13;
+  const shade = (samples: ReturnType<typeof read>, scale: number) => samples.map(sample => ({
+    ...sample, rgb: sample.rgb.map(channel => Math.round(channel * scale)) as Rgb,
+  }));
+
+  it.each([false, true])("refuses a blind turn when complementary solved views only differ in visibility/shade (gap=%s)", async gap => {
+    const first = shade(read(SOLVED_FAST_STATE, partialFirst), 0.96);
+    const second = shade(read(SOLVED_FAST_STATE, partialSecond), 1.01);
+    const reads = gap ? [first, null, second, null, read(SOLVED_FAST_STATE)] : [first, second, read(SOLVED_FAST_STATE)];
+    const { known, blind } = await reconstruct(reads, "");
+    expect(known.moves).toEqual([]);
+    expect(blind).toMatchObject({ failure: "no-observed-turns", moves: [], scramble: "", stills: 2, runs: 1 });
+    expect(enginePrediction("blind", blind).benchmark?.status).toBe("failed");
+  });
+
+  it("declines an indistinguishable hidden D turn rather than presenting an arbitrary inferred scramble", async () => {
+    const hidden = stateFromScramble("D");
+    expect(applyFastMoves(hidden, "D'")).toBe(SOLVED_FAST_STATE);
+    const hiddenFirst = shade(read(hidden, partialFirst), 0.96);
+    const staticFirst = shade(read(SOLVED_FAST_STATE, partialFirst), 0.96);
+    const visible = (samples: ReturnType<typeof read>) => samples.map(sample => sample.occluded ? null : sample.rgb);
+    expect(visible(hiddenFirst)).toEqual(visible(staticFirst));
+    const second = shade(read(SOLVED_FAST_STATE, partialSecond), 1.01);
+    const { blind } = await reconstruct([hiddenFirst, null, second, null, read(SOLVED_FAST_STATE)], "D");
+    // A real hidden turn is physically possible, but no visible observation can
+    // distinguish it from stationarity. Do not turn the guess into a solve.
+    expect(blind).toMatchObject({ failure: "no-observed-turns", moves: [], scramble: "" });
+  });
+
+  it.each(["R", "U", "F"])("preserves a visibly contradicted partial start for %s", async turn => {
+    const initial = stateFromScramble(turn);
+    const { blind } = await reconstruct([
+      shade(read(initial, partialFirst), 0.96), null,
+      shade(read(SOLVED_FAST_STATE, partialSecond), 1.01), null, read(SOLVED_FAST_STATE),
+    ], turn);
+    expect(blind.failure).toBeUndefined();
+    expect(blind.moves.map(move => move.move)).toEqual([`${turn}'`]);
+    expect(applyFastMoves(initial, blind.moves.map(move => move.move).join(" "))).toBe(SOLVED_FAST_STATE);
+  });
+
+  it("does not hide actual contradictory evidence in a raw still that may be merged", async () => {
+    const middle = stateFromScramble("D");
+    const { blind } = await reconstruct([
+      shade(read(SOLVED_FAST_STATE, partialFirst), 0.96), null,
+      shade(read(middle, partialSecond), 1.01), null, read(SOLVED_FAST_STATE),
+    ], "");
+    // We know a raw still differs, even when its overlap with the previous
+    // partial view agrees. The no-observed-turn guard cannot discard it.
+    expect(blind.failure).not.toBe("no-observed-turns");
+  });
+
   it("does not manufacture a solved ending from clearly mixed or wholly unreadable views", async () => {
     const mixed = await reconstruct(states.slice(0, 3).map(state => read(state)));
     expect(mixed.blind).toMatchObject({ failure: "no-solved-end", moves: [], scramble: "" });
