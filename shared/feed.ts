@@ -97,7 +97,9 @@ export function splitMentions(text: string, mentions: readonly FeedMention[]): (
   return parts;
 }
 
-export type FeedPbDetails = { record: FeedRecordKey; eventId: TimerEventId; valueMs: number };
+export type FeedPbRecord = { record: FeedRecordKey; valueMs: number };
+/** Một bài PB gộp mọi kỷ lục của một nội dung trong ngày: record/valueMs là kỷ lục đứng đầu, more là các kỷ lục còn lại. */
+export type FeedPbDetails = FeedPbRecord & { eventId: TimerEventId; more?: FeedPbRecord[] };
 export type FeedCompetitionDetails = { roomName: string; eventId: string; format: string; rank: number; players: number; scoreMs: number | null };
 export type FeedStreakDetails = { days: number };
 
@@ -127,6 +129,8 @@ export type FeedSolveDetails = {
   splits: FeedSolveSplit[];
   /** Chỉ có ở lượt chia sẻ mới với nguồn ghi rõ; lời giải theo khung WCA. */
   source?: FeedSolveSource;
+  /** Người đăng muốn được góp ý lượt này. */
+  askFeedback?: boolean;
 };
 /** Chỉ chữ ký hiệu nước xoay, để scramble và lời giải không mang theo thứ gì lạ. */
 export const FEED_SOLVE_SAFE_TEXT = /^[A-Za-z0-9'+\-(),/{}\s]*$/;
@@ -153,13 +157,45 @@ function finite(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
+function pbRecord(value: unknown): FeedPbRecord | null {
+  const data = record(value);
+  const valueMs = finite(data?.valueMs);
+  if (!data || valueMs === null || valueMs <= 0 || !(FEED_RECORD_KEYS as readonly unknown[]).includes(data.record)) return null;
+  return { record: data.record as FeedRecordKey, valueMs };
+}
+
+/** Mọi kỷ lục trong một bài PB, mỗi loại một lần, theo thứ tự single, ao5, ao12. */
+export function feedPbRecords(details: unknown): FeedPbRecord[] {
+  const data = record(details);
+  const head = pbRecord(data);
+  if (!head) return [];
+  const all = [head, ...(Array.isArray(data!.more) ? data!.more.flatMap(item => pbRecord(item) ?? []) : [])];
+  return FEED_RECORD_KEYS.flatMap(key => all.find(item => item.record === key) ?? []);
+}
+
+function pbDetails(eventId: TimerEventId, records: readonly FeedPbRecord[]): FeedPbDetails {
+  const [head, ...more] = records;
+  return { record: head!.record, eventId, valueMs: head!.valueMs, ...(more.length ? { more } : {}) };
+}
+
+/**
+ * Gộp một kỷ lục mới vào bài PB trong ngày. Trả về null khi không có gì tốt hơn cái đã ghi,
+ * để bài không bị sửa vô ích.
+ */
+export function mergeFeedPb(previous: unknown, next: FeedPbDetails): FeedPbDetails | null {
+  const records = feedPbRecords(previous);
+  const existing = records.find(item => item.record === next.record);
+  if (existing && existing.valueMs <= next.valueMs) return null;
+  const merged = [...records.filter(item => item.record !== next.record), { record: next.record, valueMs: next.valueMs }];
+  return pbDetails(next.eventId, FEED_RECORD_KEYS.flatMap(key => merged.find(item => item.record === key) ?? []));
+}
+
 /** Đọc lại details đã lưu, bỏ qua dữ liệu hỏng: bài lỗi hiện như bài chỉ có lời nhắn. */
 export function parseFeedAchievement(kind: string, details: unknown): FeedAchievement {
   const data = record(details);
   if (kind === "pb" && data) {
-    const valueMs = finite(data.valueMs);
-    if (isTimerEventId(data.eventId) && (FEED_RECORD_KEYS as readonly unknown[]).includes(data.record) && valueMs !== null && valueMs > 0)
-      return { kind: "pb", record: data.record as FeedRecordKey, eventId: data.eventId, valueMs };
+    const records = feedPbRecords(data);
+    if (isTimerEventId(data.eventId) && records.length) return { kind: "pb", ...pbDetails(data.eventId, records) };
   }
   if (kind === "competition" && data) {
     const rank = finite(data.rank);
@@ -194,7 +230,7 @@ export function parseFeedAchievement(kind: string, details: unknown): FeedAchiev
             return split && typeof split.phase === "string" && ms !== null && ms >= 0 ? [{ phase: split.phase.slice(0, 16), ms }] : [];
           }).slice(0, 8)
         : [];
-      return { kind: "solve", eventId: data.eventId, elapsedMs, penalty, scramble, solution, moves, splits, ...(source ? { source } : {}) };
+      return { kind: "solve", eventId: data.eventId, elapsedMs, penalty, scramble, solution, moves, splits, ...(source ? { source } : {}), ...(data.askFeedback === true ? { askFeedback: true } : {}) };
     }
   }
   if (kind === "share" && data) {
@@ -204,7 +240,31 @@ export function parseFeedAchievement(kind: string, details: unknown): FeedAchiev
   return { kind: "text" };
 }
 
-/** Ngày (theo giờ Việt Nam) dùng để gộp các PB cùng loại trong một ngày thành một bài. */
+/** Hai lần giải có cùng một đề: cùng nội dung và cùng scramble (không tính khoảng trắng thừa). */
+export function sameFeedScramble(a: Pick<FeedSolveDetails, "eventId" | "scramble">, b: Pick<FeedSolveDetails, "eventId" | "scramble">) {
+  const clean = (value: string) => value.replace(/\s+/g, " ").trim();
+  return a.eventId === b.eventId && clean(a.scramble) === clean(b.scramble);
+}
+
+export type FeedSolveRank<T> = { rank: number; row: T };
+
+/** Xếp các lần giải cùng một đề: mỗi người giữ lần tốt nhất, DNF đứng cuối, cùng giờ thì cùng hạng. */
+export function rankFeedSolves<T extends { accountId: number; solve: Pick<FeedSolveDetails, "elapsedMs" | "penalty"> }>(rows: readonly T[]): FeedSolveRank<T>[] {
+  const time = (row: T) => feedSolveResultMs(row.solve) ?? Number.MAX_SAFE_INTEGER;
+  const best = new Map<number, T>();
+  for (const row of rows) {
+    const current = best.get(row.accountId);
+    if (!current || time(row) < time(current)) best.set(row.accountId, row);
+  }
+  const ordered = [...best.values()].sort((a, b) => time(a) - time(b));
+  let rank = 0;
+  return ordered.map((row, index) => {
+    if (index === 0 || time(row) !== time(ordered[index - 1]!)) rank = index + 1;
+    return { rank, row };
+  });
+}
+
+/** Ngày (theo giờ Việt Nam) dùng để gộp các PB của một nội dung trong một ngày thành một bài. */
 export function feedDayKey(now: number | Date = Date.now()) {
   const time = typeof now === "number" ? now : now.getTime();
   return new Date(time + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);

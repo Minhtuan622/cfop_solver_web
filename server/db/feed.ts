@@ -19,8 +19,8 @@ import {
   cfopSocialFollows,
   cfopSocialFriendships,
 } from "../../drizzle/schema";
-import type { FeedMention, FeedReaction, FeedReactionCounts } from "../../shared/feed";
-import { isFeedReaction, parseFeedMentions } from "../../shared/feed";
+import type { FeedMention, FeedReaction, FeedReactionCounts, FeedSolveDetails } from "../../shared/feed";
+import { isFeedReaction, parseFeedAchievement, parseFeedMentions } from "../../shared/feed";
 import { requireDb } from "./core";
 import { effectiveAvatarUrl } from "./accountSelectors";
 import { likePattern, prefixPattern } from "./social";
@@ -196,6 +196,8 @@ export type FeedPostRow = {
   saved: boolean;
   /** Người được nhắc tên trong lời nhắn. */
   mentions: FeedMention[];
+  /** Số bình luận có lần giải cùng scramble; chỉ đếm ở bài lần giải. */
+  solveReplies: number;
 };
 
 export type FeedPollRow = {
@@ -204,12 +206,35 @@ export type FeedPollRow = {
   myOptionId: number | null;
 };
 
-export async function listFeedPosts(scope: FeedScope, cursor: number | null, limit = FEED_PAGE_SIZE): Promise<FeedPostRow[]> {
-  const db = await requireDb();
-  const viewerId = scope.viewerId;
+/** Điều kiện chung của một bảng tin: bài còn hiện, đúng phạm vi và người xem được thấy. */
+async function feedWhere(scope: FeedScope) {
   const [authors, groups] = scope.kind === "home"
     ? await Promise.all([homeFeedAuthorIds(scope.viewerId), homeFeedGroupIds(scope.viewerId)])
     : [[], []];
+  return [
+    isNull(cfopFeedPosts.hiddenAt),
+    isNull(cfopAccounts.lockedAt),
+    scopeFilter(scope, { authors, groups }),
+    scopeVisibility(scope),
+    notHiddenBy(scope),
+  ];
+}
+
+/** Id bài mới nhất của một bảng tin, để trang đang mở biết có bài mới mà không phải tải lại cả trang bài. */
+export async function findNewestFeedPostId(scope: FeedScope) {
+  const db = await requireDb();
+  const row = (await db.select({ id: cfopFeedPosts.id }).from(cfopFeedPosts)
+    .innerJoin(cfopAccounts, eq(cfopFeedPosts.accountId, cfopAccounts.id))
+    .leftJoin(cfopGroups, eq(cfopGroups.id, cfopFeedPosts.groupId))
+    .where(and(...await feedWhere(scope)))
+    .orderBy(desc(cfopFeedPosts.id))
+    .limit(1))[0];
+  return row?.id ?? null;
+}
+
+export async function listFeedPosts(scope: FeedScope, cursor: number | null, limit = FEED_PAGE_SIZE): Promise<FeedPostRow[]> {
+  const db = await requireDb();
+  const viewerId = scope.viewerId;
   const rows = await db.select({
     id: cfopFeedPosts.id,
     kind: cfopFeedPosts.kind,
@@ -230,22 +255,19 @@ export async function listFeedPosts(scope: FeedScope, cursor: number | null, lim
     .innerJoin(cfopAccounts, eq(cfopFeedPosts.accountId, cfopAccounts.id))
     .leftJoin(cfopGroups, eq(cfopGroups.id, cfopFeedPosts.groupId))
     .where(and(
-      isNull(cfopFeedPosts.hiddenAt),
-      isNull(cfopAccounts.lockedAt),
-      scopeFilter(scope, { authors, groups }),
-      scopeVisibility(scope),
-      notHiddenBy(scope),
+      ...await feedWhere(scope),
       cursor !== null ? lt(cfopFeedPosts.id, cursor) : undefined,
     ))
     .orderBy(desc(cfopFeedPosts.id))
     .limit(limit);
   // Ảnh, cảm xúc của người xem và bình chọn lấy gộp một lần cho cả trang, không truy vấn từng bài.
   const ids = rows.map(row => row.id);
-  const [images, mine, polls, saved] = await Promise.all([
+  const [images, mine, polls, saved, solveReplies] = await Promise.all([
     listFeedImages(ids),
     listMyReactions(ids, viewerId),
     listFeedPolls(ids, viewerId),
     listMySaves(ids, viewerId),
+    countSolveReplies(rows.filter(row => row.kind === "solve").map(row => row.id)),
   ]);
   return rows.map(({ likeCount, hahaCount, wowCount, groupName, ...row }) => ({
     ...row,
@@ -257,7 +279,56 @@ export async function listFeedPosts(scope: FeedScope, cursor: number | null, lim
     myReaction: mine.get(row.id) ?? null,
     poll: polls.get(row.id) ?? null,
     saved: saved.has(row.id),
+    solveReplies: solveReplies.get(row.id) ?? 0,
   }));
+}
+
+/** Một lần giải gửi dưới bài, đọc lại từ cột solve; dữ liệu hỏng thì coi như bình luận thường. */
+function parseReplySolve(value: unknown): FeedSolveDetails | null {
+  const achievement = parseFeedAchievement("solve", value);
+  if (achievement.kind !== "solve") return null;
+  const { kind: _kind, ...solve } = achievement;
+  return solve;
+}
+
+/** Số lần giải gửi dưới mỗi bài, một truy vấn cho cả trang. */
+export async function countSolveReplies(postIds: readonly number[]) {
+  const counts = new Map<number, number>();
+  if (!postIds.length) return counts;
+  const db = await requireDb();
+  const rows = await db.select({ postId: cfopFeedComments.postId, n: sql<number>`count(*)` }).from(cfopFeedComments)
+    .where(and(inArray(cfopFeedComments.postId, [...postIds]), isNotNull(cfopFeedComments.solve), isNull(cfopFeedComments.hiddenAt)))
+    .groupBy(cfopFeedComments.postId);
+  for (const row of rows) counts.set(row.postId, Number(row.n));
+  return counts;
+}
+
+/** Số lần giải tối đa đọc để xếp bảng của một bài. */
+export const SOLVE_REPLIES_SCAN = 500;
+
+/** Các lần giải gửi dưới một bài, theo cùng quyền xem như bình luận. */
+export async function listSolveReplies(postId: number, viewerId: number | null) {
+  const db = await requireDb();
+  const rows = await db.select({
+    accountId: cfopFeedComments.accountId,
+    solve: cfopFeedComments.solve,
+    author: authorSelect,
+  })
+    .from(cfopFeedComments)
+    .innerJoin(cfopAccounts, eq(cfopFeedComments.accountId, cfopAccounts.id))
+    .where(and(
+      eq(cfopFeedComments.postId, postId),
+      isNotNull(cfopFeedComments.solve),
+      isNull(cfopFeedComments.hiddenAt),
+      isNull(cfopAccounts.lockedAt),
+      viewerId !== null ? sql`not ${blockedEitherWay(viewerId, cfopAccounts.id)}` : undefined,
+    ))
+    .orderBy(cfopFeedComments.id)
+    .limit(SOLVE_REPLIES_SCAN);
+  return rows.flatMap(row => {
+    const solve = parseReplySolve(row.solve);
+    return solve ? [{ accountId: row.accountId, author: row.author, solve }] : [];
+  });
 }
 
 /**
@@ -578,6 +649,8 @@ export type FeedCommentRow = {
   /** Bình luận gốc mà bình luận này trả lời; null là bình luận gốc. */
   parentId: number | null;
   content: string;
+  /** Lần giải cùng scramble của bài, nếu bình luận này là một lượt giải cùng. */
+  solve: FeedSolveDetails | null;
   mentions: FeedMention[];
   likeCount: number;
   likedByMe: boolean;
@@ -594,6 +667,7 @@ export async function listFeedComments(postId: number, viewerId: number | null, 
     postId: cfopFeedComments.postId,
     parentId: cfopFeedComments.parentId,
     content: cfopFeedComments.content,
+    solve: cfopFeedComments.solve,
     mentions: cfopFeedComments.mentions,
     likeCount: cfopFeedComments.likeCount,
     createdAt: cfopFeedComments.createdAt,
@@ -614,6 +688,7 @@ export async function listFeedComments(postId: number, viewerId: number | null, 
   const liked = await listMyCommentLikes(rows.map(row => row.id), viewerId);
   return rows.map(row => ({
     ...row,
+    solve: parseReplySolve(row.solve),
     mentions: parseFeedMentions(row.mentions),
     likeCount: Math.max(0, row.likeCount),
     likedByMe: liked.has(row.id),
@@ -694,7 +769,7 @@ export async function findFeedComment(commentId: number) {
   return (await db.select().from(cfopFeedComments).where(eq(cfopFeedComments.id, commentId)).limit(1))[0] ?? null;
 }
 
-export async function insertFeedComment(values: { postId: number; accountId: number; content: string; mentions?: readonly FeedMention[]; parentId?: number | null }) {
+export async function insertFeedComment(values: { postId: number; accountId: number; content: string; solve?: FeedSolveDetails | null; mentions?: readonly FeedMention[]; parentId?: number | null }) {
   const db = await requireDb();
   const [result] = await db.insert(cfopFeedComments).values({ ...values, mentions: values.mentions?.length ? values.mentions : null });
   await recountPostComments([values.postId]);
@@ -724,15 +799,21 @@ export async function accountsWithAutoPost(accountIds: readonly number[]) {
   return new Set(rows.map(row => row.id));
 }
 
-export async function findFeedPostByDedupe(accountId: number, dedupeKey: string) {
+/**
+ * Sửa details của bài có dedupeKey trong một giao dịch khoá dòng, để hai lệnh tới cùng lúc không ghi đè nhau.
+ * merge trả về null nghĩa là không đổi gì. Trả về true khi bài được cập nhật.
+ */
+export async function mergeFeedPostDetails(accountId: number, dedupeKey: string, merge: (details: unknown) => unknown) {
   const db = await requireDb();
-  return (await db.select().from(cfopFeedPosts)
-    .where(and(eq(cfopFeedPosts.accountId, accountId), eq(cfopFeedPosts.dedupeKey, dedupeKey))).limit(1))[0] ?? null;
-}
-
-export async function updateFeedPostDetails(postId: number, details: unknown) {
-  const db = await requireDb();
-  await db.update(cfopFeedPosts).set({ details }).where(eq(cfopFeedPosts.id, postId));
+  return db.transaction(async tx => {
+    const row = (await tx.select({ id: cfopFeedPosts.id, details: cfopFeedPosts.details }).from(cfopFeedPosts)
+      .where(and(eq(cfopFeedPosts.accountId, accountId), eq(cfopFeedPosts.dedupeKey, dedupeKey))).for("update").limit(1))[0];
+    if (!row) return false;
+    const next = merge(row.details);
+    if (next === null) return false;
+    await tx.update(cfopFeedPosts).set({ details: next }).where(eq(cfopFeedPosts.id, row.id));
+    return true;
+  });
 }
 
 export const FEED_REACTORS_PAGE = 30;

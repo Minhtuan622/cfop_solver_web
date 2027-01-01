@@ -13,12 +13,15 @@ const account = {
 };
 
 function mockAccount(page: Page) {
-  page.route("**/api/trpc/cfopAccount.me**", (route) =>
-    route.fulfill({
+  // Trang gộp nhiều lượt gọi vào một yêu cầu, nên trả lời theo từng tên thay vì chỉ một kết quả.
+  // cfopAccount.me có thể không đứng đầu lượt gộp, nên bắt theo cả đường dẫn.
+  page.route((url) => url.pathname.startsWith("/api/trpc/") && url.pathname.includes("cfopAccount.me"), (route) => {
+    const names = decodeURIComponent(new URL(route.request().url()).pathname.replace("/api/trpc/", "")).split(",");
+    return route.fulfill({
       contentType: "application/json",
-      body: JSON.stringify([{ result: { data: { json: account } } }]),
-    }),
-  );
+      body: JSON.stringify(names.map(name => ({ result: { data: { json: name === "cfopAccount.me" ? account : null } } }))),
+    });
+  });
 }
 
 test("hai thiết bị đăng nhập cùng tài khoản", async ({ browser }) => {

@@ -488,8 +488,22 @@
     {
       "idx": 69,
       "version": "5",
-      "when": 1798799879725,
-      "tag": "0069_site_features",
+      "when": 1798799400000,
+      "tag": "0069_room_guests",
+      "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "5",
+      "when": 1798801914838,
+      "tag": "0070_community_replies_daily_talk",
+      "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "5",
+      "when": 1798805182148,
+      "tag": "0071_site_features",
       "breakpoints": true
     }
   ]

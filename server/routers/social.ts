@@ -57,7 +57,7 @@ import { autoHideIfReported } from "../services/moderation";
 import { queueNotification } from "../services/notifications";
 import { refreshStaleBests } from "../services/personalBests";
 import { notificationGroupKey } from "../../shared/notifications";
-import { getStoredBests, listAccountDailyResults } from "../db";
+import { findDailyResult, findDailyTalk, getStoredBests, listAccountDailyResults } from "../db";
 import { LEADERBOARD_EVENTS } from "../../shared/personalBests";
 import { dailyDateKey, dailyStreak, longestDailyStreak } from "../../shared/dailyChallenge";
 import { cacheKey, TtlCache } from "../infrastructure/cache";
@@ -127,7 +127,14 @@ async function reportTargetAuthor(targetType: ReportTargetType, targetId: number
     if (!message || message.hiddenAt) return null;
     const member = await findCompetitionMember(message.roomId, viewerId);
     if (!member || member.removedAt) return null;
-    return message.accountId;
+    // Khách không có tài khoản: tin vẫn báo cáo được, 0 không trùng tài khoản nào.
+    return message.accountId ?? 0;
+  }
+  if (targetType === "dailyComment") {
+    // Chỉ người đã nộp kết quả ngày đó mới đọc được chỗ bàn, nên mới báo cáo được.
+    const talk = await findDailyTalk(targetId);
+    if (!talk || talk.hiddenAt || !(await findDailyResult(viewerId, talk.dateKey, talk.eventId))) return null;
+    return talk.accountId;
   }
   if (targetType === "account") return (await findSocialAccount(targetId)) ? targetId : null;
   if (targetType === "message") {
@@ -355,7 +362,7 @@ export const socialRouter = router({
 
   report: cfopAccountProcedure
     .input(z.object({
-      targetType: z.enum(["account", "post", "comment", "group", "message", "algorithm", "roomMessage"]),
+      targetType: z.enum(["account", "post", "comment", "group", "message", "algorithm", "roomMessage", "dailyComment"]),
       targetId: z.number().int().positive(),
       reason: z.enum(REPORT_REASONS),
       details: z.string().trim().max(500, "Mô tả tối đa 500 ký tự.").default(""),

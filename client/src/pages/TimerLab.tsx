@@ -244,6 +244,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
     retry: false,
   }));
   const timerLinkSearch = useSearch();
+  const [, goTo] = useLocation();
   const coachSetup = readCoachTimerRequest(timerLinkSearch);
   const coachCase = readCoachTimerCase(timerLinkSearch);
   const [targetCase, setTargetCase] = useState<{ id: string; owner: string } | null>(null);
@@ -852,6 +853,18 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
       },
     });
   };
+  /** Mở Bấm giờ từ "Giải cùng" của một bài: giải đúng scramble đó xong thì mời quay lại bài để gửi. */
+  const announceSolveReply = (scrambleSolved: string) => {
+    const search = window.location.search;
+    const post = new URLSearchParams(search).get("post");
+    const link = parseTimerLink(search);
+    if (!post || !/^\d+$/.test(post) || !link || !accountQuery.data) return;
+    if (link.eventId !== eventId || link.scramble !== scrambleSolved.replace(/\s+/g, " ").trim()) return;
+    toast.success(t("feed.reply.ready"), {
+      duration: 20_000,
+      action: { label: t("feed.reply.back"), onClick: () => goTo(`/community/p/${post}`) },
+    });
+  };
   const recordSolve = (
     completion: TimerCompletion & {
       moves?: number;
@@ -908,6 +921,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
     announceRecords(records);
     // Lượt luyện tập (chỉ cross, chỉ F2L...) có trộn riêng nên không tính là PB thật.
     shareRecords(eventId, statEntries.length, records, Boolean(attempt.draw));
+    announceSolveReply(item.input);
     announceMilestone();
     announceXp(item, entries, t);
     setEntries(readSolveHistory());

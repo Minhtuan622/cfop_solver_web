@@ -13,7 +13,7 @@ vi.mock("./db", () => ({
   createCompetitionRoom: vi.fn(),
   joinCompetitionRoom: vi.fn(),
   leaveCompetitionRoom: vi.fn(),
-  markCompetitionSpectatorRemoved: vi.fn(),
+  markCompetitionMemberRemoved: vi.fn(),
   createCompetitionModerationLog: vi.fn(),
   deleteCompetitionRoom: vi.fn(),
   touchCompetitionMember: vi.fn(),
@@ -31,6 +31,10 @@ vi.mock("./db", () => ({
   listFinishedCompetitionResultsBetween: vi.fn(),
   finishCompetitionRoom: vi.fn(),
   setCompetitionRoomHost: vi.fn(),
+  setCompetitionRoomAllowGuests: vi.fn(),
+  findCompetitionGuest: vi.fn(),
+  joinCompetitionRoomAsGuest: vi.fn(),
+  deleteStaleCompetitionGuests: vi.fn(),
 }));
 
 vi.mock("./services/competition", async (importOriginal) => ({
@@ -42,9 +46,9 @@ import { appRouter } from "./routers";
 import { createCompetitionScrambleBundle } from "./services/competition";
 import { roundStartLimiter } from "./routers/competitionState";
 import { leaderboardCache } from "./routers/competition";
-import { finishCompetitionRoom, setCompetitionRoomHost, leaveCompetitionRoom, finishCompetitionRound, createCompetitionMessage, createCompetitionModerationLog, createCompetitionRematch, createCompetitionRoom, deleteCompetitionRoom, findCompetitionMember, findCompetitionResult, findCompetitionRoomByCode, findLatestCompetitionModerationLog, getCompetitionActiveRound, getCompetitionRound, joinCompetitionRoom, listCompetitionMembers, listCompetitionMembersForRooms, listCompetitionMessages, listCompetitionModerationLogs, listCompetitionResults, listCompetitionResultsForRooms, listFinishedCompetitionRoomsForAccount, listFinishedCompetitionResultsBetween, markCompetitionSpectatorRemoved, startCompetitionRound, submitCompetitionResult, touchCompetitionMember, updateCompetitionMemberRole } from "./db";
+import { finishCompetitionRoom, setCompetitionRoomHost, findCompetitionGuest, joinCompetitionRoomAsGuest, leaveCompetitionRoom, finishCompetitionRound, createCompetitionMessage, createCompetitionModerationLog, createCompetitionRematch, createCompetitionRoom, deleteCompetitionRoom, findCompetitionMember, findCompetitionResult, findCompetitionRoomByCode, findLatestCompetitionModerationLog, getCompetitionActiveRound, getCompetitionRound, joinCompetitionRoom, listCompetitionMembers, listCompetitionMembersForRooms, listCompetitionMessages, listCompetitionModerationLogs, listCompetitionResults, listCompetitionResultsForRooms, listFinishedCompetitionRoomsForAccount, listFinishedCompetitionResultsBetween, markCompetitionMemberRemoved, startCompetitionRound, submitCompetitionResult, touchCompetitionMember, updateCompetitionMemberRole } from "./db";
 
-const room = { id: 9, code: "ABC123", name: "Test room", hostAccountId: 1, status: "waiting", format: "ao5" as const, eventId: "333", multiBlindCubes: 2, maxPlayers: 8, currentRound: 0, createdAt: new Date(), updatedAt: new Date() };
+const room = { allowGuests: true, id: 9, code: "ABC123", name: "Test room", hostAccountId: 1, status: "waiting", format: "ao5" as const, eventId: "333", multiBlindCubes: 2, maxPlayers: 8, currentRound: 0, createdAt: new Date(), updatedAt: new Date() };
 const ctx = { cfopAccount: { id: 1, email: "host@example.com", displayName: "Host", bio: "", avatarUrl: "", goalMs: null, createdAt: new Date(), lastSignedIn: new Date() }, req: {}, res: {} } as unknown as TrpcContext;
 
 describe("competition router", () => {
@@ -333,7 +337,7 @@ describe("competition router", () => {
     expect(updateCompetitionMemberRole).toHaveBeenCalledWith(room.id, 2, "spectator");
     vi.mocked(findCompetitionMember).mockResolvedValueOnce({ id: 3, roomId: room.id, accountId: 1, role: "player", joinedAt: new Date(), lastSeen: new Date() }).mockResolvedValueOnce({ id: 8, roomId: room.id, accountId: 2, role: "spectator", joinedAt: new Date(), lastSeen: new Date() });
     await expect(appRouter.createCaller(ctx).competition.removeSpectator({ code: room.code, accountId: 2, reason: "Spam liên tục trong phòng." })).resolves.toEqual({ success: true });
-    expect(markCompetitionSpectatorRemoved).toHaveBeenCalledWith(room.id, 2);
+    expect(markCompetitionMemberRemoved).toHaveBeenCalledWith(room.id, 2);
     expect(createCompetitionModerationLog).toHaveBeenCalledWith({ roomId: room.id, actorAccountId: 1, targetAccountId: 2, reason: "Spam liên tục trong phòng." });
     expect(createCompetitionMessage).toHaveBeenCalledWith({ roomId: room.id, accountId: 1, content: "[system] Moderator đã loại một người xem khỏi phòng." });
   });
@@ -472,5 +476,74 @@ describe("competition router", () => {
       await expect(appRouter.createCaller(ctx).competition.state({ code: room.code })).resolves.toMatchObject({ roundLimit: null, room: { status: "finished" }, canStartRound: false });
       expect(finishCompetitionRoom).toHaveBeenCalledWith(room.id);
     });
+  });
+});
+
+describe("khách trong phòng Multiplayer", () => {
+  const token = "k".repeat(43);
+  const free = { ...room, format: "free" as const };
+  const guestCtx = () => ({ cfopAccount: null, req: { headers: { cookie: `cfop_room_guest=${token}` }, socket: { remoteAddress: "127.0.0.1" } }, res: { cookie: vi.fn() } }) as unknown as TrpcContext;
+  const guestRow = { id: 5, roomId: room.id, tokenHash: "x", nickname: "Khách A", createdAt: new Date() };
+  const membership = { id: 7, roomId: room.id, accountId: null, guestId: 5, role: "player" as const, joinedAt: new Date(), lastSeen: new Date(), removedAt: null };
+
+  beforeEach(() => { vi.clearAllMocks(); });
+
+  it("vào bằng biệt danh, được cấp cookie và không lộ mã cho web", async () => {
+    vi.mocked(findCompetitionRoomByCode).mockResolvedValue(free);
+    vi.mocked(joinCompetitionRoomAsGuest).mockResolvedValue("joined");
+    const context = guestCtx();
+    await expect(appRouter.createCaller(context).competition.guestJoin({ code: room.code, nickname: "  Khách   A " })).resolves.toEqual({ code: room.code, guestToken: null });
+    expect(joinCompetitionRoomAsGuest).toHaveBeenCalledWith(room.id, expect.stringMatching(/^[0-9a-f]{64}$/), "Khách A");
+    expect(context.res.cookie).toHaveBeenCalledWith("cfop_room_guest", token, expect.objectContaining({ httpOnly: true, sameSite: "lax", path: "/api" }));
+  });
+
+  it.each([
+    ["account", "UNAUTHORIZED"],
+    ["closed", "FORBIDDEN"],
+    ["removed", "FORBIDDEN"],
+    ["full", "CONFLICT"],
+    ["name_taken", "CONFLICT"],
+    ["finished", "BAD_REQUEST"],
+  ] as const)("từ chối khi máy chủ dữ liệu trả %s", async (outcome, code) => {
+    vi.mocked(findCompetitionRoomByCode).mockResolvedValue(free);
+    vi.mocked(joinCompetitionRoomAsGuest).mockResolvedValue(outcome);
+    await expect(appRouter.createCaller(guestCtx()).competition.guestJoin({ code: room.code, nickname: "Khách A" })).rejects.toMatchObject({ code });
+  });
+
+  it("nộp kết quả và chat dưới số âm của mình", async () => {
+    vi.mocked(findCompetitionRoomByCode).mockResolvedValue({ ...free, status: "active", currentRound: 1 });
+    vi.mocked(findCompetitionGuest).mockResolvedValue(guestRow);
+    vi.mocked(findCompetitionMember).mockResolvedValue(membership);
+    vi.mocked(getCompetitionActiveRound).mockResolvedValue({ id: 81, roomId: room.id, sequence: 1, scramble: "R", status: "active", startedAt: new Date(Date.now() - 60_000), completedAt: null } as never);
+    vi.mocked(findCompetitionResult).mockResolvedValue(null);
+    vi.mocked(listCompetitionResults).mockResolvedValue([]);
+    const caller = appRouter.createCaller(guestCtx());
+    await caller.competition.submit({ code: room.code, roundId: 81, elapsedMs: 12_000, inspectionMs: 0, penalty: "none" });
+    expect(submitCompetitionResult).toHaveBeenCalledWith(expect.objectContaining({ accountId: -5, roundId: 81 }));
+    await caller.competition.sendMessage({ code: room.code, content: "chào" });
+    expect(createCompetitionMessage).toHaveBeenCalledWith({ roomId: room.id, accountId: -5, content: "chào" });
+  });
+
+  it("phòng Thi đấu không nhận khách, và người không có mã thì phải đăng nhập", async () => {
+    vi.mocked(findCompetitionRoomByCode).mockResolvedValue(room);
+    vi.mocked(findCompetitionGuest).mockResolvedValue(guestRow);
+    await expect(appRouter.createCaller(guestCtx()).competition.state({ code: room.code })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+    expect(findCompetitionGuest).not.toHaveBeenCalled();
+    const anonymous = { cfopAccount: null, req: { headers: {} }, res: {} } as unknown as TrpcContext;
+    await expect(appRouter.createCaller(anonymous).competition.state({ code: room.code })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  });
+
+  it("khách không tạo được phòng", async () => {
+    await expect(appRouter.createCaller(guestCtx()).competition.create({ name: "Phòng", format: "free" })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  });
+
+  it("chỉ chủ phòng Multiplayer mời được người chơi ra", async () => {
+    vi.mocked(findCompetitionRoomByCode).mockResolvedValue(free);
+    vi.mocked(findCompetitionMember).mockResolvedValue(membership);
+    await expect(appRouter.createCaller(ctx).competition.removePlayer({ code: room.code, accountId: -5 })).resolves.toEqual({ success: true });
+    expect(markCompetitionMemberRemoved).toHaveBeenCalledWith(room.id, -5);
+    await expect(appRouter.createCaller(ctx).competition.removePlayer({ code: room.code, accountId: 1 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    vi.mocked(findCompetitionRoomByCode).mockResolvedValue(room);
+    await expect(appRouter.createCaller(ctx).competition.removePlayer({ code: room.code, accountId: 2 })).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 });

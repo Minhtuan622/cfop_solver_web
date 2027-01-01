@@ -122,6 +122,14 @@ export const serverMessageKeys: Record<string, string> = {
   "Không thể tạo mã phòng. Hãy thử lại.": "rooms.error.createCodeFailed",
   "Không thể tạo phòng Đấu lại. Hãy thử lại.": "rooms.error.rematchFailed",
   "[system] Moderator đã loại một người xem khỏi phòng.": "rooms.error.systemRemoved",
+  "[system] Chủ phòng đã mời một người chơi ra khỏi phòng.": "rooms.guest.systemKicked",
+  "Chủ phòng đã mời bạn ra khỏi phòng.": "rooms.guest.kicked",
+  "Phòng này không nhận khách. Hãy đăng nhập để vào.": "rooms.guest.closed",
+  "Biệt danh này đã có người trong phòng dùng.": "rooms.guest.nameTaken",
+  "Biệt danh cần ít nhất 2 ký tự.": "rooms.guest.nameTooShort",
+  "Biệt danh tối đa 24 ký tự.": "rooms.guest.nameTooLong",
+  "Chỉ chủ phòng Multiplayer được đổi quyền vào của khách.": "rooms.guest.hostOnlySetting",
+  "Chỉ chủ phòng Multiplayer được mời người chơi ra.": "rooms.guest.hostOnlyKick",
 
   "Không thể xử lý dữ liệu WCA.": "wca.errorData",
   "Không tìm thấy WCA ID hoặc dữ liệu WCA.": "wca.errorNotFound",
@@ -158,6 +166,7 @@ export const serverMessageKeys: Record<string, string> = {
   "Địa chỉ nhận thông báo không hợp lệ.": "push.errorEndpoint",
   "Bạn đã bật thông báo trên quá nhiều trình duyệt.": "push.errorTooMany",
   "Bạn đã nộp kết quả hằng ngày cho nội dung này.": "daily.errorAlreadySubmitted",
+  "Nộp kết quả hôm nay trước rồi mới bàn được.": "daily.errorTalkLocked",
   "Đã sang ngày mới theo giờ Việt Nam nên lượt của ngày trước không còn nộp được.": "daily.errorDayPassed",
 
   "Không tìm thấy người dùng này.": "community.error.notFound",
@@ -233,6 +242,7 @@ export const serverMessageKeys: Record<string, string> = {
   "Bạn đã đăng quá nhiều bài hôm nay. Hãy thử lại vào ngày mai.": "feed.error.tooManyPosts",
   "Hãy viết gì đó trước khi gửi.": "feed.error.emptyComment",
   "Bình luận tối đa 500 ký tự.": "feed.error.commentTooLong",
+  "Lần giải này không khớp scramble của bài.": "feed.error.solveMismatch",
   "Bạn bình luận quá nhanh. Hãy nghỉ một lát rồi thử lại.": "feed.error.tooManyComments",
   "Nội dung này không còn nữa.": "community.error.targetGone",
 

@@ -115,20 +115,34 @@ export const cfopCompetitionRooms = mysqlTable("cfop_competition_rooms", {
   eventId: varchar("eventId", { length: 10 }).notNull().default("333"),
   multiBlindCubes: int("multiBlindCubes").notNull().default(2),
   maxPlayers: int("maxPlayers").notNull().default(8),
+  // Chỉ có tác dụng ở phòng Multiplayer: khách (không có tài khoản) được vào hay không.
+  allowGuests: boolean("allowGuests").notNull().default(true),
   currentRound: int("currentRound").notNull().default(0),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 }, (table) => [uniqueIndex("cfop_competition_rooms_code_unique").on(table.code), index("cfop_competition_rooms_host_idx").on(table.hostAccountId)]);
 
+/** Khách của phòng Multiplayer: chỉ có biệt danh trong một phòng, không phải tài khoản. */
+export const cfopCompetitionGuests = mysqlTable("cfop_competition_guests", {
+  id: int("id").autoincrement().primaryKey(),
+  roomId: int("roomId").notNull().references(() => cfopCompetitionRooms.id, { onDelete: "cascade" }),
+  /** SHA-256 của mã giữ chỗ nằm trong cookie (web) hoặc máy (app). */
+  tokenHash: varchar("tokenHash", { length: 64 }).notNull(),
+  nickname: varchar("nickname", { length: 24 }).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => [uniqueIndex("cfop_competition_guests_room_token_unique").on(table.roomId, table.tokenHash)]);
+
+// Thành viên, kết quả và tin nhắn thuộc về đúng một trong hai: `accountId` hoặc `guestId`.
 export const cfopCompetitionMembers = mysqlTable("cfop_competition_members", {
   id: int("id").autoincrement().primaryKey(),
   roomId: int("roomId").notNull().references(() => cfopCompetitionRooms.id, { onDelete: "cascade" }),
-  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  accountId: int("accountId").references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  guestId: int("guestId").references(() => cfopCompetitionGuests.id, { onDelete: "cascade" }),
   role: mysqlEnum("role", ["player", "spectator", "moderator"]).notNull().default("player"),
   joinedAt: timestamp("joinedAt").defaultNow().notNull(),
   lastSeen: timestamp("lastSeen").defaultNow().notNull(),
   removedAt: timestamp("removedAt"),
-}, (table) => [uniqueIndex("cfop_competition_members_room_account_unique").on(table.roomId, table.accountId), index("cfop_competition_members_account_idx").on(table.accountId)]);
+}, (table) => [uniqueIndex("cfop_competition_members_room_account_unique").on(table.roomId, table.accountId), index("cfop_competition_members_account_idx").on(table.accountId), uniqueIndex("cfop_competition_members_room_guest_unique").on(table.roomId, table.guestId)]);
 
 export const cfopCompetitionModerationLogs = mysqlTable("cfop_competition_moderation_logs", {
   id: int("id").autoincrement().primaryKey(),
@@ -154,7 +168,8 @@ export const cfopCompetitionRounds = mysqlTable("cfop_competition_rounds", {
 export const cfopCompetitionResults = mysqlTable("cfop_competition_results", {
   id: int("id").autoincrement().primaryKey(),
   roundId: int("roundId").notNull().references(() => cfopCompetitionRounds.id, { onDelete: "cascade" }),
-  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  accountId: int("accountId").references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  guestId: int("guestId").references(() => cfopCompetitionGuests.id, { onDelete: "cascade" }),
   elapsedMs: int("elapsedMs").notNull(),
   inspectionMs: int("inspectionMs").notNull().default(0),
   penalty: mysqlEnum("penalty", ["none", "+2", "DNF"]).notNull().default("none"),
@@ -163,12 +178,13 @@ export const cfopCompetitionResults = mysqlTable("cfop_competition_results", {
   multiBlindScore: int("multiBlindScore"),
   flags: varchar("flags", { length: 80 }).notNull().default(""),
   submittedAt: timestamp("submittedAt").defaultNow().notNull(),
-}, (table) => [uniqueIndex("cfop_competition_results_round_account_unique").on(table.roundId, table.accountId), index("cfop_competition_results_account_idx").on(table.accountId)]);
+}, (table) => [uniqueIndex("cfop_competition_results_round_account_unique").on(table.roundId, table.accountId), index("cfop_competition_results_account_idx").on(table.accountId), uniqueIndex("cfop_competition_results_round_guest_unique").on(table.roundId, table.guestId)]);
 
 export const cfopCompetitionMessages = mysqlTable("cfop_competition_messages", {
   id: int("id").autoincrement().primaryKey(),
   roomId: int("roomId").notNull().references(() => cfopCompetitionRooms.id, { onDelete: "cascade" }),
-  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  accountId: int("accountId").references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  guestId: int("guestId").references(() => cfopCompetitionGuests.id, { onDelete: "cascade" }),
   content: varchar("content", { length: 500 }).notNull(),
   /** Quản trị viên ẩn, hoặc đủ người báo cáo: không còn hiện trong phòng. */
   hiddenAt: timestamp("hiddenAt"),
@@ -203,6 +219,18 @@ export const cfopDailyResults = mysqlTable("cfop_daily_results", {
   // Thời gian dùng để xếp hạng: +2 cộng 2 giây, DNF là số lớn nhất để luôn xếp cuối.
   effectiveMs: int("effectiveMs").generatedAlwaysAs(sql`(case when \`penalty\` = 'DNF' then 2147483647 when \`penalty\` = '+2' then \`elapsedMs\` + 2000 else \`elapsedMs\` end)`, { mode: "stored" }),
 }, (table) => [uniqueIndex("cfop_daily_results_account_day_event_unique").on(table.accountId, table.dateKey, table.eventId), index("cfop_daily_results_rank_idx").on(table.dateKey, table.eventId, table.effectiveMs, table.accountId)]);
+
+/** Bàn luận dưới Thử thách ngày, mỗi ngày và nội dung một chỗ; chỉ người đã nộp kết quả hôm đó mới đọc và viết được. */
+export const cfopDailyComments = mysqlTable("cfop_daily_comments", {
+  id: int("id").autoincrement().primaryKey(),
+  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  dateKey: varchar("dateKey", { length: 10 }).notNull(),
+  eventId: varchar("eventId", { length: 16 }).notNull(),
+  content: varchar("content", { length: 500 }).notNull(),
+  /** Quản trị viên ẩn, hoặc đủ người báo cáo: không còn hiện nữa. */
+  hiddenAt: timestamp("hiddenAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => [index("cfop_daily_comments_day_idx").on(table.dateKey, table.eventId, table.id), index("cfop_daily_comments_account_idx").on(table.accountId)]);
 
 /** Thành tích tốt nhất của mỗi tài khoản trong một tuần (thứ Hai đầu tuần), cập nhật mỗi lần nộp kết quả hằng ngày. */
 export const cfopDailyWeekBests = mysqlTable("cfop_daily_week_bests", {
@@ -340,7 +368,7 @@ export const cfopSocialBlocks = mysqlTable("cfop_social_blocks", {
 ]);
 
 /**
- * Báo cáo người dùng, bình luận, nhóm, tin nhắn, công thức hay chat phòng thi. targetType: "account" | "post" | "comment" | "group" | "message" | "algorithm" | "roomMessage";
+ * Báo cáo người dùng, bình luận, nhóm, tin nhắn, công thức, chat phòng thi hay bàn luận Thử thách ngày. targetType: "account" | "post" | "comment" | "group" | "message" | "algorithm" | "roomMessage" | "dailyComment";
  * status: "open" | "dismissed" | "actioned". Người báo bị xóa tài khoản thì báo cáo vẫn giữ (reporterId = null).
  */
 export const cfopSocialReports = mysqlTable("cfop_social_reports", {
@@ -482,6 +510,8 @@ export const cfopFeedComments = mysqlTable("cfop_feed_comments", {
   postId: int("postId").notNull().references(() => cfopFeedPosts.id, { onDelete: "cascade" }),
   accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
   content: varchar("content", { length: 500 }).notNull(),
+  // Lần giải cùng scramble của bài ("Giải cùng"), cùng shape với details của bài lần giải.
+  solve: json("solve"),
   // Người được nhắc tên (@Tên) trong bình luận: [{ id, name }], name là tên lúc nhắc để tô đậm đúng chữ trong content.
   mentions: json("mentions"),
   // Trả lời một bình luận gốc (chỉ một tầng); xoá bình luận gốc thì xoá luôn các câu trả lời.

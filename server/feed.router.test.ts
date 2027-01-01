@@ -249,22 +249,30 @@ describe("photos and edits", () => {
 });
 
 describe("sharing PBs", () => {
-  it("posts a new PB once per event, record and day", async () => {
-    mocked.findFeedPostByDedupe.mockResolvedValue(null);
+  it("posts one PB card per event and day", async () => {
     mocked.insertFeedPost.mockResolvedValue(4);
     await expect(caller(9).feed.shareRecord({ record: "ao5", eventId: "333", valueMs: 11234 })).resolves.toEqual({ posted: true });
     expect(mocked.insertFeedPost).toHaveBeenCalledWith(expect.objectContaining({
       accountId: 9,
       kind: "pb",
-      dedupeKey: expect.stringMatching(/^pb:333:ao5:\d{4}-\d{2}-\d{2}$/),
+      dedupeKey: expect.stringMatching(/^pb:333:\d{4}-\d{2}-\d{2}$/),
     }));
+    expect(mocked.mergeFeedPostDetails).not.toHaveBeenCalled();
   });
 
-  it("updates today's post when the same PB gets better", async () => {
-    mocked.findFeedPostByDedupe.mockResolvedValue({ id: 4, details: { record: "single", eventId: "333", valueMs: 9900 } } as Awaited<ReturnType<typeof db.findFeedPostByDedupe>>);
-    await expect(caller(9).feed.shareRecord({ record: "single", eventId: "333", valueMs: 9500 })).resolves.toEqual({ posted: true });
-    expect(mocked.updateFeedPostDetails).toHaveBeenCalledWith(4, { record: "single", eventId: "333", valueMs: 9500 });
-    await expect(caller(9).feed.shareRecord({ record: "single", eventId: "333", valueMs: 9950 })).resolves.toEqual({ posted: false });
+  it("merges later records of the day into the same card", async () => {
+    let stored: unknown = { record: "ao5", eventId: "333", valueMs: 11130 };
+    mocked.insertFeedPost.mockResolvedValue(null);
+    mocked.mergeFeedPostDetails.mockImplementation(async (_account, _key, merge) => {
+      const next = merge(stored);
+      if (next === null) return false;
+      stored = next;
+      return true;
+    });
+    await expect(caller(9).feed.shareRecord({ record: "single", eventId: "333", valueMs: 8940 })).resolves.toEqual({ posted: true });
+    await expect(caller(9).feed.shareRecord({ record: "ao12", eventId: "333", valueMs: 11740 })).resolves.toEqual({ posted: true });
+    await expect(caller(9).feed.shareRecord({ record: "ao5", eventId: "333", valueMs: 11500 })).resolves.toEqual({ posted: false });
+    expect(stored).toEqual({ record: "single", eventId: "333", valueMs: 8940, more: [{ record: "ao5", valueMs: 11130 }, { record: "ao12", valueMs: 11740 }] });
   });
 
   it("does nothing when the person turned auto-posting off", async () => {
@@ -716,5 +724,41 @@ describe("searching posts", () => {
     expect(page.posts.map(post => post.id)).toEqual([900]);
     await expect(caller(3).feed.search({ query: "a" })).resolves.toEqual({ posts: [], nextCursor: null });
     expect(mocked.listFeedPosts).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("solving a post's scramble together", () => {
+  const original = { eventId: "333", elapsedMs: 12_000, penalty: "none", scramble: "R U R' U'", solution: "", moves: 0, splits: [] };
+  const mine = { eventId: "333" as const, elapsedMs: 10_500, penalty: "none" as const, scramble: "R U  R' U'" };
+
+  beforeEach(() => {
+    mocked.findFeedPost.mockResolvedValue({ id: 1, accountId: 5, kind: "solve", details: original } as never);
+  });
+
+  it("accepts a solve of the same scramble without any text", async () => {
+    mocked.insertFeedComment.mockResolvedValue(3);
+    await expect(caller(9).feed.comment({ postId: 1, content: "", solve: mine })).resolves.toMatchObject({ id: 3 });
+    expect(mocked.insertFeedComment).toHaveBeenCalledWith(expect.objectContaining({ content: "", solve: expect.objectContaining({ elapsedMs: 10_500 }) }));
+    expect(queueNotification).toHaveBeenCalledWith(expect.objectContaining({ kind: "comment", snippet: "10.50" }));
+  });
+
+  it("refuses a solve of a different scramble and an empty comment", async () => {
+    await expect(caller(9).feed.comment({ postId: 1, content: "", solve: { ...mine, scramble: "F R U" } })).rejects.toThrow("Lần giải này không khớp scramble của bài.");
+    await expect(caller(9).feed.comment({ postId: 1, content: "  " })).rejects.toThrow("Hãy viết gì đó trước khi gửi.");
+    expect(mocked.insertFeedComment).not.toHaveBeenCalled();
+  });
+
+  it("ranks each person's best solve with the poster's own, DNF last", async () => {
+    const person = (id: number) => ({ id, displayName: `Người ${id}`, avatarUrl: "" });
+    mocked.findSocialAccount.mockResolvedValue(person(5) as never);
+    mocked.listSolveReplies.mockResolvedValue([
+      { accountId: 9, author: person(9), solve: { ...mine, elapsedMs: 13_000 } },
+      { accountId: 7, author: person(7), solve: { ...mine, elapsedMs: 9_000, penalty: "DNF" } },
+      { accountId: 9, author: person(9), solve: { ...mine, elapsedMs: 11_000 } },
+    ] as never);
+    const board = await caller(9).feed.solveBoard({ postId: 1 });
+    expect(board.total).toBe(3);
+    expect(board.rows.map(row => [row.rank, row.person.id, row.elapsedMs])).toEqual([[1, 9, 11_000], [2, 5, 12_000], [3, 7, 9_000]]);
+    expect(board.mine).toMatchObject({ rank: 1, isMe: true });
   });
 });

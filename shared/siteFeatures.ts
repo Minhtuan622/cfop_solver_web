@@ -8,7 +8,7 @@ export type SiteFeature = (typeof SITE_FEATURES)[number];
 /** Thủ tục tRPC thuộc tính năng nào. Tên kết thúc bằng "." là cả router. */
 const PROCEDURES: Record<SiteFeature, readonly string[]> = {
   signup: ["cfopAccount.register"],
-  community: ["feed.", "groups.", "groupComps.", "social.follow", "social.sendFriendRequest"],
+  community: ["feed.", "groups.", "groupComps.", "social.follow", "social.sendFriendRequest", "daily.talk", "daily.talkSend"],
   chat: ["chat."],
   rooms: ["competition.", "friends.invite", "friends.invites", "friends.dismissInvite"],
   daily: ["daily."],
@@ -25,9 +25,10 @@ const ALWAYS_ON = new Set([
   "awards.removeNominee",
 ]);
 
-export function featureOfProcedure(path: string): SiteFeature | null {
-  if (ALWAYS_ON.has(path)) return null;
-  return SITE_FEATURES.find(feature => PROCEDURES[feature].some(rule => (rule.endsWith(".") ? path.startsWith(rule) : path === rule))) ?? null;
+/** Có thủ tục thuộc hai tính năng (bàn luận Thử thách ngày): tắt một trong hai là chặn. */
+export function featuresOfProcedure(path: string): SiteFeature[] {
+  if (ALWAYS_ON.has(path)) return [];
+  return SITE_FEATURES.filter(feature => PROCEDURES[feature].some(rule => (rule.endsWith(".") ? path.startsWith(rule) : path === rule)));
 }
 
 const under = (path: string, base: string) => path === base || path.startsWith(`${base}/`);

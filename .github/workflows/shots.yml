@@ -59,7 +59,7 @@ jobs:
         run: pnpm exec playwright install chromium
 
       - name: Take screenshots
-        run: pnpm exec playwright test e2e/zz-shots.spec.ts --workers=1
+        run: pnpm exec playwright test e2e/two-device-login.spec.ts --retries=0
       - name: Print screenshots
         if: always()
         run: |

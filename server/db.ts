@@ -5,6 +5,7 @@ export * from "./db/wca";
 export * from "./db/push";
 export * from "./db/alerts";
 export * from "./db/daily";
+export * from "./db/dailyTalk";
 export * from "./db/algorithms";
 export * from "./db/social";
 export * from "./db/feed";
