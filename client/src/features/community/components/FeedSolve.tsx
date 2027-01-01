@@ -49,7 +49,12 @@ export function solveFromHistory(entry: SolveHistoryEntry): FeedSolveDetails | n
 }
 
 /** Thẻ lần giải trong bài: thời gian, scramble, các chặng và chỗ xem lại hay thử lại scramble. */
-export function FeedSolveCard({ solve, compact = false }: { solve: FeedSolveDetails; compact?: boolean }) {
+export function FeedSolveCard({ solve, compact = false, replyTo }: {
+  solve: FeedSolveDetails;
+  compact?: boolean;
+  /** Bài đang chứa lần giải này: nút thử scramble thành "Giải cùng" và giờ quay về đúng bài. */
+  replyTo?: number;
+}) {
   const { language, t } = useLanguage();
   const penalty = solve.penalty === "none" ? "none" : solve.penalty;
   const isVideo = solve.source === "video";
@@ -61,7 +66,8 @@ export function FeedSolveCard({ solve, compact = false }: { solve: FeedSolveDeta
         </span>
         <div className="min-w-0 flex-1 basis-32">
           <p className="m-0 text-sm text-ink">{t("feed.solve.title", { event: feedEventLabel(solve.eventId, language) })}
-            {solve.source ? <> · {t(isVideo ? "feed.solve.videoSource" : "feed.solve.smartCubeSource")}</> : null}</p>
+            {solve.source ? <> · {t(isVideo ? "feed.solve.videoSource" : "feed.solve.smartCubeSource")}</> : null}
+            {solve.askFeedback ? <> · <span className="font-semibold text-primary">{t("feed.reply.wantsFeedback")}</span></> : null}</p>
           <p className="m-0 font-display text-2xl font-bold tabular-nums text-ink">{feedSolveLabel(solve)}</p>
         </div>
         {solve.moves > 0 && solve.solution ? (
@@ -93,8 +99,8 @@ export function FeedSolveCard({ solve, compact = false }: { solve: FeedSolveDeta
                 {t("feed.solve.replay")}
               </Link>
             ) : null}
-            <Link href={buildTimerPath(solve.eventId, solve.scramble)} className="font-medium text-primary hover:underline">
-              {t("feed.solve.tryScramble")}
+            <Link href={replyTo ? `${buildTimerPath(solve.eventId, solve.scramble)}&post=${replyTo}` : buildTimerPath(solve.eventId, solve.scramble)} className="font-medium text-primary hover:underline">
+              {t(replyTo ? "feed.reply.join" : "feed.solve.tryScramble")}
             </Link>
           </p>
         </>

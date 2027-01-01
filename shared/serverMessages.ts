@@ -231,6 +231,7 @@ export const serverMessageKeys: Record<string, string> = {
   "Bạn đã đăng quá nhiều bài hôm nay. Hãy thử lại vào ngày mai.": "feed.error.tooManyPosts",
   "Hãy viết gì đó trước khi gửi.": "feed.error.emptyComment",
   "Bình luận tối đa 500 ký tự.": "feed.error.commentTooLong",
+  "Lần giải này không khớp scramble của bài.": "feed.error.solveMismatch",
   "Bạn bình luận quá nhanh. Hãy nghỉ một lát rồi thử lại.": "feed.error.tooManyComments",
   "Nội dung này không còn nữa.": "community.error.targetGone",
 

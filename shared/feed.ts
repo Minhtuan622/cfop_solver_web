@@ -129,6 +129,8 @@ export type FeedSolveDetails = {
   splits: FeedSolveSplit[];
   /** Chỉ có ở lượt chia sẻ mới với nguồn ghi rõ; lời giải theo khung WCA. */
   source?: FeedSolveSource;
+  /** Người đăng muốn được góp ý lượt này. */
+  askFeedback?: boolean;
 };
 /** Chỉ chữ ký hiệu nước xoay, để scramble và lời giải không mang theo thứ gì lạ. */
 export const FEED_SOLVE_SAFE_TEXT = /^[A-Za-z0-9'+\-(),/{}\s]*$/;
@@ -228,7 +230,7 @@ export function parseFeedAchievement(kind: string, details: unknown): FeedAchiev
             return split && typeof split.phase === "string" && ms !== null && ms >= 0 ? [{ phase: split.phase.slice(0, 16), ms }] : [];
           }).slice(0, 8)
         : [];
-      return { kind: "solve", eventId: data.eventId, elapsedMs, penalty, scramble, solution, moves, splits, ...(source ? { source } : {}) };
+      return { kind: "solve", eventId: data.eventId, elapsedMs, penalty, scramble, solution, moves, splits, ...(source ? { source } : {}), ...(data.askFeedback === true ? { askFeedback: true } : {}) };
     }
   }
   if (kind === "share" && data) {
@@ -236,6 +238,30 @@ export function parseFeedAchievement(kind: string, details: unknown): FeedAchiev
     if (postId !== null && Number.isInteger(postId) && postId > 0) return { kind: "share", postId };
   }
   return { kind: "text" };
+}
+
+/** Hai lần giải có cùng một đề: cùng nội dung và cùng scramble (không tính khoảng trắng thừa). */
+export function sameFeedScramble(a: Pick<FeedSolveDetails, "eventId" | "scramble">, b: Pick<FeedSolveDetails, "eventId" | "scramble">) {
+  const clean = (value: string) => value.replace(/\s+/g, " ").trim();
+  return a.eventId === b.eventId && clean(a.scramble) === clean(b.scramble);
+}
+
+export type FeedSolveRank<T> = { rank: number; row: T };
+
+/** Xếp các lần giải cùng một đề: mỗi người giữ lần tốt nhất, DNF đứng cuối, cùng giờ thì cùng hạng. */
+export function rankFeedSolves<T extends { accountId: number; solve: Pick<FeedSolveDetails, "elapsedMs" | "penalty"> }>(rows: readonly T[]): FeedSolveRank<T>[] {
+  const time = (row: T) => feedSolveResultMs(row.solve) ?? Number.MAX_SAFE_INTEGER;
+  const best = new Map<number, T>();
+  for (const row of rows) {
+    const current = best.get(row.accountId);
+    if (!current || time(row) < time(current)) best.set(row.accountId, row);
+  }
+  const ordered = [...best.values()].sort((a, b) => time(a) - time(b));
+  let rank = 0;
+  return ordered.map((row, index) => {
+    if (index === 0 || time(row) !== time(ordered[index - 1]!)) rank = index + 1;
+    return { rank, row };
+  });
 }
 
 /** Ngày (theo giờ Việt Nam) dùng để gộp các PB của một nội dung trong một ngày thành một bài. */

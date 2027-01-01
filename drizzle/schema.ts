@@ -482,6 +482,8 @@ export const cfopFeedComments = mysqlTable("cfop_feed_comments", {
   postId: int("postId").notNull().references(() => cfopFeedPosts.id, { onDelete: "cascade" }),
   accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
   content: varchar("content", { length: 500 }).notNull(),
+  // Lần giải cùng scramble của bài ("Giải cùng"), cùng shape với details của bài lần giải.
+  solve: json("solve"),
   // Người được nhắc tên (@Tên) trong bình luận: [{ id, name }], name là tên lúc nhắc để tô đậm đúng chữ trong content.
   mentions: json("mentions"),
   // Trả lời một bình luận gốc (chỉ một tầng); xoá bình luận gốc thì xoá luôn các câu trả lời.

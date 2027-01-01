@@ -145,6 +145,19 @@ function ComposerForm({ groupId, group, draftKey, me, topicTag, competitionTopic
       {expanded && !topicTag ? (
       <>
       {solve !== undefined ? <SolveDraftPicker value={solve} onChange={setSolve} disabled={create.isPending} /> : null}
+      {solve ? (
+        <Button
+          type="button"
+          variant={solve.askFeedback ? "selected" : "secondary"}
+          size="sm"
+          className="self-start"
+          aria-pressed={solve.askFeedback === true}
+          disabled={create.isPending}
+          onClick={() => setSolve({ ...solve, askFeedback: solve.askFeedback ? undefined : true })}
+        >
+          {t("feed.reply.askFeedback")}
+        </Button>
+      ) : null}
       {poll ? (
         <PollDraftEditor id={groupId ? `feed-composer-poll-${groupId}` : "feed-composer-poll"} options={poll} onChange={setPoll} onRemove={() => setPoll(null)} disabled={create.isPending} />
       ) : null}

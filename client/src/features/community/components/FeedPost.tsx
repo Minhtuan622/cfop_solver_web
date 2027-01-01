@@ -27,6 +27,7 @@ import { FeedImageGallery, FeedImagePicker, draftFromExisting, draftPayload, typ
 import { FeedPollBlock, type FeedPollView } from "./FeedPoll";
 import { ReactionButton, ReactionSummary, useReactPost } from "./FeedReactions";
 import { FeedSolveCard } from "./FeedSolve";
+import { SolveReplies } from "./SolveReplies";
 import { isImeKey } from "@/lib/imeKey";
 import { PersonAvatar } from "./PersonAvatar";
 import { ReportDialog, type ReportTargetType } from "./ReportDialog";
@@ -109,15 +110,17 @@ export type FeedPostView = {
   canShare?: boolean;
   /** Bài gốc của bài chia sẻ lại; null khi bài gốc không còn hay người xem không xem được. */
   shared?: FeedPostView | null;
+  /** Số lượt "Giải cùng" đã gửi dưới bài lần giải. */
+  solveReplies?: number;
   /** Nhóm của bài; null hay bỏ trống là bài trên trang cá nhân. */
   group?: { id: number; name: string } | null;
 };
 
 const ACHIEVEMENT_ICON = { pb: Trophy, competition: Medal, streak: Flame } as const;
 
-function AchievementBlock({ achievement }: { achievement: FeedAchievement }) {
+function AchievementBlock({ achievement, replyTo }: { achievement: FeedAchievement; replyTo?: number }) {
   const { language, t } = useLanguage();
-  if (achievement.kind === "solve") return <FeedSolveCard solve={achievement} />;
+  if (achievement.kind === "solve") return <FeedSolveCard solve={achievement} replyTo={replyTo} />;
   const parts = feedAchievementParts(achievement, language, t);
   if (!parts || achievement.kind === "text" || achievement.kind === "share") return null;
   const Icon = ACHIEVEMENT_ICON[achievement.kind];
@@ -510,11 +513,12 @@ function PostComments({ postId, signedIn }: { postId: number; signedIn: boolean 
                   </Link>
                   <PostedTime at={comment.createdAt} editedAt={comment.editedAt} />
                 </div>
+                {comment.solve ? <div className="mt-1"><FeedSolveCard solve={comment.solve} compact /></div> : null}
                 {editing === comment.id ? (
                   <CommentEditor commentId={comment.id} initial={comment.content} mentions={comment.mentions} onDone={() => setEditing(null)} />
-                ) : (
+                ) : comment.content ? (
                   <p className="m-0 whitespace-pre-line break-words text-sm text-ink"><MentionText text={comment.content} mentions={comment.mentions} /></p>
-                )}
+                ) : null}
               </div>
               {editing !== comment.id ? (
                 <div className="flex items-center gap-2 px-2">
@@ -897,7 +901,10 @@ export function FeedPost({
             ) : (
               <>
                 {post.text ? <p className="m-0 whitespace-pre-line break-words text-sm text-ink"><FeedText text={post.text} mentions={post.mentions} /></p> : null}
-                <AchievementBlock achievement={post.achievement} />
+                <AchievementBlock achievement={post.achievement} replyTo={signedIn ? post.id : undefined} />
+                {post.achievement.kind === "solve" ? (
+                  <SolveReplies postId={post.id} solve={post.achievement} count={post.solveReplies ?? 0} mine={post.mine} signedIn={signedIn} />
+                ) : null}
                 {post.poll ? <FeedPollBlock postId={post.id} poll={post.poll} signedIn={signedIn} /> : null}
                 <FeedImageGallery images={post.images ?? []} author={name} />
                 {post.achievement.kind === "share" ? <SharedPostCard post={post.shared ?? null} signedIn={signedIn} /> : null}
