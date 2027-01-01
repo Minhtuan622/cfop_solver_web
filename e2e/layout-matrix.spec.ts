@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { clippedText } from "./helpers/clippedText";
 import { mockTrpc } from "./helpers/mockTrpc";
+import { wsaFixture, wsaPerson } from "./helpers/wsaFixture";
 
 /** Các lỗi bố cục tìm được khi quét mọi trang ở 68 cỡ màn (mục 5.2 của tài liệu UX/UI). */
 
@@ -190,4 +191,16 @@ test.describe("đồng hồ", () => {
     await page.clock.runFor(200);
     await expect.poll(async () => (await visibleShare(page)).wide).toBeGreaterThan(0.999);
   });
+});
+
+test("so sánh hai người ở 320px: tên không bị xếp dọc từng chữ", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const h2h = { rounds: 112, aWins: 80, bWins: 30, ties: 2, competitions: 41, byEvent: [], recent: [] };
+  await wsaFixture(page, { signedIn: false, language: "en", reply: (name, input) => name === "wca.compare" ? { a: wsaPerson(input.a), b: wsaPerson(input.b), headToHead: h2h, events: [] } : undefined });
+  await page.goto("/wca/compare?a=2016ABCD01&b=2018EFGH02");
+  const score = page.getByRole("img", { name: / \d+ - \d+ - \d+ / });
+  await expect(score).toBeVisible();
+  const names = score.locator("xpath=preceding-sibling::div[1]").locator("span.min-w-0");
+  await expect(names).toHaveCount(2);
+  for (const box of [await names.nth(0).boundingBox(), await names.nth(1).boundingBox()]) expect(box!.width).toBeGreaterThan(60);
 });
