@@ -30,7 +30,7 @@ import * as db from "./db";
 import { resolveOAuthAccount } from "./routers/account";
 import { maskEmail } from "./services/adminAccess";
 import { clearSiteFeatureCache, FEATURE_OFF_MESSAGE, SIGNUP_CLOSED_MESSAGE } from "./services/siteFeatures";
-import { featureOfPage, featureOfProcedure, SITE_FEATURES } from "../shared/siteFeatures";
+import { featureOfPage, featuresOfProcedure, SITE_FEATURES } from "../shared/siteFeatures";
 
 const OWNER = "owner@example.com";
 let address = 0;
@@ -111,12 +111,13 @@ describe("công tắc tính năng", () => {
   });
 
   it("gán đúng thủ tục và trang cho từng tính năng", () => {
-    expect(featureOfProcedure("competition.create")).toBe("rooms");
-    expect(featureOfProcedure("competition.leaderboard")).toBeNull();
-    expect(featureOfProcedure("awards.addNominee")).toBeNull();
-    expect(featureOfProcedure("social.follow")).toBe("community");
-    expect(featureOfProcedure("social.unfollow")).toBeNull();
-    expect(featureOfProcedure("admin.setFeature")).toBeNull();
+    expect(featuresOfProcedure("daily.talk")).toEqual(["community", "daily"]);
+    expect(featuresOfProcedure("competition.create")).toEqual(["rooms"]);
+    expect(featuresOfProcedure("competition.leaderboard")).toEqual([]);
+    expect(featuresOfProcedure("awards.addNominee")).toEqual([]);
+    expect(featuresOfProcedure("social.follow")).toEqual(["community"]);
+    expect(featuresOfProcedure("social.unfollow")).toEqual([]);
+    expect(featuresOfProcedure("admin.setFeature")).toEqual([]);
     expect(featureOfPage("/community/chat/3")).toBe("chat");
     expect(featureOfPage("/community/g/3")).toBe("community");
     expect(featureOfPage("/rooms/ABC")).toBe("rooms");
@@ -127,7 +128,7 @@ describe("công tắc tính năng", () => {
   it("mỗi mẫu trong danh sách thủ tục đều khớp một thủ tục có thật", () => {
     const paths = Object.keys(appRouter._def.procedures);
     for (const feature of SITE_FEATURES) {
-      expect(paths.some(path => featureOfProcedure(path) === feature), feature).toBe(true);
+      expect(paths.some(path => featuresOfProcedure(path).includes(feature)), feature).toBe(true);
     }
   });
 });

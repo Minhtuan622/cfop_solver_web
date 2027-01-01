@@ -7,7 +7,7 @@ import {
   type RateLimitRule,
 } from "../infrastructure/rateLimit";
 import { proxyTrustEnabled } from "./proxy";
-import { featureOfProcedure } from "../../shared/siteFeatures";
+import { featuresOfProcedure } from "../../shared/siteFeatures";
 import { assertFeatureEnabled } from "../services/siteFeatures";
 import type { TrpcContext } from "./context";
 
@@ -109,8 +109,7 @@ const writeGuard = t.middleware(async ({ ctx, type, next }) => {
 
 /** Tính năng quản trị viên đã tắt thì mọi thủ tục của nó đều bị chặn, kể cả khi gọi thẳng API. */
 const featureGuard = t.middleware(async ({ path, next }) => {
-  const feature = featureOfProcedure(path);
-  if (feature) await assertFeatureEnabled(feature);
+  for (const feature of featuresOfProcedure(path)) await assertFeatureEnabled(feature);
   return next();
 });
 

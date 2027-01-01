@@ -1734,7 +1734,12 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Cuộn gần cuối thì tự tải thêm bài, có nút "Có bài mới", và lúc tải hiện khung chờ hình thẻ bài.
 - Điện thoại: chạm hai lần vào bài để thả tim.
 
-## Đợt 53: Xem quyền quản trị và bật tắt tính năng (1/1/2027)
+## Đợt 53: Giải cùng và bàn luận ở Thử thách ngày (#713, 1/1/2027)
+- Bài có gắn lần giải có nút "Giải cùng": bấm giờ đúng scramble đó rồi gửi kết quả ngay dưới bài, kèm bảng xem ai nhanh hơn.
+- Khi gắn lần giải vào bài, bạn bật "Xin góp ý lượt này" để mọi người biết mà góp ý.
+- Nộp Thử thách ngày xong sẽ mở chỗ bàn về scramble hôm đó; chưa nộp thì chưa đọc được để khỏi lộ lời giải. Báo cáo và xoá câu của mình được.
+
+## Đợt 54: Xem quyền quản trị và bật tắt tính năng (1/1/2027)
 - Trang Quản trị ghi rõ bạn đang có quyền gì, và có tab Quyền cho biết có quyền nhờ email nào, ai đang cùng có.
 - Tab Tính năng: chủ web bật tắt được Đăng ký tài khoản mới, Cộng đồng, Tin nhắn, Phòng thi đấu, Thử thách ngày, Đoán podium và Cubing Awards. Tắt là ẩn lối vào và chặn ở máy chủ, dữ liệu giữ nguyên.
 - Email quản trị chưa có tài khoản không đăng ký bằng mật khẩu được nữa, tránh người lạ gõ đúng email mà thành quản trị viên.

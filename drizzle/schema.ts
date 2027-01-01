@@ -220,6 +220,18 @@ export const cfopDailyResults = mysqlTable("cfop_daily_results", {
   effectiveMs: int("effectiveMs").generatedAlwaysAs(sql`(case when \`penalty\` = 'DNF' then 2147483647 when \`penalty\` = '+2' then \`elapsedMs\` + 2000 else \`elapsedMs\` end)`, { mode: "stored" }),
 }, (table) => [uniqueIndex("cfop_daily_results_account_day_event_unique").on(table.accountId, table.dateKey, table.eventId), index("cfop_daily_results_rank_idx").on(table.dateKey, table.eventId, table.effectiveMs, table.accountId)]);
 
+/** Bàn luận dưới Thử thách ngày, mỗi ngày và nội dung một chỗ; chỉ người đã nộp kết quả hôm đó mới đọc và viết được. */
+export const cfopDailyComments = mysqlTable("cfop_daily_comments", {
+  id: int("id").autoincrement().primaryKey(),
+  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  dateKey: varchar("dateKey", { length: 10 }).notNull(),
+  eventId: varchar("eventId", { length: 16 }).notNull(),
+  content: varchar("content", { length: 500 }).notNull(),
+  /** Quản trị viên ẩn, hoặc đủ người báo cáo: không còn hiện nữa. */
+  hiddenAt: timestamp("hiddenAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => [index("cfop_daily_comments_day_idx").on(table.dateKey, table.eventId, table.id), index("cfop_daily_comments_account_idx").on(table.accountId)]);
+
 /** Thành tích tốt nhất của mỗi tài khoản trong một tuần (thứ Hai đầu tuần), cập nhật mỗi lần nộp kết quả hằng ngày. */
 export const cfopDailyWeekBests = mysqlTable("cfop_daily_week_bests", {
   id: int("id").autoincrement().primaryKey(),
@@ -356,7 +368,7 @@ export const cfopSocialBlocks = mysqlTable("cfop_social_blocks", {
 ]);
 
 /**
- * Báo cáo người dùng, bình luận, nhóm, tin nhắn, công thức hay chat phòng thi. targetType: "account" | "post" | "comment" | "group" | "message" | "algorithm" | "roomMessage";
+ * Báo cáo người dùng, bình luận, nhóm, tin nhắn, công thức, chat phòng thi hay bàn luận Thử thách ngày. targetType: "account" | "post" | "comment" | "group" | "message" | "algorithm" | "roomMessage" | "dailyComment";
  * status: "open" | "dismissed" | "actioned". Người báo bị xóa tài khoản thì báo cáo vẫn giữ (reporterId = null).
  */
 export const cfopSocialReports = mysqlTable("cfop_social_reports", {
@@ -498,6 +510,8 @@ export const cfopFeedComments = mysqlTable("cfop_feed_comments", {
   postId: int("postId").notNull().references(() => cfopFeedPosts.id, { onDelete: "cascade" }),
   accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
   content: varchar("content", { length: 500 }).notNull(),
+  // Lần giải cùng scramble của bài ("Giải cùng"), cùng shape với details của bài lần giải.
+  solve: json("solve"),
   // Người được nhắc tên (@Tên) trong bình luận: [{ id, name }], name là tên lúc nhắc để tô đậm đúng chữ trong content.
   mentions: json("mentions"),
   // Trả lời một bình luận gốc (chỉ một tầng); xoá bình luận gốc thì xoá luôn các câu trả lời.

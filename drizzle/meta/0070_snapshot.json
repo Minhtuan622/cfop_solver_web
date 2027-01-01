@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "24fbfc3b-5d5b-48f2-aa04-875b2facbf49",
+  "id": "db7c80f1-607e-412b-85d6-f15cbd471f30",
   "prevId": "d36228ee-1ca9-4e27-ac0f-b377374814f4",
   "tables": {
     "cfop_account_avatars": {
@@ -2533,6 +2533,104 @@
       "uniqueConstraints": {},
       "checkConstraint": {}
     },
+    "cfop_daily_comments": {
+      "name": "cfop_daily_comments",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "dateKey": {
+          "name": "dateKey",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "eventId": {
+          "name": "eventId",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "content": {
+          "name": "content",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "hiddenAt": {
+          "name": "hiddenAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_daily_comments_day_idx": {
+          "name": "cfop_daily_comments_day_idx",
+          "columns": [
+            "dateKey",
+            "eventId",
+            "id"
+          ],
+          "isUnique": false
+        },
+        "cfop_daily_comments_account_idx": {
+          "name": "cfop_daily_comments_account_idx",
+          "columns": [
+            "accountId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_daily_comments_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_daily_comments_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_daily_comments",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_daily_comments_id": {
+          "name": "cfop_daily_comments_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
     "cfop_daily_results": {
       "name": "cfop_daily_results",
       "columns": {
@@ -2914,6 +3012,13 @@
           "type": "varchar(500)",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false
+        },
+        "solve": {
+          "name": "solve",
+          "type": "json",
+          "primaryKey": false,
+          "notNull": false,
           "autoincrement": false
         },
         "mentions": {
@@ -5976,51 +6081,6 @@
           "name": "cfop_room_invites_id",
           "columns": [
             "id"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "checkConstraint": {}
-    },
-    "cfop_site_features": {
-      "name": "cfop_site_features",
-      "columns": {
-        "feature": {
-          "name": "feature",
-          "type": "varchar(32)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "enabled": {
-          "name": "enabled",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "updatedAt": {
-          "name": "updatedAt",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "updatedBy": {
-          "name": "updatedBy",
-          "type": "int",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {
-        "cfop_site_features_feature": {
-          "name": "cfop_site_features_feature",
-          "columns": [
-            "feature"
           ]
         }
       },

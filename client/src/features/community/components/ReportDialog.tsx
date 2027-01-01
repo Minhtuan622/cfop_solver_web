@@ -20,7 +20,7 @@ import { useTRPC } from "@/lib/trpc";
 export const REPORT_REASONS = ["spam", "harassment", "inappropriate", "impersonation", "other"] as const;
 type ReportReason = (typeof REPORT_REASONS)[number];
 
-export type ReportTargetType = "account" | "post" | "comment" | "group" | "message" | "algorithm" | "roomMessage";
+export type ReportTargetType = "account" | "post" | "comment" | "group" | "message" | "algorithm" | "roomMessage" | "dailyComment";
 
 const REPORT_TITLE: Record<ReportTargetType, string> = {
   account: "community.report.title",
@@ -30,6 +30,7 @@ const REPORT_TITLE: Record<ReportTargetType, string> = {
   message: "community.report.titleMessage",
   algorithm: "community.report.titleAlgorithm",
   roomMessage: "community.report.titleMessage",
+  dailyComment: "community.report.titleComment",
 };
 
 export function ReportDialog({

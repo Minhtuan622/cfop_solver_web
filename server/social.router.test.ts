@@ -10,8 +10,10 @@ vi.mock("./db", async () => {
   const groups = await vi.importActual<typeof import("./db/groups")>("./db/groups");
   const algorithms = await vi.importActual<typeof import("./db/algorithms")>("./db/algorithms");
   const competition = await vi.importActual<typeof import("./db/competition")>("./db/competition");
+  const daily = await vi.importActual<typeof import("./db/daily")>("./db/daily");
+  const dailyTalk = await vi.importActual<typeof import("./db/dailyTalk")>("./db/dailyTalk");
   const mocked = Object.fromEntries(
-    Object.entries({ ...algorithms, ...competition, ...groups, ...feed, ...admin, ...chat, ...notifications, ...actual }).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
+    Object.entries({ ...daily, ...dailyTalk, ...algorithms, ...competition, ...groups, ...feed, ...admin, ...chat, ...notifications, ...actual }).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
   );
   return mocked;
 });
@@ -243,6 +245,15 @@ describe("block and report", () => {
     mocked.findCompetitionMember.mockResolvedValue({ role: "player", removedAt: null } as never);
     await caller(9).social.report({ targetType: "roomMessage", targetId: 8, reason: "spam", details: "" });
     expect(mocked.createReport).toHaveBeenCalledWith({ reporterId: 9, targetType: "roomMessage", targetId: 8, reason: "spam", details: "" });
+  });
+
+  it("reports a daily discussion line only for someone who submitted that day", async () => {
+    mocked.findDailyTalk.mockResolvedValue({ id: 4, accountId: 5, dateKey: "2027-01-01", eventId: "333", hiddenAt: null } as never);
+    mocked.findDailyResult.mockResolvedValue(null);
+    await expect(caller(9).social.report({ targetType: "dailyComment", targetId: 4, reason: "spam", details: "" })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    mocked.findDailyResult.mockResolvedValue({ id: 1 } as never);
+    await caller(9).social.report({ targetType: "dailyComment", targetId: 4, reason: "spam", details: "" });
+    expect(mocked.createReport).toHaveBeenCalledWith({ reporterId: 9, targetType: "dailyComment", targetId: 4, reason: "spam", details: "" });
   });
 
   it("auto-hides a comment once enough different people report it", async () => {

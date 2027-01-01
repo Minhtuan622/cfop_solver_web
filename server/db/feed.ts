@@ -19,8 +19,8 @@ import {
   cfopSocialFollows,
   cfopSocialFriendships,
 } from "../../drizzle/schema";
-import type { FeedMention, FeedReaction, FeedReactionCounts } from "../../shared/feed";
-import { isFeedReaction, parseFeedMentions } from "../../shared/feed";
+import type { FeedMention, FeedReaction, FeedReactionCounts, FeedSolveDetails } from "../../shared/feed";
+import { isFeedReaction, parseFeedAchievement, parseFeedMentions } from "../../shared/feed";
 import { requireDb } from "./core";
 import { effectiveAvatarUrl } from "./accountSelectors";
 import { likePattern, prefixPattern } from "./social";
@@ -196,6 +196,8 @@ export type FeedPostRow = {
   saved: boolean;
   /** Người được nhắc tên trong lời nhắn. */
   mentions: FeedMention[];
+  /** Số bình luận có lần giải cùng scramble; chỉ đếm ở bài lần giải. */
+  solveReplies: number;
 };
 
 export type FeedPollRow = {
@@ -260,11 +262,12 @@ export async function listFeedPosts(scope: FeedScope, cursor: number | null, lim
     .limit(limit);
   // Ảnh, cảm xúc của người xem và bình chọn lấy gộp một lần cho cả trang, không truy vấn từng bài.
   const ids = rows.map(row => row.id);
-  const [images, mine, polls, saved] = await Promise.all([
+  const [images, mine, polls, saved, solveReplies] = await Promise.all([
     listFeedImages(ids),
     listMyReactions(ids, viewerId),
     listFeedPolls(ids, viewerId),
     listMySaves(ids, viewerId),
+    countSolveReplies(rows.filter(row => row.kind === "solve").map(row => row.id)),
   ]);
   return rows.map(({ likeCount, hahaCount, wowCount, groupName, ...row }) => ({
     ...row,
@@ -276,7 +279,56 @@ export async function listFeedPosts(scope: FeedScope, cursor: number | null, lim
     myReaction: mine.get(row.id) ?? null,
     poll: polls.get(row.id) ?? null,
     saved: saved.has(row.id),
+    solveReplies: solveReplies.get(row.id) ?? 0,
   }));
+}
+
+/** Một lần giải gửi dưới bài, đọc lại từ cột solve; dữ liệu hỏng thì coi như bình luận thường. */
+function parseReplySolve(value: unknown): FeedSolveDetails | null {
+  const achievement = parseFeedAchievement("solve", value);
+  if (achievement.kind !== "solve") return null;
+  const { kind: _kind, ...solve } = achievement;
+  return solve;
+}
+
+/** Số lần giải gửi dưới mỗi bài, một truy vấn cho cả trang. */
+export async function countSolveReplies(postIds: readonly number[]) {
+  const counts = new Map<number, number>();
+  if (!postIds.length) return counts;
+  const db = await requireDb();
+  const rows = await db.select({ postId: cfopFeedComments.postId, n: sql<number>`count(*)` }).from(cfopFeedComments)
+    .where(and(inArray(cfopFeedComments.postId, [...postIds]), isNotNull(cfopFeedComments.solve), isNull(cfopFeedComments.hiddenAt)))
+    .groupBy(cfopFeedComments.postId);
+  for (const row of rows) counts.set(row.postId, Number(row.n));
+  return counts;
+}
+
+/** Số lần giải tối đa đọc để xếp bảng của một bài. */
+export const SOLVE_REPLIES_SCAN = 500;
+
+/** Các lần giải gửi dưới một bài, theo cùng quyền xem như bình luận. */
+export async function listSolveReplies(postId: number, viewerId: number | null) {
+  const db = await requireDb();
+  const rows = await db.select({
+    accountId: cfopFeedComments.accountId,
+    solve: cfopFeedComments.solve,
+    author: authorSelect,
+  })
+    .from(cfopFeedComments)
+    .innerJoin(cfopAccounts, eq(cfopFeedComments.accountId, cfopAccounts.id))
+    .where(and(
+      eq(cfopFeedComments.postId, postId),
+      isNotNull(cfopFeedComments.solve),
+      isNull(cfopFeedComments.hiddenAt),
+      isNull(cfopAccounts.lockedAt),
+      viewerId !== null ? sql`not ${blockedEitherWay(viewerId, cfopAccounts.id)}` : undefined,
+    ))
+    .orderBy(cfopFeedComments.id)
+    .limit(SOLVE_REPLIES_SCAN);
+  return rows.flatMap(row => {
+    const solve = parseReplySolve(row.solve);
+    return solve ? [{ accountId: row.accountId, author: row.author, solve }] : [];
+  });
 }
 
 /**
@@ -597,6 +649,8 @@ export type FeedCommentRow = {
   /** Bình luận gốc mà bình luận này trả lời; null là bình luận gốc. */
   parentId: number | null;
   content: string;
+  /** Lần giải cùng scramble của bài, nếu bình luận này là một lượt giải cùng. */
+  solve: FeedSolveDetails | null;
   mentions: FeedMention[];
   likeCount: number;
   likedByMe: boolean;
@@ -613,6 +667,7 @@ export async function listFeedComments(postId: number, viewerId: number | null, 
     postId: cfopFeedComments.postId,
     parentId: cfopFeedComments.parentId,
     content: cfopFeedComments.content,
+    solve: cfopFeedComments.solve,
     mentions: cfopFeedComments.mentions,
     likeCount: cfopFeedComments.likeCount,
     createdAt: cfopFeedComments.createdAt,
@@ -633,6 +688,7 @@ export async function listFeedComments(postId: number, viewerId: number | null, 
   const liked = await listMyCommentLikes(rows.map(row => row.id), viewerId);
   return rows.map(row => ({
     ...row,
+    solve: parseReplySolve(row.solve),
     mentions: parseFeedMentions(row.mentions),
     likeCount: Math.max(0, row.likeCount),
     likedByMe: liked.has(row.id),
@@ -713,7 +769,7 @@ export async function findFeedComment(commentId: number) {
   return (await db.select().from(cfopFeedComments).where(eq(cfopFeedComments.id, commentId)).limit(1))[0] ?? null;
 }
 
-export async function insertFeedComment(values: { postId: number; accountId: number; content: string; mentions?: readonly FeedMention[]; parentId?: number | null }) {
+export async function insertFeedComment(values: { postId: number; accountId: number; content: string; solve?: FeedSolveDetails | null; mentions?: readonly FeedMention[]; parentId?: number | null }) {
   const db = await requireDb();
   const [result] = await db.insert(cfopFeedComments).values({ ...values, mentions: values.mentions?.length ? values.mentions : null });
   await recountPostComments([values.postId]);
