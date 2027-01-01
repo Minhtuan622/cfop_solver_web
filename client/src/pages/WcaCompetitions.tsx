@@ -211,7 +211,7 @@ export default function WcaCompetitions() {
 
           {ongoing.length > 0 ? (
             <section className="mt-4 sm:mt-6" aria-labelledby="wca-ongoing-title">
-              <div className="mb-3 flex items-baseline justify-between gap-4 px-3">
+              <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-3">
                 <h2 id="wca-ongoing-title" className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight text-ink">
                   <span className="relative flex size-2" aria-hidden="true">
                     <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60 motion-reduce:hidden" />
