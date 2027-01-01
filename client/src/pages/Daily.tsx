@@ -32,7 +32,7 @@ import type { SolveDraft } from "@/lib/solveDraft";
 import { useSolveDraft } from "@/lib/useSolveDraft";
 import { usePenaltyKeys } from "@/lib/usePenaltyKeys";
 import { Link, useSearch } from "wouter";
-import { PersonAvatar } from "@/features/community";
+import { DailyTalk, PersonAvatar } from "@/features/community";
 import { dailyCompareToPrevious, dailyEventHistory, dailyResultOn, dailyRowMs, formatCountdown, isDailyBest, shortDateKey } from "@/lib/dailyHistory";
 import { RankMark } from "@/components/ui/RankMark";
 
@@ -170,11 +170,11 @@ export default function Daily() {
   const pastScramble = useQuery(trpc.daily.pastScramble.queryOptions({ eventId, dateKey: viewedDay ?? "" }, { enabled: Boolean(viewedDay), staleTime: 10 * 60_000 }));
   const refreshNewDay = () => {
     setPastDay(null);
-    void Promise.all([queryClient.invalidateQueries(trpc.daily.today.queryFilter()), queryClient.invalidateQueries(trpc.daily.scramble.queryFilter()), queryClient.invalidateQueries(trpc.daily.leaderboard.queryFilter())]);
+    void Promise.all([queryClient.invalidateQueries(trpc.daily.today.queryFilter()), queryClient.invalidateQueries(trpc.daily.scramble.queryFilter()), queryClient.invalidateQueries(trpc.daily.leaderboard.queryFilter()), queryClient.invalidateQueries(trpc.daily.talk.queryFilter())]);
   };
   const stats = useQuery(trpc.daily.me.queryOptions(undefined, { enabled: Boolean(account.data), retry: false }));
   const refreshResults = () =>
-    Promise.all([queryClient.invalidateQueries(trpc.daily.today.queryFilter()), queryClient.invalidateQueries(trpc.daily.leaderboard.queryFilter()), queryClient.invalidateQueries(trpc.daily.me.queryFilter())]);
+    Promise.all([queryClient.invalidateQueries(trpc.daily.today.queryFilter()), queryClient.invalidateQueries(trpc.daily.leaderboard.queryFilter()), queryClient.invalidateQueries(trpc.daily.me.queryFilter()), queryClient.invalidateQueries(trpc.daily.talk.queryFilter())]);
   const submit = useMutation(trpc.daily.submit.mutationOptions({
     onSuccess: async (_result, variables) => {
       const origin = submitOrigins.current.get(variables);
@@ -653,6 +653,8 @@ export default function Daily() {
           </SectionCard>
     </>
   );
+  // Chỗ bàn về scramble hôm nay chỉ dành cho người có tài khoản; chưa nộp thì chỉ thấy một dòng mời.
+  const talkNode = signedIn && today.data ? <DailyTalk key={`${eventId}:${today.data.dateKey}`} eventId={eventId} submitted={Boolean(entry?.mine)} /> : null;
   const deskPanels: DeskPanel[] = [
     {
       id: "scramble",
@@ -665,7 +667,7 @@ export default function Daily() {
         </section>
       ),
     },
-    { id: "attempt", label: t("daily.attempt"), locked: true, node: <SectionCard title={t("daily.attempt")}>{attemptBody}</SectionCard> },
+    { id: "attempt", label: t("daily.attempt"), locked: true, node: <div className="flex flex-col gap-4"><SectionCard title={t("daily.attempt")}>{attemptBody}</SectionCard>{talkNode}</div> },
     { id: "streak", label: t("daily.layout.streak"), node: streakNode },
     { id: "board", label: t("daily.layout.board"), node: <div className="flex flex-col gap-4">{boardNode}</div> },
   ];
@@ -720,9 +722,10 @@ export default function Daily() {
         <div className={cn("flex min-w-0 flex-col items-center rounded-card bg-surface p-8 text-center desk:max-h-full desk:overflow-y-auto desk:p-5 desk:scroll-hidden", layoutPrefs.isVisible("board") || layoutPrefs.isVisible("streak") ? "col-span-8" : "col-span-12")}>
           <h2 className="sr-only">{t("daily.scramble")}</h2>
           {scrambleBody}
-          {scrambleQuery.isError && today.isError ? null : <div className="mt-4 w-full max-w-xl">{attemptBody}</div>}
+          {scrambleQuery.isError && today.isError ? null : <div className="mt-4 w-full max-w-xl">{attemptBody}{entry?.mine || !talkNode ? null : <div className="mt-3">{talkNode}</div>}</div>}
         </div>
         <div className="col-span-4 flex min-w-0 flex-col gap-4 desk:max-h-full desk:overflow-y-auto desk:pb-2 desk:scroll-hidden">
+          {entry?.mine ? talkNode : null}
           {layoutPrefs.orderedDefs.filter(def => def.id === "board" && layoutPrefs.isVisible(def.id)).map(def => <div key={def.id} className="flex flex-col gap-4">{boardNode}</div>)}
           {layoutPrefs.isVisible("streak") ? <div className="rounded-card bg-surface p-4">{streakNode}</div> : null}
         </div>
@@ -741,6 +744,7 @@ export default function Daily() {
               {attemptBody}
             </SectionCard>
           )}
+          {talkNode ? <div className="sm:max-lg:portrait:col-span-2">{talkNode}</div> : null}
         </div>
 
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-7 lg:col-start-6 desk:lg:max-h-full desk:lg:overflow-y-auto desk:lg:pb-2 desk:lg:scroll-hidden">

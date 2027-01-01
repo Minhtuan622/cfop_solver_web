@@ -169,7 +169,7 @@ type PostActions = {
   pin?: { pinned: boolean; onToggle: () => void };
 };
 
-function ItemMenu({
+export function ItemMenu({
   id,
   label,
   canEdit = false,

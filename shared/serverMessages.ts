@@ -156,6 +156,7 @@ export const serverMessageKeys: Record<string, string> = {
   "Địa chỉ nhận thông báo không hợp lệ.": "push.errorEndpoint",
   "Bạn đã bật thông báo trên quá nhiều trình duyệt.": "push.errorTooMany",
   "Bạn đã nộp kết quả hằng ngày cho nội dung này.": "daily.errorAlreadySubmitted",
+  "Nộp kết quả hôm nay trước rồi mới bàn được.": "daily.errorTalkLocked",
   "Đã sang ngày mới theo giờ Việt Nam nên lượt của ngày trước không còn nộp được.": "daily.errorDayPassed",
 
   "Không tìm thấy người dùng này.": "community.error.notFound",

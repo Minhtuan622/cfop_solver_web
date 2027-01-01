@@ -128,7 +128,7 @@ function ReportCard({ report, onLock }: { report: AdminReport; onLock: (request:
   const { target } = report;
   const author = target.author;
   const open = report.status === "open";
-  const hideable = (["post", "comment", "message", "algorithm", "roomMessage"] as string[]).includes(report.targetType) && !target.gone;
+  const hideable = (["post", "comment", "message", "algorithm", "roomMessage", "dailyComment"] as string[]).includes(report.targetType) && !target.gone;
   const busy = resolve.isPending || unhide.isPending;
   // Tự ẩn vì nhiều người báo cáo: quản trị viên chọn hiện lại (không vi phạm) hay giữ ẩn.
   const [imageFailed, setImageFailed] = useState(false);
@@ -213,7 +213,7 @@ function ReportCard({ report, onLock }: { report: AdminReport; onLock: (request:
               variant="soft"
               size="sm"
               disabled={busy}
-              onClick={() => unhide.mutate({ targetType: report.targetType as "post" | "comment" | "message" | "algorithm" | "roomMessage", targetId: report.targetId })}
+              onClick={() => unhide.mutate({ targetType: report.targetType as "post" | "comment" | "message" | "algorithm" | "roomMessage" | "dailyComment", targetId: report.targetId })}
             >
               {t("admin.action.unhide")}
             </Button>

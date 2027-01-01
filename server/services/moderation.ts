@@ -22,7 +22,7 @@ export const AUTO_HIDE_REPORTERS = 3;
 export const AUTO_HIDE_MIN_ACCOUNT_AGE_MS = 24 * 60 * 60 * 1000;
 
 export function isHideableTarget(targetType: ReportTargetType): targetType is HideableTarget {
-  return targetType === "post" || targetType === "comment" || targetType === "message" || targetType === "algorithm" || targetType === "roomMessage";
+  return targetType === "post" || targetType === "comment" || targetType === "message" || targetType === "algorithm" || targetType === "roomMessage" || targetType === "dailyComment";
 }
 
 /** Ẩn hay hiện lại một thứ; với tin nhắn thì báo cho những ai đang mở cuộc trò chuyện đó để màn hình cập nhật ngay. */
