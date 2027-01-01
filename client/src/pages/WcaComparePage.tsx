@@ -570,7 +570,7 @@ export default function WcaComparePage() {
             ) : (
               <div className="flex flex-col gap-6">
                 <div className="@container">
-                  <div className="grid grid-cols-2 items-end gap-3 @min-[14rem]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+                  <div className="grid grid-cols-2 items-end gap-3 @min-[26rem]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
                     <div className="flex min-w-0 flex-col items-start">
                       <span className="inline-flex max-w-full items-center gap-1.5 text-xs font-semibold text-muted">
                         <PlayerDot side="a" />
@@ -581,7 +581,7 @@ export default function WcaComparePage() {
                       </span>
                     </div>
 
-                    <Badge className="mb-1 max-w-full text-center leading-tight! @max-[14rem]:order-last @max-[14rem]:col-span-2 @max-[14rem]:justify-self-center">
+                    <Badge className="mb-1 max-w-full text-center leading-tight! @max-[26rem]:order-last @max-[26rem]:col-span-2 @max-[26rem]:justify-self-center">
                       {t("wcax.compare.rounds", {
                         rounds: h2h.rounds,
                         comps: h2h.competitions,

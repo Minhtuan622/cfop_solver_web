@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { clippedText } from "./helpers/clippedText";
 import { mockTrpc } from "./helpers/mockTrpc";
+import { wsaFixture, wsaPerson } from "./helpers/wsaFixture";
 
 /** Các lỗi bố cục tìm được khi quét mọi trang ở 68 cỡ màn (mục 5.2 của tài liệu UX/UI). */
 
@@ -75,6 +76,7 @@ test("tên nhóm ở màn 280px không bị ép thành cột một chữ", async
   await mockTrpc(page, name => {
     if (name === "cfopAccount.me") return { id: 731, email: "fixture@example.invalid", displayName: "Fixture", avatarUrl: "", wcaId: null, createdAt: "2026-01-01T00:00:00.000Z" };
     if (name === "groups.get") return { id: 5, name: "Câu lạc bộ Rubik thành phố Hồ Chí Minh", description: "", joinPolicy: "open", memberCount: 1234, myRole: "owner", canRead: true, invited: false };
+    if (name === "groups.members") return [];
     return undefined;
   });
   await page.goto("/community/g/5?tab=members");
@@ -189,4 +191,25 @@ test.describe("đồng hồ", () => {
     await page.clock.runFor(200);
     await expect.poll(async () => (await visibleShare(page)).wide).toBeGreaterThan(0.999);
   });
+});
+
+test("so sánh hai người ở 320px: tên không bị xếp dọc từng chữ", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const h2h = { rounds: 112, aWins: 80, bWins: 30, ties: 2, competitions: 41, byEvent: [], recent: [] };
+  await wsaFixture(page, { signedIn: false, language: "en", reply: (name, input) => name === "wca.compare" ? { a: wsaPerson(input.a), b: wsaPerson(input.b), headToHead: h2h, events: [] } : undefined });
+  await page.goto("/wca/compare?a=2016ABCD01&b=2018EFGH02");
+  const score = page.getByRole("img", { name: / \d+ - \d+ - \d+ / });
+  await expect(score).toBeVisible();
+  const names = score.locator("xpath=preceding-sibling::div[1]").locator("span.min-w-0");
+  await expect(names).toHaveCount(2);
+  for (const box of [await names.nth(0).boundingBox(), await names.nth(1).boundingBox()]) expect(box!.width).toBeGreaterThan(60);
+});
+
+test("ô trang chủ kiểu Blueprint ở 380px: tên không tràn khỏi ô", async ({ page }) => {
+  await page.setViewportSize({ width: 380, height: 720 });
+  await store(page, { "cfop-ui-style": JSON.stringify({ style: "blueprint", updatedAt: 1 }), "cfop-solve-history-v1": JSON.stringify([{ id: "a", elapsedMs: 12000, createdAt: 1_790_000_000_000, eventId: "333", penalty: "none", scramble: "R U" }]) });
+  await page.goto("/");
+  const tiles = page.locator(".cfop-cube-tiles a");
+  await expect(tiles.first()).toBeVisible();
+  await expect.poll(() => tiles.evaluateAll(nodes => nodes.filter(node => node.scrollHeight > node.clientHeight + 1).map(node => node.textContent))).toEqual([]);
 });
