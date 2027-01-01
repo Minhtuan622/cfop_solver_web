@@ -1693,7 +1693,10 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Link hồ sơ thi đấu sai thì báo rõ và có nút về bảng xếp hạng.
 - Đang chọn mục thanh điều hướng mà xoay máy thì bảng vẫn mở. Thông báo trên máy tính không che nút sửa lượt gần đây.
 
-## Đợt 45: Quay lại đúng chỗ, video và Rubik ảo (#700, 30/12)
+## Đợt 45: Bản mới build được trên máy chủ (31/12)
+- Web nhận bản mới trở lại: lúc dựng bản không còn phải tự biên dịch công cụ của bộ giải (tải sẵn bản chính thức, có kiểm tra mã băm), nên không còn quá giờ khi máy chủ mất bộ nhớ đệm.
+
+## Đợt 46: Quay lại đúng chỗ, video và Rubik ảo (#700, 30/12)
 - Rubik ảo: chế độ Tự do có nút Hoàn tác và phím Ctrl+Z; cửa sổ máy tính thấp thì khối co lại cho vừa màn hình.
 - Thư viện công thức: mở một trường hợp để luyện rồi Quay lại thì thấy đúng trường hợp đó ở đúng chỗ, còn nguyên bộ lọc.
 - Lộ trình trên máy tính: từ bài học sang bộ giải hay Bấm giờ rồi Quay lại thì về đúng dòng đang đọc.
@@ -1703,11 +1706,11 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Ôn tập: thu nhỏ hay xoay màn hình thì khung 3D và nút đặt lại góc nhìn không bị cắt.
 - Sổ khối: xóa một khối bằng bàn phím xong vẫn thao tác tiếp được từ nút Thêm khối.
 
-## Đợt 46: Mất mạng, bấm hai lần, chữ phóng to (#701, 30/12)
+## Đợt 47: Mất mạng, bấm hai lần, chữ phóng to (#701, 30/12)
 - Đang mất mạng thì các trang WCA, Cộng đồng, Tài khoản nói rõ là mất mạng thay vì "Đang tải" mãi hay "Không thể hoàn tất"; có mạng lại thì tự tải tiếp, không phải bấm.
 - Trang Báo lỗi không còn ghi "Email đang tạm tắt" khi thật ra chỉ là chưa hỏi được máy chủ.
 - Bấm nhanh hai lần nút gửi vẫn chỉ gửi một: chia sẻ bài, bình luận, tin nhắn, hẹn buổi tập, tạo giải câu lạc bộ.
 - Phóng chữ 200%: nút dài, giờ đăng bài, lựa chọn bình chọn, lịch thi, thẻ giải, hồ sơ và các hàng Cài đặt tự xuống dòng, không bị cắt.
 
-## Đợt 47: Đọc tên màu ở lưới tô (#702, 30/12)
+## Đợt 48: Đọc tên màu ở lưới tô (#702, 30/12)
 - Trình đọc màn hình đọc tên màu của ô và cọ khi tô khối ("màu đỏ"), không còn đọc chữ cái của mặt. TalkBack đọc mỗi ô Cross tối ưu một lần.

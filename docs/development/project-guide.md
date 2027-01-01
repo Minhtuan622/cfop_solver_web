@@ -762,7 +762,7 @@ Phiên bản được ghim ở các nơi sau và phải đổi **cùng lúc**:
 | Nơi | Nội dung |
 |---|---|
 | `.github/workflows/ci.yml` | `dtolnay/rust-toolchain@1.97`, `wasm-pack@0.15.1` |
-| `Dockerfile` (tầng `solver`) | image `rust:1.97-slim-bookworm`, `wasm-pack` 0.15.1, `wasm-bindgen-cli` |
+| `Dockerfile` (tầng `solver`) | image `rust:1.97-slim-bookworm`, `WASM_PACK_VERSION`, `WASM_BINDGEN_VERSION` (bản nhị phân, đổi phiên bản thì đổi cả `--checksum`) |
 | `packages/solver/Cargo.lock` | crate `wasm-bindgen`: phiên bản `wasm-bindgen-cli` trong Dockerfile phải trùng với phiên bản này |
 
 Sau khi đổi, chạy lại toàn bộ test Rust, `pnpm build:solver`, `pnpm test`, `node scripts/bench-solver.mjs` và build Docker.

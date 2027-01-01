@@ -651,6 +651,19 @@ export default function Home() {
     setRecentStates(next);
     writeRecentStates(next);
   };
+  // Every actual painted-state change makes the previous replay and its
+  // comparisons invalid, including changes restored through Undo/Redo.
+  const invalidatePaintedSolution = () => {
+    stop();
+    setResult(null);
+    setComparison(null);
+    setBldResult(null);
+    setPuzzleResult(null);
+    setCursor(0);
+    setPlaying(false);
+    setError("");
+    setSolverStatus("");
+  };
   const applyStateEdit = (next: string) => {
     const current = value.length === 54 ? value : SOLVED_STATE;
     if (next === current) return;
@@ -661,11 +674,7 @@ export default function Home() {
     setValue(next);
     setSavedState(next);
     setStateHistoryVersion(version => version + 1);
-    setResult(null);
-    setBldResult(null);
-    setPuzzleResult(null);
-    setCursor(0);
-    setError("");
+    invalidatePaintedSolution();
   };
   const undoStateEdit = () => {
     const previous = stateHistory.current.past.at(-1);
@@ -678,9 +687,8 @@ export default function Home() {
     ].slice(-80);
     setValue(previous);
     setSavedState(previous);
-    setBldResult(null);
-    setPuzzleResult(null);
     setStateHistoryVersion(version => version + 1);
+    if (previous !== current) invalidatePaintedSolution();
   };
   const redoStateEdit = () => {
     const next = stateHistory.current.future.at(-1);
@@ -692,9 +700,8 @@ export default function Home() {
     );
     setValue(next);
     setSavedState(next);
-    setBldResult(null);
-    setPuzzleResult(null);
     setStateHistoryVersion(version => version + 1);
+    if (next !== current) invalidatePaintedSolution();
   };
   const switchInputMode = (next: SolverInputMode) => {
     if (next === mode) return;

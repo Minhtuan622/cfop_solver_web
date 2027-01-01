@@ -435,6 +435,85 @@ describe("the Rubik solver workspace", () => {
     expect(new URL(url!).searchParams.get("s")).toBe("R3'");
   });
 
+  it.each(["Hoàn tác", "Làm lại"])("invalidates the painted state's previous solution on %s, without changing the draft history", async (action) => {
+    const scrambled = comparisonFixture(["L'"]);
+    const solved: SolverResult = {
+      ...scrambled, initial_state: SOLVED, algorithm: "", trace: [],
+      phases: [{ ...scrambled.phases[0]!, algorithm: "", moves: [], start: 0, end: 0 }],
+    };
+    expect(isVerifiedOpeningCandidate(scrambled, scrambled.initial_state, "D", "cross", { lastLayer: "auto" })).toBe(true);
+    expect(isVerifiedOpeningCandidate(solved, SOLVED, "D", "cross", { lastLayer: "auto" })).toBe(true);
+    writeStateDraft(scrambled.initial_state);
+    render(<Home />);
+    goToInput();
+    fireEvent.click(await screen.findByRole("button", { name: "Về khối đã giải" }));
+    await waitFor(() => expect(readStateDraft()).toBe(SOLVED));
+    // Undo is available from the solved draft; redo is available after undo.
+    if (action === "Làm lại") {
+      fireEvent.click(screen.getByRole("button", { name: "Hoàn tác" }));
+      await waitFor(() => expect(readStateDraft()).toBe(scrambled.initial_state));
+    }
+    const before = action === "Hoàn tác" ? solved : scrambled;
+    const after = action === "Hoàn tác" ? scrambled : solved;
+    mocks.solve.mockResolvedValueOnce(before);
+    await waitFor(() => expect(screen.getByRole("button", { name: /Giải khối của tôi/ })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
+    if (before.trace.length) await screen.findByRole("region", { name: "So sánh lời giải CFOP" });
+    else await screen.findByRole("heading", { name: /Khối này đã được giải sẵn/ });
+    expect(mocks.solve.mock.calls[0]?.slice(0, 2)).toEqual(["state", before.initial_state]);
+    const steps = within(screen.getByRole("navigation", { name: "Các bước giải" }));
+    fireEvent.click(steps.getByRole("button", { name: "Nhập khối" }));
+    expect(steps.getByRole("button", { name: "Làm theo" })).toBeEnabled();
+    fireEvent.click(await screen.findByRole("button", { name: action }));
+    await waitFor(() => expect(readStateDraft()).toBe(after.initial_state));
+    expect(steps.getByRole("button", { name: "Làm theo" })).toBeDisabled();
+    expect(screen.queryByTestId("follow-moves")).toBeNull();
+    expect(mocks.solve).toHaveBeenCalledTimes(1);
+    // Draft history is still reversible and solving uses the new exact state.
+    expect(screen.getByRole("button", { name: action === "Hoàn tác" ? "Làm lại" : "Hoàn tác" })).toBeEnabled();
+    mocks.solve.mockResolvedValueOnce(after);
+    await waitFor(() => expect(screen.getByRole("button", { name: /Giải khối của tôi/ })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
+    if (after.trace.length) await screen.findByRole("region", { name: "So sánh lời giải CFOP" });
+    else await screen.findByRole("heading", { name: /Khối này đã được giải sẵn/ });
+    expect(mocks.solve.mock.calls[1]?.slice(0, 2)).toEqual(["state", after.initial_state]);
+    expect(mocks.solve).toHaveBeenCalledTimes(2);
+  }, 30_000);
+
+  it.each(["Hoàn tác", "Làm lại"])("does not expose a replay after %s restores a physically invalid painted state", async (action) => {
+    const scrambled = comparisonFixture(["L'"]);
+    const solved: SolverResult = {
+      ...scrambled, initial_state: SOLVED, algorithm: "", trace: [],
+      phases: [{ ...scrambled.phases[0]!, algorithm: "", moves: [], start: 0, end: 0 }],
+    };
+    mocks.validate.mockImplementation(async (state: string) => ({ valid: state === SOLVED, message: state === SOLVED ? "OK" : "Invalid test state" }));
+    render(<Home />);
+    goToInput();
+    fireEvent.click(await screen.findByRole("button", { name: "Màu mặt R, cam" }));
+    fireEvent.click(screen.getByRole("button", { name: /Mặt U, hàng 1 cột 1,/ }));
+    await waitFor(() => expect(readStateDraft()).not.toBe(SOLVED));
+    const invalid = readStateDraft()!;
+    expect(invalid).toHaveLength(54);
+    expect(invalid.split("").filter(color => color === "R")).not.toHaveLength(9);
+    fireEvent.click(screen.getByRole("button", { name: action === "Hoàn tác" ? "Về khối đã giải" : "Hoàn tác" }));
+    await waitFor(() => expect(readStateDraft()).toBe(SOLVED));
+    mocks.solve.mockResolvedValueOnce(solved);
+    await waitFor(() => expect(screen.getByRole("button", { name: /Giải khối của tôi/ })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
+    await screen.findByRole("heading", { name: /Khối này đã được giải sẵn/ });
+    const steps = within(screen.getByRole("navigation", { name: "Các bước giải" }));
+    fireEvent.click(steps.getByRole("button", { name: "Nhập khối" }));
+    // Resetting an already solved state is a no-op, so the valid result stays.
+    fireEvent.click(await screen.findByRole("button", { name: "Về khối đã giải" }));
+    await waitFor(() => expect(readStateDraft()).toBe(SOLVED));
+    expect(steps.getByRole("button", { name: "Làm theo" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: action }));
+    await waitFor(() => expect(readStateDraft()).toBe(invalid));
+    expect(steps.getByRole("button", { name: "Làm theo" })).toBeDisabled();
+    await waitFor(() => expect(screen.getByRole("button", { name: /Giải khối của tôi/ })).toBeDisabled());
+    expect(mocks.solve).toHaveBeenCalledTimes(1);
+  }, 30_000);
+
   it("copies the selected measured execution identically from both report actions in its held frame", async () => {
     const color = "F" as const;
     localStorage.setItem("cfop-app-solver-settings-v1", JSON.stringify({ crossColor: color, opening: "cross", lastLayer: "auto" }));
@@ -739,6 +818,80 @@ describe("the Rubik solver workspace", () => {
     const deterministic = await panel.findByRole("button", { name: "Làm theo: Cùng mở đầu, thứ tự F2L khác" });
     return { ...fixture, panel, deterministic };
   }
+
+  it("clears a selected real WASM F2L candidate and ignores late More results across painted Redo and Undo", async () => {
+    const { original, variants } = await moreFixture();
+    writeStateDraft(original.initial_state);
+    mocks.solve.mockResolvedValueOnce(original).mockResolvedValueOnce(variants[0]);
+    render(<Home />);
+    goToInput();
+    fireEvent.click(await screen.findByRole("button", { name: "Về khối đã giải" }));
+    await waitFor(() => expect(readStateDraft()).toBe(SOLVED));
+    fireEvent.click(screen.getByRole("button", { name: "Hoàn tác" }));
+    await waitFor(() => expect(readStateDraft()).toBe(original.initial_state));
+    await waitFor(() => expect(screen.getByRole("button", { name: /Giải khối của tôi/ })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
+    const panel = within(await screen.findByRole("region", { name: "So sánh lời giải CFOP" }));
+    expect(mocks.solve.mock.calls[0]?.slice(0, 2)).toEqual(["state", original.initial_state]);
+    fireEvent.click(panel.getByRole("button", { name: "Tìm thêm: đổi thứ tự F2L" }));
+    const selected = await panel.findByRole("button", { name: "Làm theo: Cùng mở đầu, thứ tự F2L khác" });
+    fireEvent.click(selected);
+    expect(selected).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(within(screen.getByRole("region", { name: "Làm theo" })).getByRole("button", { name: "Tiếp" }));
+    expect(screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')).not.toBeNull();
+    let resolve!: (answer: SolverResult) => void;
+    mocks.solve.mockReturnValueOnce(new Promise<SolverResult>(done => { resolve = done; }));
+    fireEvent.click(panel.getByRole("button", { name: "Tìm thêm thứ tự F2L" }));
+    await waitFor(() => expect(mocks.solve).toHaveBeenCalledTimes(3));
+    const steps = within(screen.getByRole("navigation", { name: "Các bước giải" }));
+    fireEvent.click(steps.getByRole("button", { name: "Nhập khối" }));
+    const redo = await screen.findByRole("button", { name: "Làm lại" });
+    await waitFor(() => expect(redo).toBeEnabled());
+    fireEvent.click(redo);
+    await waitFor(() => expect(readStateDraft()).toBe(SOLVED));
+    expect(steps.getByRole("button", { name: "Làm theo" })).toBeDisabled();
+    await act(async () => { resolve(variants[1]!); });
+    fireEvent.click(screen.getByRole("button", { name: "Hoàn tác" }));
+    await waitFor(() => expect(readStateDraft()).toBe(original.initial_state));
+    // Returning to the same facelets cannot revive a stale comparison/replay.
+    expect(steps.getByRole("button", { name: "Làm theo" })).toBeDisabled();
+    expect(mocks.solve).toHaveBeenCalledTimes(3);
+    mocks.solve.mockResolvedValueOnce(original);
+    await waitFor(() => expect(screen.getByRole("button", { name: /Giải khối của tôi/ })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
+    const fresh = within(await screen.findByRole("region", { name: "So sánh lời giải CFOP" }));
+    expect(fresh.queryByRole("button", { name: "Làm theo: Cùng mở đầu, thứ tự F2L khác" })).toBeNull();
+    expect(fresh.getByRole("button", { name: "Tìm thêm: đổi thứ tự F2L" })).toBeEnabled();
+    expect(screen.getByTestId("follow-moves").querySelector('[aria-current="step"]')).toBeNull();
+    expect(mocks.solve.mock.calls[3]?.slice(0, 2)).toEqual(["state", original.initial_state]);
+    expect(mocks.solve).toHaveBeenCalledTimes(4);
+  }, 30_000);
+
+  it("does not revive a stopped painted-state solve after changing and restoring the original draft", async () => {
+    const { original } = await moreFixture();
+    writeStateDraft(original.initial_state);
+    render(<Home />);
+    goToInput();
+    fireEvent.click(await screen.findByRole("button", { name: "Về khối đã giải" }));
+    await waitFor(() => expect(readStateDraft()).toBe(SOLVED));
+    fireEvent.click(screen.getByRole("button", { name: "Hoàn tác" }));
+    await waitFor(() => expect(readStateDraft()).toBe(original.initial_state));
+    let resolve!: (answer: SolverResult) => void;
+    mocks.solve.mockReturnValueOnce(new Promise<SolverResult>(done => { resolve = done; }));
+    await waitFor(() => expect(screen.getByRole("button", { name: /Giải khối của tôi/ })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
+    await waitFor(() => expect(mocks.solve).toHaveBeenCalledTimes(1));
+    expect(screen.getByRole("button", { name: "Làm lại" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Dừng" }));
+    fireEvent.click(screen.getByRole("button", { name: "Làm lại" }));
+    await waitFor(() => expect(readStateDraft()).toBe(SOLVED));
+    fireEvent.click(screen.getByRole("button", { name: "Hoàn tác" }));
+    await waitFor(() => expect(readStateDraft()).toBe(original.initial_state));
+    await act(async () => { resolve(original); });
+    const steps = within(screen.getByRole("navigation", { name: "Các bước giải" }));
+    expect(steps.getByRole("button", { name: "Làm theo" })).toBeDisabled();
+    expect(mocks.solve).toHaveBeenCalledTimes(1);
+  }, 30_000);
 
   async function secondTargetWitness() {
     const wasm = await import("@solver-wasm/solver_wasm.js");
