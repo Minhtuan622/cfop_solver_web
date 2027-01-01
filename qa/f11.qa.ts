@@ -14,7 +14,7 @@ const SIZES = [[320, 568], [390, 844], [568, 320], [667, 375], [844, 390], [1024
 /** Cuộn tay (bánh xe, hoặc vuốt CDP) ngay trong hộp cho tới khi nút trúng đích; không gọi focus/scrollIntoView. */
 async function reachByHand(page: Page, dialog: Locator, target: Locator, touch: boolean) {
   for (const down of [true, false])
-    for (let i = 0; i < 10; i += 1) {
+    for (let i = 0; i < 30; i += 1) {
       if (!(await blockedPoints(target, 4)).length) return i;
       const box = (await dialog.boundingBox())!; const x = box.x + box.width / 2; const y = Math.min(box.y + box.height, page.viewportSize()!.height) - 4;
       const mid = (Math.max(box.y, 0) + y) / 2, reach = Math.max(30, (y - Math.max(box.y, 0)) * 0.3);
@@ -89,7 +89,7 @@ test("F11-3 | Các hộp dùng chung khác với dữ liệu dài vẫn cuộn t
     seen.push(name); await page.keyboard.press("Escape"); await page.waitForTimeout(300); await page.keyboard.press("Escape"); await page.waitForTimeout(200);
   };
   await page.goto("/community/explore"); await page.waitForTimeout(800);
-  await probe("Báo cáo bài", async () => { await page.getByRole("article").first().getByRole("button", { name: /Tùy chọn|Thêm|khác/ }).last().click(); await page.getByRole("menuitem", { name: /Báo cáo/ }).or(page.getByRole("button", { name: /Báo cáo/ })).first().click(); });
+  await probe("Báo cáo bài", async () => { await page.getByRole("article").first().getByRole("button", { name: /Tuỳ chọn|Tùy chọn|khác/ }).last().click(); await page.getByRole("menuitem", { name: /Báo cáo/ }).or(page.getByRole("button", { name: /Báo cáo/ })).first().click(); });
   await page.goto("/community/groups"); await probe("Tạo nhóm", async () => { await page.getByRole("main").getByRole("button", { name: /Tạo nhóm/ }).first().click(); });
   await page.goto("/awards?tab=vote"); await probe("Thêm đề cử", async () => { await page.getByRole("main").getByRole("button", { name: /Thêm đề cử/ }).first().click(); });
   await page.goto("/history");

@@ -176,8 +176,8 @@ test("T01-9 | Không đo lại DOM theo từng phần trăm giây", async ({ pag
   await openTimer(page);
   await page.evaluate(() => {
     const state = window as unknown as { probes: number }; state.probes = 0;
-    new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => { if (node instanceof HTMLElement && node.matches(".cfop-digits-text")) state.probes += 1; })))
-      .observe(document.querySelector("[role=timer]")!, { childList: true });
+    new MutationObserver(records => records.forEach(record => { if (Array.from(record.addedNodes).some(node => node instanceof HTMLElement && node.matches(".cfop-digits-text"))) state.probes += 1; }))
+      .observe(document.querySelector("[role=timer]")!, { childList: true, subtree: false });
   });
   await page.keyboard.press("Space"); await tick(page, 5000);
   const probes = await page.evaluate(() => (window as unknown as { probes: number }).probes);

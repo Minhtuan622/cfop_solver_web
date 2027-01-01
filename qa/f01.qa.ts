@@ -118,7 +118,8 @@ for (const [key, result] of [["Space", "none"], ["Enter", "none"], ["KeyA", "non
     expect(Math.abs(solves[0].elapsedMs - 12_340)).toBeLessThanOrEqual(60);
   });
 
-test("F01-4 | Chia giai đoạn: S và nút đánh dấu ghi mốc, không dừng; Space mới dừng", async ({ page }) => {
+test("F01-4 | Chia giai đoạn: S và nút đánh dấu ghi mốc, không dừng; Space mới dừng", async ({ page, browserName }) => {
+  const tab = browserName === "webkit" ? "Alt+Tab" : "Tab"; // Safari chỉ Tab tới nút khi giữ Option
   await page.setViewportSize({ width: 1440, height: 900 });
   await openTimer(page);
   await enableSplits(page);
@@ -127,8 +128,8 @@ test("F01-4 | Chia giai đoạn: S và nút đánh dấu ghi mốc, không dừn
   await page.keyboard.press("KeyS");
   await expect(page.getByText("Đã ghi 1/3 mốc")).toBeVisible();
   await tick(page, 3000);
-  await page.keyboard.press("Tab");
-  if (!(await focusInfo(page)).name) await page.keyboard.press("Tab"); // WebKit dừng ở khung trang một nhịp
+  await page.keyboard.press(tab);
+  if (!(await focusInfo(page)).name) await page.keyboard.press(tab); // WebKit dừng ở khung trang một nhịp
   expect((await focusInfo(page)).name).toBe("Xong F2L");
   await page.keyboard.press("Enter");
   await expect(page.getByText("Đã ghi 2/3 mốc")).toBeVisible();

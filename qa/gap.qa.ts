@@ -20,7 +20,7 @@ const small = (page: Page) => page.evaluate(async () => {
     const label = node.closest("label"); const mine = (el: Element | null) => Boolean(el && (node.contains(el) || label?.contains(el)));
     const go = (dx: number, dy: number) => { let n = 0; while (n < 30 && mine(document.elementFromPoint(cx + dx * (n + 1), cy + dy * (n + 1)))) n += 1; return n; };
     const w = go(-1, 0) + go(1, 0) + 1, h = go(0, -1) + go(0, 1) + 1;
-    if (w < 43 || h < 43) if (node.tagName === "A" && /\/community\/(u|p)\//.test(node.getAttribute("href") ?? "")) continue; if (label && label.getBoundingClientRect().height >= 43) continue; out.push(`${w}×${h} ${node.tagName} "${(node.getAttribute("aria-label") || node.textContent || "").trim().slice(0, 40)}" (${Math.round(box.width)}×${Math.round(box.height)})`);
+    if (w < 43 || h < 43) { if (node.tagName === "A" && /\/community\/(u|p)\//.test(node.getAttribute("href") ?? "")) continue; if (label && label.getBoundingClientRect().height >= 43) continue; out.push(`${w}×${h} ${node.tagName} "${(node.getAttribute("aria-label") || node.textContent || "").trim().slice(0, 40)}" (${Math.round(box.width)}×${Math.round(box.height)})`); }
   }
   return out;
 });
