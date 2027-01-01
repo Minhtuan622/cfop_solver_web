@@ -1724,6 +1724,6 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Chia sẻ link một trang con (ví dụ Quyền riêng tư, một hashtag) thì thẻ xem trước là của trang đó, không còn là trang chủ.
 - Địa chỉ có dấu % gõ hỏng vẫn mở được trang thay vì báo lỗi 400.
 
-## Đợt 51: Khách vào phòng Multiplayer (1/1/2027)
+## Đợt 51: Khách vào phòng Multiplayer (#712, 1/1/2027)
 - Phòng Multiplayer: mở link hoặc gõ mã, đặt biệt danh là vào chơi và chat được, không cần tài khoản. Phòng Thi đấu vẫn phải đăng nhập.
 - Chủ phòng có nút mời người chơi ra khỏi phòng và bật tắt "Cho khách vào".
