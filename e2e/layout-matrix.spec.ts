@@ -204,3 +204,12 @@ test("so sánh hai người ở 320px: tên không bị xếp dọc từng chữ
   await expect(names).toHaveCount(2);
   for (const box of [await names.nth(0).boundingBox(), await names.nth(1).boundingBox()]) expect(box!.width).toBeGreaterThan(60);
 });
+
+test("ô trang chủ kiểu Blueprint ở 380px: tên không tràn khỏi ô", async ({ page }) => {
+  await page.setViewportSize({ width: 380, height: 720 });
+  await store(page, { "cfop-ui-style": JSON.stringify({ style: "blueprint", updatedAt: 1 }), "cfop-solve-history-v1": JSON.stringify([{ id: "a", elapsedMs: 12000, createdAt: 1_790_000_000_000, eventId: "333", penalty: "none", scramble: "R U" }]) });
+  await page.goto("/");
+  const tiles = page.locator(".cfop-cube-tiles a");
+  await expect(tiles.first()).toBeVisible();
+  await expect.poll(() => tiles.evaluateAll(nodes => nodes.filter(node => node.scrollHeight > node.clientHeight + 1).map(node => node.textContent))).toEqual([]);
+});
