@@ -11,6 +11,15 @@ export function isAssetPath(requestPath: string): boolean {
   return requestPath === "/assets" || requestPath.startsWith("/assets/");
 }
 
+function decodable(url: string): boolean {
+  try {
+    decodeURI(url);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function setupVite(app: Express, server: Server) {
   const [{ createServer: createViteServer }, devConfig] = await Promise.all([
     import("vite"),
@@ -30,8 +39,10 @@ export async function setupVite(app: Express, server: Server) {
   });
 
   app.use(vite.middlewares);
-  app.use("/{*splat}", async (req, res, next) => {
-    const url = req.originalUrl;
+  // Không gắn mẫu đường dẫn: Express cắt phần khớp mẫu khỏi req.path (thẻ của trang con thành thẻ trang chủ)
+  // và trả 400 khi địa chỉ có mã % hỏng, trong khi trang vẫn mở được.
+  app.use(async (req, res, next) => {
+    const url = decodable(req.originalUrl) ? req.originalUrl : "/";
 
     if (isAssetPath(req.originalUrl.split("?")[0])) {
       res.status(404).json({ message: "Không tìm thấy." });
@@ -61,11 +72,12 @@ export async function setupVite(app: Express, server: Server) {
   });
 }
 
-export function serveStatic(app: Express) {
-  const distPath =
-    process.env.NODE_ENV === "development"
-      ? path.resolve(import.meta.dirname, "../..", "dist", "public")
-      : path.resolve(import.meta.dirname, "public");
+const defaultDistPath = () =>
+  process.env.NODE_ENV === "development"
+    ? path.resolve(import.meta.dirname, "../..", "dist", "public")
+    : path.resolve(import.meta.dirname, "public");
+
+export function serveStatic(app: Express, distPath = defaultDistPath()) {
   if (!fs.existsSync(distPath)) {
     console.error(
       `Could not find the build directory: ${distPath}, make sure to build the client first`
@@ -90,7 +102,7 @@ export function serveStatic(app: Express) {
     ? fs.readFileSync(indexHtmlPath, "utf8")
     : undefined;
 
-  app.use("/{*splat}", async (req, res) => {
+  app.use(async (req, res) => {
     if (isAssetPath(req.originalUrl.split("?")[0])) {
       res.status(404).json({ message: "Không tìm thấy." });
       return;
