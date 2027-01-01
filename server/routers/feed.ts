@@ -25,6 +25,9 @@ import {
   normalizeFeedTag,
   mentionsInText,
   parseFeedAchievement,
+  feedSolveResultMs,
+  rankFeedSolves,
+  sameFeedScramble,
   parseFeedMentions,
   type FeedMention,
   FEED_RECORD_MIN_MS,
@@ -47,6 +50,7 @@ import {
   listFeedComments,
   listFeedPosts,
   findNewestFeedPostId,
+  listSolveReplies,
   listFeedImages,
   replaceFeedImages,
   updateFeedComment,
@@ -77,6 +81,7 @@ import { shareRecord } from "../services/feedAchievements";
 import { FEED_IMAGE_INVALID_MESSAGE, FEED_IMAGE_TOO_LARGE_MESSAGE, checkFeedImage, feedImageUrl, newFeedImageToken } from "../services/feedImage";
 import { storeImage } from "../services/imageStore";
 import { queueNotification } from "../services/notifications";
+import { formatCentiseconds } from "../../shared/wcaLive";
 import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } from "../_core/trpc";
 
 /** Bài chỉ có lời nhắn một người đăng được trong 24 giờ. */
@@ -157,7 +162,10 @@ export function resetTrendingTagsCache() {
 const cursorInput = z.object({ cursor: z.number().int().positive().nullish() });
 const postInput = z.object({ postId: z.number().int().positive() });
 const postText = z.string().trim().max(FEED_TEXT_MAX, "Bài viết tối đa 500 ký tự.");
-const commentContent = z.string().trim().min(1, "Hãy viết gì đó trước khi gửi.").max(FEED_COMMENT_MAX, "Bình luận tối đa 500 ký tự.");
+const EMPTY_COMMENT = "Hãy viết gì đó trước khi gửi.";
+const SOLVE_MISMATCH = "Lần giải này không khớp scramble của bài.";
+const replyContent = z.string().trim().max(FEED_COMMENT_MAX, "Bình luận tối đa 500 ký tự.");
+const commentContent = replyContent.min(1, EMPTY_COMMENT);
 const newImage = z.object({
   dataUrl: z.string().max(FEED_IMAGE_MAX_DATA_URL_LENGTH, FEED_IMAGE_TOO_LARGE_MESSAGE),
   width: z.number().int().min(1).max(8192),
@@ -179,6 +187,7 @@ const solveInput = z.object({
   moves: z.number().int().min(0).max(10_000).default(0),
   splits: z.array(z.object({ phase: z.string().trim().min(1).max(16), ms: wholeMs(0, 24 * 60 * 60 * 1000) })).max(8).default([]),
   source: z.enum(FEED_SOLVE_SOURCES).optional(),
+  askFeedback: z.boolean().optional(),
 }).refine(value => value.source === undefined || feedSolveSource(value.source, value.eventId, value.elapsedMs) === value.source)
   .transform(value => value.source === "video" ? { ...value, splits: [] } : value);
 const mentionIds = z.array(z.number().int().positive()).max(FEED_MENTIONS_MAX).default([]);
@@ -227,6 +236,8 @@ function presentOne(row: FeedPostRow, viewerId: number | null, groupModerator: b
     canPin: viewerId === row.author.id && row.groupId === null,
     pinned: false,
     mentions: row.mentions,
+    // Bao nhiêu người đã giải cùng dưới bài này.
+    solveReplies: row.solveReplies ?? 0,
     // Chia sẻ lại được bài trên trang cá nhân, trừ bài của tài khoản riêng tư (của chính mình thì được).
     canShare: row.groupId === null && (!row.author.isPrivate || viewerId === row.author.id),
     // Bài trong nhóm ghi tên nhóm, vì bảng tin có cả bài trong các nhóm mình đang ở.
@@ -338,6 +349,13 @@ async function mentionInPost(post: { id: number; accountId: number; groupId: num
 function parseReactorCursor(raw: string | null | undefined) {
   const match = /^(\d{1,15}):(\d{1,10})$/.exec(raw ?? "");
   return match ? { at: new Date(Number(match[1])), id: Number(match[2]) } : null;
+}
+
+const SOLVE_BOARD_SIZE = 5;
+
+function solveSnippet(solve: { elapsedMs: number; penalty: "none" | "+2" | "DNF" }) {
+  const result = feedSolveResultMs(solve);
+  return result === null ? "DNF" : formatCentiseconds(Math.max(1, Math.floor(result / 10))) ?? "";
 }
 
 export const feedRouter = router({
@@ -666,8 +684,35 @@ export const feedRouter = router({
     .input(z.object({ query: z.string().max(40).default("") }))
     .query(async ({ ctx, input }) => ({ people: await listMentionCandidates(ctx.cfopAccount.id, input.query) })),
 
+  /** Bảng nhỏ dưới bài lần giải: ai đã giải cùng scramble và nhanh thế nào. */
+  solveBoard: publicProcedure
+    .input(postInput)
+    .query(async ({ ctx, input }) => {
+      const viewerId = ctx.cfopAccount?.id ?? null;
+      await requireVisiblePost(input.postId, viewerId);
+      const target = await findFeedPost(input.postId);
+      const achievement = target ? parseFeedAchievement(target.kind, target.details) : null;
+      if (!target || achievement?.kind !== "solve") return { rows: [], total: 0, mine: null };
+      const replies = await listSolveReplies(input.postId, viewerId);
+      // Lần giải của người đăng đứng cùng bảng để biết ai vượt được.
+      const author = await findSocialAccount(target.accountId);
+      const ranked = rankFeedSolves([
+        ...(author ? [{ accountId: target.accountId, author: { id: author.id, displayName: author.displayName, avatarUrl: author.avatarUrl }, solve: achievement }] : []),
+        ...replies,
+      ]).map(({ rank, row }) => ({
+        rank,
+        person: { id: row.author.id, displayName: row.author.displayName, avatarUrl: row.author.avatarUrl },
+        elapsedMs: row.solve.elapsedMs,
+        penalty: row.solve.penalty,
+        isAuthor: row.accountId === target.accountId,
+        isMe: row.accountId === viewerId,
+      }));
+      const mine = ranked.find(row => row.isMe) ?? null;
+      return { rows: ranked.slice(0, SOLVE_BOARD_SIZE), total: ranked.length, mine };
+    }),
+
   comment: cfopAccountProcedure
-    .input(postInput.extend({ content: commentContent, mentions: mentionIds, parentId: z.number().int().positive().nullish() }))
+    .input(postInput.extend({ content: replyContent, solve: solveInput.nullish(), mentions: mentionIds, parentId: z.number().int().positive().nullish() }))
     .use(feedWrite)
     .mutation(async ({ ctx, input }) => {
       const me = ctx.cfopAccount.id;
@@ -675,16 +720,25 @@ export const feedRouter = router({
       await requireInteractable(post, me);
       if (post.accountId !== me && (await isBlockedEitherWay(me, post.accountId)))
         throw new TRPCError({ code: "NOT_FOUND", message: POST_NOT_FOUND });
+      if (!input.content && !input.solve) throw new TRPCError({ code: "BAD_REQUEST", message: EMPTY_COMMENT });
       if ((await countFeedCommentsSince(me, new Date(Date.now() - 60 * 60 * 1000))) >= MAX_COMMENTS_PER_HOUR)
         throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Bạn bình luận quá nhanh. Hãy nghỉ một lát rồi thử lại." });
+      if (input.solve) {
+        const target = await findFeedPost(post.id);
+        const original = target ? parseFeedAchievement(target.kind, target.details) : null;
+        if (original?.kind !== "solve" || !sameFeedScramble(original, input.solve)) throw new TRPCError({ code: "BAD_REQUEST", message: SOLVE_MISMATCH });
+      }
       const parent = input.parentId ? await replyTarget(input.parentId, post.id, me) : null;
       const mentions = await resolveMentions(input.content, input.mentions, me, post.id);
-      const id = await insertFeedComment({ postId: input.postId, accountId: me, content: input.content, mentions, parentId: parent?.rootId ?? null });
-      queueNotification({ kind: "comment", actorId: me, recipients: [post.accountId], refId: post.id, snippet: input.content, ref: { postGroupId: post.groupId ?? null } });
+      const solve = input.solve ? { ...input.solve, askFeedback: undefined } : null;
+      const id = await insertFeedComment({ postId: input.postId, accountId: me, content: input.content, solve, mentions, parentId: parent?.rootId ?? null });
+      // Lượt giải không kèm chữ thì thông báo ghi thời gian.
+      const snippet = input.content || (solve ? solveSnippet(solve) : "");
+      queueNotification({ kind: "comment", actorId: me, recipients: [post.accountId], refId: post.id, snippet, ref: { postGroupId: post.groupId ?? null } });
       // Người được trả lời có thông báo riêng, trừ khi họ là chủ bài (đã có thông báo bình luận).
       const repliedTo = parent && parent.authorId !== post.accountId ? [parent.authorId] : [];
       if (repliedTo.length)
-        queueNotification({ kind: "reply", actorId: me, recipients: repliedTo, refId: post.id, snippet: input.content, ref: { postGroupId: post.groupId ?? null, postAuthorId: post.accountId } });
+        queueNotification({ kind: "reply", actorId: me, recipients: repliedTo, refId: post.id, snippet, ref: { postGroupId: post.groupId ?? null, postAuthorId: post.accountId } });
       // Chủ bài và người được trả lời đã có thông báo nên không báo thêm lần nhắc tên.
       notifyMentions(mentions, [post.accountId, ...repliedTo], me, post, input.content);
       return { id, parentId: parent?.rootId ?? null };

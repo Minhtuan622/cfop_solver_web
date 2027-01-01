@@ -164,6 +164,7 @@ export const serverMessageKeys: Record<string, string> = {
   "Địa chỉ nhận thông báo không hợp lệ.": "push.errorEndpoint",
   "Bạn đã bật thông báo trên quá nhiều trình duyệt.": "push.errorTooMany",
   "Bạn đã nộp kết quả hằng ngày cho nội dung này.": "daily.errorAlreadySubmitted",
+  "Nộp kết quả hôm nay trước rồi mới bàn được.": "daily.errorTalkLocked",
   "Đã sang ngày mới theo giờ Việt Nam nên lượt của ngày trước không còn nộp được.": "daily.errorDayPassed",
 
   "Không tìm thấy người dùng này.": "community.error.notFound",
@@ -239,6 +240,7 @@ export const serverMessageKeys: Record<string, string> = {
   "Bạn đã đăng quá nhiều bài hôm nay. Hãy thử lại vào ngày mai.": "feed.error.tooManyPosts",
   "Hãy viết gì đó trước khi gửi.": "feed.error.emptyComment",
   "Bình luận tối đa 500 ký tự.": "feed.error.commentTooLong",
+  "Lần giải này không khớp scramble của bài.": "feed.error.solveMismatch",
   "Bạn bình luận quá nhanh. Hãy nghỉ một lát rồi thử lại.": "feed.error.tooManyComments",
   "Nội dung này không còn nữa.": "community.error.targetGone",
 

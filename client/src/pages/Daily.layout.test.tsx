@@ -7,7 +7,7 @@ import Daily from "./Daily";
 
 vi.mock("@/components/common/SolveTimer", () => ({ SolveTimer: () => <div>timer</div> }));
 vi.mock("@/components/common/PuzzleScramblePreview", () => ({ PuzzleScramblePreview: () => null }));
-const mocks = vi.hoisted(() => ({ signedIn: false, events: [] as unknown[], todayLoading: false, submit: vi.fn(), submitOptions: null as null | { onSuccess: (result: unknown, variables: unknown) => Promise<void> } }));
+const mocks = vi.hoisted(() => ({ signedIn: false, events: [] as unknown[], todayLoading: false, talk: undefined as unknown, submit: vi.fn(), submitOptions: null as null | { onSuccess: (result: unknown, variables: unknown) => Promise<void> } }));
 vi.mock("@/lib/trpc", async () =>
   (await import("@/test/trpcMock")).trpcModule({
     cfopAccount: { me: { useQuery: () => ({ data: mocks.signedIn ? { id: 7, displayName: "Nam" } : undefined }) } },
@@ -17,6 +17,9 @@ vi.mock("@/lib/trpc", async () =>
       leaderboard: { useQuery: () => ({ data: { top: [], total: 0, myRank: null }, isLoading: false, isError: false }) },
       me: { useQuery: () => ({ data: undefined }) },
       pastScramble: { useQuery: () => ({ data: { dateKey: "2026-12-07", scramble: "F2 B2 L" }, isLoading: false }) },
+      talk: { useQuery: () => ({ data: mocks.talk, isPending: false, isError: false }) },
+      talkSend: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
+      talkRemove: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       submit: { useMutation: (options: NonNullable<typeof mocks.submitOptions>) => { mocks.submitOptions = options; return { mutate: mocks.submit, isPending: false }; } },
     },
     feed: { create: { useMutation: () => ({ mutate: vi.fn(), isPending: false, isSuccess: false }) } },
@@ -38,6 +41,7 @@ beforeEach(() => {
   mocks.signedIn = false;
   mocks.events = [];
   mocks.todayLoading = false;
+  mocks.talk = undefined;
 });
 afterEach(cleanup);
 
@@ -160,5 +164,24 @@ describe("Daily đổi nội dung khi đang nộp", () => {
     expect(localStorage.getItem("cfop-daily-pending:7:2026-12-08:333")).toBeNull();
     expect(localStorage.getItem("cfop-daily-pending:7:2026-12-08:222")).not.toBeNull();
     expect(screen.getByRole("button", { name: translate("vi", "daily.submit") })).toBeInTheDocument();
+  });
+});
+
+describe("Daily bàn về scramble hôm nay", () => {
+  it("chưa nộp thì chỉ thấy một dòng mời kèm số câu, chưa có ô viết", () => {
+    mocks.signedIn = true;
+    mocks.talk = { locked: true, total: 3, comments: [] };
+    render(<Daily />);
+    expect(screen.getByText(translate("vi", "daily.talk.teaserCount", { count: 3 }))).toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: translate("vi", "daily.talk.placeholder") })).toBeNull();
+  });
+
+  it("nộp rồi thì đọc và viết được", () => {
+    mocks.signedIn = true;
+    mocks.events = [{ eventId: "333", mine: { elapsedMs: 9_500, penalty: "none" } }];
+    mocks.talk = { locked: false, total: 1, comments: [{ id: 1, accountId: 8, displayName: "Lan", avatarUrl: "", content: "Cross 6 bước", createdAt: new Date(), elapsedMs: 11_000, penalty: "none", mine: false }] };
+    render(<Daily />);
+    expect(screen.getByText("Cross 6 bước")).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: translate("vi", "daily.talk.placeholder") })).toBeInTheDocument();
   });
 });

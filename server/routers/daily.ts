@@ -1,6 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { cfopAccountProcedure, publicProcedure, router } from "../_core/trpc";
+import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } from "../_core/trpc";
 import {
   findDailyResult,
   findDailyScramble,
@@ -20,6 +20,10 @@ import {
   listFriendIds,
   groupRole,
   groupMemberIds,
+  countDailyTalk,
+  listDailyTalk,
+  insertDailyTalk,
+  deleteDailyTalk,
 } from "../db";
 import { wholeMs } from "./inputs";
 import { cacheKey, TtlCache } from "../infrastructure/cache";
@@ -31,6 +35,9 @@ import { postDailyStreak } from "../services/feedAchievements";
 import { notifyFriendsBeaten } from "../services/dailyBeaten";
 
 const eventInput = z.enum(DAILY_EVENTS);
+export const DAILY_TALK_MAX = 500;
+const talkWrite = rateLimitMiddleware("feedWrite", () => "");
+const TALK_LOCKED = "Nộp kết quả hôm nay trước rồi mới bàn được.";
 const LEADERBOARD_SIZE = 20;
 /** Bảng bạn bè hiện đủ mọi người có kết quả, tối đa chừng này dòng. */
 const FRIENDS_BOARD_SIZE = 100;
@@ -232,5 +239,33 @@ export const dailyRouter = router({
       void notifyFriendsBeaten({ accountId: ctx.cfopAccount.id, dateKey, eventId: input.eventId, elapsedMs: input.elapsedMs, penalty: input.penalty })
         .catch(error => console.warn("[Daily] Friend notify failed:", error));
       return { dateKey };
+    }),
+  /** Bàn luận về scramble hôm nay: chưa nộp thì chỉ biết có bao nhiêu câu, khỏi lộ lời giải. */
+  talk: cfopAccountProcedure
+    .input(z.object({ eventId: eventInput }))
+    .query(async ({ ctx, input }) => {
+      const me = ctx.cfopAccount.id;
+      const dateKey = dailyDateKey();
+      if (!(await findDailyResult(me, dateKey, input.eventId)))
+        return { dateKey, locked: true, total: await countDailyTalk(me, dateKey, input.eventId), comments: [] };
+      const [rows, total] = await Promise.all([listDailyTalk(me, dateKey, input.eventId), countDailyTalk(me, dateKey, input.eventId)]);
+      return { dateKey, locked: false, total, comments: rows.map(row => ({ ...row, mine: row.accountId === me })) };
+    }),
+  talkSend: cfopAccountProcedure
+    .input(z.object({ eventId: eventInput, content: z.string().trim().min(1).max(DAILY_TALK_MAX) }))
+    .use(talkWrite)
+    .mutation(async ({ ctx, input }) => {
+      const dateKey = dailyDateKey();
+      if (!(await findDailyResult(ctx.cfopAccount.id, dateKey, input.eventId)))
+        throw new TRPCError({ code: "FORBIDDEN", message: TALK_LOCKED });
+      await insertDailyTalk({ accountId: ctx.cfopAccount.id, dateKey, eventId: input.eventId, content: input.content });
+      return { success: true } as const;
+    }),
+  talkRemove: cfopAccountProcedure
+    .input(z.object({ id: z.number().int().positive() }))
+    .use(talkWrite)
+    .mutation(async ({ ctx, input }) => {
+      await deleteDailyTalk(ctx.cfopAccount.id, input.id);
+      return { success: true } as const;
     }),
 });

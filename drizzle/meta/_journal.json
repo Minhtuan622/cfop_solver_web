@@ -491,6 +491,13 @@
       "when": 1798799400000,
       "tag": "0069_room_guests",
       "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "5",
+      "when": 1798801914838,
+      "tag": "0070_community_replies_daily_talk",
+      "breakpoints": true
     }
   ]
 }

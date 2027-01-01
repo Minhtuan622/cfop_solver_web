@@ -29,3 +29,4 @@ export * from "./components/GroupOhChallenge";
 export * from "./components/GroupEvents";
 export * from "./components/GroupSectionPicker";
 export * from "./components/SignInPrompt";
+export * from "./components/DailyTalk";

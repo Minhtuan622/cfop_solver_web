@@ -1733,3 +1733,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Khách chưa đăng nhập thấy scramble hôm nay và giải sắp tới xen giữa bài; cột bài không còn lệch khi cột bên trống.
 - Cuộn gần cuối thì tự tải thêm bài, có nút "Có bài mới", và lúc tải hiện khung chờ hình thẻ bài.
 - Điện thoại: chạm hai lần vào bài để thả tim.
+
+## Đợt 53: Giải cùng và bàn luận ở Thử thách ngày (#713, 1/1/2027)
+- Bài có gắn lần giải có nút "Giải cùng": bấm giờ đúng scramble đó rồi gửi kết quả ngay dưới bài, kèm bảng xem ai nhanh hơn.
+- Khi gắn lần giải vào bài, bạn bật "Xin góp ý lượt này" để mọi người biết mà góp ý.
+- Nộp Thử thách ngày xong sẽ mở chỗ bàn về scramble hôm đó; chưa nộp thì chưa đọc được để khỏi lộ lời giải. Báo cáo và xoá câu của mình được.
