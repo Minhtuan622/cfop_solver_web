@@ -7,6 +7,8 @@ import {
   type RateLimitRule,
 } from "../infrastructure/rateLimit";
 import { proxyTrustEnabled } from "./proxy";
+import { featuresOfProcedure } from "../../shared/siteFeatures";
+import { assertFeatureEnabled } from "../services/siteFeatures";
 import type { TrpcContext } from "./context";
 
 export const UNEXPECTED_ERROR_MESSAGE = "Có lỗi xảy ra, vui lòng thử lại.";
@@ -105,7 +107,13 @@ const writeGuard = t.middleware(async ({ ctx, type, next }) => {
   return next();
 });
 
-export const publicProcedure = t.procedure.use(writeGuard);
+/** Tính năng quản trị viên đã tắt thì mọi thủ tục của nó đều bị chặn, kể cả khi gọi thẳng API. */
+const featureGuard = t.middleware(async ({ path, next }) => {
+  for (const feature of featuresOfProcedure(path)) await assertFeatureEnabled(feature);
+  return next();
+});
+
+export const publicProcedure = t.procedure.use(writeGuard).use(featureGuard);
 
 export const AUTH_RATE_LIMITS = {
   login: {

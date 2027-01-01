@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/StudioDialog";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useFeaturesOff } from "@/lib/siteFeatures";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormControls";
 import { PasswordInput } from "@/components/ui/PasswordInput";
@@ -69,6 +70,7 @@ export function CfopAuthDialog({
   onWcaSignIn,
 }: Props) {
   const { t } = useLanguage();
+  const signupClosed = useFeaturesOff().has("signup");
   const [wait, setWait] = useState(0);
   // Vừa gửi thư đặt lại mật khẩu: đếm lùi rồi mới cho gửi tiếp, tránh bấm liên tục trong lúc chờ thư.
   useEffect(() => {
@@ -109,13 +111,16 @@ export function CfopAuthDialog({
         </DialogHeader>
         <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col">
           <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
+            {mode === "register" && signupClosed ? <StatusFeedback tone="danger" className="mt-0 mb-3">{t("features.signupClosed")}</StatusFeedback> : null}
             <p className="mt-0 mb-3 text-sm text-muted">
-              {mode === "login"
+              {mode === "login" && signupClosed
+                ? t("features.signupClosed")
+                : mode === "login"
                 ? t("account.dialog.noAccount")
                 : mode === "register"
                   ? t("account.dialog.haveAccount")
                   : null}{" "}
-              <Button
+              {mode === "login" && signupClosed ? null : <Button
                 variant="link"
                 size="plain"
                 className="align-baseline"
@@ -126,7 +131,7 @@ export function CfopAuthDialog({
                   : mode === "register"
                     ? t("account.signIn")
                     : t("account.reset.back")}
-              </Button>
+              </Button>}
             </p>
             {mode === "register" ? (
               <label className="mb-1.5 block text-sm font-medium text-ink w-full">

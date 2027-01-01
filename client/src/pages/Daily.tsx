@@ -22,6 +22,7 @@ import { requestSignIn } from "@/lib/signInRequest";
 import { timerEventLabel, type TimerEventId } from "@/lib/timerEvents";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
+import { useFeaturesOff } from "@/lib/siteFeatures";
 import { DAILY_EVENTS, isDailyEvent, msUntilNextDailyDay, pastDateKeys, dailySubmitDay, previousDateKey, type DailyEventId } from "@shared/dailyChallenge";
 import { buildTimerPath } from "@/lib/timerLink";
 import { cn } from "@/lib/utils";
@@ -211,6 +212,7 @@ export default function Daily() {
 
   const sharedKey = `cfop-daily-shared:${account.data?.id ?? ""}:${today.data?.dateKey ?? ""}:${eventId}`;
   const [sharedTick, setSharedTick] = useState(0);
+  const featuresOff = useFeaturesOff();
   const alreadyShared = (() => {
     void sharedTick;
     try {
@@ -449,7 +451,7 @@ export default function Daily() {
                 </div>
                 {scrambleQuery.data ? (
                   <div className="flex flex-wrap items-center gap-2 lg:justify-center">
-                    {alreadyShared || share.isSuccess ? (
+                    {featuresOff.has("community") ? null : alreadyShared || share.isSuccess ? (
                       <p className="m-0 text-sm text-muted">{t("daily.shared")}</p>
                     ) : (
                       <PendingButton
@@ -654,7 +656,7 @@ export default function Daily() {
     </>
   );
   // Chỗ bàn về scramble hôm nay chỉ dành cho người có tài khoản; chưa nộp thì chỉ thấy một dòng mời.
-  const talkNode = signedIn && today.data ? <DailyTalk key={`${eventId}:${today.data.dateKey}`} eventId={eventId} submitted={Boolean(entry?.mine)} /> : null;
+  const talkNode = signedIn && today.data && !featuresOff.has("community") ? <DailyTalk key={`${eventId}:${today.data.dateKey}`} eventId={eventId} submitted={Boolean(entry?.mine)} /> : null;
   const deskPanels: DeskPanel[] = [
     {
       id: "scramble",

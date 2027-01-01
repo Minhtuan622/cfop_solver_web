@@ -4,6 +4,7 @@ import { Dropdown, DropdownItem, MENU_ITEM_CLASS, MENU_LABEL_CLASS } from "@/com
 import { BellOff, MessageCircle } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useTRPC } from "@/lib/trpc";
+import { useFeaturesOff } from "@/lib/siteFeatures";
 import { cn } from "@/lib/utils";
 import { openChat, useChatDock } from "../lib/chatDock";
 import { feedRelativeTime } from "../lib/feedFormat";
@@ -102,6 +103,7 @@ export function ChatMenuButton({ side, align }: { side?: "top" | "right" | "bott
 export function useChatUnreadCount() {
   const trpc = useTRPC();
   const account = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { staleTime: 60_000, retry: false }));
-  const unread = useQuery(trpc.chat.unreadCount.queryOptions(undefined, { enabled: Boolean(account.data), refetchInterval: MENU_POLL_MS, staleTime: 5_000 }));
-  return account.data ? unread.data ?? 0 : 0;
+  const on = !useFeaturesOff().has("chat");
+  const unread = useQuery(trpc.chat.unreadCount.queryOptions(undefined, { enabled: on && Boolean(account.data), refetchInterval: MENU_POLL_MS, staleTime: 5_000 }));
+  return on && account.data ? unread.data ?? 0 : 0;
 }

@@ -4,12 +4,14 @@ import { Link, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import {
   BookOpenCheck,
+  BoxIcon,
   Bug,
   Calendar3,
   Camera,
   Check,
   GraduationCap,
   Globe,
+  Grid,
   History,
   Info,
   Layers,
@@ -17,7 +19,9 @@ import {
   Play,
   Puzzle,
   Settings,
+  Sparkles,
   Swords,
+  Target,
   Timer,
   Trophy,
 } from "@/components/ui/Icon";
@@ -31,6 +35,8 @@ import { pageContainerClass } from "@/components/ui/StudioLayout";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { readExperience, writeExperience, type Experience } from "@/lib/experience";
 import { useTRPC } from "@/lib/trpc";
+import { useFeaturesOff } from "@/lib/siteFeatures";
+import { isPageOff } from "@shared/siteFeatures";
 import { effectiveTime, readSolveHistory } from "@/lib/solveHistory";
 import { formatShortSolveTime } from "@/lib/formatShortSolveTime";
 import { rollingAverage } from "@/lib/timerRecords";
@@ -178,7 +184,10 @@ export default function Welcome() {
   ];
 
   // Các ô chỉ hiện trên mặt 4×4; bỏ ô nào đã có trên mặt để không trùng đích.
-  const extraTiles: CubeFaceTile[] = [
+  const featuresOff = useFeaturesOff();
+  const open = (tile: CubeFaceTile) => !isPageOff(tile.href, featuresOff);
+  const innerTiles = tiles.filter((_, index) => index !== CENTER_INDEX).filter(open);
+  const extraTiles: CubeFaceTile[] = ([
     { href: "/learn/catalog", title: t("study.tab.library"), tone: "blue", icon: Layers },
     { href: "/competition", title: t("nav.rankings"), tone: "yellow", icon: Trophy },
     { href: "/video", title: t("nav.video"), tone: "white", icon: Camera },
@@ -188,11 +197,16 @@ export default function Welcome() {
     { href: "/settings", title: t("nav.settings"), tone: "white", icon: Settings },
     { href: "/guide", title: t("nav.guide.short"), tone: "blue", icon: Info },
     { href: "/report-bug", title: t("nav.reportBug"), tone: "yellow", icon: Bug },
-  ].filter(tile => !tiles.some(used => used.href === tile.href)).slice(0, 7) as CubeFaceTile[];
+    // Dự phòng, để mặt 4×4 vẫn đủ ô khi có tính năng đang tắt.
+    { href: "/recap", title: t("nav.recap"), tone: "green", icon: Sparkles },
+    { href: "/mosaic", title: t("nav.mosaic"), tone: "blue", icon: Grid },
+    { href: "/cubes", title: t("nav.cubes"), tone: "white", icon: BoxIcon },
+    { href: "/coach", title: t("nav.coach"), tone: "orange", icon: Target },
+  ] as CubeFaceTile[]).filter(tile => open(tile) && !tiles.some(used => used.href === tile.href)).slice(0, 15 - innerTiles.length);
   const roomy = useMediaQuery(ROOMY_QUERY);
   const faceSize = roomy ? 4 : 3;
   const centerIndex = roomy ? 5 : CENTER_INDEX;
-  const outerTiles = [...tiles.filter((_, index) => index !== CENTER_INDEX), ...extraTiles];
+  const outerTiles = [...innerTiles, ...extraTiles];
   const layoutDefs = useMemo<BlockDef[]>(
     () => [
       ...outerTiles.map(tile => ({ id: tile.href, presets: ["focus", "balanced", "analysis"] as const })),

@@ -5,6 +5,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { HOME, groupActive, type NavGroup } from "@/components/nav/navDestinations";
 import { resolveNavGroups } from "@/components/nav/navCustomize";
 import { CHAT_NAV_ID, useNavCustom } from "@/lib/navCustom";
+import { useFeaturesOff } from "@/lib/siteFeatures";
 import { FeatureFinderButton } from "./FeatureFinder";
 import { NavUtilityMenu } from "@/components/nav/NavUtilityMenu";
 import { AlertBell } from "@/features/alerts";
@@ -51,12 +52,13 @@ const linkClass = (active: boolean) =>
 
 function useBarItems(navStyle: NavStyle, path: string) {
   const custom = useNavCustom();
-  const { groups, pinned } = resolveNavGroups(navStyle, custom);
+  const off = useFeaturesOff();
+  const { groups, pinned } = resolveNavGroups(navStyle, custom, off);
   // Đang ở trang đã ghim thì chỉ mục ghim sáng, menu chứa trang đó không sáng theo.
   const onPinned = pinned.some(page => page.active(path));
   return {
     groups,
-    chat: !custom.hidden.includes(CHAT_NAV_ID),
+    chat: !custom.hidden.includes(CHAT_NAV_ID) && !off.has("chat"),
     menuActive: (group: NavGroup) => !onPinned && groupActive(group, path),
   };
 }

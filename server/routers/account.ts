@@ -13,7 +13,8 @@ import { accountWcaRouter } from "./wca";
 import { AVATAR_IMAGE_INVALID_MESSAGE, AVATAR_IMAGE_MAX_DATA_URL_LENGTH, AVATAR_IMAGE_TOO_LARGE_MESSAGE, checkAvatarImage } from "../services/avatarImage";
 import { BACKGROUND_IMAGE_INVALID_MESSAGE, BACKGROUND_IMAGE_MAX_DATA_URL_LENGTH, BACKGROUND_IMAGE_TOO_LARGE_MESSAGE, checkBackgroundImage } from "../services/backgroundImage";
 import { syncPersonalBests } from "../services/personalBests";
-import { isCommunityAdminAccount } from "../services/communityAdmin";
+import { isCommunityAdminAccount, isCommunityAdminEmail } from "../services/communityAdmin";
+import { assertFeatureEnabled } from "../services/siteFeatures";
 import { CLOUD_STATE_MAX_BYTES } from "../../shared/solveHistoryLimits";
 import { cloudStateInput, credentialsInput, passwordInput, profileInput } from "./inputs";
 
@@ -55,6 +56,7 @@ export async function resolveOAuthAccount(provider: OAuthProvider, identity: Goo
     const proven = (await listCfopIdentities(account.id)).some(row => normalizeEmail(row.email) === identity.email);
     if (!proven) throw new TRPCError({ code: "CONFLICT", message: "Email này đã có tài khoản. Hãy đăng nhập bằng mật khẩu (hoặc đặt lại mật khẩu) rồi liên kết trong Cài đặt, mục Đăng nhập & thiết bị." });
   } else {
+    await assertFeatureEnabled("signup");
     account = await createCfopAccount({
       email: identity.email,
       displayName: identity.name.slice(0, 80),
@@ -101,7 +103,9 @@ export const accountRouter = router({
     }),
   register: publicProcedure.input(credentialsInput.extend({ displayName: z.string().trim().min(2, "Tên hiển thị cần ít nhất 2 ký tự.").max(80) })).use(rateLimitMiddleware("register", (input) => emailSubject(input))).mutation(async ({ ctx, input }) => {
     const email = normalizeEmail(input.email);
-    if (await findCfopAccountByEmail(email)) throw new TRPCError({ code: "CONFLICT", message: "Email này đã có tài khoản Cubivance." });
+    // Đăng ký bằng mật khẩu không xác minh email, nên email quản trị chưa có tài khoản chỉ mở được qua
+    // Google, Facebook hay WCA; nếu không ai gõ đúng email đó cũng thành quản trị viên.
+    if (isCommunityAdminEmail(email) || (await findCfopAccountByEmail(email))) throw new TRPCError({ code: "CONFLICT", message: "Email này đã có tài khoản Cubivance." });
     const account = await createCfopAccount({ email, displayName: input.displayName, passwordHash: await hashPassword(input.password) });
     await createCfopAccountBrowserSession(ctx.req, ctx.res, account.id);
     return findCfopAccountPublicById(account.id);

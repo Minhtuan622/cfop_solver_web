@@ -40,6 +40,7 @@ import { PhoneCollapse } from "@/components/common/PhoneCollapse";
 import { SkeletonCard, pageContainerClass } from "@/components/ui/StudioUI";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
+import { useFeaturesOff } from "@/lib/siteFeatures";
 import { competitiveEntries, readStoredSessions } from "@/lib/solveSessions";
 import { readSolveHistory, effectiveTime } from "@/lib/solveHistory";
 import { useCloudStateVersion } from "@/lib/useCloudStateVersion";
@@ -107,6 +108,7 @@ export default function Profile() {
 }
 
 function ProfileDashboard() {
+  const featuresOff = useFeaturesOff();
   const { language, t } = useLanguage();
   const locale = localeOf(language);
   const queryClient = useQueryClient();
@@ -285,6 +287,7 @@ function ProfileDashboard() {
     if (state === "loginNoId") setError(t("profile.wcaLoginNoId"));
     if (state === "loginUnverified") setError(t("profile.wcaLoginUnverified"));
     if (state === "loginLocked") setError(t("account.error.locked"));
+    if (state === "loginClosed") setError(t("features.signupClosed"));
   }, [search, queryClient, trpc, navigate]);
 
   const events = statsEvents(entries);
@@ -454,7 +457,7 @@ function ProfileDashboard() {
       ))}
     </dl>
   ) : null;
-  const postsNode = (
+  const postsNode = featuresOff.has("community") ? null : (
     <section aria-labelledby="profile-posts" className="flex flex-col gap-3 sm:gap-4">
       <h2 id="profile-posts" className="m-0 px-1 font-display text-xl font-bold text-ink">{t("feed.profile.title")}</h2>
       <FeedList source={{ kind: "account", accountId: account.id, self: true }} signedIn />

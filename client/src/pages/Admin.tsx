@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/StudioDialog";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { BackupPanel } from "@/components/common/BackupPanel";
+import { AccessPanel, FeaturesPanel } from "@/components/common/AdminAccessPanel";
 import { PersonAvatar } from "@/features/community/components/PersonAvatar";
 import { feedRelativeTime } from "@/features/community/lib/feedFormat";
 import { errorMessage } from "@/lib/apiError";
@@ -26,7 +27,7 @@ import { useTRPC } from "@/lib/trpc";
 import { useFocusAfterRemoval } from "@/lib/useFocusAfterRemoval";
 import { Badge } from "@/components/ui/Badge";
 
-const ADMIN_TABS = ["open", "resolved", "locked", "backup"] as const;
+const ADMIN_TABS = ["open", "resolved", "locked", "features", "access", "backup"] as const;
 type AdminTab = (typeof ADMIN_TABS)[number];
 type AdminOutput = inferRouterOutputs<AppRouter>["admin"];
 type AdminReport = AdminOutput["reports"][number];
@@ -327,7 +328,11 @@ function AdminTabs() {
         ]}
       />
       <div>
-        {tab === "backup" ? <BackupPanel /> : tab === "locked" ? <LockedList /> : <ReportList status={tab} onLock={setLocking} />}
+        {tab === "backup" ? <BackupPanel />
+          : tab === "features" ? <FeaturesPanel />
+          : tab === "access" ? <AccessPanel />
+          : tab === "locked" ? <LockedList />
+          : <ReportList status={tab} onLock={setLocking} />}
       </div>
       <LockDialog request={locking} onClose={() => setLocking(null)} />
     </section>
@@ -346,9 +351,19 @@ export default function Admin() {
       ) : account.isError && !account.data ? (
         <StatusFeedback tone="danger" onRetry={() => void account.refetch()}>{errorMessage(account.error, t)}</StatusFeedback>
       ) : account.data?.isAdmin ? (
-        <AdminTabs />
+        <>
+          <p className="mx-auto mt-0 mb-3 flex max-w-2xl flex-wrap items-center gap-2 text-sm text-muted">
+            {t("admin.access.yours")}
+            <Badge tone="soft"><ShieldCheck aria-hidden="true" />{t("admin.access.owner")}</Badge>
+          </p>
+          <AdminTabs />
+        </>
       ) : (
-        <EmptyState icon={<ShieldCheck />} title={t("admin.forbidden.title")} description={t("admin.forbidden.detail")} />
+        <EmptyState
+          icon={<ShieldCheck />}
+          title={t("admin.forbidden.title")}
+          description={account.data?.email ? `${t("admin.forbidden.detail")} ${t("admin.forbidden.signedInAs", { email: account.data.email })}` : t("admin.forbidden.detail")}
+        />
       )}
     </div>
   );

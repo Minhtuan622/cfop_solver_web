@@ -8,6 +8,7 @@ import { Search } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { useTRPC } from "@/lib/trpc";
 import { focusDestination } from "@/lib/focusDestination";
+import { useFeaturesOff } from "@/lib/siteFeatures";
 import { cn } from "@/lib/utils";
 import { filterFinderGroups, visibleFinderGroups } from "./featureFinderDestinations";
 
@@ -27,7 +28,8 @@ export function FeatureFinder({
   const [location, navigate] = useLocation();
   const search = useSearch();
   const [query, setQuery] = useState("");
-  const groups = filterFinderGroups(visibleFinderGroups({ signedIn, admin, wide }), query, t);
+  const off = useFeaturesOff();
+  const groups = filterFinderGroups(visibleFinderGroups({ signedIn, admin, wide, off }), query, t);
   const results = groups.flatMap(group => group.entries);
   const currentHref = search ? `${location}?${search}` : location;
   const follow = (href: string) => {
