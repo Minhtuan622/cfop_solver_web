@@ -21,6 +21,7 @@ import { startGroupEventReminders } from "../services/groupEvents";
 import { startImageStoreJobs } from "../services/imageStoreJobs";
 import { startPodiumScheduler } from "../services/podium";
 import { startBackupScheduler } from "../services/backup/job";
+import { logAdminAccess } from "../services/adminAccess";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic } from "./vite";
@@ -112,6 +113,7 @@ async function startServer() {
   if (vapid) setVapidDetails(vapid.subject, vapid.publicKey, vapid.privateKey);
   startWcaAlertScheduler(vapid || native.android || native.ios ? createAlertSender() : null);
   console.log("[WcaAlerts] Record and competition alerts enabled.");
+  void logAdminAccess();
   startPodiumScheduler();
   startGroupEventReminders();
   if (startImageStoreJobs()) console.log("[ImageStore] Feed and chat images are stored in R2.");

@@ -2,6 +2,8 @@ import { claimDueGroupEvents, findGroup, groupEventRsvpIdsAfter, groupMemberIdsA
 import { deliverPaged } from "./notifications";
 
 /** Nhắc người tham gia khi buổi tập còn chưa tới một giờ nữa là bắt đầu. */
+import { isFeatureEnabled } from "./siteFeatures";
+
 export const GROUP_EVENT_REMIND_AHEAD_MS = 60 * 60 * 1000;
 export const GROUP_EVENT_SWEEP_MS = 5 * 60 * 1000;
 const SWEEP_LIMIT = 100;
@@ -55,7 +57,8 @@ export function startGroupEventReminders(intervalMs = GROUP_EVENT_SWEEP_MS) {
   const timer = setInterval(() => {
     if (running) return;
     running = true;
-    runGroupEventReminderSweep()
+    isFeatureEnabled("community")
+      .then(enabled => (enabled ? runGroupEventReminderSweep() : 0))
       .catch(error => console.warn("[GroupEvents] Reminder sweep failed:", error))
       .finally(() => {
         running = false;

@@ -902,3 +902,11 @@ export const cfopGroupCompResults = mysqlTable("cfop_club_results", {
   primaryKey({ columns: [table.competitorId, table.eventId], name: "cfop_club_results_pk" }),
   index("cfop_club_results_comp_idx").on(table.compId),
 ]);
+
+/** Công tắc tính năng của web. Không có dòng nghĩa là đang bật. */
+export const cfopSiteFeatures = mysqlTable("cfop_site_features", {
+  feature: varchar("feature", { length: 32 }).primaryKey(),
+  enabled: boolean("enabled").notNull(),
+  updatedAt: bigint("updatedAt", { mode: "number" }).notNull(),
+  updatedBy: int("updatedBy").notNull(),
+});

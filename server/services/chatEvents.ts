@@ -1,5 +1,6 @@
 import type { Express, Request, Response } from "express";
 import { getCfopAccountFromRequest } from "./cfopAccountAuth";
+import { isFeatureEnabled } from "./siteFeatures";
 import { acquireChatStream, releaseChatStream, subscribeChatEvents, type ChatEvent } from "./chatEventBus";
 
 export const CHAT_HEARTBEAT_MS = 15_000;
@@ -14,6 +15,10 @@ export function registerChatEventRoutes(app: Express) {
     const account = await getCfopAccountFromRequest(req).catch(() => null);
     if (!account) {
       res.status(401).json({ message: "unauthorized" });
+      return;
+    }
+    if (!(await isFeatureEnabled("chat"))) {
+      res.status(403).json({ message: "feature_off" });
       return;
     }
     if (!acquireChatStream(account.id)) {

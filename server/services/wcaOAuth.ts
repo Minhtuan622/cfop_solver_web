@@ -4,6 +4,7 @@ import type { Request, Response } from "express";
 import { consumeCfopWcaOauthState, createCfopAccount, updateCfopAccountAvatar, createCfopWcaOauthState, findCfopAccountByEmail, findCfopAccountByWcaId, releaseUnverifiedWcaId, updateCfopAccountWcaId } from "../db";
 import { hashPassword, normalizeEmail } from "./cfopAccountAuth";
 import { isSecureRequest } from "../_core/cookies";
+import { isFeatureEnabled, SIGNUP_CLOSED_MESSAGE } from "./siteFeatures";
 
 const WCA_AUTHORIZE_URL = "https://www.worldcubeassociation.org/oauth/authorize";
 const WCA_TOKEN_URL = "https://www.worldcubeassociation.org/oauth/token";
@@ -15,7 +16,7 @@ const WCA_LOGIN_COOKIE_PATH = "/api/wca/oauth";
 type WcaOauthConfig = { clientId: string; clientSecret: string; redirectUri: string };
 
 export class WcaOAuthError extends Error {
-  constructor(message: string, public readonly code: "NOT_CONFIGURED" | "INVALID_STATE" | "LINK_FAILED" | "ACCOUNT_MISMATCH" | "EMAIL_TAKEN" | "NO_WCA_ID" | "UNVERIFIED") {
+  constructor(message: string, public readonly code: "NOT_CONFIGURED" | "INVALID_STATE" | "LINK_FAILED" | "ACCOUNT_MISMATCH" | "EMAIL_TAKEN" | "NO_WCA_ID" | "UNVERIFIED" | "SIGNUP_CLOSED") {
     super(message);
   }
 }
@@ -182,6 +183,7 @@ export async function completeWcaLogin(code: string) {
   if (await findCfopAccountByEmail(me.email)) {
     throw new WcaOAuthError("Email này đã có tài khoản Cubivance.", "EMAIL_TAKEN");
   }
+  if (!(await isFeatureEnabled("signup"))) throw new WcaOAuthError(SIGNUP_CLOSED_MESSAGE, "SIGNUP_CLOSED");
   try {
     const account = await createCfopAccount({
       email: me.email,
@@ -195,7 +197,7 @@ export async function completeWcaLogin(code: string) {
   }
 }
 
-export function wcaOAuthCallbackReturnPath(req: Request, outcome: "linked" | "error" | "login" | "loginError" | "loginEmail" | "loginNoId" | "loginLocked" | "loginUnverified") {
+export function wcaOAuthCallbackReturnPath(req: Request, outcome: "linked" | "error" | "login" | "loginError" | "loginEmail" | "loginNoId" | "loginLocked" | "loginUnverified" | "loginClosed") {
   const baseUrl = new URL(req.originalUrl, `${req.protocol}://${req.get("host")}`);
   return `${baseUrl.origin}/profile?wca=${outcome}`;
 }

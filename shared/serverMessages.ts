@@ -32,6 +32,8 @@ export const serverMessageKeys: Record<string, string> = {
   "Giải này không có nội dung đó.": "podium.error.event",
 
   "Email này đã có tài khoản Cubivance.": "account.error.emailTaken",
+  "Tính năng này đang được tạm tắt.": "features.off",
+  "Web đang tạm ngừng nhận tài khoản mới.": "features.signupClosed",
   "Không thể xác thực tài khoản Google.": "account.googleError",
   "Không thể xác thực tài khoản Facebook.": "account.facebookError",
   "Không thể xác thực tài khoản liên kết.": "account.linkError",

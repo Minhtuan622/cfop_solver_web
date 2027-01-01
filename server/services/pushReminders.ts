@@ -1,6 +1,7 @@
 import { sendNotification, setVapidDetails } from "web-push";
 import { nativePushStatus, sendNative } from "./nativePush";
 import { runDailyReminderSweep, type DailyPushSender } from "./dailyReminders";
+import { isFeatureEnabled } from "./siteFeatures";
 import {
   deletePushSubscriptionById,
   listDuePushSubscriptions,
@@ -148,7 +149,7 @@ export function startReminderScheduler(
     if (running) return;
     running = true;
     runReminderSweep(send)
-      .then(() => runDailyReminderSweep(sendDaily))
+      .then(async () => { if (await isFeatureEnabled("daily")) await runDailyReminderSweep(sendDaily); })
       .catch(error => console.warn("[Push] Sweep failed:", error))
       .finally(() => {
         running = false;

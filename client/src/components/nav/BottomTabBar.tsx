@@ -14,6 +14,8 @@ import { MoreSheetNotifications, NotificationSettings, UnreadBadge, useNotificat
 import { useChatUnreadCount } from "@/features/community/components/ChatMenu";
 import { useNavStyle } from "@/lib/navLayout";
 import { useNavCustom } from "@/lib/navCustom";
+import { useFeaturesOff } from "@/lib/siteFeatures";
+import { isPageOff } from "@shared/siteFeatures";
 import { activeTabHref, resolvePhoneTabs } from "./navCustomize";
 import {
   COMMUNITY,
@@ -48,7 +50,8 @@ export function BottomTabBar() {
   const [learnOpen, setLearnOpen] = useState(false);
   const [navStyle] = useNavStyle();
   const custom = useNavCustom();
-  const tabs = resolvePhoneTabs(navStyle, custom.tabs);
+  const off = useFeaturesOff();
+  const tabs = resolvePhoneTabs(navStyle, custom.tabs, off);
   const activeHref = activeTabHref(tabs, path);
   // Thông báo mới thu thành một dòng ở đầu sheet để danh sách trang không bị đẩy xuống dưới.
   const [noticesShown, setNoticesShown] = useState(false);
@@ -80,7 +83,7 @@ export function BottomTabBar() {
   const moreUnread = notifications.unread + hiddenChat;
   // "Thêm" sáng khi trang đang mở không thuộc tab nào (vd Bộ giải nằm dưới Giải Rubik nên tab đó sáng).
   const moreActive = !activeHref && visibleFinderGroups({
-    signedIn: Boolean(session.account), admin: Boolean(session.account?.isAdmin), wide: false,
+    signedIn: Boolean(session.account), admin: Boolean(session.account?.isAdmin), wide: false, off,
   }).some(group => group.entries.some(item => item.active(path) || item.href.split(/[?#]/)[0] === path));
   // Đang ở Cộng đồng (hay Học) mà bấm lại tab đó thì mở danh sách các mục của nó.
   const reselect = (tab: NavDestination) => {
@@ -188,7 +191,7 @@ export function BottomTabBar() {
       <Sheet open={communityOpen} onOpenChange={setCommunityOpen} title={t("nav.community")}>
         {/* Điện thoại luôn một cột nên không có mục tuỳ chỉnh bố cục. */}
         <SectionTiles
-          items={COMMUNITY_SECTIONS.filter(item => item !== COMMUNITY_LAYOUT)}
+          items={COMMUNITY_SECTIONS.filter(item => item !== COMMUNITY_LAYOUT && !isPageOff(item.href, off))}
           path={path}
           onNavigate={() => { focusDestination(); setCommunityOpen(false); }}
           badges={{ [COMMUNITY_MESSAGES.href]: chatUnread }}

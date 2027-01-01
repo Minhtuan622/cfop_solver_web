@@ -1723,3 +1723,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Đợt 50: Link xem trước trang con (1/1/2027)
 - Chia sẻ link một trang con (ví dụ Quyền riêng tư, một hashtag) thì thẻ xem trước là của trang đó, không còn là trang chủ.
 - Địa chỉ có dấu % gõ hỏng vẫn mở được trang thay vì báo lỗi 400.
+
+## Đợt 51: Xem quyền quản trị và bật tắt tính năng (1/1/2027)
+- Trang Quản trị ghi rõ bạn đang có quyền gì, và có tab Quyền cho biết có quyền nhờ email nào, ai đang cùng có.
+- Tab Tính năng: chủ web bật tắt được Đăng ký tài khoản mới, Cộng đồng, Tin nhắn, Phòng thi đấu, Thử thách ngày, Đoán podium và Cubing Awards. Tắt là ẩn lối vào và chặn ở máy chủ, dữ liệu giữ nguyên.
+- Email quản trị chưa có tài khoản không đăng ký bằng mật khẩu được nữa, tránh người lạ gõ đúng email mà thành quản trị viên.

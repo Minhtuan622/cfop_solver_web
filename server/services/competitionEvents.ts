@@ -6,6 +6,7 @@ import {
 } from "../db";
 import { normalizeRoomCode } from "../routers/competitionShared";
 import { getCfopAccountFromRequest } from "./cfopAccountAuth";
+import { isFeatureEnabled } from "./siteFeatures";
 import {
   acquireCompetitionStream,
   releaseCompetitionStream,
@@ -39,6 +40,10 @@ export function registerCompetitionEventRoutes(app: Express) {
     const membership = await findCompetitionMember(room.id, account.id);
     if (!membership || membership.removedAt) {
       res.status(403).json({ message: "not_a_member" });
+      return;
+    }
+    if (!(await isFeatureEnabled("rooms"))) {
+      res.status(403).json({ message: "feature_off" });
       return;
     }
     if (!acquireCompetitionStream(account.id)) {

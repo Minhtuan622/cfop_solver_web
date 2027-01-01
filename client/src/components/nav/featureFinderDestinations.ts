@@ -1,3 +1,4 @@
+import { isPageOff, type SiteFeature } from "@shared/siteFeatures";
 import { CASE_TREND_HREF } from "@/features/timer/lib/caseTrendRoute";
 import { KEYHOLE_EXERCISE_HREF, PSEUDO_EXERCISE_HREF } from "@/features/learn/lib/keyholeRoute";
 import { BarChart3, BookOpenCheck, PersonCircle, Settings, ShieldCheck, Swords, Trophy } from "@/components/ui/Icon";
@@ -133,10 +134,11 @@ export function normalizeFinderText(value: string) {
   return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replaceAll("đ", "d").trim();
 }
 
-export function visibleFinderGroups(options: { signedIn: boolean; admin: boolean; wide: boolean }) {
+export function visibleFinderGroups(options: { signedIn: boolean; admin: boolean; wide: boolean; off?: ReadonlySet<SiteFeature> }) {
   return FEATURE_FINDER_GROUPS.map(group => ({
     ...group,
     entries: group.entries.filter(item => {
+      if (options.off && isPageOff(item.href, options.off)) return false;
       if (item.access === "admin") return options.signedIn && options.admin;
       if (item.access === "account") return options.signedIn;
       if (item.access === "wide") return options.wide;

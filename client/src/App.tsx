@@ -19,6 +19,8 @@ import { SkeletonCard } from "./components/ui/StudioUI";
 import { AppToaster } from "./components/ui/AppToaster";
 import { AppBackground } from "./components/common/AppBackground";
 import { useLanguage } from "./contexts/LanguageContext";
+import { FeatureGate, SiteFeatureSync } from "./components/common/SiteFeatures";
+import { useFeaturesOff } from "./lib/siteFeatures";
 import { seasonPlacement, useSeason } from "./lib/season";
 import { CompetitionOutcomeCelebration } from "./features/competition/components/CompetitionOutcomeCelebration";
 import { SignedInChatDock } from "./features/community/components/SignedInChatDock";
@@ -218,6 +220,7 @@ function AppShell() {
   // Không có thanh ngang ở trên (điện thoại, hoặc navbar máy tính bảng ở dưới/cạnh): chừa tai thỏ ở đỉnh.
   const topBar = mode !== "phone" && placement === "top";
   const [path] = useLocation();
+  const featuresOff = useFeaturesOff();
   const season = useSeason(language);
   const decor = seasonPlacement(path);
   const switchBlocked = useSyncExternalStore(subscribeAccountSwitch, isAccountSwitchBlocked);
@@ -248,6 +251,7 @@ function AppShell() {
         <ReviewBadgeSync />
         <BackgroundSync />
       </Suspense>
+      <SiteFeatureSync />
       <AppBackground />
       <CompetitionOutcomeCelebration />
       <ScrollToTop />
@@ -271,7 +275,9 @@ function AppShell() {
             ) : null}
             {/* Một trang hỏng thì thanh điều hướng vẫn còn; sang trang khác là dựng lại bình thường. */}
             <ErrorBoundary resetKey={path}>
-              <Router />
+              <FeatureGate path={path}>
+                <Router />
+              </FeatureGate>
             </ErrorBoundary>
             {season && decor.scene ? (
               <Suspense fallback={null}>
@@ -283,7 +289,7 @@ function AppShell() {
       </div>
       {mode === "phone" ? <BottomTabBar /> : !topBar ? <AppNav placement={placement} wide={mode === "desktop"} /> : null}
       {/* Chat nổi kiểu Facebook khi navbar ở trên; điện thoại và navbar dưới/cạnh dùng trang Tin nhắn. */}
-      {topBar || mode === "desktop" ? <SignedInChatDock /> : null}
+      {(topBar || mode === "desktop") && !featuresOff.has("chat") ? <SignedInChatDock /> : null}
       {season && decor.falling ? (
         <Suspense fallback={null}>
           <SeasonDecor season={season} slot="falling" />

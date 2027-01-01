@@ -18,16 +18,20 @@ const report = (id: number, extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-const { state, resolve, unlock, mutation } = vi.hoisted(() => ({
+const { state, resolve, unlock, mutation, setFeature } = vi.hoisted(() => ({
   state: { me: null as unknown, open: [] as unknown[], resolved: [] as unknown[], locked: [] as unknown[] },
   resolve: vi.fn(),
   unlock: vi.fn(),
+  setFeature: vi.fn(),
   mutation: (mutate: (...args: unknown[]) => unknown = () => undefined) => () => ({ mutate, isPending: false }),
 }));
 
 vi.mock("@/lib/trpc", async () => (await import("@/test/trpcMock")).trpcModule({
   cfopAccount: { me: { useQuery: () => ({ isPending: false, data: state.me }) } },
   admin: {
+    features: { useQuery: () => ({ isPending: false, isError: false, data: [{ feature: "chat", enabled: true, updatedAt: null }, { feature: "rooms", enabled: false, updatedAt: 1 }] }) },
+    setFeature: { useMutation: mutation(setFeature) },
+    permissions: { useQuery: () => ({ isPending: false, isError: false, data: { accountId: 1, email: "tuan@example.com", mine: [{ email: "tuan@example.com", via: ["primary"] }], holders: [{ email: "tuan@example.com", accounts: [{ id: 1, displayName: "Tuấn", via: ["primary"] }] }] } }) },
     openCount: { useQuery: () => ({ data: { count: state.open.length } }) },
     reports: { useQuery: (input: { status: "open" | "resolved" }) => ({ isPending: false, isError: false, data: state[input.status] }) },
     lockedAccounts: { useQuery: () => ({ isPending: false, isError: false, data: state.locked }) },
@@ -110,5 +114,25 @@ describe("Admin", () => {
     fireEvent.click(screen.getByRole("button", { name: "Hủy" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(resolve).not.toHaveBeenCalled();
+  });
+
+  it("shows the access level and why the viewer has it", () => {
+    window.history.replaceState(null, "", "/admin?tab=access");
+    view();
+    expect(screen.getByText("Chủ web, quyền cao nhất")).toBeInTheDocument();
+    expect(screen.getByText(/tuan@example.com \(email của tài khoản\)/)).toBeInTheDocument();
+    expect(screen.getByText("Tuấn (#1)")).toBeInTheDocument();
+  });
+
+  it("asks before turning a feature off, turns it on at once", () => {
+    window.history.replaceState(null, "", "/admin?tab=features");
+    view();
+    fireEvent.click(screen.getByRole("switch", { name: /Phòng thi đấu/ }));
+    expect(setFeature).toHaveBeenCalledWith({ feature: "rooms", enabled: true });
+    setFeature.mockClear();
+    fireEvent.click(screen.getByRole("switch", { name: /Tin nhắn/ }));
+    expect(setFeature).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Tắt" }));
+    expect(setFeature).toHaveBeenCalledWith({ feature: "chat", enabled: false });
   });
 });

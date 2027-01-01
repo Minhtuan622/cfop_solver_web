@@ -1,4 +1,5 @@
 /** Ghép lựa chọn của người dùng (lib/navCustom) vào các mục điều hướng. */
+import { isPageOff, type SiteFeature } from "@shared/siteFeatures";
 import { Globe } from "@/components/ui/Icon";
 import type { NavCustom } from "@/lib/navCustom";
 import type { NavStyle } from "@/lib/navLayout";
@@ -63,10 +64,24 @@ const byHref = (list: readonly NavDestination[], hrefs: readonly string[]) =>
 export const onBarAlready = (navStyle: NavStyle, href: string) =>
   NAV_GROUPS[navStyle].some(group => group.items.length === 1 && group.items[0]?.href === href);
 
+const NOTHING_OFF: ReadonlySet<SiteFeature> = new Set();
+
+/** Bỏ trang thuộc tính năng đang tắt; menu không còn trang nào thì bỏ luôn menu. */
+export function withoutOff<G extends { items: readonly NavDestination[]; sections?: NavGroup["sections"] }>(groups: readonly G[], off: ReadonlySet<SiteFeature>): G[] {
+  if (off.size === 0) return [...groups];
+  const keep = (items: readonly NavDestination[]) => items.filter(item => !isPageOff(item.href, off));
+  return groups.flatMap(group => {
+    const items = keep(group.items);
+    if (items.length === 0) return [];
+    const sections = group.sections?.map(part => ({ ...part, items: keep(part.items) })).filter(part => part.items.length > 0);
+    return [{ ...group, items, ...(sections ? { sections } : {}) }];
+  });
+}
+
 /** Các mục trên navbar máy tính, máy tính bảng: bỏ mục đã ẩn, nối thêm trang đã ghim. */
-export function resolveNavGroups(navStyle: NavStyle, custom: NavCustom) {
-  const groups = NAV_GROUPS[navStyle].filter(group => !custom.hidden.includes(group.id));
-  const pinned = byHref(PINNABLE_PAGES, custom.pinned).filter(page => !onBarAlready(navStyle, page.href));
+export function resolveNavGroups(navStyle: NavStyle, custom: NavCustom, off: ReadonlySet<SiteFeature> = NOTHING_OFF) {
+  const groups = withoutOff(NAV_GROUPS[navStyle].filter(group => !custom.hidden.includes(group.id)), off);
+  const pinned = byHref(PINNABLE_PAGES, custom.pinned).filter(page => !onBarAlready(navStyle, page.href) && !isPageOff(page.href, off));
   return {
     groups: [
       ...groups,
@@ -80,9 +95,10 @@ export function resolveNavGroups(navStyle: NavStyle, custom: NavCustom) {
   };
 }
 
-export function resolvePhoneTabs(navStyle: NavStyle, tabs: readonly string[] | null): readonly NavDestination[] {
-  const chosen = tabs ? byHref(PHONE_TAB_CHOICES, tabs) : [];
-  return chosen.length ? chosen : PHONE_TABS[navStyle];
+export function resolvePhoneTabs(navStyle: NavStyle, tabs: readonly string[] | null, off: ReadonlySet<SiteFeature> = NOTHING_OFF): readonly NavDestination[] {
+  const open = (list: readonly NavDestination[]) => list.filter(item => !isPageOff(item.href, off));
+  const chosen = tabs ? open(byHref(PHONE_TAB_CHOICES, tabs)) : [];
+  return chosen.length ? chosen : open(PHONE_TABS[navStyle]);
 }
 
 /** Tab sáng: trùng đúng địa chỉ thắng tab phủ cả nhóm (đang ở Giải khối thì không sáng thêm Học). */

@@ -2,7 +2,7 @@ import type { Dictionary } from "./index";
 
 export const adminWords: Dictionary = {
   "admin.title": ["Quản trị cộng đồng", "Community admin"],
-  "admin.description": ["Xem báo cáo, ẩn nội dung vi phạm và khóa tài khoản.", "Review reports, hide content and lock accounts."],
+  "admin.description": ["Xử lý báo cáo, khóa tài khoản và bật tắt tính năng.", "Review reports, lock accounts and switch features on or off."],
   "admin.loading": ["Đang tải", "Loading"],
   "admin.forbidden.title": ["Trang này dành cho quản trị viên", "This page is for admins"],
   "admin.forbidden.detail": [
@@ -15,6 +15,58 @@ export const adminWords: Dictionary = {
   "admin.tab.resolved": ["Đã xử lý", "Handled"],
   "admin.tab.locked": ["Tài khoản bị khóa", "Locked accounts"],
   "admin.tab.backup": ["Sao lưu", "Backup"],
+  "admin.tab.features": ["Tính năng", "Features"],
+  "admin.tab.access": ["Quyền", "Access"],
+  "admin.forbidden.signedInAs": ["Bạn đang đăng nhập bằng {email}.", "You are signed in as {email}."],
+
+  "admin.access.yours": ["Quyền của bạn:", "Your access:"],
+  "admin.access.owner": ["Chủ web, quyền cao nhất", "Site owner, highest level"],
+  "admin.access.role": ["Bạn là chủ web", "You are the site owner"],
+  "admin.access.account": ["Tài khoản #{id}, đăng nhập bằng {email}.", "Account #{id}, signed in as {email}."],
+  "admin.access.because": ["Có quyền này vì {email} ({via}) nằm trong danh sách quản trị.", "You have it because {email} ({via}) is on the admin list."],
+  "admin.access.via.primary": ["email của tài khoản", "account email"],
+  "admin.access.via.google": ["Google đã liên kết", "linked Google"],
+  "admin.access.via.facebook": ["Facebook đã liên kết", "linked Facebook"],
+  "admin.access.can": [
+    "Làm được: xử lý báo cáo, ẩn nội dung, khóa tài khoản, sao lưu, thêm bớt đề cử giải và bật tắt tính năng.",
+    "You can handle reports, hide content, lock accounts, run backups, manage award nominees and switch features.",
+  ],
+  "admin.access.holders": ["Ai đang có quyền này", "Who has this level"],
+  "admin.access.noAccount": ["Chưa có tài khoản nào dùng email này.", "No account uses this email yet."],
+  "admin.access.source": [
+    "Danh sách đặt ở biến CFOP_ADMIN_EMAILS trên máy chủ. Web chỉ có một cấp quản trị nên đây là cấp cao nhất.",
+    "The list is the CFOP_ADMIN_EMAILS server variable. There is only one admin level, so this is the highest.",
+  ],
+
+  "admin.features.hint": [
+    "Tắt là ẩn lối vào và chặn ở máy chủ cho tất cả mọi người, kể cả bạn. Dữ liệu vẫn giữ nguyên. Người đang mở web thấy thay đổi sau vài phút.",
+    "Off hides the entry points and blocks the server for everyone, you included. No data is deleted. People already on the site see it within a few minutes.",
+  ],
+  "admin.features.off": ["Đang tắt", "Off"],
+  "admin.features.turnedOn": ["Đã bật {name}.", "{name} is on."],
+  "admin.features.turnedOff": ["Đã tắt {name}.", "{name} is off."],
+  "admin.features.confirmTitle": ["Tắt {name}?", "Turn off {name}?"],
+  "admin.features.confirmDetail": ["Mọi người sẽ không dùng được cho tới khi bạn bật lại.", "Nobody can use it until you turn it back on."],
+  "admin.features.confirm": ["Tắt", "Turn off"],
+  "admin.features.help.signup": ["Người có tài khoản vẫn đăng nhập được, người mới chưa tạo được.", "Existing accounts can sign in, new ones can't be created."],
+  "admin.features.help.community": ["Bảng tin, bài viết, nhóm, giải trong nhóm, theo dõi và kết bạn mới.", "Feed, posts, groups, group competitions, new follows and friend requests."],
+  "admin.features.help.chat": ["Nhắn tin riêng và nhắn trong nhóm.", "Direct and group messages."],
+  "admin.features.help.rooms": ["Phòng nhiều người và thi đấu. Bảng xếp hạng vẫn xem được.", "Multiplayer and ranked rooms. Rankings stay visible."],
+  "admin.features.help.daily": ["Thử thách ngày và lời nhắc chơi hằng ngày.", "The daily challenge and its reminder."],
+  "admin.features.help.podium": ["Đoán top 3 trước giải.", "Podium predictions."],
+  "admin.features.help.awards": ["Giải năm và bầu chọn.", "Yearly awards and voting."],
+
+  "features.name.signup": ["Đăng ký tài khoản mới", "New sign-ups"],
+  "features.name.community": ["Cộng đồng", "Community"],
+  "features.name.chat": ["Tin nhắn", "Messages"],
+  "features.name.rooms": ["Phòng thi đấu", "Rooms"],
+  "features.name.daily": ["Thử thách ngày", "Daily challenge"],
+  "features.name.podium": ["Đoán podium", "Podium predictions"],
+  "features.name.awards": ["Cubing Awards", "Cubing Awards"],
+  "features.off": ["Tính năng này đang được tạm tắt.", "This feature is temporarily off."],
+  "features.signupClosed": ["Web đang tạm ngừng nhận tài khoản mới.", "New sign-ups are paused for now."],
+  "features.pageOffTitle": ["{name} đang tạm tắt", "{name} is temporarily off"],
+  "features.pageOffDetail": ["Bạn quay lại sau nhé. Dữ liệu của bạn vẫn còn nguyên.", "Please check back later. Your data is safe."],
 
   "admin.backup.title": ["Sao lưu dữ liệu", "Database backup"],
   "admin.backup.detail": [

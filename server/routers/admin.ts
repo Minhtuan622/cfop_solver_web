@@ -16,6 +16,10 @@ import {
   saveBackupPublicKey,
   unlockAccount,
 } from "../db";
+import { listSiteFeatureRows } from "../db/siteFeatures";
+import { SITE_FEATURES } from "../../shared/siteFeatures";
+import { listAdminHolders } from "../services/adminAccess";
+import { setSiteFeature } from "../services/siteFeatures";
 import { cfopAccountProcedure, rateLimitMiddleware, router } from "../_core/trpc";
 import { isCommunityAdminAccount } from "../services/communityAdmin";
 import type { ReportTargetType } from "../db/social";
@@ -40,6 +44,12 @@ export const adminProcedure = cfopAccountProcedure.use(async ({ ctx, next }) => 
   return next();
 });
 
+/**
+ * Quyền cao nhất. Web hiện chỉ có một cấp quản trị (CFOP_ADMIN_EMAILS) nên trùng với adminProcedure;
+ * sau này thêm cấp thấp hơn thì những việc dùng ownerProcedure vẫn chỉ dành cho cấp này.
+ */
+export const ownerProcedure = adminProcedure;
+
 const adminAction = rateLimitMiddleware("social", () => "");
 const lockReason = z.string().trim().max(200, "Lý do tối đa 200 ký tự.").default("");
 
@@ -55,6 +65,33 @@ async function lockTarget(accountId: number, adminId: number, reason: string) {
 }
 
 export const adminRouter = router({
+  /** Quyền của người đang xem và những ai đang giữ quyền đó. */
+  permissions: adminProcedure.query(async ({ ctx }) => {
+    const holders = await listAdminHolders();
+    const mine = holders.flatMap(holder => {
+      const account = holder.accounts.find(item => item.id === ctx.cfopAccount.id);
+      return account ? [{ email: holder.email, via: account.via }] : [];
+    });
+    return { accountId: ctx.cfopAccount.id, email: ctx.cfopAccount.email, mine, holders };
+  }),
+
+  /** Công tắc tính năng của web. */
+  features: ownerProcedure.query(async () => {
+    const rows = await listSiteFeatureRows();
+    return SITE_FEATURES.map(feature => {
+      const row = rows.find(item => item.feature === feature);
+      return { feature, enabled: row?.enabled ?? true, updatedAt: row?.updatedAt ?? null };
+    });
+  }),
+
+  setFeature: ownerProcedure
+    .input(z.object({ feature: z.enum(SITE_FEATURES), enabled: z.boolean() }))
+    .use(adminAction)
+    .mutation(async ({ ctx, input }) => {
+      await setSiteFeature(input.feature, input.enabled, ctx.cfopAccount.id);
+      return { success: true } as const;
+    }),
+
   /** Số báo cáo đang chờ, để hiện chấm trên mục Quản trị. */
   openCount: adminProcedure.query(async () => ({ count: await countOpenReports() })),
 
