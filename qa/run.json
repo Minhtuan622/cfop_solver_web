@@ -1,1 +1,1 @@
-{"files": ["qa/"], "engines": ["chromium", "webkit", "firefox"], "shards": {"default": 3}}
+{"files": ["qa/"], "engines": ["chromium", "webkit", "firefox"], "shards": {"default": 4}, "grep": "."}
