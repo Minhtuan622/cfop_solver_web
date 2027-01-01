@@ -75,6 +75,7 @@ test("tên nhóm ở màn 280px không bị ép thành cột một chữ", async
   await mockTrpc(page, name => {
     if (name === "cfopAccount.me") return { id: 731, email: "fixture@example.invalid", displayName: "Fixture", avatarUrl: "", wcaId: null, createdAt: "2026-01-01T00:00:00.000Z" };
     if (name === "groups.get") return { id: 5, name: "Câu lạc bộ Rubik thành phố Hồ Chí Minh", description: "", joinPolicy: "open", memberCount: 1234, myRole: "owner", canRead: true, invited: false };
+    if (name === "groups.members") return [];
     return undefined;
   });
   await page.goto("/community/g/5?tab=members");
