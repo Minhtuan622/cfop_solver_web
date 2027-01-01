@@ -39,7 +39,7 @@ test("F12-2 | Từ 1 tới 4 mục: luôn còn nút Thêm, mục nào cũng bấ
   const nav = page.getByRole("navigation", { name: "Điều hướng chính" });
   for (const count of [1, 2, 3, 4]) {
     await page.evaluate(tabs => { localStorage.setItem("cfop-nav-custom", JSON.stringify({ hidden: [], pinned: [], tabs })); }, ["/timer", "/", "/history", "/mosaic"].slice(0, count));
-    await page.goto("/timer"); const targets = [...(await nav.getByRole("link").all()), nav.getByRole("button", { name: /^Thêm/ })]; expect(targets).toHaveLength(count + 1);
+    await page.goto("/timer"); await expect(nav.getByRole("link").nth(count - 1)).toBeVisible(); const targets = [...(await nav.getByRole("link").all()), nav.getByRole("button", { name: /^Thêm/ })]; expect(targets).toHaveLength(count + 1);
     for (const target of targets) expect(await blockedPoints(target), `${count} mục`).toEqual([]);
     await expect(nav.locator("[aria-current=page]")).toHaveCount(1);
   }
@@ -82,7 +82,7 @@ test("F12-5 | Trang con thuộc nhóm cha: chỉ một mục sáng, đúng ngữ
       const context = touch ? await touchContext(browser, [width, height], browserName) : await mouseContext(browser, [width, height]); const page = await context.newPage();
       await mock(page, ME); await store(page, { "cfop-nav-style": style, "cfop-nav-custom": JSON.stringify({ hidden: [], pinned: ["/learn/catalog", "/rooms", "/video"], tabs: null }) });
       for (const path of ["/", "/learn/catalog", "/learn/review", "/rooms", "/video", "/community/friends", "/history", "/wca"]) {
-        await page.goto(path); await page.waitForTimeout(150);
+        await page.goto(path, { waitUntil: "domcontentloaded" }).catch(async () => { await page.waitForTimeout(1500); await page.goto(path); }); await page.waitForTimeout(600);
         const now = await page.locator("[data-app-nav] [aria-current], [data-bottom-tabbar] [aria-current]").evaluateAll(nodes => nodes.filter(node => (node as HTMLElement).offsetWidth > 0).map(node => (node.getAttribute("aria-label") || node.textContent || "").trim()));
         table[`${width} ${style} ${path}`] = now; if (now.length > 1) bad.push(`${width} ${style} ${path}: ${now.join(" + ")}`);
       }

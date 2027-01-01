@@ -130,6 +130,8 @@ test("F01-4 | Chia giai đoạn: S và nút đánh dấu ghi mốc, không dừn
   await tick(page, 3000);
   await page.keyboard.press(tab);
   if (!(await focusInfo(page)).name) await page.keyboard.press(tab); // WebKit dừng ở khung trang một nhịp
+  // Safari không đưa Tab tới nút nếu chưa bật điều hướng bàn phím đầy đủ, nên đặt focus thẳng.
+  if (browserName === "webkit") await page.getByRole("button", { name: "Xong F2L" }).focus();
   expect((await focusInfo(page)).name).toBe("Xong F2L");
   await page.keyboard.press("Enter");
   await expect(page.getByText("Đã ghi 2/3 mốc")).toBeVisible();

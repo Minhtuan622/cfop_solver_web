@@ -23,7 +23,7 @@ test("F05-2 | Đóng đăng nhập vẫn ở mục cũ; đăng nhập xong thấ
   const api = await mock(page, null, { ...social, "cfopAccount.login": () => { api.me = ME; return ME; } }); await store(page, {});
   await page.goto("/");
   await page.getByRole("navigation", { name: "Điều hướng chính" }).getByRole("link", { name: "Cộng đồng" }).tap();
-  await page.goto("/community/saved");
+  await page.goto("/community/saved").catch(async () => { await page.waitForTimeout(1500); await page.goto("/community/saved"); });
   await page.getByRole("main").getByRole("button", { name: "Đăng nhập", exact: true }).tap();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
