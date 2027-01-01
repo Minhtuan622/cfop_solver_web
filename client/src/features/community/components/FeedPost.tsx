@@ -1,5 +1,5 @@
 import { publicOrigin } from "@/lib/nativeApp";
-import { useState } from "react";
+import { useRef, useState, type PointerEvent } from "react";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { toast } from "sonner";
@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { Input, Textarea } from "@/components/ui/FormControls";
-import { Bookmark, BookmarkCheck, EyeOff, Flag, Flame, Link2, Medal, MessageCircle, MoreHorizontal, Pencil, Pin, PinOff, Repost, Send, Share, Share2, Trash2, Trophy, UsersRound } from "@/components/ui/Icon";
+import { Bookmark, BookmarkCheck, EyeOff, Flag, Flame, Heart, Link2, Medal, MessageCircle, MoreHorizontal, Pencil, Pin, PinOff, Repost, Send, Share, Share2, Trash2, Trophy, UsersRound } from "@/components/ui/Icon";
 import { PendingButton, StatusFeedback } from "@/components/ui/StudioUI";
 import { OfflineNotice, StaleNote } from "@/components/ui/StudioFeedback";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/StudioDialog";
@@ -25,7 +25,7 @@ import { MentionSuggestions, MentionText, useMentionDraft } from "./FeedMentions
 import { TagSuggestions, usePostDraft } from "./FeedTags";
 import { FeedImageGallery, FeedImagePicker, draftFromExisting, draftPayload, type DraftImage, type FeedImageView } from "./FeedImages";
 import { FeedPollBlock, type FeedPollView } from "./FeedPoll";
-import { ReactionButton, ReactionSummary } from "./FeedReactions";
+import { ReactionButton, ReactionSummary, useReactPost } from "./FeedReactions";
 import { FeedSolveCard } from "./FeedSolve";
 import { isImeKey } from "@/lib/imeKey";
 import { PersonAvatar } from "./PersonAvatar";
@@ -135,7 +135,16 @@ function AchievementBlock({ achievement }: { achievement: FeedAchievement }) {
           <Icon className="shrink-0 text-sm" aria-hidden="true" />
           <span className="min-w-0">{parts.title}</span>
         </p>
-        {parts.value ? <p className="m-0 mt-0.5 font-display text-3xl font-bold tabular-nums leading-none text-ink">{parts.value}</p> : null}
+        {parts.records ? (
+          <dl className="m-0 mt-1.5 flex flex-wrap gap-x-6 gap-y-2">
+            {parts.records.map(item => (
+              <div key={item.label} className="flex flex-col-reverse">
+                <dt className="text-xs text-muted">{item.label}</dt>
+                <dd className="m-0 font-display text-2xl font-bold tabular-nums leading-tight text-ink">{item.value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : parts.value ? <p className="m-0 mt-0.5 font-display text-3xl font-bold tabular-nums leading-none text-ink">{parts.value}</p> : null}
       </div>
     </div>
   );
@@ -718,6 +727,22 @@ export function FeedPost({
     myReaction: post.myReaction ?? (post.likedByMe ? ("like" as const) : null),
     counts: post.reactions ?? { like: post.likeCount, haha: 0, wow: 0 },
   }));
+  const react = useReactPost(post.id, signedIn, reaction, setReaction);
+  // Chạm hai lần vào bài trên màn hình cảm ứng là thả tim (chỉ thêm, không bỏ); nút, liên kết và ảnh giữ việc của chúng.
+  const lastTap = useRef<{ at: number; x: number; y: number } | null>(null);
+  const [burst, setBurst] = useState(0);
+  const onTap = (event: PointerEvent<HTMLDivElement>) => {
+    if (!signedIn || editing || event.pointerType !== "touch") return;
+    if ((event.target as HTMLElement).closest("a,button,input,textarea,select,label,video,[role=button],[role=dialog]")) return;
+    const previous = lastTap.current;
+    const at = event.timeStamp;
+    if (previous && at - previous.at < 300 && Math.hypot(event.clientX - previous.x, event.clientY - previous.y) < 32) {
+      lastTap.current = null;
+      window.getSelection()?.removeAllRanges();
+      if (!reaction.myReaction) react("like");
+      setBurst(at);
+    } else lastTap.current = { at, x: event.clientX, y: event.clientY };
+  };
   const [showComments, setShowComments] = useState(openComments);
   const [commentsOpened, setCommentsOpened] = useState(openComments);
   const [saved, setSaved] = useState(post.saved ?? false);
@@ -861,7 +886,12 @@ export function FeedPost({
             ) : null}
           </header>
 
-          <div className="mt-1.5 flex flex-col gap-3">
+          <div className="relative mt-1.5 flex touch-manipulation flex-col gap-3" onPointerUp={onTap}>
+            {burst ? (
+              <span key={burst} aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 grid place-items-center motion-reduce:hidden">
+                <Heart className="animate-heart-pop fill-current text-7xl text-danger" onAnimationEnd={() => setBurst(0)} />
+              </span>
+            ) : null}
             {editing ? (
               <PostEditor post={post} onDone={() => setEditing(false)} />
             ) : (
@@ -879,13 +909,7 @@ export function FeedPost({
 
       {/* Hàng lệnh nằm dưới ảnh đại diện để dùng trọn bề ngang thẻ; hết chỗ thì xuống hàng, không tràn khỏi thẻ. */}
       <div data-post-actions className="mt-1.5 flex flex-wrap items-center gap-0.5 sm:pl-10.5">
-        <ReactionButton
-          postId={post.id}
-          signedIn={signedIn}
-          myReaction={reaction.myReaction}
-          counts={reaction.counts}
-          onChange={setReaction}
-        />
+        <ReactionButton postId={post.id} myReaction={reaction.myReaction} onChoose={react} />
         <Button
           type="button"
           variant="ghost"

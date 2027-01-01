@@ -8,6 +8,7 @@ export * from "./components/ReportDialog";
 export * from "./components/FriendsPanel";
 export * from "./components/FeedPost";
 export * from "./components/FeedList";
+export * from "./components/FeedSkeleton";
 export * from "./components/FeedRails";
 export * from "./components/CommunityLayoutDialog";
 export * from "./lib/communityLayout";

@@ -97,7 +97,9 @@ export function splitMentions(text: string, mentions: readonly FeedMention[]): (
   return parts;
 }
 
-export type FeedPbDetails = { record: FeedRecordKey; eventId: TimerEventId; valueMs: number };
+export type FeedPbRecord = { record: FeedRecordKey; valueMs: number };
+/** Một bài PB gộp mọi kỷ lục của một nội dung trong ngày: record/valueMs là kỷ lục đứng đầu, more là các kỷ lục còn lại. */
+export type FeedPbDetails = FeedPbRecord & { eventId: TimerEventId; more?: FeedPbRecord[] };
 export type FeedCompetitionDetails = { roomName: string; eventId: string; format: string; rank: number; players: number; scoreMs: number | null };
 export type FeedStreakDetails = { days: number };
 
@@ -153,13 +155,45 @@ function finite(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
+function pbRecord(value: unknown): FeedPbRecord | null {
+  const data = record(value);
+  const valueMs = finite(data?.valueMs);
+  if (!data || valueMs === null || valueMs <= 0 || !(FEED_RECORD_KEYS as readonly unknown[]).includes(data.record)) return null;
+  return { record: data.record as FeedRecordKey, valueMs };
+}
+
+/** Mọi kỷ lục trong một bài PB, mỗi loại một lần, theo thứ tự single, ao5, ao12. */
+export function feedPbRecords(details: unknown): FeedPbRecord[] {
+  const data = record(details);
+  const head = pbRecord(data);
+  if (!head) return [];
+  const all = [head, ...(Array.isArray(data!.more) ? data!.more.flatMap(item => pbRecord(item) ?? []) : [])];
+  return FEED_RECORD_KEYS.flatMap(key => all.find(item => item.record === key) ?? []);
+}
+
+function pbDetails(eventId: TimerEventId, records: readonly FeedPbRecord[]): FeedPbDetails {
+  const [head, ...more] = records;
+  return { record: head!.record, eventId, valueMs: head!.valueMs, ...(more.length ? { more } : {}) };
+}
+
+/**
+ * Gộp một kỷ lục mới vào bài PB trong ngày. Trả về null khi không có gì tốt hơn cái đã ghi,
+ * để bài không bị sửa vô ích.
+ */
+export function mergeFeedPb(previous: unknown, next: FeedPbDetails): FeedPbDetails | null {
+  const records = feedPbRecords(previous);
+  const existing = records.find(item => item.record === next.record);
+  if (existing && existing.valueMs <= next.valueMs) return null;
+  const merged = [...records.filter(item => item.record !== next.record), { record: next.record, valueMs: next.valueMs }];
+  return pbDetails(next.eventId, FEED_RECORD_KEYS.flatMap(key => merged.find(item => item.record === key) ?? []));
+}
+
 /** Đọc lại details đã lưu, bỏ qua dữ liệu hỏng: bài lỗi hiện như bài chỉ có lời nhắn. */
 export function parseFeedAchievement(kind: string, details: unknown): FeedAchievement {
   const data = record(details);
   if (kind === "pb" && data) {
-    const valueMs = finite(data.valueMs);
-    if (isTimerEventId(data.eventId) && (FEED_RECORD_KEYS as readonly unknown[]).includes(data.record) && valueMs !== null && valueMs > 0)
-      return { kind: "pb", record: data.record as FeedRecordKey, eventId: data.eventId, valueMs };
+    const records = feedPbRecords(data);
+    if (isTimerEventId(data.eventId) && records.length) return { kind: "pb", ...pbDetails(data.eventId, records) };
   }
   if (kind === "competition" && data) {
     const rank = finite(data.rank);
@@ -204,7 +238,7 @@ export function parseFeedAchievement(kind: string, details: unknown): FeedAchiev
   return { kind: "text" };
 }
 
-/** Ngày (theo giờ Việt Nam) dùng để gộp các PB cùng loại trong một ngày thành một bài. */
+/** Ngày (theo giờ Việt Nam) dùng để gộp các PB của một nội dung trong một ngày thành một bài. */
 export function feedDayKey(now: number | Date = Date.now()) {
   const time = typeof now === "number" ? now : now.getTime();
   return new Date(time + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);

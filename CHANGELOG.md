@@ -1727,3 +1727,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Đợt 51: Khách vào phòng Multiplayer (#712, 1/1/2027)
 - Phòng Multiplayer: mở link hoặc gõ mã, đặt biệt danh là vào chơi và chat được, không cần tài khoản. Phòng Thi đấu vẫn phải đăng nhập.
 - Chủ phòng có nút mời người chơi ra khỏi phòng và bật tắt "Cho khách vào".
+
+## Đợt 52: Bảng tin Cộng đồng dễ chịu hơn (#711, 1/1/2027)
+- Single, Ao5, Ao12 của một nội dung phá trong cùng ngày giờ nằm chung một thẻ (áp dụng cho bài đăng từ nay).
+- Khách chưa đăng nhập thấy scramble hôm nay và giải sắp tới xen giữa bài; cột bài không còn lệch khi cột bên trống.
+- Cuộn gần cuối thì tự tải thêm bài, có nút "Có bài mới", và lúc tải hiện khung chờ hình thẻ bài.
+- Điện thoại: chạm hai lần vào bài để thả tim.

@@ -139,23 +139,13 @@ function ReactorsDialog({ postId, counts, onClose }: { postId: number; counts: F
   );
 }
 
-/**
- * Nút Thích kèm mũi tên chọn cảm xúc. Bấm nút chính khi chưa thả gì là Thích, đã thả rồi thì bỏ;
- * mũi tên mở danh sách Thích, Haha, Wow (rê chuột là mở trên máy tính).
- */
-export function ReactionButton({
-  postId,
-  signedIn,
-  myReaction,
-  counts,
-  onChange,
-}: {
-  postId: number;
-  signedIn: boolean;
-  myReaction: FeedReaction | null;
-  counts: FeedReactionCounts;
-  onChange: (next: { myReaction: FeedReaction | null; counts: FeedReactionCounts }) => void;
-}) {
+/** Thả, đổi hay bỏ cảm xúc cho một bài, đổi số ngay trên màn hình rồi mới chờ máy chủ; khách thì mời đăng nhập. */
+export function useReactPost(
+  postId: number,
+  signedIn: boolean,
+  { myReaction, counts }: { myReaction: FeedReaction | null; counts: FeedReactionCounts },
+  onChange: (next: { myReaction: FeedReaction | null; counts: FeedReactionCounts }) => void,
+) {
   const { t } = useLanguage();
   const trpc = useTRPC();
   const [before, setBefore] = useState<{ myReaction: FeedReaction | null; counts: FeedReactionCounts } | null>(null);
@@ -181,6 +171,24 @@ export function ReactionButton({
     onChange({ myReaction: next, counts: applyReaction(counts, myReaction, next) });
     react.mutate({ postId, reaction: next });
   }
+
+  return choose;
+}
+
+/**
+ * Nút Thích kèm mũi tên chọn cảm xúc. Bấm nút chính khi chưa thả gì là Thích, đã thả rồi thì bỏ;
+ * mũi tên mở danh sách Thích, Haha, Wow (rê chuột là mở trên máy tính).
+ */
+export function ReactionButton({
+  postId,
+  myReaction,
+  onChoose: choose,
+}: {
+  postId: number;
+  myReaction: FeedReaction | null;
+  onChoose: (next: FeedReaction | null) => void;
+}) {
+  const { t } = useLanguage();
 
   return (
     <span className="flex items-center">
