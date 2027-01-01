@@ -130,13 +130,16 @@ export function TrendingTags({ layout = "column", className, limit }: { layout?:
   if (!tags.length) return null;
   if (layout === "row") {
     return (
-      <section aria-label={t("feed.tags.trending")} className={cn("flex items-center gap-x-4 overflow-x-auto pb-1 [scrollbar-width:none]", className)}>
-        <span className="shrink-0 text-sm font-semibold text-ink">{t("feed.tags.trending")}</span>
-        {tags.map(item => (
-          <Link key={item.tag} href={communityTagHref(item.tag)} className="shrink-0 text-sm font-semibold text-primary hover:underline">
-            {`#${item.tag}`}
-          </Link>
-        ))}
+      <section aria-label={t("feed.tags.trending")} className={cn("@container", className)}>
+        {/* Chữ rất lớn trên máy hẹp: hàng cuộn ngang không còn thấy được hashtag nào, nên xuống dòng. */}
+        <div className="flex items-center gap-x-4 overflow-x-auto pb-1 [scrollbar-width:none] @max-[16rem]:flex-wrap @max-[16rem]:gap-y-1">
+          <span className="shrink-0 text-sm font-semibold text-ink">{t("feed.tags.trending")}</span>
+          {tags.map(item => (
+            <Link key={item.tag} href={communityTagHref(item.tag)} className="shrink-0 text-sm font-semibold text-primary hover:underline">
+              {`#${item.tag}`}
+            </Link>
+          ))}
+        </div>
       </section>
     );
   }
