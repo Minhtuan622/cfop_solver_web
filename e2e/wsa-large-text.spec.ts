@@ -23,7 +23,8 @@ for (const signedIn of [false, true])
       if (needsAccount !== signedIn) continue;
       await page.goto(path);
       await expect(page.locator("main h1, main h2, main article").first()).toBeAttached();
-      await expect.soft(page.getByRole("main").getByText(/^Đang tải/), path).toHaveCount(0);
+      // Mục đang gập vẫn có thể còn chữ "Đang tải" trong phần ẩn, chỉ tính chữ người dùng thấy.
+      await expect.soft(page.getByRole("main").getByText(/^Đang tải/).filter({ visible: true }), path).toHaveCount(0);
       await expect.poll(() => clippedText(page), { message: path }).toEqual([]);
       const outside = await page.getByRole("main").locator("button, a").evaluateAll(nodes => nodes.filter(node => node.checkVisibility() && node.getBoundingClientRect().width > 2 && node.getBoundingClientRect().right > window.innerWidth + 1).map(node => node.getAttribute("aria-label") ?? node.textContent));
       expect(outside, path).toEqual([]);
