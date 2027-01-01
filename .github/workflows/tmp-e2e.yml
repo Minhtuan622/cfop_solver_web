@@ -1,0 +1,40 @@
+name: tmp e2e
+on:
+  push:
+    branches: ["tmp/qa-gop-b"]
+permissions:
+  contents: read
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.97
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/solver
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack@0.15.1
+      - run: node scripts/build-solver.mjs
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install chromium
+      - run: pnpm exec playwright test $(cat qa-specs.txt) --retries=0 --trace=retain-on-failure --reporter=list
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results
+          path: test-results
+          if-no-files-found: ignore
+      - name: In ngữ cảnh lỗi ra log
+        if: always()
+        run: |
+          find test-results -name error-context.md 2>/dev/null | while read -r f; do echo "=== $f"; grep -v "^ *- img" "$f" | head -130; done
