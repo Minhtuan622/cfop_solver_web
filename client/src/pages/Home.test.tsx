@@ -489,7 +489,7 @@ describe("the Rubik solver workspace", () => {
     mocks.validate.mockImplementation(async (state: string) => ({ valid: state === SOLVED, message: state === SOLVED ? "OK" : "Invalid test state" }));
     render(<Home />);
     goToInput();
-    fireEvent.click(await screen.findByRole("button", { name: "Màu mặt R" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Màu mặt R, cam" }));
     fireEvent.click(screen.getByRole("button", { name: /Mặt U, hàng 1 cột 1,/ }));
     await waitFor(() => expect(readStateDraft()).not.toBe(SOLVED));
     const invalid = readStateDraft()!;
