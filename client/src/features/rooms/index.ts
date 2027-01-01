@@ -1,3 +1,5 @@
+export { GuestJoinCard } from "./components/GuestJoinCard";
+export { GuestLobby } from "./components/GuestLobby";
 export { FinalStandings } from "./components/FinalStandings";
 export { RemoveSpectatorDialog } from "./components/RemoveSpectatorDialog";
 export { RoomInviteCard } from "./components/RoomInviteCard";

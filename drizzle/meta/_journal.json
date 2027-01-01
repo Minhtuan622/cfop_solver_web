@@ -484,6 +484,13 @@
       "when": 1798335718835,
       "tag": "0068_cubing_award_pyraminx_2026",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "5",
+      "when": 1798799400000,
+      "tag": "0069_room_guests",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gte, inArray, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
+import { isNotNull, and, asc, count, desc, eq, gte, inArray, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
 import {
   cfopAccountIdentities,
   cfopAccounts,
@@ -115,7 +115,7 @@ export async function roomWinCounts(start: Date, end: Date) {
     else ${cfopCompetitionResults.elapsedMs} end`;
   const ranked = db
     .select({
-      accountId: cfopCompetitionResults.accountId,
+      accountId: sql<number>`${cfopCompetitionResults.accountId}`.mapWith(Number).as("accountId"),
       solveMs: sql<number>`${time}`.as("solveMs"),
       place: sql<number>`rank() over (partition by ${cfopCompetitionResults.roundId} order by ${time})`.as("place"),
       players: sql<number>`count(*) over (partition by ${cfopCompetitionResults.roundId})`.as("players"),
@@ -124,6 +124,8 @@ export async function roomWinCounts(start: Date, end: Date) {
     .innerJoin(cfopCompetitionRounds, eq(cfopCompetitionRounds.id, cfopCompetitionResults.roundId))
     .innerJoin(cfopCompetitionRooms, eq(cfopCompetitionRooms.id, cfopCompetitionRounds.roomId))
     .where(and(
+      // Khách không có tài khoản: không tính vào ván thắng, cũng không làm "đối thủ".
+      isNotNull(cfopCompetitionResults.accountId),
       gte(cfopCompetitionResults.submittedAt, start),
       lt(cfopCompetitionResults.submittedAt, end),
       sql`${cfopCompetitionRooms.eventId} not in ('333fm', '333mbf')`,

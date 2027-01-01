@@ -47,6 +47,10 @@ type Props = {
   messages: RoomMessage[];
   /** Tài khoản đang xem, để không mời báo cáo chính câu của mình. */
   viewerId: number;
+  /** Khách không báo cáo được (cần tài khoản). */
+  canReport?: boolean;
+  /** Chỉ chủ phòng Multiplayer: mời một người chơi ra. */
+  onRemovePlayer?: (target: RemovalTarget) => void;
   chat: string;
   onChatChange: (value: string) => void;
   onSend: () => void;
@@ -79,6 +83,8 @@ export function RoomSidebar({
   isSpectator,
   messages,
   viewerId,
+  canReport = true,
+  onRemovePlayer,
   chat,
   onChatChange,
   onSend,
@@ -171,7 +177,7 @@ export function RoomSidebar({
                 <div key={chatItem.id} className="block px-4 py-3 text-sm px-0">
                   <div className="flex items-center justify-between gap-2">
                     <strong className="min-w-0 truncate text-sm">{chatItem.displayName}</strong>
-                    {chatItem.accountId === viewerId ? null : (
+                    {!canReport || chatItem.accountId === viewerId ? null : (
                       <Button type="button" variant="link" size="xs" className="shrink-0 p-0 text-muted no-underline" onClick={() => setReported(chatItem)}>
                         {t("community.report.action")}
                       </Button>
@@ -242,6 +248,8 @@ export function RoomSidebar({
             grant={onGrantModerator}
             revoke={onRevokeModerator}
             remove={onRemoveSpectator}
+            viewerId={viewerId}
+            removePlayer={onRemovePlayer}
             notice={moderationNotice}
             moderationPending={moderationPending}
           />

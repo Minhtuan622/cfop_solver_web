@@ -1,11 +1,14 @@
 import type { Express, Request, Response } from "express";
 import {
+  findCompetitionGuest,
   findCompetitionMember,
   findCompetitionRoomByCode,
   touchCompetitionMember,
 } from "../db";
 import { normalizeRoomCode } from "../routers/competitionShared";
 import { getCfopAccountFromRequest } from "./cfopAccountAuth";
+import { hashGuestToken, readGuestToken } from "./roomGuests";
+import { isFreePlayFormat } from "./competition";
 import {
   acquireCompetitionStream,
   releaseCompetitionStream,
@@ -26,7 +29,8 @@ function writeEvent(res: Response, name: string, data: unknown) {
 export function registerCompetitionEventRoutes(app: Express) {
   app.get("/api/competition/events", async (req: Request, res: Response) => {
     const account = await getCfopAccountFromRequest(req).catch(() => null);
-    if (!account) {
+    const guestToken = account ? null : readGuestToken(req);
+    if (!account && !guestToken) {
       res.status(401).json({ message: "unauthorized" });
       return;
     }
@@ -36,12 +40,19 @@ export function registerCompetitionEventRoutes(app: Express) {
       res.status(404).json({ message: "room_not_found" });
       return;
     }
-    const membership = await findCompetitionMember(room.id, account.id);
+    // Tài khoản mang số dương, khách của phòng Multiplayer mang số âm.
+    const guest = guestToken && isFreePlayFormat(room.format) ? await findCompetitionGuest(room.id, hashGuestToken(guestToken)) : null;
+    const participantId = account?.id ?? (guest ? -guest.id : null);
+    if (participantId === null) {
+      res.status(401).json({ message: "unauthorized" });
+      return;
+    }
+    const membership = await findCompetitionMember(room.id, participantId);
     if (!membership || membership.removedAt) {
       res.status(403).json({ message: "not_a_member" });
       return;
     }
-    if (!acquireCompetitionStream(account.id)) {
+    if (!acquireCompetitionStream(participantId)) {
       res.status(429).json({ message: "too_many_streams" });
       return;
     }
@@ -62,7 +73,7 @@ export function registerCompetitionEventRoutes(app: Express) {
       closed = true;
       clearInterval(heartbeat);
       unsubscribe();
-      releaseCompetitionStream(account.id);
+      releaseCompetitionStream(participantId);
       res.end();
     };
 
@@ -70,7 +81,7 @@ export function registerCompetitionEventRoutes(app: Express) {
       if (closed) return;
       writeEvent(res, "change", event);
       if (event.type === "member" || event.type === "room") {
-        void findCompetitionMember(room.id, account.id)
+        void findCompetitionMember(room.id, participantId)
           .then(current => {
             if (!current || current.removedAt) {
               writeEvent(res, "closed", { reason: "removed" });
@@ -84,7 +95,7 @@ export function registerCompetitionEventRoutes(app: Express) {
     const heartbeat = setInterval(() => {
       if (closed) return;
       res.write(": ping\n\n");
-      void touchCompetitionMember(room.id, account.id).catch(() => undefined);
+      void touchCompetitionMember(room.id, participantId).catch(() => undefined);
     }, COMPETITION_HEARTBEAT_MS);
 
     req.on("close", close);
