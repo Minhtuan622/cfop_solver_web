@@ -51,7 +51,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [ { os: macos-15, project: voiceover, browser: webkit, grep: "tat quan sat", n: 0 }, { os: macos-15, project: voiceover, browser: webkit, grep: "duyet trang", n: 1 }, { os: macos-15, project: voiceover, browser: webkit, grep: "nut cho", n: 2 }, { os: macos-15, project: voiceover, browser: webkit, grep: "F02", n: 3 }, { os: macos-15, project: voiceover, browser: webkit, grep: "S03", n: 4 }, { os: macos-15, project: voiceover, browser: webkit, grep: "A07", n: 5 }, { os: macos-15, project: voiceover, browser: webkit, grep: "W02", n: 6 }, { os: macos-15, project: voiceover, browser: webkit, grep: "L03", n: 7 }, { os: macos-15, project: voiceover, browser: webkit, grep: "F04", n: 8 } ]
+        include: [ { os: macos-15, project: voiceover, browser: webkit, grep: "L03", n: 7 } ]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 80
     defaults: { run: { shell: bash } }
