@@ -156,19 +156,16 @@ export default function Rooms() {
   const accessError = terminalStateError ??
     (priorRefusal && roomDataUpdatedAt <= priorRefusal.dataUpdatedAt ? priorRefusal.error : null);
   // Tên khách luôn kèm chữ "khách" để không nhầm với tài khoản.
-  const room = useMemo(() => {
-    if (accessError || !rawRoom) return undefined;
-    const named = <T extends { displayName: string; isGuest?: boolean }>(person: T): T =>
-      person.isGuest ? { ...person, displayName: `${person.displayName} (${t("rooms.guest.tag")})` } : person;
-    return {
-      ...rawRoom,
-      members: rawRoom.members.map(named),
-      players: rawRoom.players.map(named),
-      standings: rawRoom.standings.map(named),
-      messages: rawRoom.messages.map(named),
-      onlineSpectators: rawRoom.onlineSpectators.map(named),
-    };
-  }, [accessError, rawRoom, t]);
+  const named = <T extends { displayName: string; isGuest?: boolean }>(person: T): T =>
+    person.isGuest ? { ...person, displayName: `${person.displayName} (${t("rooms.guest.tag")})` } : person;
+  const room = accessError || !rawRoom ? undefined : {
+    ...rawRoom,
+    members: rawRoom.members.map(named),
+    players: rawRoom.players.map(named),
+    standings: rawRoom.standings.map(named),
+    messages: rawRoom.messages.map(named),
+    onlineSpectators: rawRoom.onlineSpectators.map(named),
+  };
   // Composer text is transient and belongs only to this viewer and room.
   const chatScope = viewerId !== undefined && room?.room.code === code && !room.isSpectator
     ? JSON.stringify([viewerId, room.room.id, code]) : null;
