@@ -57,10 +57,9 @@ test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
 test("tải thêm bài hỏng thì bài đã đọc còn nguyên, bấm lại là tải tiếp", async ({ page, context }) => {
   const state = await fixture(context);
-  await page.goto("/community/explore");
-  await expect(page.getByRole("article")).toHaveCount(2);
+  // Trang sau tự tải khi cuộn gần cuối, nên cho hỏng sẵn trước khi mở trang.
   state.fail = serverDown;
-  await page.getByRole("button", { name: "Xem thêm", exact: true }).click();
+  await page.goto("/community/explore");
   await expect(page.getByRole("main").getByRole("button", { name: "Thử lại" })).toBeVisible({ timeout: 40_000 });
   await expect(page.getByRole("article")).toHaveCount(2);
   state.fail = null;
