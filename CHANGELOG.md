@@ -1714,3 +1714,12 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 ## Đợt 48: Đọc tên màu ở lưới tô (#702, 30/12)
 - Trình đọc màn hình đọc tên màu của ô và cọ khi tô khối ("màu đỏ"), không còn đọc chữ cái của mặt. TalkBack đọc mỗi ô Cross tối ưu một lần.
+
+## Đợt 49: Ba lỗi tìm ra khi kiểm bản gộp (#703, 1/1/2027)
+- So sánh hai người ở màn 320px: tên không còn bị xếp dọc từng chữ.
+- Phòng thi: hộp chúc mừng nằm trên thanh Chat, nút đóng bấm được cả khi phóng chữ to.
+- Trang chủ kiểu Blueprint ở màn hẹp: tên trên ô không còn tràn ra ngoài.
+
+## Đợt 50: Link xem trước trang con (1/1/2027)
+- Chia sẻ link một trang con (ví dụ Quyền riêng tư, một hashtag) thì thẻ xem trước là của trang đó, không còn là trang chủ.
+- Địa chỉ có dấu % gõ hỏng vẫn mở được trang thay vì báo lỗi 400.
