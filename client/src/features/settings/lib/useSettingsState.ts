@@ -32,11 +32,23 @@ const [scrambleSize, setScrambleSize] = useState<"sm" | "md" | "lg">(() => {
   const [dailyGoal, setDailyGoal] = useState(() => readLastLayerStudy().dailyGoal);
   const [saveState, setSaveState] = useState<SettingsSaveState>("idle");
   const firstSave = useRef(true);
+  /** Lần lưu còn đang chờ gom; rời trang hay tải lại trước khi tới hạn thì lưu ngay, không để mất lựa chọn. */
+  const pendingSave = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    const flush = () => pendingSave.current?.();
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, []);
 
   useEffect(() => {
     if (firstSave.current) { firstSave.current = false; return; }
     setSaveState("saving");
-    const id = window.setTimeout(() => {
+    const save = () => {
+      pendingSave.current = null;
       // Bộ nhớ đầy hoặc bị chặn thì không được báo "Đã lưu".
       const results = [
         writeStoredValue("cfop-inspection-color", solver.crossColor),
@@ -55,7 +67,9 @@ const [scrambleSize, setScrambleSize] = useState<"sm" | "md" | "lg">(() => {
       writeSolverSettings(solver);
       writeLastLayerStudy({ ...readLastLayerStudy(), dailyGoal });
       setSaveState(storageBlocked || results.includes(false) ? "failed" : "saved");
-    }, 350);
+    };
+    pendingSave.current = save;
+    const id = window.setTimeout(save, 350);
     return () => window.clearTimeout(id);
   }, [solver, sound, voice, metronome, metronomeBpm, hideRunningTime, paceRunner, haptics, keepAwake, dailyGoal, scrambleSize, inspection, holdMs, language]);
 

@@ -202,7 +202,7 @@ export function BldMemoPractice() {
         {stats.bestMs ? <span>{t("bld.practice.statsBest", { time: formatDuration(stats.bestMs) })}</span> : null}
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
         <div>
           {mode === "review" ? (
             <div>

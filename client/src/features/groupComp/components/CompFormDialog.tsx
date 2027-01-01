@@ -21,6 +21,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import { timerEventLabel } from "@/lib/timerEvents";
 import { useTRPC } from "@/lib/trpc";
+import { useSendOnce } from "@/lib/useSendOnce";
 import { todayInput } from "../lib/compDate";
 
 export type EditingComp = { id: number; name: string; heldOn: string; events: CompEvent[] };
@@ -50,6 +51,7 @@ export function CompFormDialog({ groupId, editing, onClose, onCreated }: {
     },
     onError,
   }));
+  const createOnce = useSendOnce(create);
   const update = useMutation(trpc.groupComps.update.mutationOptions({
     onSuccess: () => {
       toast.success(t("groupComp.saved"));
@@ -78,7 +80,7 @@ export function CompFormDialog({ groupId, editing, onClose, onCreated }: {
             if (!ready) return;
             const values = { name: name.trim(), heldOn, events };
             if (editing) update.mutate({ compId: editing.id, ...values });
-            else create.mutate({ groupId, ...values });
+            else createOnce({ groupId, ...values });
           }}
         >
           <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 sm:px-6">

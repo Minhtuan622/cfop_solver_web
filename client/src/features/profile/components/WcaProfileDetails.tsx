@@ -8,6 +8,7 @@ import {
   compareBarWidths,
   comparisonMessage,
   formatWcaTime,
+  wcaRecordText,
   rankParts,
   wcaEventName,
   type WcaProfileData,
@@ -87,7 +88,7 @@ export function WcaPrTiles({ profile, compact = false }: { profile: WcaProfileDa
   const { t } = useLanguage();
   const threeByThree = profile.personalRecords.find(record => record.eventId === "333");
   return (
-    <div className={compact ? "grid grid-cols-2 gap-2" : "grid gap-3 sm:grid-cols-2"}>
+    <div className={compact ? "grid grid-cols-[repeat(auto-fit,minmax(min(100%,max(40%,6.5rem)),1fr))] gap-2" : "grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3"}>
       <PrTile compact={compact} label={t("profile.compare.single")} time={threeByThree?.singleCentiseconds} ranks={threeByThree?.singleRanks ?? NO_RANKS} />
       <PrTile compact={compact} label={t("profile.compare.average")} time={threeByThree?.averageCentiseconds} ranks={threeByThree?.averageRanks ?? NO_RANKS} />
     </div>
@@ -153,8 +154,8 @@ export function WcaProfileDetails({
             {profile.personalRecords.map(record => (
               <li key={record.eventId} className="grid grid-cols-[minmax(0,1fr)_5rem_5rem] items-center gap-x-2 px-4 py-1.5 text-sm">
                 <span className="min-w-0 font-medium leading-tight text-ink">{wcaEventName(record.eventId, language)}</span>
-                <span className="text-right tabular-nums text-ink">{formatWcaTime(record.singleCentiseconds)}</span>
-                <span className="text-right tabular-nums text-muted">{formatWcaTime(record.averageCentiseconds)}</span>
+                <span className="text-right tabular-nums text-ink">{wcaRecordText(record.eventId, "single", record.singleCentiseconds)}</span>
+                <span className="text-right tabular-nums text-muted">{wcaRecordText(record.eventId, "average", record.averageCentiseconds)}</span>
               </li>
             ))}
           </ul>

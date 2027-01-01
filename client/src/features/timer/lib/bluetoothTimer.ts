@@ -15,7 +15,8 @@ export class BluetoothTimerError extends Error {
 }
 
 export type GanTimerHandle = {
-  name(): string | undefined;
+  /** Lớp GanTimer của gói cubing không có hàm này (chỉ khối thông minh mới có). */
+  name?(): string | undefined;
   getTime(): Promise<number>;
   startPolling(): void;
   stopPolling(): void;

@@ -14,6 +14,7 @@ import { useTRPC } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 import { useNavStyle, type NavStyle, type TabletNavPosition } from "@/lib/navLayout";
 import { useRailRoom } from "./useRailRoom";
+import { useTallBar } from "./useTallBar";
 
 /**
  * Navbar: chỗ chuyển trang duy nhất trên máy tính và máy tính bảng (điện thoại dùng thanh tab dưới).
@@ -111,15 +112,19 @@ function HorizontalNav({ bottom, path, navStyle }: { bottom: boolean; path: stri
   const account = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { staleTime: 60_000, retry: false }));
   // Đăng nhập thì có thêm nút trò chuyện: máy tính bảng dọc không còn đủ chỗ cho một hàng cỡ thường.
   const crowded = (chat && Boolean(account.data)) || groups.some(group => group.pinned);
+  const bar = useRef<HTMLElement>(null);
+  const tall = useTallBar(bar);
   return (
     <header
+      ref={bar}
       data-focus-hide
+      data-bar-tall={tall ? "" : undefined}
       data-app-nav={bottom ? "bottom" : "top"}
       data-kb-hide={bottom ? "" : undefined}
       className={
         bottom
-          ? "mx-safe fixed inset-x-2 bottom-2 z-40 rounded-card bg-surface px-1 pt-1 pb-tabbar-bar"
-          : "sticky top-0 z-40 bg-canvas px-3 pb-2 pt-nav sm:px-4 lg:px-6"
+          ? cn("mx-safe fixed inset-x-2 bottom-2 z-40 rounded-card bg-surface px-1 pt-1 pb-tabbar-bar", tall && "max-h-[33dvh] overflow-y-auto")
+          : cn("z-40 bg-canvas px-3 pb-2 pt-nav sm:px-4 lg:px-6", tall ? "relative" : "sticky top-0")
       }
     >
       <div className="mx-auto flex w-full max-w-[1600px] items-center gap-2 px-1 py-1 sm:px-2 lg:px-4">
@@ -187,6 +192,10 @@ function VerticalNav({ side, path, navStyle, wide }: { side: "left" | "right"; p
     <nav
       ref={rail}
       data-focus-hide
+      // Firefox không tự cuộn khi mục đang focus mới hiện một phần.
+      onFocus={event => {
+        if (event.target.matches(":focus-visible")) event.target.scrollIntoView?.({ block: "nearest" });
+      }}
       data-rail-cramped={cramped ? "" : undefined}
       data-app-nav={side}
       aria-label={t("nav.main")}

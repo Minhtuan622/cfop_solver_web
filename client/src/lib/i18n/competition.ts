@@ -64,6 +64,12 @@ export const competitionWords: Dictionary = {
     "Người chơi không tồn tại hoặc lịch sử thi đấu hiện không khả dụng.",
     "The player does not exist, or the competition history is unavailable right now.",
   ],
+  "competition.player.invalidTitle": ["Không tìm thấy người chơi", "Player not found"],
+  "competition.player.invalidDetail": [
+    "Đường dẫn này không hợp lệ. Bạn mở lại hồ sơ từ bảng xếp hạng nhé.",
+    "This link is not valid. Open the profile again from the rankings.",
+  ],
+  "competition.player.toLeaderboard": ["Về bảng xếp hạng", "Back to rankings"],
   "competition.player.anonymous": ["Người chơi #{id}", "Player #{id}"],
   "competition.player.emptyTitle": ["Chưa có lịch sử", "No history yet"],
   "competition.player.emptyDetail": [

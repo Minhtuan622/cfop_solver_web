@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useLocation, useSearch } from "wouter";
 import { Button } from "@/components/ui/Button";
-import { EmptyState, PageHeader, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
+import { LoadingState, PageHeader, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { HallOfFame, SiteAwards, VoteAwards, WcaAwards, awardDaysLeft } from "@/features/awards";
 import { errorMessage } from "@/lib/apiError";
@@ -48,7 +48,7 @@ export default function Awards() {
       ) : current.isError ? (
         <StatusFeedback tone="danger" onRetry={() => void current.refetch()}>{errorMessage(current.error, t)}</StatusFeedback>
       ) : !current.data ? (
-        <EmptyState flat title={t("community.loading")} />
+        <LoadingState title={t("community.loading")} />
       ) : tab === "web" ? (
         <SiteAwards awards={current.data.data} />
       ) : (

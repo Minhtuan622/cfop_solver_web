@@ -1234,7 +1234,7 @@ export default function Home() {
       <section className={cn("my-8 short:my-2", bldPage && "max-lg:my-3 lg:my-0")}>
         <div className="flex flex-col gap-5">
           <div>
-            <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <Button type="button" variant="ghost" size="sm" className="-ml-3" onClick={goChoose}>
                 ← {t("solverWizard.backToChoose")}
               </Button>

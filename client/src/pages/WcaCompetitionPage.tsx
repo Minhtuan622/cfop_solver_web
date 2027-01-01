@@ -74,9 +74,14 @@ export default function WcaCompetitionPage() {
       <div className="flex items-center justify-end gap-3">
         <PageOptions label={t("wcax.layout.title")} icon={<LayoutGrid aria-hidden="true" />} layout={competitionLayout} />
       </div>
+      {/* Đang tải hay lỗi thì chưa có tên giải: vẫn có tiêu đề để biết đang ở trang nào. */}
+      {info ? null : <h1 className="sr-only">{t("wcax.competition.title")}</h1>}
       {query.isLoading ? <SkeletonList rows={4} label={t("wcax.loading")} /> : null}
       {query.isError ? (
-        <WcaLoadError error={query.error} onRetry={() => void query.refetch()} />
+        <>
+          <h1 className="sr-only">{t("nav.wca")}</h1>
+          <WcaLoadError error={query.error} onRetry={() => void query.refetch()} />
+        </>
       ) : null}
       {info ? (
         <>
@@ -108,7 +113,7 @@ export default function WcaCompetitionPage() {
               />
             </div>
             {showSidebar ? (
-            <aside className="flex min-w-0 flex-col gap-4 sm:gap-5 lg:sticky lg:top-20 desk:!top-2">
+            <aside className="flex min-w-0 flex-col gap-4 sm:gap-5 lg:sticky lg:top-24 sticky-column desk:!top-2">
               {mineDetail ? (
                 <div className={`${card} empty:hidden`}>
                   <Counts detail={mineDetail} />

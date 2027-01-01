@@ -120,7 +120,8 @@ jobs:
 
   check-build-browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # Bộ e2e lớn dần: chạy hết khoảng 24 phút, cộng build và kiểm PWA.
+    timeout-minutes: 40
     # MySQL thật cho các test ghi đồng thời (server/concurrency.mysql.test.ts).
     services:
       mysql:

@@ -93,7 +93,8 @@ export function CompetitionOutcomeCelebration() {
     <>
       {kind ? (
         <div
-          className="fixed inset-0 z-30 flex items-center justify-center bg-ink/70 p-4"
+          // Nằm trên cả thanh điều hướng và thanh Chat của phòng; chữ lớn thì cuộn được tới nút đóng.
+          className="fixed inset-0 z-50 flex overflow-y-auto bg-ink/70 p-4"
           role="dialog"
           aria-modal="true"
           aria-label={t("competition.outcome.closeLabel")}
@@ -110,7 +111,7 @@ export function CompetitionOutcomeCelebration() {
             className="absolute bottom-0 left-1/2 m-6 h-4 w-4 -translate-x-1/2 animate-ping rounded-full bg-current text-danger"
             aria-hidden="true"
           />
-          <div className="rounded-card bg-surface px-6 py-8 text-center">
+          <div className="m-auto rounded-card bg-surface px-6 py-8 text-center">
             <Trophy
               className="mx-auto mb-2 h-10 w-10 text-warning"
               aria-hidden="true"

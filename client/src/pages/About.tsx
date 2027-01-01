@@ -45,7 +45,7 @@ export default function About() {
         </p>
         <div className="mt-8 flex w-full flex-col gap-2 sm:flex-row desk:mt-5">
           <a
-            className={cn(buttonClass("primary", "md"), "w-full sm:w-auto")}
+            className={cn(buttonClass("primary", "md"), "w-full max-w-full whitespace-normal! sm:w-auto")}
             href={REPOSITORY_URL}
             target="_blank"
             rel="noopener noreferrer"
@@ -90,7 +90,7 @@ export default function About() {
             <h2 className="m-0 font-display text-xl font-bold tracking-tight text-ink">{t("about.open.title")}</h2>
             <p className="m-0 text-sm leading-relaxed text-ink">{t("about.open.body")}</p>
             <div className="flex w-full flex-wrap items-center justify-between gap-3">
-              <a className={buttonClass("primary", "sm")} href={REPOSITORY_URL} target="_blank" rel="noopener noreferrer">
+              <a className={cn(buttonClass("primary", "sm"), "max-w-full whitespace-normal!")} href={REPOSITORY_URL} target="_blank" rel="noopener noreferrer">
                 {t("about.open.link")}
                 <ExternalLink aria-hidden="true" />
               </a>
@@ -110,7 +110,7 @@ export default function About() {
               <p className="m-0 mt-2 max-w-2xl text-sm leading-relaxed text-ink sm:text-base">{t("about.open.body")}</p>
             </div>
             <a
-              className={buttonClass("primary", "md")}
+              className={cn(buttonClass("primary", "md"), "max-w-full whitespace-normal!")}
               href={REPOSITORY_URL}
               target="_blank"
               rel="noopener noreferrer"

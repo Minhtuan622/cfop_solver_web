@@ -2,8 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useRoute } from "wouter";
 import { buttonClass } from "@/components/ui/Button";
 import { Newspaper } from "@/components/ui/Icon";
-import { EmptyState, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
-import { OfflineNotice } from "@/components/ui/StudioFeedback";
+import { EmptyState, LoadingState, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { FeedPost } from "@/features/community";
 import { errorMessage, mustHide } from "@/lib/apiError";
@@ -27,10 +26,8 @@ export default function CommunityPost() {
           <EmptyState icon={<Newspaper />} title={t("feed.post.notFoundTitle")} description={t("feed.post.notFoundDetail")} action={<Link href="/community" className={buttonClass("soft")}>{t("feed.post.backToCommunity")}</Link>} />
         ) : mustHide(post) ? (
           <StatusFeedback tone="danger" onRetry={() => void post.refetch()}>{errorMessage(post.error, t)}</StatusFeedback>
-        ) : (!post.data && post.isPaused) || (account.isPending && account.isPaused) ? (
-          <OfflineNotice />
         ) : !post.data || account.isPending ? (
-          <EmptyState flat title={t("community.loading")} />
+          <LoadingState title={t("community.loading")} />
         ) : (
           <FeedPost post={post.data} signedIn={Boolean(account.data)} openComments />
         )}

@@ -40,7 +40,8 @@ describe("CrossLengthStrip", () => {
       "7", "6", "4", "6", "5", "4",
     ]);
     expect(items.filter(item => item.dataset.best)).toHaveLength(2);
-    // Trình đọc màn hình nghe tên màu kèm số move, không chỉ con số.
+    // Trình đọc màn hình nghe tên màu kèm số move, không chỉ con số; title nằm ở phần ẩn để TalkBack không đọc hai lần.
+    expect(items[0]!.querySelectorAll("[title]:not([aria-hidden])")).toHaveLength(0);
     expect(within(items[0]!).getByText(/^Cross \p{L}+: 7 move$/u)).toBeInTheDocument();
     expect(within(items[2]!).getByText(/^Cross .+: 4 move \(tốt nhất\)$/)).toHaveClass("sr-only");
   });

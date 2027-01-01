@@ -19,7 +19,7 @@ export function WcaCompetitionList({
           key={group.key}
           aria-labelledby={`wca-month-${group.key}`}
         >
-          <div className="flex items-baseline justify-between gap-2 px-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 px-3">
             <h2
               id={`wca-month-${group.key}`}
               className="text-xs font-semibold text-muted"
@@ -27,7 +27,7 @@ export function WcaCompetitionList({
               {monthLabel(group.year, group.month, language)}
             </h2>
             <span className="text-xs tabular-nums text-muted">
-              {t("wca.resultsCount", { count: group.competitions.length })}
+              {t(group.competitions.length === 1 ? "wca.resultsCountOne" : "wca.resultsCount", { count: group.competitions.length })}
             </span>
           </div>
           <ul
