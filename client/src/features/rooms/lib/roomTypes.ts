@@ -9,6 +9,7 @@ export type PendingSolve = Pick<
 export type RoomRole = "player" | "spectator" | "moderator";
 
 export type RoomMember = {
+  /** Số âm là khách. */
   accountId: number;
   displayName: string;
   role: RoomRole;

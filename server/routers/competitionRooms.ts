@@ -1,44 +1,59 @@
 import { TRPCError } from "@trpc/server";
-import { cfopAccountProcedure } from "../_core/trpc";
+import { cfopAccountProcedure, publicProcedure } from "../_core/trpc";
 import { createCompetitionCode, isFreePlayFormat } from "../services/competition";
 import {
   createCompetitionRematch,
   createCompetitionRoom,
   deleteCompetitionRoom,
+  deleteStaleCompetitionGuests,
+  findCompetitionGuest,
   findCompetitionMember,
   findCompetitionRoomByCode,
   finishCompetitionRoom,
   finishCompetitionRound,
   getCompetitionActiveRound,
   joinCompetitionRoom,
+  joinCompetitionRoomAsGuest,
   leaveCompetitionRoom,
   listCompetitionMembers,
   listCompetitionRoomsForAccount,
+  setCompetitionRoomAllowGuests,
   setCompetitionRoomHost,
 } from "../db";
+import { GUEST_KEEP_MS, hashGuestToken, issueGuestToken, readGuestToken } from "../services/roomGuests";
+import { NATIVE_CLIENT_HEADER } from "../services/cfopAccountAuth";
 import { publishCompetitionEvent } from "../services/competitionEventBus";
 import { postCompetitionFinished } from "../services/feedAchievements";
-import { createRoomInput, roomCodeInput } from "./inputs";
+import { createRoomInput, guestJoinInput, roomCodeInput, roomGuestSettingInput } from "./inputs";
 import {
   competitionHistory,
   competitionRoomState,
   finalRoomStandings,
   requireCompetitionMember,
   requireCompetitionRoom,
+  roomParticipantId,
+  participantProcedure,
 } from "./competitionShared";
 import {
   leaderboardCache,
   roomCreateLimiter,
   MAX_SPECTATORS_PER_ROOM,
   HOUR,
+  MINUTE,
+  guestAddress,
+  guestJoinLimiter,
+  guestPreviewLimiter,
   roomCreateRateKey,
 } from "./competitionState";
 
 export const roomProcedures = {
   // Người được mời chưa vào phòng cần biết đó là phòng nào và còn vào thi được không.
-  preview: cfopAccountProcedure
+  preview: publicProcedure
     .input(roomCodeInput)
-    .query(async ({ input }) => {
+    .query(async ({ ctx, input }) => {
+      // Khách dò mã phòng thì bị chặn theo địa chỉ.
+      if (!ctx.cfopAccount && !guestPreviewLimiter.consume(`preview:${guestAddress(ctx.req)}`, { limit: 60, windowMs: 10 * MINUTE }).allowed)
+        throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Bạn đã thử quá nhiều lần. Vui lòng thử lại sau." });
       const room = await requireCompetitionRoom(input.code);
       const members = await listCompetitionMembers(room.id);
       const playerCount = members.filter(member => member.role === "player").length;
@@ -51,13 +66,16 @@ export const roomProcedures = {
             : playerCount >= room.maxPlayers
               ? ("full" as const)
               : null;
+      // Chưa đăng nhập thì không xem được thông tin phòng Thi đấu.
+      const hidden = !ctx.cfopAccount && !free;
       return {
-        name: room.name,
+        name: hidden ? "" : room.name,
         eventId: room.eventId,
         format: room.format,
-        hostName: members.find(member => member.accountId === room.hostAccountId)?.displayName ?? null,
-        playerCount,
+        hostName: hidden ? null : members.find(member => member.accountId === room.hostAccountId)?.displayName ?? null,
+        playerCount: hidden ? 0 : playerCount,
         closed,
+        guestsAllowed: free && room.allowGuests,
       };
     }),
   listMine: cfopAccountProcedure.query(({ ctx }) =>
@@ -79,6 +97,7 @@ export const roomProcedures = {
           message:
             "Bạn tạo phòng quá nhiều trong một giờ. Vui lòng thử lại sau.",
         });
+      void deleteStaleCompetitionGuests(new Date(Date.now() - GUEST_KEEP_MS))?.catch(() => undefined);
       let room = null;
       for (let attempt = 0; attempt < 5 && !room; attempt += 1) {
         const code = createCompetitionCode();
@@ -125,8 +144,54 @@ export const roomProcedures = {
           code: "CONFLICT",
           message: "Phòng đã đủ người chơi.",
         });
-      if (outcome === "joined") publishCompetitionEvent(room.id, "member");
+      if (outcome === "joined") {
+        publishCompetitionEvent(room.id, "member");
+        if (isFreePlayFormat(room.format)) {
+          // Vừa đăng nhập từ chỗ khách: bỏ chỗ khách để không đứng tên hai lần.
+          const token = readGuestToken(ctx.req);
+          const guest = token ? await findCompetitionGuest(room.id, hashGuestToken(token)) : null;
+          if (guest) await leaveCompetitionRoom(room.id, -guest.id);
+          // Chủ phòng đã đi hết tài khoản (chỉ còn khách): người có tài khoản vào sau làm chủ phòng.
+          if (!(await findCompetitionMember(room.id, room.hostAccountId)))
+            await setCompetitionRoomHost(room.id, ctx.cfopAccount.id);
+        }
+      }
       return { code: room.code };
+    }),
+  guestJoin: publicProcedure
+    .input(guestJoinInput)
+    .mutation(async ({ ctx, input }) => {
+      if (!guestJoinLimiter.consume(`join:${guestAddress(ctx.req)}`, { limit: 10, windowMs: 10 * MINUTE }).allowed)
+        throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Bạn đã thử quá nhiều lần. Vui lòng thử lại sau." });
+      const room = await requireCompetitionRoom(input.code);
+      const token = issueGuestToken(ctx.req, ctx.res);
+      const outcome = await joinCompetitionRoomAsGuest(room.id, hashGuestToken(token), input.nickname);
+      if (outcome === "account")
+        throw new TRPCError({ code: "UNAUTHORIZED", message: "CFOP_ACCOUNT_REQUIRED" });
+      if (outcome === "finished")
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Phòng Multiplayer đã kết thúc vì không còn ai trong phòng." });
+      if (outcome === "closed")
+        throw new TRPCError({ code: "FORBIDDEN", message: "Phòng này không nhận khách. Hãy đăng nhập để vào." });
+      if (outcome === "removed")
+        throw new TRPCError({ code: "FORBIDDEN", message: "Chủ phòng đã mời bạn ra khỏi phòng." });
+      if (outcome === "full")
+        throw new TRPCError({ code: "CONFLICT", message: "Phòng đã đủ người chơi." });
+      if (outcome === "name_taken")
+        throw new TRPCError({ code: "CONFLICT", message: "Biệt danh này đã có người trong phòng dùng." });
+      if (outcome === "joined") publishCompetitionEvent(room.id, "member");
+      // Web đã có cookie; chỉ app native cần mã để gửi lại qua header.
+      const native = ctx.req.headers[NATIVE_CLIENT_HEADER] === "native";
+      return { code: room.code, guestToken: native ? token : null };
+    }),
+  setAllowGuests: cfopAccountProcedure
+    .input(roomGuestSettingInput)
+    .mutation(async ({ ctx, input }) => {
+      const room = await requireCompetitionRoom(input.code);
+      if (room.hostAccountId !== ctx.cfopAccount.id || !isFreePlayFormat(room.format))
+        throw new TRPCError({ code: "FORBIDDEN", message: "Chỉ chủ phòng Multiplayer được đổi quyền vào của khách." });
+      await setCompetitionRoomAllowGuests(room.id, input.allowGuests);
+      publishCompetitionEvent(room.id, "room");
+      return { success: true } as const;
     }),
   spectate: cfopAccountProcedure
     .input(roomCodeInput)
@@ -143,23 +208,25 @@ export const roomProcedures = {
       }
       return { code: room.code };
     }),
-  state: cfopAccountProcedure
+  state: participantProcedure
     .input(roomCodeInput)
-    .query(({ ctx, input }) =>
-      competitionRoomState(input.code, ctx.cfopAccount.id)
-    ),
-  leave: cfopAccountProcedure
+    .query(async ({ ctx, input }) => {
+      const participantId = ctx.cfopAccount?.id ?? (await roomParticipantId(ctx, await requireCompetitionRoom(input.code)));
+      return competitionRoomState(input.code, participantId);
+    }),
+  leave: participantProcedure
     .input(roomCodeInput)
     .mutation(async ({ ctx, input }) => {
       const room = await requireCompetitionRoom(input.code);
       const free = isFreePlayFormat(room.format);
-      if (room.hostAccountId === ctx.cfopAccount.id && !free)
+      const participantId = await roomParticipantId(ctx, room);
+      if (room.hostAccountId === participantId && !free)
         throw new TRPCError({
           code: "BAD_REQUEST",
           message: "Chủ phòng không thể rời phòng. Hãy tạo phòng mới nếu cần.",
         });
-      await requireCompetitionMember(room.id, ctx.cfopAccount.id);
-      await leaveCompetitionRoom(room.id, ctx.cfopAccount.id);
+      await requireCompetitionMember(room.id, participantId);
+      await leaveCompetitionRoom(room.id, participantId);
       if (free && room.status !== "finished") {
         const remaining = await listCompetitionMembers(room.id);
         const players = remaining.filter(member => member.role === "player");
@@ -169,9 +236,10 @@ export const roomProcedures = {
           if (open) await finishCompetitionRound(open.id);
           await finishCompetitionRoom(room.id);
           publishCompetitionEvent(room.id, "room");
-        } else if (room.hostAccountId === ctx.cfopAccount.id) {
-          const next = [...players].sort((left, right) => right.lastSeen.getTime() - left.lastSeen.getTime())[0]!;
-          await setCompetitionRoomHost(room.id, next.accountId);
+        } else if (room.hostAccountId === participantId) {
+          // Khách không làm chủ phòng; chỉ còn khách thì phòng vẫn chơi tiếp cho tới khi hết người.
+          const next = players.filter(player => player.accountId > 0).sort((left, right) => right.lastSeen.getTime() - left.lastSeen.getTime())[0];
+          if (next) await setCompetitionRoomHost(room.id, next.accountId);
         }
       }
       publishCompetitionEvent(room.id, "member");

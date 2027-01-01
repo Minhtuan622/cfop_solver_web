@@ -41,7 +41,7 @@ vi.mock("@/lib/trpc", async () =>
       state: { useQuery: () => ({ data: roomState, isLoading: false }) },
       listMine: { useQuery: () => ({ data: [] }) },
       ...Object.fromEntries(
-        ["create", "delete", "finish", "grantModerator", "join", "leave", "rematch", "removeSpectator", "revokeModerator", "sendMessage", "spectate", "startRound"].map(name => [name, { useMutation: () => idle }])
+        ["create", "delete", "finish", "grantModerator", "join", "leave", "rematch", "removeSpectator", "revokeModerator", "guestJoin", "removePlayer", "setAllowGuests", "sendMessage", "spectate", "startRound"].map(name => [name, { useMutation: () => idle }])
       ),
       submit: { useMutation: () => submit },
     },

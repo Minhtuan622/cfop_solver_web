@@ -27,7 +27,7 @@ vi.mock("@/lib/trpc", async () => (await import("@/test/trpcMock")).trpcModule({
     preview: { useQuery: () => ({ data: undefined }) },
     state: { useQuery: ({ code }: { code: string }) => ({ data: roomState(code), isLoading: false, isSuccess: true, dataUpdatedAt: 1 }) },
     listMine: { useQuery: () => ({ data: [] }) },
-    ...Object.fromEntries(["create", "delete", "finish", "grantModerator", "join", "leave", "rematch", "removeSpectator", "revokeModerator", "spectate", "startRound", "submit"].map(name => [name, { useMutation: () => idle }])),
+    ...Object.fromEntries(["create", "delete", "finish", "grantModerator", "join", "leave", "rematch", "removeSpectator", "revokeModerator", "guestJoin", "removePlayer", "setAllowGuests", "spectate", "startRound", "submit"].map(name => [name, { useMutation: () => idle }])),
   },
 }));
 vi.mock("@tanstack/react-query", async importOriginal => {

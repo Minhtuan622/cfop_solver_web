@@ -1,4 +1,4 @@
-import { publicOrigin } from "@/lib/nativeApp";
+import { publicOrigin, writeGuestToken } from "@/lib/nativeApp";
 import { copyText } from "@/lib/copyText";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { StatusFeedback } from "@/components/ui/StudioFeedback";
@@ -24,6 +24,8 @@ import {
 import {
   RemoveSpectatorDialog,
   FinalStandings,
+  GuestJoinCard,
+  GuestLobby,
   RoomInviteCard,
   RoomLobby,
   RoomRoundPanel,
@@ -52,7 +54,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { findRematch } from "../../../shared/roomRematch";
 import { cn } from "@/lib/utils";
 import { requestSignIn } from "@/lib/signInRequest";
-import { ClipboardCheck, BoxArrowRight, Swords, Trash2, UserPlus, Bluetooth } from "@/components/ui/Icon";
+import { ClipboardCheck, BoxArrowRight, Swords, Trash2, UserPlus, Users, Bluetooth } from "@/components/ui/Icon";
 import { InviteFriendsDialog } from "@/features/community";
 import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 import { Badge } from "@/components/ui/Badge";
@@ -100,6 +102,9 @@ export default function Rooms() {
   );
   const [removalReason, setRemovalReason] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [kickTarget, setKickTarget] = useState<RemovalTarget | null>(null);
+  /** Khách chỉ mở kênh cập nhật trực tiếp sau khi đã ở trong phòng. */
+  const [guestRoomCode, setGuestRoomCode] = useState("");
   const [confirmLeave, setConfirmLeave] = useState(false);
   /** Đang hỏi lại trước khi mở lượt mới vì còn người chưa nộp. */
   const [confirmNext, setConfirmNext] = useState<string | null>(null);
@@ -127,17 +132,21 @@ export default function Rooms() {
     // Không có kênh cập nhật trực tiếp thì hỏi lại định kỳ để thấy phòng đấu lại.
     refetchInterval: waitingRematch ? ROOM_POLL_FALLBACK_MS : false,
   }));
-  const live = useRoomEvents(code, Boolean(account.data && code), () => {
+  const live = useRoomEvents(code, Boolean(code && (account.data || guestRoomCode === code)), () => {
     void queryClient.invalidateQueries(trpc.competition.state.queryFilter(roomInput));
     void queryClient.invalidateQueries(trpc.competition.listMine.queryFilter());
   });
   const roomQuery = useQuery(trpc.competition.state.queryOptions(roomInput, {
-    enabled: Boolean(account.data && code),
+    // Khách cũng hỏi: đã giữ chỗ trong phòng Multiplayer thì máy chủ trả phòng.
+    enabled: Boolean(code && (account.data || account.data === null)),
     refetchInterval: code ? roomPollInterval(live) : false,
     retry: false,
   }));
-  const viewerId = account.data?.id;
   const rawRoom = roomQuery.data;
+  const viewerId: number | undefined = account.data?.id ?? rawRoom?.viewerId;
+  useEffect(() => {
+    setGuestRoomCode(!account.data && rawRoom ? code : "");
+  }, [account.data, rawRoom, code]);
   const receipt = rawRoom && viewerId !== undefined ? roomAccessReceipts.get(rawRoom) : undefined;
   const priorRefusal = receipt?.viewerId === viewerId ? receipt : undefined;
   const roomDataUpdatedAt = roomQuery.dataUpdatedAt ?? 0;
@@ -146,7 +155,17 @@ export default function Rooms() {
     (stateErrorCode === "FORBIDDEN" || stateErrorCode === "NOT_FOUND") ? roomQuery.error : null;
   const accessError = terminalStateError ??
     (priorRefusal && roomDataUpdatedAt <= priorRefusal.dataUpdatedAt ? priorRefusal.error : null);
-  const room = accessError ? undefined : rawRoom;
+  // Tên khách luôn kèm chữ "khách" để không nhầm với tài khoản.
+  const named = <T extends { displayName: string; isGuest?: boolean }>(person: T): T =>
+    person.isGuest ? { ...person, displayName: `${person.displayName} (${t("rooms.guest.tag")})` } : person;
+  const room = accessError || !rawRoom ? undefined : {
+    ...rawRoom,
+    members: rawRoom.members.map(named),
+    players: rawRoom.players.map(named),
+    standings: rawRoom.standings.map(named),
+    messages: rawRoom.messages.map(named),
+    onlineSpectators: rawRoom.onlineSpectators.map(named),
+  };
   // Composer text is transient and belongs only to this viewer and room.
   const chatScope = viewerId !== undefined && room?.room.code === code && !room.isSpectator
     ? JSON.stringify([viewerId, room.room.id, code]) : null;
@@ -167,7 +186,7 @@ export default function Rooms() {
   }, [rawRoom, viewerId, terminalStateError, roomDataUpdatedAt, priorRefusal]);
   // Chưa là thành viên thì `state` từ chối; lấy phần giới thiệu để người được mời biết mình vào đâu.
   const preview = useQuery(trpc.competition.preview.queryOptions(roomInput, {
-    enabled: Boolean(account.data && code && roomQuery.isError && !room && !accessError),
+    enabled: Boolean(code && roomQuery.isError && !room && !accessError),
     retry: false,
   }));
   const activeRoundId = room?.activeRound?.id;
@@ -186,7 +205,7 @@ export default function Rooms() {
       ? findRematch(room.room, mine.data?.map(item => item.room) ?? [])
       : null;
   const draftKeyFor = (roundId: number | undefined) =>
-    account.data && roundId ? `cfop-room-pending:${account.data.id}:${roundId}` : null;
+    viewerId && roundId ? `cfop-room-pending:${viewerId}:${roundId}` : null;
   const viewedDraftKey = draftKeyFor(activeRoundId);
   const [storedDraft, setDraft] = useSolveDraft(viewedDraftKey);
   // A reconnect can reveal a slot already recorded by the server even when
@@ -224,6 +243,29 @@ export default function Rooms() {
       // Đang đứng sẵn ở link phòng thì địa chỉ không đổi: phải tự hỏi lại trạng thái.
       await refresh();
     },
+  }));
+  const guestJoin = useMutation(trpc.competition.guestJoin.mutationOptions({
+    onSuccess: async joined => {
+      if (joined.guestToken) writeGuestToken(joined.guestToken);
+      await refresh();
+    },
+  }));
+  const removePlayer = useMutation(trpc.competition.removePlayer.mutationOptions({
+    onSuccess: async () => {
+      setKickTarget(null);
+      await refresh();
+    },
+    onError: next => {
+      setKickTarget(null);
+      setError(competitionErrorText(next, t));
+    },
+  }));
+  const allowGuests = useMutation(trpc.competition.setAllowGuests.mutationOptions({
+    onSuccess: async (_result, variables) => {
+      setMessage(t(variables.allowGuests ? "rooms.guest.allowed" : "rooms.guest.disallowed"));
+      await refresh();
+    },
+    onError: next => setError(competitionErrorText(next, t)),
   }));
   const leave = useMutation(trpc.competition.leave.mutationOptions({
     onSuccess: () => setLocation("/rooms"),
@@ -353,7 +395,7 @@ export default function Rooms() {
   }));
   // Scramble mới mở khi lượt vừa giải chưa được bấm nộp: tự nộp để không mất lượt.
   // Máy nhớ lượt đang mở và các lượt chưa gửi được, để tải lại trang vẫn tìm lại được.
-  const accountIdForDraft = account.data?.id;
+  const accountIdForDraft = viewerId;
   const isMultiBlindRoom = room?.room.eventId === "333mbf";
   useEffect(() => {
     if (!activeRoundId || !accountIdForDraft || room?.isSpectator !== false) return;
@@ -389,6 +431,7 @@ export default function Rooms() {
     setError("");
     setMessage("");
     join.reset();
+    guestJoin.reset();
     spectate.reset();
     create.reset();
   }, [code, activeRoundId]);
@@ -413,22 +456,11 @@ export default function Rooms() {
         <SkeletonCard lines={5} label={t("rooms.loadingAccount")} />
       </div>
     );
-  if (!account.data)
+  if (!account.data && !code)
     return (
       <div className={pageContainerClass("default")}>
         <PageHeader quiet title={t("rooms.title")} description={t("rooms.lead")} />
-        <div className="mx-auto max-w-xl rounded-card bg-surface px-4 py-5 text-center sm:px-6 sm:py-8">
-          <span className="mx-auto grid size-12 place-items-center rounded-full bg-primary-soft text-primary">
-            <Swords className="text-2xl" aria-hidden="true" />
-          </span>
-          <h2 className="mt-3 text-lg font-semibold tracking-tight">{code ? t("rooms.invite.signIn", { code }) : t("rooms.signIn.title")}</h2>
-          <p className="mx-auto mb-0 mt-1 max-w-sm text-sm text-muted">{t(code ? "rooms.invite.signInHint" : "rooms.signInHint")}</p>
-          <div className="mt-4 flex flex-wrap justify-center gap-2">
-            <button type="button" onClick={requestSignIn} className={buttonClass("primary", "md")}>
-              {t("account.signIn")}
-            </button>
-          </div>
-        </div>
+        <GuestLobby onOpenRoom={next => setLocation(`/rooms/${next}`)} />
         <LeaderboardTeaser className="mt-6 max-sm:hidden" />
       </div>
     );
@@ -501,6 +533,19 @@ export default function Rooms() {
         <SkeletonCard lines={7} label={t("rooms.loadingRoom")} />
       </div>
     );
+  if (!room && !account.data)
+    return (
+      <div className={pageContainerClass("default")}>
+        <GuestJoinCard
+          code={code}
+          preview={preview.data}
+          missing={preview.error?.data?.code === "NOT_FOUND"}
+          error={guestJoin.error ? competitionErrorText(guestJoin.error, t) : ""}
+          pending={guestJoin.isPending}
+          onJoin={nickname => guestJoin.mutate({ code, nickname })}
+        />
+      </div>
+    );
   if (!room)
     return (
       <div className={pageContainerClass("default")}>
@@ -521,7 +566,7 @@ export default function Rooms() {
     : DEFAULT_TIMER_EVENT;
   const isMultiBlind = event === "333mbf";
   const active = room.activeRound;
-  const accountId = account.data?.id;
+  const accountId = viewerId;
   const myPlayer = room.players.find(player => player.accountId === accountId);
   const submitted = Boolean(myPlayer?.currentResult);
   const canManageSpectators = room.isHost || room.isModerator;
@@ -569,7 +614,9 @@ export default function Rooms() {
       integrityFlags={room.integrityFlags}
       isSpectator={room.isSpectator}
       messages={room.messages}
-      viewerId={account.data.id}
+      viewerId={accountId!}
+      canReport={Boolean(account.data)}
+      onRemovePlayer={room.isHost && room.room.format === "free" ? setKickTarget : undefined}
       chat={chat}
       onChatChange={text => { if (chatScope) setChatDraft({ scope: chatScope, text }); }}
       onSend={sendChat}
@@ -675,7 +722,18 @@ export default function Rooms() {
                       }}
                     />
                   ) : null}
-                  {room.room.status !== "finished" ? (
+                  {room.isHost && room.room.format === "free" && room.room.status !== "finished" ? (
+                    <OptionsRow
+                      icon={<Users aria-hidden="true" />}
+                      label={t(room.room.allowGuests ? "rooms.guest.disallow" : "rooms.guest.allow")}
+                      disabled={allowGuests.isPending}
+                      onClick={() => {
+                        close();
+                        allowGuests.mutate({ code, allowGuests: !room.room.allowGuests });
+                      }}
+                    />
+                  ) : null}
+                  {account.data && room.room.status !== "finished" ? (
                     <OptionsRow
                       icon={<UserPlus aria-hidden="true" />}
                       label={t("friends.invite.option")}
@@ -845,6 +903,16 @@ export default function Rooms() {
           setRemovalReason("");
         }}
         pending={removeSpectator.isPending}
+      />
+      <ConfirmDialog
+        open={Boolean(kickTarget)}
+        title={t("rooms.guest.removeConfirmTitle", { name: kickTarget?.displayName ?? "" })}
+        description={t("rooms.guest.removeConfirmDetail")}
+        confirmLabel={t("rooms.guest.remove")}
+        tone="danger"
+        pending={removePlayer.isPending}
+        onConfirm={() => { if (kickTarget) removePlayer.mutate({ code, accountId: kickTarget.accountId }); }}
+        onClose={() => setKickTarget(null)}
       />
       <ConfirmDialog
         open={confirmLeave}

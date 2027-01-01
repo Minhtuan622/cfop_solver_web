@@ -40,6 +40,25 @@ export const writeNativeToken = (token: string | null) => {
   }
 };
 
+const GUEST_TOKEN_KEY = "cfop-native-guest-v1";
+
+/** Mã giữ chỗ của khách trong phòng Multiplayer. Web giữ bằng cookie, app thì giữ ở đây. */
+export const readGuestToken = (): string | null => {
+  try {
+    return localStorage.getItem(GUEST_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+};
+
+export const writeGuestToken = (token: string) => {
+  try {
+    localStorage.setItem(GUEST_TOKEN_KEY, token);
+  } catch {
+    /* bỏ qua: không lưu được thì khách chỉ phải vào lại phòng */
+  }
+};
+
 /** fetch cho tRPC: web giữ cookie, app native gửi/nhận token qua header. */
 export function apiFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   if (!isNativeApp()) return globalThis.fetch(input, { ...(init ?? {}), credentials: "include" });
@@ -47,6 +66,8 @@ export function apiFetch(input: RequestInfo | URL, init?: RequestInit): Promise<
   headers.set("x-cfop-client", "native");
   const token = readNativeToken();
   if (token) headers.set("authorization", `Bearer ${token}`);
+  const guest = readGuestToken();
+  if (guest) headers.set("x-cfop-guest", guest);
   return globalThis.fetch(input, { ...(init ?? {}), headers, credentials: "omit" }).then(response => {
     const issued = response.headers.get("x-cfop-session-token");
     if (issued) writeNativeToken(issued);
