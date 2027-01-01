@@ -1,0 +1,83 @@
+# http://127.0.0.1:3000/
+- link "Bỏ qua điều hướng":
+  - /url: "#main-content"
+- main:
+  - button "Xem Bé Ngựa"
+  - paragraph: Giải, luyện và đo tiến bộ Rubik của bạn
+  - heading "Chào bạn. Hôm nay xoay gì?" [level=1]
+  - link "Thử giải mẫu CFOP":
+    - /url: /learn/solve?k=cfop&s=R+U+R%27+U%27+L2+D+F2+U+R2+B%27+L+F%27
+  - paragraph: Không cần Rubik thật. Xem lời giải từng bước cho một khối đã xáo sẵn.
+  - group "Bạn đang ở đâu?":
+    - button "Mình mới chơi"
+    - button "Mình muốn nhanh hơn"
+    - button "Bỏ qua"
+    - button "Tùy chọn"
+  - navigation "Khám phá":
+    - list:
+      - listitem:
+        - link "Bấm giờ":
+          - /url: /timer
+      - listitem:
+        - link "Thư viện":
+          - /url: /learn/catalog
+      - listitem:
+        - link "Giải khối":
+          - /url: /learn/solve
+      - listitem:
+        - link "Hằng ngày":
+          - /url: /daily
+      - listitem:
+        - link "Ôn tập":
+          - /url: /learn/review
+      - listitem:
+        - link "Bắt đầu học":
+          - /url: /learn
+      - listitem:
+        - link "Thi đấu":
+          - /url: /rooms
+      - listitem:
+        - link "Kết quả":
+          - /url: /history
+      - listitem:
+        - link "Rubik ảo":
+          - /url: /play
+      - listitem:
+        - link "Xếp hạng":
+          - /url: /competition
+      - listitem:
+        - link "Phân tích video":
+          - /url: /video
+      - listitem:
+        - link "Giải WCA":
+          - /url: /wca
+      - listitem:
+        - link "Hồ sơ":
+          - /url: /profile
+      - listitem:
+        - link "Cài đặt":
+          - /url: /settings
+      - listitem:
+        - link "Hướng dẫn":
+          - /url: /guide
+      - listitem:
+        - link "Báo lỗi":
+          - /url: /report-bug
+  - paragraph: Mỗi lời giải được chia theo 4 giai đoạn CFOP
+  - list:
+    - listitem: Cross
+    - listitem: F2L
+    - listitem: OLL
+    - listitem: PLL
+  - button "Chào năm mới 2027. Xem về ngày lễ này": Chào năm mới 2027
+- navigation "Điều hướng chính":
+  - link "Trang chủ":
+    - /url: /
+  - link "Cộng đồng":
+    - /url: /community
+  - link "Bấm giờ":
+    - /url: /timer
+  - link "Kết quả":
+    - /url: /history
+  - button "Thêm"
+- region "Thông báo nhanh alt+T"

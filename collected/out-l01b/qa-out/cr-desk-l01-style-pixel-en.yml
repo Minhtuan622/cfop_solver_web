@@ -1,0 +1,83 @@
+# http://127.0.0.1:3000/
+- link "Skip to main content":
+  - /url: "#main-content"
+- main:
+  - button "See Cube Horse"
+  - paragraph: Solve, practise and track your Rubik progress
+  - heading "Hello there. What are we turning today?" [level=1]
+  - link "Try a sample CFOP solve":
+    - /url: /learn/solve?k=cfop&s=R+U+R%27+U%27+L2+D+F2+U+R2+B%27+L+F%27
+  - paragraph: No physical cube needed. See the step-by-step solution for a preset scramble.
+  - group "Where are you?":
+    - button "I'm new"
+    - button "I want to be faster"
+    - button "Skip"
+    - button "Options"
+  - navigation "Explore":
+    - list:
+      - listitem:
+        - link "Timer":
+          - /url: /timer
+      - listitem:
+        - link "Library":
+          - /url: /learn/catalog
+      - listitem:
+        - link "Solver":
+          - /url: /learn/solve
+      - listitem:
+        - link "Daily":
+          - /url: /daily
+      - listitem:
+        - link "Review":
+          - /url: /learn/review
+      - listitem:
+        - link "Start learning":
+          - /url: /learn
+      - listitem:
+        - link "Rooms":
+          - /url: /rooms
+      - listitem:
+        - link "History":
+          - /url: /history
+      - listitem:
+        - link "Virtual cube":
+          - /url: /play
+      - listitem:
+        - link "Rankings":
+          - /url: /competition
+      - listitem:
+        - link "Video analysis":
+          - /url: /video
+      - listitem:
+        - link "WCA":
+          - /url: /wca
+      - listitem:
+        - link "Profile":
+          - /url: /profile
+      - listitem:
+        - link "Settings":
+          - /url: /settings
+      - listitem:
+        - link "Guide":
+          - /url: /guide
+      - listitem:
+        - link "Report a bug":
+          - /url: /report-bug
+  - paragraph: Every solution is split into 4 CFOP stages
+  - list:
+    - listitem: Cross
+    - listitem: F2L
+    - listitem: OLL
+    - listitem: PLL
+  - button "Hello 2027. About this holiday": Hello 2027
+- navigation "Main navigation":
+  - link "Home":
+    - /url: /
+  - link "Community":
+    - /url: /community
+  - link "Timer":
+    - /url: /timer
+  - link "History":
+    - /url: /history
+  - button "More"
+- region "Notifications alt+T"

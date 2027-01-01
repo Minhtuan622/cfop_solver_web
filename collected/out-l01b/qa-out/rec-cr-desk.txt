@@ -1,0 +1,1 @@
+QA|cr-desk|L01|PASS|Ô trang chủ đủ nhãn, vuông, ≥44px ở 379–381×719–721, 6 kiểu × 2 tiếng (108 mẫu)|[]
