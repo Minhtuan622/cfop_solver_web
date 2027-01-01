@@ -127,7 +127,8 @@ async function reportTargetAuthor(targetType: ReportTargetType, targetId: number
     if (!message || message.hiddenAt) return null;
     const member = await findCompetitionMember(message.roomId, viewerId);
     if (!member || member.removedAt) return null;
-    return message.accountId;
+    // Khách không có tài khoản: tin vẫn báo cáo được, 0 không trùng tài khoản nào.
+    return message.accountId ?? 0;
   }
   if (targetType === "dailyComment") {
     // Chỉ người đã nộp kết quả ngày đó mới đọc được chỗ bàn, nên mới báo cáo được.

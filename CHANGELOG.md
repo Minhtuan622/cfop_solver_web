@@ -1724,13 +1724,17 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Chia sẻ link một trang con (ví dụ Quyền riêng tư, một hashtag) thì thẻ xem trước là của trang đó, không còn là trang chủ.
 - Địa chỉ có dấu % gõ hỏng vẫn mở được trang thay vì báo lỗi 400.
 
-## Đợt 51: Bảng tin Cộng đồng dễ chịu hơn (#711, 1/1/2027)
+## Đợt 51: Khách vào phòng Multiplayer (#712, 1/1/2027)
+- Phòng Multiplayer: mở link hoặc gõ mã, đặt biệt danh là vào chơi và chat được, không cần tài khoản. Phòng Thi đấu vẫn phải đăng nhập.
+- Chủ phòng có nút mời người chơi ra khỏi phòng và bật tắt "Cho khách vào".
+
+## Đợt 52: Bảng tin Cộng đồng dễ chịu hơn (#711, 1/1/2027)
 - Single, Ao5, Ao12 của một nội dung phá trong cùng ngày giờ nằm chung một thẻ (áp dụng cho bài đăng từ nay).
 - Khách chưa đăng nhập thấy scramble hôm nay và giải sắp tới xen giữa bài; cột bài không còn lệch khi cột bên trống.
 - Cuộn gần cuối thì tự tải thêm bài, có nút "Có bài mới", và lúc tải hiện khung chờ hình thẻ bài.
 - Điện thoại: chạm hai lần vào bài để thả tim.
 
-## Đợt 52: Giải cùng và bàn luận ở Thử thách ngày (#713, 1/1/2027)
+## Đợt 53: Giải cùng và bàn luận ở Thử thách ngày (#713, 1/1/2027)
 - Bài có gắn lần giải có nút "Giải cùng": bấm giờ đúng scramble đó rồi gửi kết quả ngay dưới bài, kèm bảng xem ai nhanh hơn.
 - Khi gắn lần giải vào bài, bạn bật "Xin góp ý lượt này" để mọi người biết mà góp ý.
 - Nộp Thử thách ngày xong sẽ mở chỗ bàn về scramble hôm đó; chưa nộp thì chưa đọc được để khỏi lộ lời giải. Báo cáo và xoá câu của mình được.

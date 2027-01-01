@@ -263,6 +263,33 @@ describe.skipIf(!url)("ghi đồng thời trên MySQL", () => {
     await expect(db.joinCompetitionRoom(id, accounts[3]!, "player", 1)).resolves.toBe("started");
   });
 
+  it("khách vào phòng Multiplayer: nộp, chat, rời, bị mời ra và bị dọn", async () => {
+    const { id } = await db.createCompetitionRoom({ code: `G${run}`.slice(0, 10).toUpperCase(), name: "Phòng", hostAccountId: accounts[0]!, maxPlayers: 3, format: "free", eventId: "333", multiBlindCubes: 2 });
+    const joins = await Promise.all([db.joinCompetitionRoomAsGuest(id, "a".repeat(64), "An"), db.joinCompetitionRoomAsGuest(id, "b".repeat(64), "Bình"), db.joinCompetitionRoomAsGuest(id, "c".repeat(64), "Chi")]);
+    expect([...joins].sort()).toEqual(["full", "joined", "joined"]);
+    const [first] = (await db.listCompetitionMembers(id)).filter(member => member.isGuest);
+    expect(first!.accountId).toBeLessThan(0);
+    await expect(db.joinCompetitionRoomAsGuest(id, "d".repeat(64), "người 0")).resolves.toBe("full");
+
+    const round = await db.startCompetitionRound(id, 1, "R U");
+    await db.submitCompetitionResult({ roundId: round!.id, accountId: first!.accountId, elapsedMs: 12_000, inspectionMs: 0, penalty: "none" });
+    await db.createCompetitionMessage({ roomId: id, accountId: first!.accountId, content: "chào" });
+    expect(await db.listCompetitionResults(id)).toEqual([expect.objectContaining({ accountId: first!.accountId, displayName: first!.displayName, isGuest: true })]);
+    expect(await db.listCompetitionMessages(id)).toEqual([expect.objectContaining({ accountId: first!.accountId, content: "chào", isGuest: true })]);
+
+    const guest = await db.findCompetitionGuest(id, "a".repeat(64));
+    if (guest) {
+      await db.markCompetitionMemberRemoved(id, -guest.id);
+      await expect(db.joinCompetitionRoomAsGuest(id, "a".repeat(64), "An")).resolves.toBe("removed");
+    }
+    await db.setCompetitionRoomAllowGuests(id, false);
+    await expect(db.joinCompetitionRoomAsGuest(id, "e".repeat(64), "Em")).resolves.toBe("closed");
+
+    await db.deleteStaleCompetitionGuests(new Date(Date.now() + 60_000));
+    expect((await db.listCompetitionMembers(id)).filter(member => member.isGuest)).toEqual([]);
+    expect(await db.listCompetitionResults(id)).toEqual([]);
+  });
+
   it("checks both sides of a WCA suggestion against their live identity and preserves a relinked copy", async () => {
     const handle = await db.requireDb();
     const [viewer, peer] = accounts;

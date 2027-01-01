@@ -131,5 +131,5 @@ export async function roomMemberIds(roomId: number, accountIds: readonly number[
   const db = await requireDb();
   const rows = await db.select({ accountId: cfopCompetitionMembers.accountId }).from(cfopCompetitionMembers)
     .where(and(eq(cfopCompetitionMembers.roomId, roomId), inArray(cfopCompetitionMembers.accountId, [...accountIds]), isNull(cfopCompetitionMembers.removedAt)));
-  return new Set(rows.map(row => row.accountId));
+  return new Set(rows.flatMap(row => row.accountId === null ? [] : [row.accountId]));
 }

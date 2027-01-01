@@ -202,7 +202,7 @@ export async function reportTargetPreviews(targets: readonly { targetType: strin
   const dailyCommentIds = ids("dailyComment");
   const [algorithms, roomMessages] = await Promise.all([
     algorithmIds.length ? db.select({ id: cfopAlgorithmSubmissions.id, authorId: cfopAlgorithmSubmissions.accountId, caseId: cfopAlgorithmSubmissions.caseId, algorithm: cfopAlgorithmSubmissions.algorithm, status: cfopAlgorithmSubmissions.status, createdAt: cfopAlgorithmSubmissions.createdAt }).from(cfopAlgorithmSubmissions).where(inArray(cfopAlgorithmSubmissions.id, algorithmIds)) : [],
-    roomMessageIds.length ? db.select({ id: cfopCompetitionMessages.id, authorId: cfopCompetitionMessages.accountId, text: cfopCompetitionMessages.content, hiddenAt: cfopCompetitionMessages.hiddenAt }).from(cfopCompetitionMessages).where(inArray(cfopCompetitionMessages.id, roomMessageIds)) : [],
+    roomMessageIds.length ? db.select({ id: cfopCompetitionMessages.id, authorId: sql<number>`coalesce(${cfopCompetitionMessages.accountId}, 0)`.mapWith(Number), text: cfopCompetitionMessages.content, hiddenAt: cfopCompetitionMessages.hiddenAt }).from(cfopCompetitionMessages).where(inArray(cfopCompetitionMessages.id, roomMessageIds)) : [],
   ]);
   const dailyComments = dailyCommentIds.length ? await db.select({ id: cfopDailyComments.id, authorId: cfopDailyComments.accountId, text: cfopDailyComments.content, hiddenAt: cfopDailyComments.hiddenAt }).from(cfopDailyComments).where(inArray(cfopDailyComments.id, dailyCommentIds)) : [];
   const [posts, comments, groups, messages] = await Promise.all([

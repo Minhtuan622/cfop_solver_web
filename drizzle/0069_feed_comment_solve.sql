@@ -1,1 +1,0 @@
-ALTER TABLE `cfop_feed_comments` ADD `solve` json;

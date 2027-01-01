@@ -1,8 +1,8 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "97d521e5-14b4-480d-9bf5-5d9fd5114962",
-  "prevId": "8e226307-1277-41dc-b8f7-ca0d4597d5d4",
+  "id": "db7c80f1-607e-412b-85d6-f15cbd471f30",
+  "prevId": "d36228ee-1ca9-4e27-ac0f-b377374814f4",
   "tables": {
     "cfop_account_avatars": {
       "name": "cfop_account_avatars",
@@ -1353,6 +1353,82 @@
       "uniqueConstraints": {},
       "checkConstraint": {}
     },
+    "cfop_competition_guests": {
+      "name": "cfop_competition_guests",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "roomId": {
+          "name": "roomId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tokenHash": {
+          "name": "tokenHash",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nickname": {
+          "name": "nickname",
+          "type": "varchar(24)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_competition_guests_room_token_unique": {
+          "name": "cfop_competition_guests_room_token_unique",
+          "columns": [
+            "roomId",
+            "tokenHash"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "cfop_competition_guests_roomId_cfop_competition_rooms_id_fk": {
+          "name": "cfop_competition_guests_roomId_cfop_competition_rooms_id_fk",
+          "tableFrom": "cfop_competition_guests",
+          "tableTo": "cfop_competition_rooms",
+          "columnsFrom": [
+            "roomId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_competition_guests_id": {
+          "name": "cfop_competition_guests_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
     "cfop_competition_members": {
       "name": "cfop_competition_members",
       "columns": {
@@ -1374,7 +1450,14 @@
           "name": "accountId",
           "type": "int",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "guestId": {
+          "name": "guestId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
           "autoincrement": false
         },
         "role": {
@@ -1424,6 +1507,14 @@
             "accountId"
           ],
           "isUnique": false
+        },
+        "cfop_competition_members_room_guest_unique": {
+          "name": "cfop_competition_members_room_guest_unique",
+          "columns": [
+            "roomId",
+            "guestId"
+          ],
+          "isUnique": true
         }
       },
       "foreignKeys": {
@@ -1446,6 +1537,19 @@
           "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_competition_members_guestId_cfop_competition_guests_id_fk": {
+          "name": "cfop_competition_members_guestId_cfop_competition_guests_id_fk",
+          "tableFrom": "cfop_competition_members",
+          "tableTo": "cfop_competition_guests",
+          "columnsFrom": [
+            "guestId"
           ],
           "columnsTo": [
             "id"
@@ -1486,7 +1590,14 @@
           "name": "accountId",
           "type": "int",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "guestId": {
+          "name": "guestId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
           "autoincrement": false
         },
         "content": {
@@ -1549,6 +1660,19 @@
           "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_competition_messages_guestId_cfop_competition_guests_id_fk": {
+          "name": "cfop_competition_messages_guestId_cfop_competition_guests_id_fk",
+          "tableFrom": "cfop_competition_messages",
+          "tableTo": "cfop_competition_guests",
+          "columnsFrom": [
+            "guestId"
           ],
           "columnsTo": [
             "id"
@@ -1713,7 +1837,14 @@
           "name": "accountId",
           "type": "int",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "guestId": {
+          "name": "guestId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
           "autoincrement": false
         },
         "elapsedMs": {
@@ -1792,6 +1923,14 @@
             "accountId"
           ],
           "isUnique": false
+        },
+        "cfop_competition_results_round_guest_unique": {
+          "name": "cfop_competition_results_round_guest_unique",
+          "columns": [
+            "roundId",
+            "guestId"
+          ],
+          "isUnique": true
         }
       },
       "foreignKeys": {
@@ -1814,6 +1953,19 @@
           "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_competition_results_guestId_cfop_competition_guests_id_fk": {
+          "name": "cfop_competition_results_guestId_cfop_competition_guests_id_fk",
+          "tableFrom": "cfop_competition_results",
+          "tableTo": "cfop_competition_guests",
+          "columnsFrom": [
+            "guestId"
           ],
           "columnsTo": [
             "id"
@@ -1903,6 +2055,14 @@
           "notNull": true,
           "autoincrement": false,
           "default": 8
+        },
+        "allowGuests": {
+          "name": "allowGuests",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": true
         },
         "currentRound": {
           "name": "currentRound",
