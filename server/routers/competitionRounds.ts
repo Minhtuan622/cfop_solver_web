@@ -1,6 +1,5 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { cfopAccountProcedure } from "../_core/trpc";
 import { competitionRoundLimit, createCompetitionScrambleBundle, isFreePlayFormat, MIN_ROUND_INTERVAL_MS, ONLINE_WINDOW_MS } from "../services/competition";
 import {
   createCompetitionMessage,
@@ -27,7 +26,7 @@ import {
   resultInput,
   roomCodeInput,
 } from "./inputs";
-import { finalRoomStandings, requireCompetitionMember, requireCompetitionRoom } from "./competitionShared";
+import { finalRoomStandings, requireCompetitionMember, requireCompetitionRoom, roomParticipantId, participantProcedure } from "./competitionShared";
 import { postCompetitionFinished } from "../services/feedAchievements";
 import {
   leaderboardCache,
@@ -35,13 +34,16 @@ import {
   chatRateKey,
   roundStartLimiter,
   roundStartRateKey,
+  guestAddress,
+  guestChatLimiter,
 } from "./competitionState";
 
 export const roundProcedures = {
-  startRound: cfopAccountProcedure
+  startRound: participantProcedure
     .input(roomCodeInput.extend({ expectedRound: z.object({ roomId: z.number().int().positive(), sequence: z.number().int().nonnegative() }).optional() }))
     .mutation(async ({ ctx, input }) => {
       const room = await requireCompetitionRoom(input.code);
+      const participantId = await roomParticipantId(ctx, room);
       const free = isFreePlayFormat(room.format);
       if (room.status === "finished")
         throw new TRPCError({
@@ -50,7 +52,7 @@ export const roundProcedures = {
             ? "Phòng Multiplayer đã kết thúc vì không còn ai trong phòng."
             : "Thể thức này đã kết thúc. Hãy tạo phòng mới để thi tiếp.",
         });
-      const isHost = room.hostAccountId === ctx.cfopAccount.id;
+      const isHost = room.hostAccountId === participantId;
       if (!isHost && !free)
         throw new TRPCError({
           code: "FORBIDDEN",
@@ -59,7 +61,7 @@ export const roundProcedures = {
       const members = await listCompetitionMembers(room.id);
       if (!isHost) {
         // Multiplayer: người thi nào cũng mở được scramble mới, nhưng chỉ khi mọi người đang online đã nộp.
-        const me = members.find(member => member.accountId === ctx.cfopAccount.id);
+        const me = members.find(member => member.accountId === participantId);
         if (!me || me.role !== "player")
           throw new TRPCError({
             code: "FORBIDDEN",
@@ -71,11 +73,11 @@ export const roundProcedures = {
           const waiting = members.some(
             member =>
               member.role === "player" &&
-              member.accountId !== ctx.cfopAccount.id &&
+              member.accountId !== participantId &&
               member.lastSeen.getTime() >= Date.now() - ONLINE_WINDOW_MS &&
               !results.some(result => result.roundId === open.id && result.accountId === member.accountId)
           );
-          const submitted = results.some(result => result.roundId === open.id && result.accountId === ctx.cfopAccount.id);
+          const submitted = results.some(result => result.roundId === open.id && result.accountId === participantId);
           if (waiting || !submitted)
             throw new TRPCError({
               code: "CONFLICT",
@@ -133,13 +135,14 @@ export const roundProcedures = {
         scrambleBundle,
       };
     }),
-  submit: cfopAccountProcedure
+  submit: participantProcedure
     .input(resultInput)
     .mutation(async ({ ctx, input }) => {
       const room = await requireCompetitionRoom(input.code);
+      const participantId = await roomParticipantId(ctx, room);
       const membership = await requireCompetitionMember(
         room.id,
-        ctx.cfopAccount.id
+        participantId
       );
       if (membership.role !== "player")
         throw new TRPCError({
@@ -163,7 +166,7 @@ export const roundProcedures = {
           message:
             "Lượt thi đấu đã chuyển. Hãy đồng bộ lại phòng trước khi nộp kết quả.",
         });
-      if (await findCompetitionResult(round.id, ctx.cfopAccount.id))
+      if (await findCompetitionResult(round.id, participantId))
         throw new TRPCError({
           code: "CONFLICT",
           message: "Bạn đã nộp kết quả cho lượt này.",
@@ -193,7 +196,7 @@ export const roundProcedures = {
           ? "DNF"
           : input.penalty;
       const earlier = (await listCompetitionResults(room.id)).filter(
-        result => result.accountId === ctx.cfopAccount.id
+        result => result.accountId === participantId
       );
       const flags = competitionIntegrityFlags({
         eventId: room.eventId,
@@ -206,7 +209,7 @@ export const roundProcedures = {
         await submitCompetitionResult({
           roundId: round.id,
           flags: serializeIntegrityFlags(flags),
-          accountId: ctx.cfopAccount.id,
+          accountId: participantId,
           elapsedMs: input.elapsedMs,
           inspectionMs: input.inspectionMs,
           penalty,
@@ -220,7 +223,7 @@ export const roundProcedures = {
         });
       } catch (error) {
         // Hai máy cùng nộp một lượt: máy sau nhận đúng câu báo trùng thay vì lỗi máy chủ.
-        if (!(await findCompetitionResult(round.id, ctx.cfopAccount.id))) throw error;
+        if (!(await findCompetitionResult(round.id, participantId))) throw error;
         throw new TRPCError({ code: "CONFLICT", message: "Bạn đã nộp kết quả cho lượt này." });
       }
       const roundLimit = competitionRoundLimit(room.format, room.eventId);
@@ -248,21 +251,25 @@ export const roundProcedures = {
       publishCompetitionEvent(room.id, "result");
       return { success: true } as const;
     }),
-  sendMessage: cfopAccountProcedure
+  sendMessage: participantProcedure
     .input(messageInput)
     .mutation(async ({ ctx, input }) => {
       const room = await requireCompetitionRoom(input.code);
+      const participantId = await roomParticipantId(ctx, room);
       const membership = await requireCompetitionMember(
         room.id,
-        ctx.cfopAccount.id
+        participantId
       );
       if (membership.role !== "player")
         throw new TRPCError({
           code: "FORBIDDEN",
           message: "Người xem không thể gửi chat trong phòng này.",
         });
+      // Khách đổi mã giữ chỗ được, nên đếm thêm theo địa chỉ.
+      if (participantId < 0 && !guestChatLimiter.consume(`chat:${guestAddress(ctx.req)}`, { limit: 10, windowMs: 10 * 1000 }).allowed)
+        throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Bạn gửi tin nhắn quá nhanh. Vui lòng chờ một chút rồi gửi lại." });
       const chatRate = chatLimiter.consume(
-        chatRateKey(ctx.cfopAccount.id, room.id),
+        chatRateKey(participantId, room.id),
         { limit: 10, windowMs: 10 * 1000 }
       );
       if (!chatRate.allowed)
@@ -273,7 +280,7 @@ export const roundProcedures = {
         });
       await createCompetitionMessage({
         roomId: room.id,
-        accountId: ctx.cfopAccount.id,
+        accountId: participantId,
         content: input.content,
       });
       publishCompetitionEvent(room.id, "message");

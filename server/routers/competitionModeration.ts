@@ -3,11 +3,12 @@ import { cfopAccountProcedure } from "../_core/trpc";
 import {
   createCompetitionMessage,
   createCompetitionModerationLog,
-  markCompetitionSpectatorRemoved,
+  markCompetitionMemberRemoved,
   updateCompetitionMemberRole,
 } from "../db";
 import { publishCompetitionEvent } from "../services/competitionEventBus";
-import { memberTargetInput, removeSpectatorInput } from "./inputs";
+import { memberTargetInput, participantTargetInput, removeSpectatorInput } from "./inputs";
+import { isFreePlayFormat } from "../services/competition";
 import { requireCompetitionMember, requireCompetitionRoom } from "./competitionShared";
 
 export const moderationProcedures = {
@@ -49,6 +50,23 @@ export const moderationProcedures = {
       publishCompetitionEvent(room.id, "member");
       return { success: true } as const;
     }),
+  /** Phòng Multiplayer: chủ phòng mời một người chơi (tài khoản hoặc khách) ra; họ không vào lại được. */
+  removePlayer: cfopAccountProcedure
+    .input(participantTargetInput)
+    .mutation(async ({ ctx, input }) => {
+      const room = await requireCompetitionRoom(input.code);
+      if (room.hostAccountId !== ctx.cfopAccount.id || !isFreePlayFormat(room.format) || input.accountId === room.hostAccountId)
+        throw new TRPCError({ code: "FORBIDDEN", message: "Chỉ chủ phòng Multiplayer được mời người chơi ra." });
+      await requireCompetitionMember(room.id, input.accountId);
+      await markCompetitionMemberRemoved(room.id, input.accountId);
+      await createCompetitionMessage({
+        roomId: room.id,
+        accountId: ctx.cfopAccount.id,
+        content: "[system] Chủ phòng đã mời một người chơi ra khỏi phòng.",
+      });
+      publishCompetitionEvent(room.id, "member");
+      return { success: true } as const;
+    }),
   removeSpectator: cfopAccountProcedure
     .input(removeSpectatorInput)
     .mutation(async ({ ctx, input }) => {
@@ -79,7 +97,7 @@ export const moderationProcedures = {
         accountId: ctx.cfopAccount.id,
         content: "[system] Moderator đã loại một người xem khỏi phòng.",
       });
-      await markCompetitionSpectatorRemoved(room.id, input.accountId);
+      await markCompetitionMemberRemoved(room.id, input.accountId);
       publishCompetitionEvent(room.id, "member");
       return { success: true } as const;
     }),
