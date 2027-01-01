@@ -63,6 +63,19 @@ export function CommunityColumns({
   );
 }
 
+/** Khung chắc chắn không có gì để hiện, để bỏ hẳn cột trống thay vì đẩy cột bài lệch sang một bên. */
+export function useEmptyRailWidgets(signedIn: boolean): RailWidget[] {
+  const trpc = useTRPC();
+  const top = useQuery(trpc.feed.top.queryOptions(undefined, { staleTime: 5 * 60_000 }));
+  const tags = useQuery(trpc.feed.trendingTags.queryOptions(undefined, { staleTime: 5 * 60_000 }));
+  const groups = useQuery(trpc.groups.mine.queryOptions(undefined, { staleTime: 60_000, enabled: signedIn }));
+  const empty: RailWidget[] = [];
+  if (top.data?.posts.length === 0) empty.push("top");
+  if (tags.data?.tags.length === 0) empty.push("tags");
+  if (groups.data?.length === 0) empty.push("groups");
+  return empty;
+}
+
 /** Vẽ các khung của một bên theo thứ tự người dùng xếp; không còn khung nào thì trả về rỗng để bỏ hẳn cột đó. */
 export function railContent(ids: readonly RailWidget[]) {
   if (!ids.length) return undefined;

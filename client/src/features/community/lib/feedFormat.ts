@@ -30,7 +30,16 @@ export function feedAchievementParts(
   achievement: FeedAchievement,
   language: Language,
   t: (key: string, values?: Record<string, string | number>) => string,
-): { title: string; value: string | null } | null {
+): { title: string; value: string | null; records?: { label: string; value: string }[] } | null {
+  if (achievement.kind === "pb" && achievement.more?.length) {
+    const records = [achievement, ...achievement.more].map(item => ({ label: RECORD_LABEL[item.record], value: feedTime(item.valueMs) }));
+    return {
+      title: t("feed.achievement.pbMany", { event: feedEventLabel(achievement.eventId, language) }),
+      // Chỗ chỉ có một dòng chữ (danh sách nổi bật) đọc chuỗi này.
+      value: records.map(item => `${item.label} ${item.value}`).join(" · "),
+      records,
+    };
+  }
   if (achievement.kind === "pb")
     return {
       title: t("feed.achievement.pb", { record: RECORD_LABEL[achievement.record], event: feedEventLabel(achievement.eventId, language) }),

@@ -1728,7 +1728,13 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Phòng Multiplayer: mở link hoặc gõ mã, đặt biệt danh là vào chơi và chat được, không cần tài khoản. Phòng Thi đấu vẫn phải đăng nhập.
 - Chủ phòng có nút mời người chơi ra khỏi phòng và bật tắt "Cho khách vào".
 
-## Đợt 52: Xem quyền quản trị và bật tắt tính năng (1/1/2027)
+## Đợt 52: Bảng tin Cộng đồng dễ chịu hơn (#711, 1/1/2027)
+- Single, Ao5, Ao12 của một nội dung phá trong cùng ngày giờ nằm chung một thẻ (áp dụng cho bài đăng từ nay).
+- Khách chưa đăng nhập thấy scramble hôm nay và giải sắp tới xen giữa bài; cột bài không còn lệch khi cột bên trống.
+- Cuộn gần cuối thì tự tải thêm bài, có nút "Có bài mới", và lúc tải hiện khung chờ hình thẻ bài.
+- Điện thoại: chạm hai lần vào bài để thả tim.
+
+## Đợt 53: Xem quyền quản trị và bật tắt tính năng (1/1/2027)
 - Trang Quản trị ghi rõ bạn đang có quyền gì, và có tab Quyền cho biết có quyền nhờ email nào, ai đang cùng có.
 - Tab Tính năng: chủ web bật tắt được Đăng ký tài khoản mới, Cộng đồng, Tin nhắn, Phòng thi đấu, Thử thách ngày, Đoán podium và Cubing Awards. Tắt là ẩn lối vào và chặn ở máy chủ, dữ liệu giữ nguyên.
 - Email quản trị chưa có tài khoản không đăng ký bằng mật khẩu được nữa, tránh người lạ gõ đúng email mà thành quản trị viên.

@@ -53,12 +53,12 @@ function eventName(eventId: string, language: Parameters<typeof timerEventLabel>
 }
 
 /** Thử thách hằng ngày: cả cộng đồng giải chung một scramble 3x3; mình đã giải chưa và chuỗi ngày đang giữ. */
-function DailyChallengeCard() {
+function DailyChallengeCard({ guest = false }: { guest?: boolean }) {
   const { t } = useLanguage();
   const trpc = useTRPC();
   const scramble = useQuery(trpc.daily.scramble.queryOptions({ eventId: "333" }, { staleTime: 5 * 60_000 }));
   const today = useQuery(trpc.daily.today.queryOptions(undefined, { staleTime: 60_000 }));
-  const me = useQuery(trpc.daily.me.queryOptions(undefined, { staleTime: 60_000, retry: false }));
+  const me = useQuery(trpc.daily.me.queryOptions(undefined, { staleTime: 60_000, retry: false, enabled: !guest }));
   if (!scramble.data) return null;
   const mine = today.data?.events.find(item => item.eventId === "333")?.mine ?? null;
   const time = mine ? (mine.penalty === "DNF" ? "DNF" : formatCubeTime(mine.elapsedMs + (mine.penalty === "+2" ? 2000 : 0)) + (mine.penalty === "+2" ? "+" : "")) : null;
@@ -67,7 +67,7 @@ function DailyChallengeCard() {
     <TodayCard icon={<Shuffle />} tone="cross" title={t("feed.today.daily.title")} action={{ href: "/daily", label: t(mine ? "feed.today.daily.board" : "feed.today.daily.action") }}>
       <p className="m-0 rounded-xl bg-surface-2 px-3 py-2.5 font-mono text-sm leading-relaxed text-ink"><ScrambleMoves scramble={scramble.data.scramble} /></p>
       <p className="m-0 text-sm text-muted">
-        {time ? t("feed.today.daily.done", { time }) : t("feed.today.daily.todo")}
+        {time ? t("feed.today.daily.done", { time }) : t(guest ? "feed.today.daily.guest" : "feed.today.daily.todo")}
         {streak > 0 ? ` · ${t("feed.today.daily.streak", { count: streak })}` : ""}
       </p>
     </TodayCard>
@@ -239,4 +239,10 @@ export const TODAY_INTERLUDES: readonly { after: number; node: ReactNode }[] = [
   { after: 4, node: <CaseOfTheDayCard /> },
   { after: 7, node: <RecentRecordsCard /> },
   { after: 10, node: <UpcomingCompetitionsCard /> },
+];
+
+/** Khách chưa đăng nhập cũng thấy scramble hôm nay và giải sắp tới xen giữa bài ở Khám phá. */
+export const GUEST_INTERLUDES: readonly { after: number; node: ReactNode }[] = [
+  { after: 1, node: <DailyChallengeCard guest /> },
+  { after: 4, node: <UpcomingCompetitionsCard /> },
 ];

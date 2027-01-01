@@ -204,12 +204,35 @@ export type FeedPollRow = {
   myOptionId: number | null;
 };
 
-export async function listFeedPosts(scope: FeedScope, cursor: number | null, limit = FEED_PAGE_SIZE): Promise<FeedPostRow[]> {
-  const db = await requireDb();
-  const viewerId = scope.viewerId;
+/** Điều kiện chung của một bảng tin: bài còn hiện, đúng phạm vi và người xem được thấy. */
+async function feedWhere(scope: FeedScope) {
   const [authors, groups] = scope.kind === "home"
     ? await Promise.all([homeFeedAuthorIds(scope.viewerId), homeFeedGroupIds(scope.viewerId)])
     : [[], []];
+  return [
+    isNull(cfopFeedPosts.hiddenAt),
+    isNull(cfopAccounts.lockedAt),
+    scopeFilter(scope, { authors, groups }),
+    scopeVisibility(scope),
+    notHiddenBy(scope),
+  ];
+}
+
+/** Id bài mới nhất của một bảng tin, để trang đang mở biết có bài mới mà không phải tải lại cả trang bài. */
+export async function findNewestFeedPostId(scope: FeedScope) {
+  const db = await requireDb();
+  const row = (await db.select({ id: cfopFeedPosts.id }).from(cfopFeedPosts)
+    .innerJoin(cfopAccounts, eq(cfopFeedPosts.accountId, cfopAccounts.id))
+    .leftJoin(cfopGroups, eq(cfopGroups.id, cfopFeedPosts.groupId))
+    .where(and(...await feedWhere(scope)))
+    .orderBy(desc(cfopFeedPosts.id))
+    .limit(1))[0];
+  return row?.id ?? null;
+}
+
+export async function listFeedPosts(scope: FeedScope, cursor: number | null, limit = FEED_PAGE_SIZE): Promise<FeedPostRow[]> {
+  const db = await requireDb();
+  const viewerId = scope.viewerId;
   const rows = await db.select({
     id: cfopFeedPosts.id,
     kind: cfopFeedPosts.kind,
@@ -230,11 +253,7 @@ export async function listFeedPosts(scope: FeedScope, cursor: number | null, lim
     .innerJoin(cfopAccounts, eq(cfopFeedPosts.accountId, cfopAccounts.id))
     .leftJoin(cfopGroups, eq(cfopGroups.id, cfopFeedPosts.groupId))
     .where(and(
-      isNull(cfopFeedPosts.hiddenAt),
-      isNull(cfopAccounts.lockedAt),
-      scopeFilter(scope, { authors, groups }),
-      scopeVisibility(scope),
-      notHiddenBy(scope),
+      ...await feedWhere(scope),
       cursor !== null ? lt(cfopFeedPosts.id, cursor) : undefined,
     ))
     .orderBy(desc(cfopFeedPosts.id))
@@ -724,15 +743,21 @@ export async function accountsWithAutoPost(accountIds: readonly number[]) {
   return new Set(rows.map(row => row.id));
 }
 
-export async function findFeedPostByDedupe(accountId: number, dedupeKey: string) {
+/**
+ * Sửa details của bài có dedupeKey trong một giao dịch khoá dòng, để hai lệnh tới cùng lúc không ghi đè nhau.
+ * merge trả về null nghĩa là không đổi gì. Trả về true khi bài được cập nhật.
+ */
+export async function mergeFeedPostDetails(accountId: number, dedupeKey: string, merge: (details: unknown) => unknown) {
   const db = await requireDb();
-  return (await db.select().from(cfopFeedPosts)
-    .where(and(eq(cfopFeedPosts.accountId, accountId), eq(cfopFeedPosts.dedupeKey, dedupeKey))).limit(1))[0] ?? null;
-}
-
-export async function updateFeedPostDetails(postId: number, details: unknown) {
-  const db = await requireDb();
-  await db.update(cfopFeedPosts).set({ details }).where(eq(cfopFeedPosts.id, postId));
+  return db.transaction(async tx => {
+    const row = (await tx.select({ id: cfopFeedPosts.id, details: cfopFeedPosts.details }).from(cfopFeedPosts)
+      .where(and(eq(cfopFeedPosts.accountId, accountId), eq(cfopFeedPosts.dedupeKey, dedupeKey))).for("update").limit(1))[0];
+    if (!row) return false;
+    const next = merge(row.details);
+    if (next === null) return false;
+    await tx.update(cfopFeedPosts).set({ details: next }).where(eq(cfopFeedPosts.id, row.id));
+    return true;
+  });
 }
 
 export const FEED_REACTORS_PAGE = 30;
