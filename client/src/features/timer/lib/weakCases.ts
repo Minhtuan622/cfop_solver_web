@@ -6,7 +6,7 @@ import {
   type SolveAnalysis,
   type SolveCases,
 } from "./solveAnalysis";
-import { deriveMarks } from "./solveMarks";
+import { canonicalTimedMoves, deriveMarks } from "./solveMarks";
 
 /** Chỉ xét N lượt gần nhất để điểm yếu phản ánh trình độ hiện tại. */
 export const WEAK_CASE_WINDOW = 150;
@@ -112,7 +112,10 @@ export function collectCaseSamples(
   const samples: CaseSample[] = [];
   for (const entry of recent) {
     try {
-      const moves = entry.solution.trim().split(/\s+/);
+      const tokens = entry.solution.trim().split(/\s+/);
+      if (tokens.length !== entry.moveTimes!.length) continue;
+      const moves = canonicalTimedMoves(tokens);
+      if (!moves) continue;
       const marks = deriveMarks(entry.input, moves);
       // Recommendations from a recorded trace need replay-qualified CFOP
       // boundaries. Manual split fallback remains useful for a single solve's

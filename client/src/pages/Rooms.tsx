@@ -89,7 +89,8 @@ export default function Rooms() {
   const [maxPlayers, setMaxPlayers] = useState(savedPrefs.maxPlayers ?? 8);
   const [multiBlindCubes, setMultiBlindCubes] = useState(2);
   const [joinCode, setJoinCode] = useState("");
-  const [chat, setChat] = useState("");
+  const [chatDraft, setChatDraft] = useState<{ scope: string; text: string } | null>(null);
+  const [chatError, setChatError] = useState<{ scope: string; text: string } | null>(null);
   const [multiBlindSolved, setMultiBlindSolved] = useState(0);
   const [devicesOpen, setDevicesOpen] = useState(false);
   const [message, setMessage] = useState("");
@@ -146,6 +147,16 @@ export default function Rooms() {
   const accessError = terminalStateError ??
     (priorRefusal && roomDataUpdatedAt <= priorRefusal.dataUpdatedAt ? priorRefusal.error : null);
   const room = accessError ? undefined : rawRoom;
+  // Composer text is transient and belongs only to this viewer and room.
+  const chatScope = viewerId !== undefined && room?.room.code === code && !room.isSpectator
+    ? JSON.stringify([viewerId, room.room.id, code]) : null;
+  const chat = chatScope && chatDraft?.scope === chatScope ? chatDraft.text : "";
+  const currentChatScope = useRef(chatScope);
+  useLayoutEffect(() => {
+    currentChatScope.current = chatScope;
+    setChatDraft(previous => previous?.scope === chatScope ? previous : null);
+    setChatError(previous => previous?.scope === chatScope ? previous : null);
+  }, [chatScope]);
   useLayoutEffect(() => {
     if (!rawRoom || viewerId === undefined) return;
     if (terminalStateError) {
@@ -300,13 +311,30 @@ export default function Rooms() {
   const currentSubmit = currentSubmissions.reduce<(typeof currentSubmissions)[number] | undefined>(
     (latest, candidate) => !latest || candidate.id > latest.id ? candidate : latest, undefined
   );
+  // Match the original draft object, not only its text: an edit made during
+  // an in-flight send must survive, even if it returns to identical text.
+  const chatSendOrigins = useRef(new WeakMap<object, NonNullable<typeof chatDraft>>());
   const send = useMutation(trpc.competition.sendMessage.mutationOptions({
-    onSuccess: async () => {
-      setChat("");
-      await refresh();
+    onSuccess: async (_result, variables) => {
+      const origin = chatSendOrigins.current.get(variables);
+      if (!origin) return;
+      chatSendOrigins.current.delete(variables);
+      setChatDraft(previous => previous === origin ? null : previous);
+      if (currentChatScope.current === origin.scope) await refresh();
     },
-    onError: next => setError(competitionErrorText(next, t)),
+    onError: (next, variables) => {
+      const origin = chatSendOrigins.current.get(variables);
+      chatSendOrigins.current.delete(variables);
+      if (origin && currentChatScope.current === origin.scope) setChatError({ scope: origin.scope, text: competitionErrorText(next, t) });
+    },
   }));
+  const sendChat = () => {
+    if (!chatScope || chatDraft?.scope !== chatScope || !chat.trim() || send.isPending) return;
+    const variables = { code, content: chat };
+    setChatError(null);
+    chatSendOrigins.current.set(variables, chatDraft);
+    send.mutate(variables);
+  };
   const grantModerator = useMutation(trpc.competition.grantModerator.mutationOptions({
     onSuccess: refresh,
     onError: next => setError(competitionErrorText(next, t)),
@@ -518,6 +546,7 @@ export default function Rooms() {
   const playerCount = room.members.filter(member => member.role === "player").length;
   const submittedCount = room.players.filter(player => player.currentResult).length;
   const roomTitle = `${room.room.name} · ${competitionEventLabel(event, language)}`;
+  const roomError = error || (chatError?.scope === chatScope ? chatError.text : "");
   // Người còn chưa nộp lượt đang mở: mở lượt mới lúc này là bỏ họ lại, nên hỏi trước.
   const unsubmitted = active ? room.players.filter(player => !player.currentResult) : [];
   const startRoundRequest = { code, expectedRound: { roomId: room.room.id, sequence: active?.sequence ?? room.room.currentRound } };
@@ -542,8 +571,8 @@ export default function Rooms() {
       messages={room.messages}
       viewerId={account.data.id}
       chat={chat}
-      onChatChange={setChat}
-      onSend={() => send.mutate({ code, content: chat })}
+      onChatChange={text => { if (chatScope) setChatDraft({ scope: chatScope, text }); }}
+      onSend={sendChat}
       sendPending={send.isPending}
       moderationPending={grantModerator.isPending || revokeModerator.isPending}
       onGrantModerator={accountId => grantModerator.mutate({ code, accountId })}
@@ -789,9 +818,9 @@ export default function Rooms() {
             {message}
           </StatusFeedback>
         ) : null}
-        {error ? (
+        {roomError ? (
           <StatusFeedback tone="danger" className="mt-6">
-            {error}
+            {roomError}
           </StatusFeedback>
         ) : null}
         <RoomSidebarSheet submittedCount={submittedCount} playerCount={playerCount} finished={room.room.status === "finished"} inlineSlot={sheetSlot}>

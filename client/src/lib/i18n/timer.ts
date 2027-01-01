@@ -88,6 +88,7 @@ export const timerWords: Dictionary = {
   "timer.shortcut.do.delete": ["Xóa lượt (hoàn tác được)", "Delete (can be undone)"],
   "timer.historySaveFailed": ["Không lưu được lịch sử vì bộ nhớ trình duyệt không còn đủ hoặc bị chặn. Dữ liệu đã lưu trước đó được giữ nguyên. Hãy xuất bản lưu và giải phóng dung lượng.", "Could not save history because browser storage is full or unavailable. Previously saved data is unchanged. Export a backup and free up space."],
   "timer.retrySave": ["Thử lưu lại", "Try saving again"],
+  "timer.retryOwnerMismatch": ["Không xác minh được đúng chủ dữ liệu của lượt chờ lưu. Lượt vẫn được giữ trong trang; hãy quay lại đúng tài khoản rồi thử lưu lại.", "The queued solve's data owner could not be verified. The solve is still held on this page; return to the correct account and try saving again."],
   "timer.retrySaveDone": ["Đã lưu lượt giải", "Solve saved"],
   "timer.historyTrimmed": ["Bộ nhớ trình duyệt đã đầy nên {count} lượt cũ nhất đã được bỏ khỏi máy này. Bạn có thể xuất bản lưu ở trang Lịch sử.", "Browser storage is full, so the {count} oldest solves were removed from this device. You can export a backup from History."],
   "timer.milestone": ["Lượt giải thứ {count} rồi, giữ nhịp này nhé!", "That was solve number {count}, keep it going!"],
