@@ -1,8 +1,8 @@
 {
+  "id": "d36228ee-1ca9-4e27-ac0f-b377374814f4",
+  "prevId": "6b7b6a43-1998-42ef-9b66-17cda21a2778",
   "version": "5",
   "dialect": "mysql",
-  "id": "b75b8082-86ab-42ae-b5e5-63980d3d2f9a",
-  "prevId": "6b7b6a43-1998-42ef-9b66-17cda21a2778",
   "tables": {
     "cfop_account_avatars": {
       "name": "cfop_account_avatars",
@@ -34,15 +34,15 @@
         "cfop_account_avatars_accountId_cfop_accounts_id_fk": {
           "name": "cfop_account_avatars_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_account_avatars",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -86,15 +86,15 @@
         "cfop_account_backgrounds_accountId_cfop_accounts_id_fk": {
           "name": "cfop_account_backgrounds_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_account_backgrounds",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -139,8 +139,8 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "onUpdate": true,
-          "default": "(now())"
+          "default": "(now())",
+          "onUpdate": true
         }
       },
       "indexes": {},
@@ -148,15 +148,15 @@
         "cfop_account_cloud_states_accountId_cfop_accounts_id_fk": {
           "name": "cfop_account_cloud_states_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_account_cloud_states",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -238,15 +238,15 @@
         "cfop_account_identities_accountId_cfop_accounts_id_fk": {
           "name": "cfop_account_identities_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_account_identities",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -368,15 +368,15 @@
         "cfop_account_sessions_accountId_cfop_accounts_id_fk": {
           "name": "cfop_account_sessions_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_account_sessions",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -548,8 +548,8 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "onUpdate": true,
-          "default": "(now())"
+          "default": "(now())",
+          "onUpdate": true
         },
         "lastSignedIn": {
           "name": "lastSignedIn",
@@ -767,15 +767,15 @@
         "cfop_alert_subscriptions_accountId_cfop_accounts_id_fk": {
           "name": "cfop_alert_subscriptions_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_alert_subscriptions",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "set null"
         }
       },
       "compositePrimaryKeys": {
@@ -826,8 +826,8 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "onUpdate": true,
-          "default": "(now())"
+          "default": "(now())",
+          "onUpdate": true
         }
       },
       "indexes": {
@@ -851,28 +851,28 @@
         "cfop_algorithm_adoptions_accountId_cfop_accounts_id_fk": {
           "name": "cfop_algorithm_adoptions_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_algorithm_adoptions",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_algo_adoptions_submission_fk": {
           "name": "cfop_algo_adoptions_submission_fk",
           "tableFrom": "cfop_algorithm_adoptions",
-          "tableTo": "cfop_algorithm_submissions",
           "columnsFrom": [
             "submissionId"
           ],
+          "tableTo": "cfop_algorithm_submissions",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -963,15 +963,15 @@
         "cfop_algorithm_submissions_accountId_cfop_accounts_id_fk": {
           "name": "cfop_algorithm_submissions_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_algorithm_submissions",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "set null"
         }
       },
       "compositePrimaryKeys": {
@@ -1155,28 +1155,28 @@
         "cfop_award_votes_voterId_cfop_accounts_id_fk": {
           "name": "cfop_award_votes_voterId_cfop_accounts_id_fk",
           "tableFrom": "cfop_award_votes",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "voterId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_award_votes_nomineeId_cfop_award_nominees_id_fk": {
           "name": "cfop_award_votes_nomineeId_cfop_award_nominees_id_fk",
           "tableFrom": "cfop_award_votes",
-          "tableTo": "cfop_award_nominees",
           "columnsFrom": [
             "nomineeId"
           ],
+          "tableTo": "cfop_award_nominees",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -1265,15 +1265,15 @@
         "cfop_award_winners_accountId_cfop_accounts_id_fk": {
           "name": "cfop_award_winners_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_award_winners",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -1353,6 +1353,306 @@
       "uniqueConstraints": {},
       "checkConstraint": {}
     },
+    "cfop_club_comps": {
+      "name": "cfop_club_comps",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "groupId": {
+          "name": "groupId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(80)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "heldOn": {
+          "name": "heldOn",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "events": {
+          "name": "events",
+          "type": "varchar(800)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_club_comps_group_idx": {
+          "name": "cfop_club_comps_group_idx",
+          "columns": [
+            "groupId",
+            "heldOn"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_club_comps_groupId_cfop_groups_id_fk": {
+          "name": "cfop_club_comps_groupId_cfop_groups_id_fk",
+          "tableFrom": "cfop_club_comps",
+          "columnsFrom": [
+            "groupId"
+          ],
+          "tableTo": "cfop_groups",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_club_comps_id": {
+          "name": "cfop_club_comps_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_club_people": {
+      "name": "cfop_club_people",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "compId": {
+          "name": "compId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(40)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "cfop_club_people_comp_idx": {
+          "name": "cfop_club_people_comp_idx",
+          "columns": [
+            "compId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_club_people_compId_cfop_club_comps_id_fk": {
+          "name": "cfop_club_people_compId_cfop_club_comps_id_fk",
+          "tableFrom": "cfop_club_people",
+          "columnsFrom": [
+            "compId"
+          ],
+          "tableTo": "cfop_club_comps",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_club_people_id": {
+          "name": "cfop_club_people_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_club_results": {
+      "name": "cfop_club_results",
+      "columns": {
+        "compId": {
+          "name": "compId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "competitorId": {
+          "name": "competitorId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "eventId": {
+          "name": "eventId",
+          "type": "varchar(8)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "attempts": {
+          "name": "attempts",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "cfop_club_results_comp_idx": {
+          "name": "cfop_club_results_comp_idx",
+          "columns": [
+            "compId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_club_results_compId_cfop_club_comps_id_fk": {
+          "name": "cfop_club_results_compId_cfop_club_comps_id_fk",
+          "tableFrom": "cfop_club_results",
+          "columnsFrom": [
+            "compId"
+          ],
+          "tableTo": "cfop_club_comps",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "cfop_club_results_competitorId_cfop_club_people_id_fk": {
+          "name": "cfop_club_results_competitorId_cfop_club_people_id_fk",
+          "tableFrom": "cfop_club_results",
+          "columnsFrom": [
+            "competitorId"
+          ],
+          "tableTo": "cfop_club_people",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_club_results_pk": {
+          "name": "cfop_club_results_pk",
+          "columns": [
+            "competitorId",
+            "eventId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_competition_guests": {
+      "name": "cfop_competition_guests",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "roomId": {
+          "name": "roomId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tokenHash": {
+          "name": "tokenHash",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nickname": {
+          "name": "nickname",
+          "type": "varchar(24)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_competition_guests_room_token_unique": {
+          "name": "cfop_competition_guests_room_token_unique",
+          "columns": [
+            "roomId",
+            "tokenHash"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "cfop_competition_guests_roomId_cfop_competition_rooms_id_fk": {
+          "name": "cfop_competition_guests_roomId_cfop_competition_rooms_id_fk",
+          "tableFrom": "cfop_competition_guests",
+          "columnsFrom": [
+            "roomId"
+          ],
+          "tableTo": "cfop_competition_rooms",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_competition_guests_id": {
+          "name": "cfop_competition_guests_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
     "cfop_competition_members": {
       "name": "cfop_competition_members",
       "columns": {
@@ -1374,7 +1674,7 @@
           "name": "accountId",
           "type": "int",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
           "autoincrement": false
         },
         "role": {
@@ -1407,6 +1707,13 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
+        },
+        "guestId": {
+          "name": "guestId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
       "indexes": {
@@ -1424,34 +1731,55 @@
             "accountId"
           ],
           "isUnique": false
+        },
+        "cfop_competition_members_room_guest_unique": {
+          "name": "cfop_competition_members_room_guest_unique",
+          "columns": [
+            "roomId",
+            "guestId"
+          ],
+          "isUnique": true
         }
       },
       "foreignKeys": {
         "cfop_competition_members_roomId_cfop_competition_rooms_id_fk": {
           "name": "cfop_competition_members_roomId_cfop_competition_rooms_id_fk",
           "tableFrom": "cfop_competition_members",
-          "tableTo": "cfop_competition_rooms",
           "columnsFrom": [
             "roomId"
           ],
+          "tableTo": "cfop_competition_rooms",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_competition_members_accountId_cfop_accounts_id_fk": {
           "name": "cfop_competition_members_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_competition_members",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "cfop_competition_members_guestId_cfop_competition_guests_id_fk": {
+          "name": "cfop_competition_members_guestId_cfop_competition_guests_id_fk",
+          "tableFrom": "cfop_competition_members",
+          "columnsFrom": [
+            "guestId"
+          ],
+          "tableTo": "cfop_competition_guests",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -1486,7 +1814,7 @@
           "name": "accountId",
           "type": "int",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
           "autoincrement": false
         },
         "content": {
@@ -1510,6 +1838,13 @@
           "notNull": true,
           "autoincrement": false,
           "default": "(now())"
+        },
+        "guestId": {
+          "name": "guestId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
       "indexes": {
@@ -1533,28 +1868,41 @@
         "cfop_competition_messages_roomId_cfop_competition_rooms_id_fk": {
           "name": "cfop_competition_messages_roomId_cfop_competition_rooms_id_fk",
           "tableFrom": "cfop_competition_messages",
-          "tableTo": "cfop_competition_rooms",
           "columnsFrom": [
             "roomId"
           ],
+          "tableTo": "cfop_competition_rooms",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_competition_messages_accountId_cfop_accounts_id_fk": {
           "name": "cfop_competition_messages_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_competition_messages",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "cfop_competition_messages_guestId_cfop_competition_guests_id_fk": {
+          "name": "cfop_competition_messages_guestId_cfop_competition_guests_id_fk",
+          "tableFrom": "cfop_competition_messages",
+          "columnsFrom": [
+            "guestId"
+          ],
+          "tableTo": "cfop_competition_guests",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -1644,41 +1992,41 @@
         "cfop_competition_moderation_logs_roomId_cfop_competition_rooms_id_fk": {
           "name": "cfop_competition_moderation_logs_roomId_cfop_competition_rooms_id_fk",
           "tableFrom": "cfop_competition_moderation_logs",
-          "tableTo": "cfop_competition_rooms",
           "columnsFrom": [
             "roomId"
           ],
+          "tableTo": "cfop_competition_rooms",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_competition_moderation_logs_actorAccountId_cfop_accounts_id_fk": {
           "name": "cfop_competition_moderation_logs_actorAccountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_competition_moderation_logs",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "actorAccountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_competition_moderation_logs_targetAccountId_cfop_accounts_id_fk": {
           "name": "cfop_competition_moderation_logs_targetAccountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_competition_moderation_logs",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "targetAccountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -1713,7 +2061,7 @@
           "name": "accountId",
           "type": "int",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
           "autoincrement": false
         },
         "elapsedMs": {
@@ -1775,6 +2123,13 @@
           "notNull": true,
           "autoincrement": false,
           "default": "(now())"
+        },
+        "guestId": {
+          "name": "guestId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
       "indexes": {
@@ -1792,34 +2147,55 @@
             "accountId"
           ],
           "isUnique": false
+        },
+        "cfop_competition_results_round_guest_unique": {
+          "name": "cfop_competition_results_round_guest_unique",
+          "columns": [
+            "roundId",
+            "guestId"
+          ],
+          "isUnique": true
         }
       },
       "foreignKeys": {
         "cfop_competition_results_roundId_cfop_competition_rounds_id_fk": {
           "name": "cfop_competition_results_roundId_cfop_competition_rounds_id_fk",
           "tableFrom": "cfop_competition_results",
-          "tableTo": "cfop_competition_rounds",
           "columnsFrom": [
             "roundId"
           ],
+          "tableTo": "cfop_competition_rounds",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_competition_results_accountId_cfop_accounts_id_fk": {
           "name": "cfop_competition_results_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_competition_results",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "cfop_competition_results_guestId_cfop_competition_guests_id_fk": {
+          "name": "cfop_competition_results_guestId_cfop_competition_guests_id_fk",
+          "tableFrom": "cfop_competition_results",
+          "columnsFrom": [
+            "guestId"
+          ],
+          "tableTo": "cfop_competition_guests",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -1926,8 +2302,16 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "onUpdate": true,
-          "default": "(now())"
+          "default": "(now())",
+          "onUpdate": true
+        },
+        "allowGuests": {
+          "name": "allowGuests",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": true
         }
       },
       "indexes": {
@@ -1950,15 +2334,15 @@
         "cfop_competition_rooms_hostAccountId_cfop_accounts_id_fk": {
           "name": "cfop_competition_rooms_hostAccountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_competition_rooms",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "hostAccountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -2055,15 +2439,15 @@
         "cfop_competition_rounds_roomId_cfop_competition_rooms_id_fk": {
           "name": "cfop_competition_rounds_roomId_cfop_competition_rooms_id_fk",
           "tableFrom": "cfop_competition_rounds",
-          "tableTo": "cfop_competition_rooms",
           "columnsFrom": [
             "roomId"
           ],
+          "tableTo": "cfop_competition_rooms",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -2123,28 +2507,28 @@
         "cfop_conversation_mutes_conversationId_cfop_conversations_id_fk": {
           "name": "cfop_conversation_mutes_conversationId_cfop_conversations_id_fk",
           "tableFrom": "cfop_conversation_mutes",
-          "tableTo": "cfop_conversations",
           "columnsFrom": [
             "conversationId"
           ],
+          "tableTo": "cfop_conversations",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_conversation_mutes_accountId_cfop_accounts_id_fk": {
           "name": "cfop_conversation_mutes_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_conversation_mutes",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -2190,8 +2574,8 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "onUpdate": true,
-          "default": "(now())"
+          "default": "(now())",
+          "onUpdate": true
         }
       },
       "indexes": {
@@ -2207,28 +2591,28 @@
         "cfop_conversation_reads_conversationId_cfop_conversations_id_fk": {
           "name": "cfop_conversation_reads_conversationId_cfop_conversations_id_fk",
           "tableFrom": "cfop_conversation_reads",
-          "tableTo": "cfop_conversations",
           "columnsFrom": [
             "conversationId"
           ],
+          "tableTo": "cfop_conversations",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_conversation_reads_accountId_cfop_accounts_id_fk": {
           "name": "cfop_conversation_reads_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_conversation_reads",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -2325,41 +2709,41 @@
         "cfop_conversations_accountA_cfop_accounts_id_fk": {
           "name": "cfop_conversations_accountA_cfop_accounts_id_fk",
           "tableFrom": "cfop_conversations",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountA"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_conversations_accountB_cfop_accounts_id_fk": {
           "name": "cfop_conversations_accountB_cfop_accounts_id_fk",
           "tableFrom": "cfop_conversations",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountB"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_conversations_groupId_cfop_groups_id_fk": {
           "name": "cfop_conversations_groupId_cfop_groups_id_fk",
           "tableFrom": "cfop_conversations",
-          "tableTo": "cfop_groups",
           "columnsFrom": [
             "groupId"
           ],
+          "tableTo": "cfop_groups",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -2442,8 +2826,8 @@
           "notNull": false,
           "autoincrement": false,
           "generated": {
-            "as": "(case when `penalty` = 'DNF' then 2147483647 when `penalty` = '+2' then `elapsedMs` + 2000 else `elapsedMs` end)",
-            "type": "stored"
+            "type": "stored",
+            "as": "(case when `penalty` = 'DNF' then 2147483647 when `penalty` = '+2' then `elapsedMs` + 2000 else `elapsedMs` end)"
           }
         }
       },
@@ -2472,15 +2856,15 @@
         "cfop_daily_results_accountId_cfop_accounts_id_fk": {
           "name": "cfop_daily_results_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_daily_results",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -2628,15 +3012,15 @@
         "cfop_daily_week_bests_accountId_cfop_accounts_id_fk": {
           "name": "cfop_daily_week_bests_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_daily_week_bests",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -2689,28 +3073,28 @@
         "cfop_feed_comment_likes_commentId_cfop_feed_comments_id_fk": {
           "name": "cfop_feed_comment_likes_commentId_cfop_feed_comments_id_fk",
           "tableFrom": "cfop_feed_comment_likes",
-          "tableTo": "cfop_feed_comments",
           "columnsFrom": [
             "commentId"
           ],
+          "tableTo": "cfop_feed_comments",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_feed_comment_likes_accountId_cfop_accounts_id_fk": {
           "name": "cfop_feed_comment_likes_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_feed_comment_likes",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -2829,41 +3213,41 @@
         "cfop_feed_comments_postId_cfop_feed_posts_id_fk": {
           "name": "cfop_feed_comments_postId_cfop_feed_posts_id_fk",
           "tableFrom": "cfop_feed_comments",
-          "tableTo": "cfop_feed_posts",
           "columnsFrom": [
             "postId"
           ],
+          "tableTo": "cfop_feed_posts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_feed_comments_accountId_cfop_accounts_id_fk": {
           "name": "cfop_feed_comments_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_feed_comments",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_feed_comments_parent_fk": {
           "name": "cfop_feed_comments_parent_fk",
           "tableFrom": "cfop_feed_comments",
-          "tableTo": "cfop_feed_comments",
           "columnsFrom": [
             "parentId"
           ],
+          "tableTo": "cfop_feed_comments",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -2916,28 +3300,28 @@
         "cfop_feed_hidden_posts_accountId_cfop_accounts_id_fk": {
           "name": "cfop_feed_hidden_posts_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_feed_hidden_posts",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_feed_hidden_posts_postId_cfop_feed_posts_id_fk": {
           "name": "cfop_feed_hidden_posts_postId_cfop_feed_posts_id_fk",
           "tableFrom": "cfop_feed_hidden_posts",
-          "tableTo": "cfop_feed_posts",
           "columnsFrom": [
             "postId"
           ],
+          "tableTo": "cfop_feed_posts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -3007,28 +3391,28 @@
         "cfop_feed_likes_postId_cfop_feed_posts_id_fk": {
           "name": "cfop_feed_likes_postId_cfop_feed_posts_id_fk",
           "tableFrom": "cfop_feed_likes",
-          "tableTo": "cfop_feed_posts",
           "columnsFrom": [
             "postId"
           ],
+          "tableTo": "cfop_feed_posts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_feed_likes_accountId_cfop_accounts_id_fk": {
           "name": "cfop_feed_likes_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_feed_likes",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -3097,15 +3481,15 @@
         "cfop_feed_poll_options_postId_cfop_feed_posts_id_fk": {
           "name": "cfop_feed_poll_options_postId_cfop_feed_posts_id_fk",
           "tableFrom": "cfop_feed_poll_options",
-          "tableTo": "cfop_feed_posts",
           "columnsFrom": [
             "postId"
           ],
+          "tableTo": "cfop_feed_posts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -3165,41 +3549,41 @@
         "cfop_feed_poll_votes_postId_cfop_feed_posts_id_fk": {
           "name": "cfop_feed_poll_votes_postId_cfop_feed_posts_id_fk",
           "tableFrom": "cfop_feed_poll_votes",
-          "tableTo": "cfop_feed_posts",
           "columnsFrom": [
             "postId"
           ],
+          "tableTo": "cfop_feed_posts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_feed_poll_votes_accountId_cfop_accounts_id_fk": {
           "name": "cfop_feed_poll_votes_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_feed_poll_votes",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_feed_poll_votes_optionId_cfop_feed_poll_options_id_fk": {
           "name": "cfop_feed_poll_votes_optionId_cfop_feed_poll_options_id_fk",
           "tableFrom": "cfop_feed_poll_votes",
-          "tableTo": "cfop_feed_poll_options",
           "columnsFrom": [
             "optionId"
           ],
+          "tableTo": "cfop_feed_poll_options",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -3289,15 +3673,15 @@
         "cfop_feed_post_images_postId_cfop_feed_posts_id_fk": {
           "name": "cfop_feed_post_images_postId_cfop_feed_posts_id_fk",
           "tableFrom": "cfop_feed_post_images",
-          "tableTo": "cfop_feed_posts",
           "columnsFrom": [
             "postId"
           ],
+          "tableTo": "cfop_feed_posts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -3349,15 +3733,15 @@
         "cfop_feed_post_tags_postId_cfop_feed_posts_id_fk": {
           "name": "cfop_feed_post_tags_postId_cfop_feed_posts_id_fk",
           "tableFrom": "cfop_feed_post_tags",
-          "tableTo": "cfop_feed_posts",
           "columnsFrom": [
             "postId"
           ],
+          "tableTo": "cfop_feed_posts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -3517,28 +3901,28 @@
         "cfop_feed_posts_accountId_cfop_accounts_id_fk": {
           "name": "cfop_feed_posts_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_feed_posts",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_feed_posts_groupId_cfop_groups_id_fk": {
           "name": "cfop_feed_posts_groupId_cfop_groups_id_fk",
           "tableFrom": "cfop_feed_posts",
-          "tableTo": "cfop_groups",
           "columnsFrom": [
             "groupId"
           ],
+          "tableTo": "cfop_groups",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -3591,28 +3975,28 @@
         "cfop_feed_saves_accountId_cfop_accounts_id_fk": {
           "name": "cfop_feed_saves_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_feed_saves",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_feed_saves_postId_cfop_feed_posts_id_fk": {
           "name": "cfop_feed_saves_postId_cfop_feed_posts_id_fk",
           "tableFrom": "cfop_feed_saves",
-          "tableTo": "cfop_feed_posts",
           "columnsFrom": [
             "postId"
           ],
+          "tableTo": "cfop_feed_posts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -3621,230 +4005,6 @@
           "columns": [
             "accountId",
             "postId"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "checkConstraint": {}
-    },
-    "cfop_club_people": {
-      "name": "cfop_club_people",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "int",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": true
-        },
-        "compId": {
-          "name": "compId",
-          "type": "int",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "name": {
-          "name": "name",
-          "type": "varchar(40)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "cfop_club_people_comp_idx": {
-          "name": "cfop_club_people_comp_idx",
-          "columns": [
-            "compId"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "cfop_club_people_compId_cfop_club_comps_id_fk": {
-          "name": "cfop_club_people_compId_cfop_club_comps_id_fk",
-          "tableFrom": "cfop_club_people",
-          "tableTo": "cfop_club_comps",
-          "columnsFrom": [
-            "compId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "cfop_club_people_id": {
-          "name": "cfop_club_people_id",
-          "columns": [
-            "id"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "checkConstraint": {}
-    },
-    "cfop_club_results": {
-      "name": "cfop_club_results",
-      "columns": {
-        "compId": {
-          "name": "compId",
-          "type": "int",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "competitorId": {
-          "name": "competitorId",
-          "type": "int",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "eventId": {
-          "name": "eventId",
-          "type": "varchar(8)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "attempts": {
-          "name": "attempts",
-          "type": "varchar(200)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "cfop_club_results_comp_idx": {
-          "name": "cfop_club_results_comp_idx",
-          "columns": [
-            "compId"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "cfop_club_results_compId_cfop_club_comps_id_fk": {
-          "name": "cfop_club_results_compId_cfop_club_comps_id_fk",
-          "tableFrom": "cfop_club_results",
-          "tableTo": "cfop_club_comps",
-          "columnsFrom": [
-            "compId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "cfop_club_results_competitorId_cfop_club_people_id_fk": {
-          "name": "cfop_club_results_competitorId_cfop_club_people_id_fk",
-          "tableFrom": "cfop_club_results",
-          "tableTo": "cfop_club_people",
-          "columnsFrom": [
-            "competitorId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "cfop_club_results_pk": {
-          "name": "cfop_club_results_pk",
-          "columns": [
-            "competitorId",
-            "eventId"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "checkConstraint": {}
-    },
-    "cfop_club_comps": {
-      "name": "cfop_club_comps",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "int",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": true
-        },
-        "groupId": {
-          "name": "groupId",
-          "type": "int",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "name": {
-          "name": "name",
-          "type": "varchar(80)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "heldOn": {
-          "name": "heldOn",
-          "type": "varchar(10)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "events": {
-          "name": "events",
-          "type": "varchar(800)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "createdAt": {
-          "name": "createdAt",
-          "type": "timestamp",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "(now())"
-        }
-      },
-      "indexes": {
-        "cfop_club_comps_group_idx": {
-          "name": "cfop_club_comps_group_idx",
-          "columns": [
-            "groupId",
-            "heldOn"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "cfop_club_comps_groupId_cfop_groups_id_fk": {
-          "name": "cfop_club_comps_groupId_cfop_groups_id_fk",
-          "tableFrom": "cfop_club_comps",
-          "tableTo": "cfop_groups",
-          "columnsFrom": [
-            "groupId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "cfop_club_comps_id": {
-          "name": "cfop_club_comps_id",
-          "columns": [
-            "id"
           ]
         }
       },
@@ -3890,28 +4050,28 @@
         "cfop_group_event_rsvps_eventId_cfop_group_events_id_fk": {
           "name": "cfop_group_event_rsvps_eventId_cfop_group_events_id_fk",
           "tableFrom": "cfop_group_event_rsvps",
-          "tableTo": "cfop_group_events",
           "columnsFrom": [
             "eventId"
           ],
+          "tableTo": "cfop_group_events",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_group_event_rsvps_accountId_cfop_accounts_id_fk": {
           "name": "cfop_group_event_rsvps_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_group_event_rsvps",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -4025,28 +4185,28 @@
         "cfop_group_events_groupId_cfop_groups_id_fk": {
           "name": "cfop_group_events_groupId_cfop_groups_id_fk",
           "tableFrom": "cfop_group_events",
-          "tableTo": "cfop_groups",
           "columnsFrom": [
             "groupId"
           ],
+          "tableTo": "cfop_groups",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_group_events_creatorId_cfop_accounts_id_fk": {
           "name": "cfop_group_events_creatorId_cfop_accounts_id_fk",
           "tableFrom": "cfop_group_events",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "creatorId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -4122,41 +4282,41 @@
         "cfop_group_invites_groupId_cfop_groups_id_fk": {
           "name": "cfop_group_invites_groupId_cfop_groups_id_fk",
           "tableFrom": "cfop_group_invites",
-          "tableTo": "cfop_groups",
           "columnsFrom": [
             "groupId"
           ],
+          "tableTo": "cfop_groups",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_group_invites_fromAccountId_cfop_accounts_id_fk": {
           "name": "cfop_group_invites_fromAccountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_group_invites",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "fromAccountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_group_invites_toAccountId_cfop_accounts_id_fk": {
           "name": "cfop_group_invites_toAccountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_group_invites",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "toAccountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -4217,28 +4377,28 @@
         "cfop_group_members_groupId_cfop_groups_id_fk": {
           "name": "cfop_group_members_groupId_cfop_groups_id_fk",
           "tableFrom": "cfop_group_members",
-          "tableTo": "cfop_groups",
           "columnsFrom": [
             "groupId"
           ],
+          "tableTo": "cfop_groups",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_group_members_accountId_cfop_accounts_id_fk": {
           "name": "cfop_group_members_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_group_members",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -4315,8 +4475,8 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "onUpdate": true,
-          "default": "(now())"
+          "default": "(now())",
+          "onUpdate": true
         }
       },
       "indexes": {
@@ -4347,15 +4507,15 @@
         "cfop_groups_ownerId_cfop_accounts_id_fk": {
           "name": "cfop_groups_ownerId_cfop_accounts_id_fk",
           "tableFrom": "cfop_groups",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "ownerId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -4428,15 +4588,15 @@
         "cfop_message_images_messageId_cfop_messages_id_fk": {
           "name": "cfop_message_images_messageId_cfop_messages_id_fk",
           "tableFrom": "cfop_message_images",
-          "tableTo": "cfop_messages",
           "columnsFrom": [
             "messageId"
           ],
+          "tableTo": "cfop_messages",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -4510,41 +4670,41 @@
         "cfop_message_pins_messageId_cfop_messages_id_fk": {
           "name": "cfop_message_pins_messageId_cfop_messages_id_fk",
           "tableFrom": "cfop_message_pins",
-          "tableTo": "cfop_messages",
           "columnsFrom": [
             "messageId"
           ],
+          "tableTo": "cfop_messages",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_message_pins_conversationId_cfop_conversations_id_fk": {
           "name": "cfop_message_pins_conversationId_cfop_conversations_id_fk",
           "tableFrom": "cfop_message_pins",
-          "tableTo": "cfop_conversations",
           "columnsFrom": [
             "conversationId"
           ],
+          "tableTo": "cfop_conversations",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_message_pins_pinnedBy_cfop_accounts_id_fk": {
           "name": "cfop_message_pins_pinnedBy_cfop_accounts_id_fk",
           "tableFrom": "cfop_message_pins",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "pinnedBy"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -4604,28 +4764,28 @@
         "cfop_message_reactions_messageId_cfop_messages_id_fk": {
           "name": "cfop_message_reactions_messageId_cfop_messages_id_fk",
           "tableFrom": "cfop_message_reactions",
-          "tableTo": "cfop_messages",
           "columnsFrom": [
             "messageId"
           ],
+          "tableTo": "cfop_messages",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_message_reactions_accountId_cfop_accounts_id_fk": {
           "name": "cfop_message_reactions_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_message_reactions",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -4745,28 +4905,28 @@
         "cfop_messages_conversationId_cfop_conversations_id_fk": {
           "name": "cfop_messages_conversationId_cfop_conversations_id_fk",
           "tableFrom": "cfop_messages",
-          "tableTo": "cfop_conversations",
           "columnsFrom": [
             "conversationId"
           ],
+          "tableTo": "cfop_conversations",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_messages_accountId_cfop_accounts_id_fk": {
           "name": "cfop_messages_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_messages",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -4804,8 +4964,8 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "onUpdate": true,
-          "default": "(now())"
+          "default": "(now())",
+          "onUpdate": true
         }
       },
       "indexes": {},
@@ -4813,15 +4973,15 @@
         "cfop_notification_settings_accountId_cfop_accounts_id_fk": {
           "name": "cfop_notification_settings_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_notification_settings",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -4940,28 +5100,28 @@
         "cfop_notifications_accountId_cfop_accounts_id_fk": {
           "name": "cfop_notifications_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_notifications",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_notifications_actorId_cfop_accounts_id_fk": {
           "name": "cfop_notifications_actorId_cfop_accounts_id_fk",
           "tableFrom": "cfop_notifications",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "actorId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -5053,15 +5213,15 @@
         "cfop_oh_weekly_results_accountId_cfop_accounts_id_fk": {
           "name": "cfop_oh_weekly_results_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_oh_weekly_results",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -5135,15 +5295,15 @@
         "cfop_password_reset_tokens_accountId_cfop_accounts_id_fk": {
           "name": "cfop_password_reset_tokens_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_password_reset_tokens",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -5187,8 +5347,8 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "onUpdate": true,
-          "default": "(now())"
+          "default": "(now())",
+          "onUpdate": true
         }
       },
       "indexes": {},
@@ -5196,15 +5356,15 @@
         "cfop_personal_best_syncs_accountId_cfop_accounts_id_fk": {
           "name": "cfop_personal_best_syncs_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_personal_best_syncs",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -5269,8 +5429,8 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "onUpdate": true,
-          "default": "(now())"
+          "default": "(now())",
+          "onUpdate": true
         }
       },
       "indexes": {
@@ -5286,15 +5446,15 @@
         "cfop_personal_bests_accountId_cfop_accounts_id_fk": {
           "name": "cfop_personal_bests_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_personal_bests",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -5459,28 +5619,28 @@
         "cfop_podium_picks_contestId_cfop_podium_contests_id_fk": {
           "name": "cfop_podium_picks_contestId_cfop_podium_contests_id_fk",
           "tableFrom": "cfop_podium_picks",
-          "tableTo": "cfop_podium_contests",
           "columnsFrom": [
             "contestId"
           ],
+          "tableTo": "cfop_podium_contests",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_podium_picks_accountId_cfop_accounts_id_fk": {
           "name": "cfop_podium_picks_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_podium_picks",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -5533,15 +5693,15 @@
         "cfop_podium_results_contestId_cfop_podium_contests_id_fk": {
           "name": "cfop_podium_results_contestId_cfop_podium_contests_id_fk",
           "tableFrom": "cfop_podium_results",
-          "tableTo": "cfop_podium_contests",
           "columnsFrom": [
             "contestId"
           ],
+          "tableTo": "cfop_podium_contests",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -5683,15 +5843,15 @@
         "cfop_push_subscriptions_accountId_cfop_accounts_id_fk": {
           "name": "cfop_push_subscriptions_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_push_subscriptions",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -5774,41 +5934,41 @@
         "cfop_room_invites_roomId_cfop_competition_rooms_id_fk": {
           "name": "cfop_room_invites_roomId_cfop_competition_rooms_id_fk",
           "tableFrom": "cfop_room_invites",
-          "tableTo": "cfop_competition_rooms",
           "columnsFrom": [
             "roomId"
           ],
+          "tableTo": "cfop_competition_rooms",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_room_invites_fromAccountId_cfop_accounts_id_fk": {
           "name": "cfop_room_invites_fromAccountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_room_invites",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "fromAccountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_room_invites_toAccountId_cfop_accounts_id_fk": {
           "name": "cfop_room_invites_toAccountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_room_invites",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "toAccountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -5816,51 +5976,6 @@
           "name": "cfop_room_invites_id",
           "columns": [
             "id"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "checkConstraint": {}
-    },
-    "cfop_site_features": {
-      "name": "cfop_site_features",
-      "columns": {
-        "feature": {
-          "name": "feature",
-          "type": "varchar(32)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "enabled": {
-          "name": "enabled",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "updatedAt": {
-          "name": "updatedAt",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "updatedBy": {
-          "name": "updatedBy",
-          "type": "int",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {
-        "cfop_site_features_feature": {
-          "name": "cfop_site_features_feature",
-          "columns": [
-            "feature"
           ]
         }
       },
@@ -5906,28 +6021,28 @@
         "cfop_social_blocks_blockerId_cfop_accounts_id_fk": {
           "name": "cfop_social_blocks_blockerId_cfop_accounts_id_fk",
           "tableFrom": "cfop_social_blocks",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "blockerId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_social_blocks_blockedId_cfop_accounts_id_fk": {
           "name": "cfop_social_blocks_blockedId_cfop_accounts_id_fk",
           "tableFrom": "cfop_social_blocks",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "blockedId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -5990,28 +6105,28 @@
         "cfop_social_follows_followerId_cfop_accounts_id_fk": {
           "name": "cfop_social_follows_followerId_cfop_accounts_id_fk",
           "tableFrom": "cfop_social_follows",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "followerId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_social_follows_followeeId_cfop_accounts_id_fk": {
           "name": "cfop_social_follows_followeeId_cfop_accounts_id_fk",
           "tableFrom": "cfop_social_follows",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "followeeId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -6065,28 +6180,28 @@
         "cfop_social_friend_requests_fromId_cfop_accounts_id_fk": {
           "name": "cfop_social_friend_requests_fromId_cfop_accounts_id_fk",
           "tableFrom": "cfop_social_friend_requests",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "fromId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_social_friend_requests_toId_cfop_accounts_id_fk": {
           "name": "cfop_social_friend_requests_toId_cfop_accounts_id_fk",
           "tableFrom": "cfop_social_friend_requests",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "toId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -6132,28 +6247,28 @@
         "cfop_social_friendships_accountId_cfop_accounts_id_fk": {
           "name": "cfop_social_friendships_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_social_friendships",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_social_friendships_friendId_cfop_accounts_id_fk": {
           "name": "cfop_social_friendships_friendId_cfop_accounts_id_fk",
           "tableFrom": "cfop_social_friendships",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "friendId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -6283,28 +6398,28 @@
         "cfop_social_reports_reporterId_cfop_accounts_id_fk": {
           "name": "cfop_social_reports_reporterId_cfop_accounts_id_fk",
           "tableFrom": "cfop_social_reports",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "reporterId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "set null"
         },
         "cfop_social_reports_resolvedBy_cfop_accounts_id_fk": {
           "name": "cfop_social_reports_resolvedBy_cfop_accounts_id_fk",
           "tableFrom": "cfop_social_reports",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "resolvedBy"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "set null"
         }
       },
       "compositePrimaryKeys": {
@@ -6349,28 +6464,28 @@
         "cfop_suggestion_dismissals_accountId_cfop_accounts_id_fk": {
           "name": "cfop_suggestion_dismissals_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_suggestion_dismissals",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cfop_suggestion_dismissals_targetId_cfop_accounts_id_fk": {
           "name": "cfop_suggestion_dismissals_targetId_cfop_accounts_id_fk",
           "tableFrom": "cfop_suggestion_dismissals",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "targetId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -6430,15 +6545,15 @@
         "cfop_wca_competition_links_accountId_cfop_accounts_id_fk": {
           "name": "cfop_wca_competition_links_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_wca_competition_links",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -6483,15 +6598,15 @@
         "cfop_wca_competition_syncs_accountId_cfop_accounts_id_fk": {
           "name": "cfop_wca_competition_syncs_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_wca_competition_syncs",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -6610,15 +6725,15 @@
         "cfop_wca_oauth_states_accountId_cfop_accounts_id_fk": {
           "name": "cfop_wca_oauth_states_accountId_cfop_accounts_id_fk",
           "tableFrom": "cfop_wca_oauth_states",
-          "tableTo": "cfop_accounts",
           "columnsFrom": [
             "accountId"
           ],
+          "tableTo": "cfop_accounts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -6642,9 +6757,9 @@
   },
   "views": {},
   "_meta": {
+    "columns": {},
     "schemas": {},
-    "tables": {},
-    "columns": {}
+    "tables": {}
   },
   "internal": {
     "tables": {},

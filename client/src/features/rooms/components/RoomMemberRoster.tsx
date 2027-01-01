@@ -14,6 +14,8 @@ type Props = {
   remove: (member: RemovalTarget) => void;
   notice: string | null;
   moderationPending: boolean;
+  viewerId?: number;
+  removePlayer?: (member: RemovalTarget) => void;
 };
 
 export function RoomMemberRoster({
@@ -26,6 +28,8 @@ export function RoomMemberRoster({
   remove,
   notice,
   moderationPending,
+  viewerId,
+  removePlayer,
 }: Props) {
   const { t } = useLanguage();
   const roleLabel = (role: RoomMember["role"]) =>
@@ -49,6 +53,11 @@ export function RoomMemberRoster({
               </small>
             </span>
             <span className="flex gap-1">
+              {removePlayer && member.role === "player" && member.accountId !== viewerId ? (
+                <Button variant="danger" size="sm" type="button" onClick={() => removePlayer(member)}>
+                  {t("rooms.guest.remove")}
+                </Button>
+              ) : null}
               {host && member.role === "spectator" ? (
                 <PendingButton
                   type="button"

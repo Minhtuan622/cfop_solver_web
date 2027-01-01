@@ -79,6 +79,13 @@ describe("công tắc tính năng", () => {
     expect(db.countUnreadConversations).toHaveBeenCalledWith(2);
   });
 
+  it("tắt phòng thi đấu thì khách không có tài khoản cũng không vào được", async () => {
+    await owner().admin.setFeature({ feature: "rooms", enabled: false });
+    await expect(caller(null).competition.guestJoin({ code: "ABC123", nickname: "Khách" }))
+      .rejects.toMatchObject({ code: "FORBIDDEN", message: FEATURE_OFF_MESSAGE });
+    await expect(caller(null).competition.preview({ code: "ABC123" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
   it("đóng đăng ký thì không tạo tài khoản mới bằng mật khẩu hay Google", async () => {
     await owner().admin.setFeature({ feature: "signup", enabled: false });
     await expect(caller(null).cfopAccount.register({ email: "new@example.com", password: "mat-khau-du-dai-123", displayName: "Mới" }))

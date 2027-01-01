@@ -1,3 +1,4 @@
+import { cleanNickname, GUEST_NICKNAME_MAX, GUEST_NICKNAME_MIN } from "../../shared/roomGuest";
 import { EXPORT_EVENT_IDS } from "../../shared/wcaExport";
 import { z } from "zod";
 import { DEFAULT_TIMER_EVENT, TIMER_EVENT_IDS } from "../../shared/timerEvents";
@@ -47,6 +48,10 @@ export const cloudStateInput = z.object({
   l3t2: z.object({ study: z.unknown(), masteredCaseKeys: z.array(z.string().max(120)).max(1800) }).optional(),
 });
 export const roomCodeInput = z.object({ code: z.string().trim().min(4).max(10) });
+export const guestJoinInput = roomCodeInput.extend({ nickname: z.string().max(80).transform(cleanNickname).pipe(z.string().min(GUEST_NICKNAME_MIN, "Biệt danh cần ít nhất 2 ký tự.").max(GUEST_NICKNAME_MAX, "Biệt danh tối đa 24 ký tự.")) });
+export const roomGuestSettingInput = roomCodeInput.extend({ allowGuests: z.boolean() });
+/** Số âm là khách (xem `server/db/competition.ts`). */
+export const participantTargetInput = roomCodeInput.extend({ accountId: z.number().int().refine(value => value !== 0) });
 export const createRoomInput = z.object({ name: z.string().trim().min(2, "Tên phòng cần ít nhất 2 ký tự.").max(80), maxPlayers: z.number().int().min(2).max(16).default(8), format: z.enum(["best_of_3", "ao5", "ao12", "free"]).default("ao5"), eventId: z.enum(TIMER_EVENT_IDS).default(DEFAULT_TIMER_EVENT), multiBlindCubes: z.number().int().min(2).max(99).default(2) });
 export const resultInput = roomCodeInput.extend({ roundId: z.number().int().positive(), elapsedMs: wholeMs(0, 3_600_000), inspectionMs: wholeMs(0, 60_000), penalty: z.enum(["none", "+2", "DNF"]), multiBlind: z.object({ attempted: z.number().int().min(2).max(99), solved: z.number().int().min(0).max(99) }).optional() })
   .refine((input) => input.elapsedMs >= MIN_ELAPSED_MS, { message: "Thời gian giải quá ngắn để có thể thật. Nếu lỡ tay bấm dừng, chọn DNF rồi nộp." });

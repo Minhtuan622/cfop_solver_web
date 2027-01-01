@@ -1,9 +1,13 @@
 import { TRPCError } from "@trpc/server";
+import { publicProcedure } from "../_core/trpc";
 import { compareRoomStandings, competitionBestSingle, competitionFormatScore, competitionRoundLimit, FREE_PLAY_PRESENCE_MS, isFreePlayFormat, ONLINE_WINDOW_MS, type CompetitionFormat } from "../services/competition";
 import { publishCompetitionEvent } from "../services/competitionEventBus";
 import { finishCompetitionRound, finishCompetitionRoom, findCompetitionMember, findCompetitionRoomByCode, findLatestCompetitionModerationLog, getCompetitionActiveRound, listCompetitionMembers, listCompetitionMembersForRooms, listCompetitionMessages, listCompetitionModerationLogs, listCompetitionResults, listCompetitionResultsForRooms, listFinishedCompetitionRoomsForAccount, touchCompetitionMember } from "../db";
 import { parseIntegrityFlags } from "../services/competitionIntegrity";
 import { LATEST_MESSAGES_LIMIT } from "./competitionState";
+import { findCompetitionGuest } from "../db";
+import { hashGuestToken, readGuestToken } from "../services/roomGuests";
+import type { TrpcContext } from "../_core/context";
 
 type CompetitionResultRow = Awaited<ReturnType<typeof listCompetitionResults>>[number];
 
@@ -11,6 +15,25 @@ export function normalizeRoomCode(value: string) { return value.toUpperCase().re
 export function roomError() { return new TRPCError({ code: "NOT_FOUND", message: "Không tìm thấy phòng thi đấu này." }); }
 export async function requireCompetitionRoom(code: string) { const room = await findCompetitionRoomByCode(normalizeRoomCode(code)); if (!room) throw roomError(); return room; }
 export async function requireCompetitionMember(roomId: number, accountId: number) { const member = await findCompetitionMember(roomId, accountId); if (!member) throw new TRPCError({ code: "FORBIDDEN", message: "Bạn chưa tham gia phòng này." }); if (member.removedAt) throw new TRPCError({ code: "FORBIDDEN", message: "Bạn đã bị quản trị viên loại khỏi phòng." }); return member; }
+
+/** Thủ tục trong phòng: phải có tài khoản hoặc mã giữ chỗ của khách, chặn từ trước khi tra phòng. */
+export const participantProcedure = publicProcedure.use(({ ctx, next }) => {
+  if (!ctx.cfopAccount && !readGuestToken(ctx.req))
+    throw new TRPCError({ code: "UNAUTHORIZED", message: "CFOP_ACCOUNT_REQUIRED" });
+  return next();
+});
+
+/**
+ * Ai đang gọi trong phòng này: tài khoản (số dương) hoặc khách của phòng Multiplayer (số âm).
+ * Đăng nhập rồi thì tính theo tài khoản. Phòng Thi đấu không bao giờ nhận khách.
+ */
+export async function roomParticipantId(ctx: TrpcContext, room: { id: number; format: string }) {
+  if (ctx.cfopAccount) return ctx.cfopAccount.id;
+  const token = readGuestToken(ctx.req);
+  const guest = token && isFreePlayFormat(room.format) ? await findCompetitionGuest(room.id, hashGuestToken(token)) : null;
+  if (!guest) throw new TRPCError({ code: "UNAUTHORIZED", message: "CFOP_ACCOUNT_REQUIRED" });
+  return -guest.id;
+}
 
 type RoomFormatInfo = { format: CompetitionFormat; eventId: string };
 
@@ -34,6 +57,8 @@ export async function competitionRoomState(code: string, accountId: number, opti
   const removedMembership = await findCompetitionMember(room.id, accountId);
   if (removedMembership?.removedAt) {
     const removal = await findLatestCompetitionModerationLog(room.id, accountId);
+    if (!removal && isFreePlayFormat(room.format))
+      throw new TRPCError({ code: "FORBIDDEN", message: "Chủ phòng đã mời bạn ra khỏi phòng." });
     const reason = removal?.reason ?? "Không có lý do được lưu.";
     throw new TRPCError({ code: "FORBIDDEN", message: `Bạn đã bị quản trị viên loại khỏi phòng. Lý do: ${reason}` });
   }
@@ -68,7 +93,7 @@ export async function competitionRoomState(code: string, accountId: number, opti
   const everyoneSubmitted = !activeRound || onlinePlayers.every((member) => results.some((result) => result.roundId === activeRound.id && result.accountId === member.accountId));
   const canStartRound = room.status !== "finished" && (room.hostAccountId === accountId || (isFreePlayFormat(room.format) && membership.role === "player" && everyoneSubmitted));
   const onlineSpectators = members.filter((member) => member.role !== "player" && member.lastSeen.getTime() >= Date.now() - 20_000);
-  return { room, members, isHost: room.hostAccountId === accountId, isSpectator: membership.role !== "player", isModerator: membership.role === "moderator", onlineSpectatorCount: onlineSpectators.length, onlineSpectators, roundLimit: competitionRoundLimit(room.format, room.eventId), canStartRound, activeRound: activeRound ? { id: activeRound.id, sequence: activeRound.sequence, scramble: activeRound.scramble, scrambleBundle, startedAt: activeRound.startedAt } : null, players, standings, ...(options.includeResults ? { results: publicResults } : {}), messages, moderationLogs: isStaff ? moderationLogs : [], integrityFlags };
+  return { viewerId: accountId, room, members, isHost: room.hostAccountId === accountId, isSpectator: membership.role !== "player", isModerator: membership.role === "moderator", onlineSpectatorCount: onlineSpectators.length, onlineSpectators, roundLimit: competitionRoundLimit(room.format, room.eventId), canStartRound, activeRound: activeRound ? { id: activeRound.id, sequence: activeRound.sequence, scramble: activeRound.scramble, scrambleBundle, startedAt: activeRound.startedAt } : null, players, standings, ...(options.includeResults ? { results: publicResults } : {}), messages, moderationLogs: isStaff ? moderationLogs : [], integrityFlags };
 }
 
 /** Bảng xếp hạng cuối của một phòng (mọi vòng), dùng khi phòng vừa kết thúc. */

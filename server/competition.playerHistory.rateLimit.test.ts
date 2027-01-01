@@ -31,7 +31,7 @@ vi.mock("./db", () => ({
   startCompetitionRound: vi.fn(),
   finishCompetitionRound: vi.fn(),
   finishCompetitionRoom: vi.fn(),
-  markCompetitionSpectatorRemoved: vi.fn(),
+  markCompetitionMemberRemoved: vi.fn(),
   updateCompetitionMemberRole: vi.fn(),
   createCompetitionRematch: vi.fn(),
   listCompetitionMembers: vi.fn(),
