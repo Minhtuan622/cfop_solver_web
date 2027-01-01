@@ -124,7 +124,7 @@ export async function roomWinCounts(start: Date, end: Date) {
     .innerJoin(cfopCompetitionRounds, eq(cfopCompetitionRounds.id, cfopCompetitionResults.roundId))
     .innerJoin(cfopCompetitionRooms, eq(cfopCompetitionRooms.id, cfopCompetitionRounds.roomId))
     .where(and(
-      // Khách không có tài khoản: không tính vào ván thắng, cũng không làm "đối thủ".
+      // Khách không có tài khoản: không tính vào ván thắng, cũng không tính là người chơi cùng ván.
       isNotNull(cfopCompetitionResults.accountId),
       gte(cfopCompetitionResults.submittedAt, start),
       lt(cfopCompetitionResults.submittedAt, end),
