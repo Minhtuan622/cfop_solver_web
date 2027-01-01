@@ -46,6 +46,7 @@ import {
   isBlockedEitherWay,
   listFeedComments,
   listFeedPosts,
+  findNewestFeedPostId,
   listFeedImages,
   replaceFeedImages,
   updateFeedComment,
@@ -345,6 +346,15 @@ export const feedRouter = router({
     const viewerId = ctx.cfopAccount.id;
     return page(await presentPosts(await listFeedPosts({ kind: "home", viewerId }, input.cursor ?? null, PAGE), viewerId), PAGE);
   }),
+
+  /** Id bài mới nhất của Bảng tin hay Khám phá, trang đang mở hỏi lại mỗi phút để mời xem bài mới. */
+  newest: publicProcedure
+    .input(z.object({ scope: z.enum(["home", "explore"]) }))
+    .query(async ({ ctx, input }) => {
+      const viewerId = ctx.cfopAccount?.id ?? null;
+      if (input.scope === "home" && viewerId === null) return { id: null };
+      return { id: await findNewestFeedPostId(input.scope === "home" ? { kind: "home", viewerId: viewerId! } : { kind: "explore", viewerId }) };
+    }),
 
   /** Khám phá: bài công khai của mọi người, ai cũng xem được (kể cả chưa đăng nhập). */
   explore: publicProcedure.input(cursorInput).query(async ({ ctx, input }) => {

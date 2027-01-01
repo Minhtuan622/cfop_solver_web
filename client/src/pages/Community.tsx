@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Redirect, useLocation, useRoute, useSearch } from "wouter";
-import { LoadingState, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
+import { StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   CommunityColumns,
@@ -10,6 +10,7 @@ import {
   ExploreFeed,
   FeedComposer,
   FeedList,
+  FeedSkeleton,
   FriendsLeaderboard,
   FriendsPanel,
   GroupsPanel,
@@ -23,8 +24,10 @@ import {
   communityTabHref,
   legacyCommunityTab,
   type CommunityTab,
+  type RailWidget,
   useChatEvents,
   useCommunityLayout,
+  useEmptyRailWidgets,
 } from "@/features/community";
 import { errorMessage } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
@@ -36,9 +39,10 @@ import { useTRPC } from "@/lib/trpc";
 function CommunitySection({ tab, signedIn, accountId, layout }: { tab: CommunityTab; signedIn: boolean; accountId: number | null; layout: CommunityLayout }) {
   const live = useChatEvents(signedIn);
   // Khung hai bên theo bố cục người dùng chọn. Khám phá đã có Nổi bật tuần này ở giữa nên bỏ khung đó.
-  const left = signedIn ? railContent(railWidgets(layout, "left")) : undefined;
-  const right = signedIn ? railContent(railWidgets(layout, "right")) : undefined;
-  const skip = signedIn ? (["top"] as const) : (["top", "me", "groups"] as const);
+  const empty = useEmptyRailWidgets(signedIn);
+  const left = signedIn ? railContent(railWidgets(layout, "left", empty)) : undefined;
+  const right = signedIn ? railContent(railWidgets(layout, "right", empty)) : undefined;
+  const skip: RailWidget[] = [...(signedIn ? (["top"] as const) : (["top", "me", "groups"] as const)), ...empty];
   const exploreLeftIds = railWidgets(layout, "left", skip);
   const exploreRightIds = railWidgets(layout, "right", skip);
   const exploreLeft = railContent(exploreLeftIds);
@@ -118,7 +122,7 @@ export default function Community() {
     <div className={pageContainerClass("wide")}>
       <h1 className="sr-only">{t(`community.tab.${tab ?? "feed"}`)}</h1>
       {account.isPending ? (
-        <LoadingState title={t("community.loading")} />
+        <div className="mx-auto max-w-xl"><FeedSkeleton /></div>
       ) : account.isError && !account.data && tab !== "explore" ? (
         // Chưa biết đã đăng nhập hay chưa thì mời thử lại, không mời đăng nhập nhầm.
         <StatusFeedback tone="danger" onRetry={() => void account.refetch()}>{errorMessage(account.error, t)}</StatusFeedback>

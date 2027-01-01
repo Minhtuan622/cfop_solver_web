@@ -1,6 +1,6 @@
 import { dailyDateKey, dailyStreak } from "../../shared/dailyChallenge";
-import { FEED_STREAK_MILESTONES, feedDayKey, type FeedCompetitionDetails, type FeedPbDetails } from "../../shared/feed";
-import { accountsWithAutoPost, findFeedPostByDedupe, insertFeedPost, listAccountDailyResults, updateFeedPostDetails } from "../db";
+import { FEED_STREAK_MILESTONES, feedDayKey, mergeFeedPb, type FeedCompetitionDetails, type FeedPbDetails } from "../../shared/feed";
+import { accountsWithAutoPost, insertFeedPost, listAccountDailyResults, mergeFeedPostDetails } from "../db";
 import type { CompetitionFormat } from "./competition";
 import { isFreePlayFormat } from "./competition";
 
@@ -51,19 +51,14 @@ export function postDailyStreak(accountId: number) {
 }
 
 /**
- * PB từ máy bấm giờ (lịch sử giải nằm ở máy người dùng). Mỗi nội dung và loại kỷ lục chỉ một bài mỗi ngày:
- * PB tốt hơn trong cùng ngày thì sửa bài cũ. Trả về true nếu có bài mới hoặc bài được cập nhật.
+ * PB từ máy bấm giờ (lịch sử giải nằm ở máy người dùng). Mỗi nội dung chỉ một bài mỗi ngày: single, ao5, ao12
+ * phá cùng ngày gộp vào một bài, PB tốt hơn thì sửa số trong bài đó. Trả về true nếu có bài mới hoặc bài được cập nhật.
  */
 export async function shareRecord(accountId: number, record: FeedPbDetails, now = Date.now()) {
   const enabled = await accountsWithAutoPost([accountId]);
   if (!enabled.has(accountId)) return false;
-  const dedupeKey = `pb:${record.eventId}:${record.record}:${feedDayKey(now)}`;
-  const existing = await findFeedPostByDedupe(accountId, dedupeKey);
-  if (existing) {
-    const previous = (existing.details as Partial<FeedPbDetails> | null)?.valueMs;
-    if (typeof previous === "number" && previous <= record.valueMs) return false;
-    await updateFeedPostDetails(existing.id, record);
-    return true;
-  }
-  return (await insertFeedPost({ accountId, kind: "pb", details: record, text: "", dedupeKey })) !== null;
+  const dedupeKey = `pb:${record.eventId}:${feedDayKey(now)}`;
+  // Máy gửi mỗi loại kỷ lục một lệnh và các lệnh chạy cùng lúc: ghi mới trước, trùng thì gộp trong giao dịch khoá dòng.
+  if ((await insertFeedPost({ accountId, kind: "pb", details: record, text: "", dedupeKey })) !== null) return true;
+  return mergeFeedPostDetails(accountId, dedupeKey, previous => mergeFeedPb(previous, record));
 }

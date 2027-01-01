@@ -29,7 +29,8 @@ import { readPostDraft, TagSuggestions, TrendingTags, usePostDraft, writePostDra
 import { MentionSuggestions } from "./FeedMentions";
 import { useDebounced } from "./FeedMentions";
 import { FriendSuggestions } from "./FriendSuggestions";
-import { TODAY_INTERLUDES } from "./FeedToday";
+import { FeedSkeleton } from "./FeedSkeleton";
+import { GUEST_INTERLUDES, TODAY_INTERLUDES } from "./FeedToday";
 
 export type FeedSource =
   | { kind: "home" }
@@ -229,6 +230,7 @@ export function FeedList({
   excludeIds,
   hideEmpty = false,
   interludes = [],
+  watchNew,
 }: {
   source: FeedSource;
   signedIn: boolean;
@@ -238,6 +240,8 @@ export function FeedList({
   hideEmpty?: boolean;
   /** Thẻ chen giữa bài, mỗi thẻ sau bài thứ `after`; bài ít hơn thì thẻ còn lại nằm cuối danh sách. */
   interludes?: readonly { after: number; node: ReactNode }[];
+  /** Bảng tin cần hỏi lại mỗi phút xem có bài mới không. */
+  watchNew?: "home" | "explore";
 }) {
   const { t } = useLanguage();
   const feed = useFeedQuery(source);
@@ -267,13 +271,41 @@ export function FeedList({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ids, feed.isSuccess]);
 
-  if (feed.isPending) return <LoadingState title={t("community.loading")} />;
+  // Cuộn gần tới cuối thì tải trang tiếp; trang cá nhân giữ nút bấm vì phía dưới còn nội dung khác.
+  const sentinel = useRef<HTMLDivElement>(null);
+  const autoLoad = source.kind !== "account" && Boolean(feed.hasNextPage) && !feed.isFetching && !isStale(feed);
+  const fetchNextPage = feed.fetchNextPage;
+  useEffect(() => {
+    const node = sentinel.current;
+    if (!autoLoad || !node || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      void fetchNextPage();
+    }, { rootMargin: "600px 0px" });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [autoLoad, ids, fetchNextPage]);
+
+  const trpc = useTRPC();
+  const newest = useQuery(trpc.feed.newest.queryOptions(
+    { scope: watchNew ?? "explore" },
+    { enabled: Boolean(watchNew) && feed.isSuccess, refetchInterval: 60_000, staleTime: 50_000, retry: false },
+  ));
+  const topId = posts.reduce((highest, post) => Math.max(highest, post.id), 0);
+  const hasNew = Boolean(watchNew) && topId > 0 && !feed.isFetching && (newest.data?.id ?? 0) > topId;
+  const showNew = () => {
+    void feed.refetch();
+    listRef.current?.scrollIntoView?.({ block: "start" });
+  };
+
+  if (feed.isPending) return <FeedSkeleton />;
   if (mustHide(feed))
     return <StatusFeedback tone="danger" onRetry={() => void feed.refetch()}>{errorMessage(feed.error, t)}</StatusFeedback>;
   if (!posts.length && !feed.hasNextPage) {
     if (hideEmpty) return null;
     const empty = source.kind === "account" ? (source.self ? "self" : "account") : source.kind;
-    return (
+    const emptyState = (
       <EmptyState
         icon={<Newspaper />}
         title={t(`feed.empty.${empty}.title`)}
@@ -283,6 +315,13 @@ export function FeedList({
           <Button type="button" variant="primary" onClick={requestSignIn}>{t("feed.empty.explore.action")}</Button>
         ) : undefined}
       />
+    );
+    if (!interludes.length) return emptyState;
+    return (
+      <div className="flex flex-col gap-3 sm:gap-4">
+        {emptyState}
+        {interludes.map(item => <Fragment key={`after-${item.after}`}>{item.node}</Fragment>)}
+      </div>
     );
   }
   return (
@@ -295,6 +334,11 @@ export function FeedList({
         if (index >= 0) touched.current = { id, index };
       }}
     >
+      {hasNew ? (
+        <div className="sticky top-2 z-10 flex justify-center">
+          <Button type="button" variant="primary" size="sm" onClick={showNew}>{t("feed.newPosts")}</Button>
+        </div>
+      ) : null}
       {posts.map((post, index) => (
         <Fragment key={post.id}>
           <FeedPost post={post} signedIn={signedIn} hideGroup={source.kind === "group"} />
@@ -308,6 +352,7 @@ export function FeedList({
       {isStale(feed) ? (
         <StaleNote onRetry={() => void (feed.isFetchNextPageError ? feed.fetchNextPage() : feed.refetch())} />
       ) : null}
+      {feed.hasNextPage ? <div ref={sentinel} aria-hidden="true" /> : null}
       {feed.hasNextPage && !feed.isFetchNextPageError ? (
         <Button
           type="button"
@@ -339,7 +384,7 @@ export function HomeFeed() {
   return (
     <>
       {lonely ? <FriendSuggestions limit={3} /> : null}
-      <FeedList source={{ kind: "home" }} signedIn hideEmpty interludes={TODAY_INTERLUDES} />
+      <FeedList source={{ kind: "home" }} signedIn hideEmpty interludes={TODAY_INTERLUDES} watchNew="home" />
       {homeDone && !homeIds.size ? TODAY_INTERLUDES.map(item => <Fragment key={item.after}>{item.node}</Fragment>) : null}
       {homeDone ? (
         <section aria-labelledby="feed-suggested-title" className="flex flex-col gap-3">
@@ -456,7 +501,7 @@ export function ExploreFeed({ signedIn, tagsInRail = true }: { signedIn: boolean
           <TrendingTags layout="row" className={tagsInRail ? "lg:hidden" : undefined} />
           <TopPosts />
           <h2 className="m-0 mt-1 px-1 font-display text-lg font-bold text-ink">{t("feed.top.latest")}</h2>
-          <FeedList source={{ kind: "explore" }} signedIn={signedIn} />
+          <FeedList source={{ kind: "explore" }} signedIn={signedIn} interludes={signedIn ? undefined : GUEST_INTERLUDES} watchNew="explore" />
         </>
       )}
     </div>

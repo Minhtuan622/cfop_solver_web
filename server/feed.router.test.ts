@@ -249,22 +249,30 @@ describe("photos and edits", () => {
 });
 
 describe("sharing PBs", () => {
-  it("posts a new PB once per event, record and day", async () => {
-    mocked.findFeedPostByDedupe.mockResolvedValue(null);
+  it("posts one PB card per event and day", async () => {
     mocked.insertFeedPost.mockResolvedValue(4);
     await expect(caller(9).feed.shareRecord({ record: "ao5", eventId: "333", valueMs: 11234 })).resolves.toEqual({ posted: true });
     expect(mocked.insertFeedPost).toHaveBeenCalledWith(expect.objectContaining({
       accountId: 9,
       kind: "pb",
-      dedupeKey: expect.stringMatching(/^pb:333:ao5:\d{4}-\d{2}-\d{2}$/),
+      dedupeKey: expect.stringMatching(/^pb:333:\d{4}-\d{2}-\d{2}$/),
     }));
+    expect(mocked.mergeFeedPostDetails).not.toHaveBeenCalled();
   });
 
-  it("updates today's post when the same PB gets better", async () => {
-    mocked.findFeedPostByDedupe.mockResolvedValue({ id: 4, details: { record: "single", eventId: "333", valueMs: 9900 } } as Awaited<ReturnType<typeof db.findFeedPostByDedupe>>);
-    await expect(caller(9).feed.shareRecord({ record: "single", eventId: "333", valueMs: 9500 })).resolves.toEqual({ posted: true });
-    expect(mocked.updateFeedPostDetails).toHaveBeenCalledWith(4, { record: "single", eventId: "333", valueMs: 9500 });
-    await expect(caller(9).feed.shareRecord({ record: "single", eventId: "333", valueMs: 9950 })).resolves.toEqual({ posted: false });
+  it("merges later records of the day into the same card", async () => {
+    let stored: unknown = { record: "ao5", eventId: "333", valueMs: 11130 };
+    mocked.insertFeedPost.mockResolvedValue(null);
+    mocked.mergeFeedPostDetails.mockImplementation(async (_account, _key, merge) => {
+      const next = merge(stored);
+      if (next === null) return false;
+      stored = next;
+      return true;
+    });
+    await expect(caller(9).feed.shareRecord({ record: "single", eventId: "333", valueMs: 8940 })).resolves.toEqual({ posted: true });
+    await expect(caller(9).feed.shareRecord({ record: "ao12", eventId: "333", valueMs: 11740 })).resolves.toEqual({ posted: true });
+    await expect(caller(9).feed.shareRecord({ record: "ao5", eventId: "333", valueMs: 11500 })).resolves.toEqual({ posted: false });
+    expect(stored).toEqual({ record: "single", eventId: "333", valueMs: 8940, more: [{ record: "ao5", valueMs: 11130 }, { record: "ao12", valueMs: 11740 }] });
   });
 
   it("does nothing when the person turned auto-posting off", async () => {
