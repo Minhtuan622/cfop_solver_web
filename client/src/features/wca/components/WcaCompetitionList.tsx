@@ -27,7 +27,7 @@ export function WcaCompetitionList({
               {monthLabel(group.year, group.month, language)}
             </h2>
             <span className="text-xs tabular-nums text-muted">
-              {t("wca.resultsCount", { count: group.competitions.length })}
+              {t(group.competitions.length === 1 ? "wca.resultsCountOne" : "wca.resultsCount", { count: group.competitions.length })}
             </span>
           </div>
           <ul
