@@ -1724,7 +1724,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Chia sẻ link một trang con (ví dụ Quyền riêng tư, một hashtag) thì thẻ xem trước là của trang đó, không còn là trang chủ.
 - Địa chỉ có dấu % gõ hỏng vẫn mở được trang thay vì báo lỗi 400.
 
-## Đợt 51: Bảng tin Cộng đồng dễ chịu hơn (1/1/2027)
+## Đợt 51: Bảng tin Cộng đồng dễ chịu hơn (#711, 1/1/2027)
 - Single, Ao5, Ao12 của một nội dung phá trong cùng ngày giờ nằm chung một thẻ (áp dụng cho bài đăng từ nay).
 - Khách chưa đăng nhập thấy scramble hôm nay và giải sắp tới xen giữa bài; cột bài không còn lệch khi cột bên trống.
 - Cuộn gần cuối thì tự tải thêm bài, có nút "Có bài mới", và lúc tải hiện khung chờ hình thẻ bài.
