@@ -1,6 +1,6 @@
 import type { SolveHistoryEntry, SplitPhase } from "@/lib/solveHistory";
 import { analyzeSolve } from "@/features/timer/lib/solveAnalysis";
-import { deriveMarks } from "@/features/timer/lib/solveMarks";
+import { canonicalTimedMoves, deriveMarks } from "@/features/timer/lib/solveMarks";
 
 export const PHASE_TREND_SOLVES = 30;
 export const PHASE_TREND_ORDER: readonly SplitPhase[] = ["Cross", "F2L", "OLL", "PLL"];
@@ -35,10 +35,12 @@ function isThreeByThree(entry: SolveHistoryEntry) {
 export function analyzeHistoryTrace(entry: SolveHistoryEntry) {
   if (entry.source === "video" || !isThreeByThree(entry) || entry.inputKind !== "scramble" ||
       !entry.solution.trim() || !entry.moveTimes?.length) return null;
-  const moves = entry.solution.trim().split(/\s+/);
+  const tokens = entry.solution.trim().split(/\s+/);
   const moveTimes = entry.moveTimes;
-  if (moves.length !== moveTimes.length ||
+  if (tokens.length !== moveTimes.length ||
       moveTimes.some((at, i) => !Number.isFinite(at) || at < 0 || (i > 0 && at < moveTimes[i - 1]))) return null;
+  const moves = canonicalTimedMoves(tokens);
+  if (!moves) return null;
   const marks = deriveMarks(entry.input, moves);
   if (!marks) return null;
   return analyzeSolve({ moves, moveTimes, phaseSplits: entry.phaseSplits, marks });

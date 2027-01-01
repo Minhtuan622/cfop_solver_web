@@ -46,16 +46,23 @@ export function averageReads(reads: readonly Read[]): Read {
   });
 }
 
-/** Số sticker đọc được ở cả hai quan sát mà khác chữ cái. Null khi
- * không có sticker chung để so: không thể suy ra giống hay khác. */
-export function visibleDifference(a: Observation, b: Observation): number | null {
+/** Count differing shared stickers. A positive difference is evidence of
+ * motion. When neither partial view contains all the other's visible
+ * stickers, equal overlap alone does not establish equal looks: preserve the
+ * interval and let search consider both a turn and stationarity. */
+export function visibleDifference(a: Observation, b: Observation, comparePartialOverlap = true): number | null {
   let count = 0;
   let compared = 0;
-  for (let i = 0; i < 27; i += 1) if (a.letters[i] && b.letters[i]) {
-    compared += 1;
-    if (a.letters[i] !== b.letters[i]) count += 1;
+  let onlyA = false;
+  let onlyB = false;
+  for (let i = 0; i < 27; i += 1) {
+    if (a.letters[i] && b.letters[i]) {
+      compared += 1;
+      if (a.letters[i] !== b.letters[i]) count += 1;
+    } else if (a.letters[i]) onlyA = true;
+    else if (b.letters[i]) onlyB = true;
   }
-  return compared ? count : null;
+  return !compared || (comparePartialOverlap && count === 0 && onlyA && onlyB) ? null : count;
 }
 
 export const MS_PER_MOVE_BOUND = 110;
@@ -68,7 +75,7 @@ export function confidenceOf(mismatch: number, margin: number, moves: number): n
   return Math.max(0, Math.min(1, (0.5 * fit + 0.5 * clear) * crowded));
 }
 
-/** A disjoint comparison cannot directly establish motion. Mark any proposed
+/** An inconclusive comparison cannot directly establish motion. Mark any proposed
  * move in that interval for review, or its neighbouring move(s) if the search
  * chose stationarity. Never invent a move merely to carry a warning. */
 export function confidenceForRun(steps: readonly SearchStep[], unknown: readonly boolean[], index: number): number {
@@ -128,6 +135,10 @@ export async function reconstructVideo(input: ReconstructInput): Promise<Reconst
   const first = quietRead(rawSegments.stills[0]);
   if (!first) return empty(rawSegments);
   const palette = new ColorPalette(first.flatMap((sample, facelet) => (sample.occluded ? [] : [{ letter: startState[facelet], rgb: sample.rgb }])));
+  // A palette missing any face colour can misclassify newly exposed
+  // stickers. Do not create additional hypotheses on such reads; retain the
+  // existing comparison policy until all six labels have been calibrated.
+  const comparePartialOverlap = palette.letters.length === 6;
 
   const observe = (still: MotionSegments["stills"][number]): Observation => {
     const read = quietRead(still);
@@ -152,7 +163,7 @@ export async function reconstructVideo(input: ReconstructInput): Promise<Reconst
   const kept: Observation[] = [observe(rawSegments.stills[0])];
   for (const still of rawSegments.stills.slice(1)) {
     const observation = observe(still);
-    const difference = visibleDifference(kept[kept.length - 1], observation);
+    const difference = visibleDifference(kept[kept.length - 1], observation, comparePartialOverlap);
     if (difference !== null && difference <= SAME_LOOK) {
       const previous = stills[stills.length - 1];
       const quieter = energies[still.representative] < energies[previous.representative] ? still.representative : previous.representative;
@@ -169,7 +180,7 @@ export async function reconstructVideo(input: ReconstructInput): Promise<Reconst
   const observations = kept.slice(1);
 
   const maxMoves = segments.runs.map(run => Math.max(1, Math.min(3, Math.floor((((run.to - run.from + 1) * 1000) / input.fps) / MS_PER_MOVE_BOUND) + 1)));
-  const allowStationary = segments.runs.map((_, i) => visibleDifference(kept[i], kept[i + 1]) === null);
+  const allowStationary = segments.runs.map((_, i) => visibleDifference(kept[i], kept[i + 1], comparePartialOverlap) === null);
   const steps = searchMoves(startState, observations, { maxMoves, allowStationary });
 
   const moves: ReconstructedMove[] = [];
