@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SOLVED_FAST_STATE, applyFastMoves, invertAlgorithm, stateFromScramble } from "@/lib/fastCube";
-import type { SolveHistoryEntry } from "@/lib/solveHistory";
+import { importSolveHistory, readSolveHistory, type SolveHistoryEntry } from "@/lib/solveHistory";
+import { phaseComposition } from "@/features/history/lib/phaseComposition";
 import { buildCoachAnalysis } from "./coachAnalysis";
 import { deriveMarks, isCrossSolved, isLastLayerOriented, marksToSplits, normalizeState, solvedPairCount } from "@/features/timer/lib/solveMarks";
 
@@ -56,6 +57,43 @@ describe("CFOP phase boundaries", () => {
     expect(buildCoachAnalysis([compacted], [], now)).toMatchObject({ validCount: 1, phaseSampleCount: 1 });
     const malformed = { ...valid, id: "malformed", moveTimes: [0, 100] };
     expect(buildCoachAnalysis([malformed], [], now)).toMatchObject({ validCount: 1, phaseSampleCount: 0 });
+  });
+
+  it("does not treat a restored grouped-turn timestamp as a measured split in Coach or Analytics", () => {
+    const moves = [crossAndF2L, oll, pll].join(" ").split(" ");
+    const now = 1_800_000_000_000;
+    const fullTimes = moves.map((_, index) => index * 100);
+    const valid: SolveHistoryEntry = {
+      id: "valid", createdAt: now - 100, elapsedMs: fullTimes.at(-1)!, inspectionMs: 0,
+      eventId: "333", inputKind: "scramble", input: scramble, solution: moves.join(" "), source: "smartcube",
+      moves: moves.length, penalty: "none", note: "", tags: [], moveTimes: fullTimes,
+      phaseSplits: marksToSplits(deriveMarks(scramble, moves)!, fullTimes),
+    };
+    // One whitespace token contains two face turns. Its endpoint still solves,
+    // but one timestamp cannot establish the individual turn cadence.
+    const groupedMoves = [moves[0] + "," + moves[1], ...moves.slice(2)];
+    const groupedTimes = fullTimes.slice(1).map(value => value - 100);
+    const grouped: SolveHistoryEntry = {
+      ...valid, id: "grouped", solution: groupedMoves.join(" "), moveTimes: groupedTimes,
+      elapsedMs: groupedTimes.at(-1)!,
+      phaseSplits: marksToSplits({ face: "D", cross: 2, pairs: [5, 8, 11, 14], oll: 21, total: 35 }, groupedTimes),
+    };
+    expect(applyFastMoves(initial, grouped.solution)).toBe(SOLVED_FAST_STATE);
+    localStorage.clear();
+    try {
+      importSolveHistory({ entries: [valid, grouped] });
+      const restored = readSolveHistory();
+      expect(restored).toHaveLength(2);
+      expect(restored.find(row => row.id === "grouped")?.moveTimes).toEqual(groupedTimes);
+      const before = localStorage.getItem("cfop-solve-history-v1");
+      expect.soft(buildCoachAnalysis(restored, [], now)).toMatchObject({
+        validCount: 2, phaseSampleCount: 1, phaseSourceCounts: { manual: 0, smartcube: 1, other: 0 },
+      });
+      expect.soft(phaseComposition(restored, [], now)).toEqual(phaseComposition([valid], [], now));
+      expect(localStorage.getItem("cfop-solve-history-v1")).toBe(before);
+    } finally {
+      localStorage.clear();
+    }
   });
 
   it("keeps the genuine phase boundaries and measured timestamps on a normal solve", () => {

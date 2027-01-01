@@ -135,6 +135,49 @@ describe("History phase trace evidence", () => {
     expect(video.elapsedMs).toBe(1000);
   });
 
+  it("preserves imported traces but refuses timing attribution when a token contains zero or multiple turns", () => {
+    localStorage.clear();
+    try {
+      const entries = [
+        trace({ id: "grouped", solution: "F',U' R'", moves: 3, moveTimes: [0, 1000] }),
+        trace({ id: "punctuation", solution: "F' , U' R'", moves: 3, moveTimes: [0, 250, 500, 1000] }),
+        trace({ id: "canonical" }),
+        trace({ id: "formatted", solution: "(F’),\tU’,\nR’" }),
+        trace({ id: "rotated", solution: "F' U' R' x", moves: 4, moveTimes: [0, 500, 1000, 1000] }),
+      ];
+      importSolveHistory({ entries });
+      const restored = readSolveHistory();
+      expect(restored).toHaveLength(5);
+      expect(restored.find(row => row.id === "grouped")?.moveTimes).toEqual([0, 1000]);
+      expect(restored.find(row => row.id === "punctuation")?.moveTimes).toEqual([0, 250, 500, 1000]);
+      const before = localStorage.getItem("cfop-solve-history-v1");
+      for (const id of ["grouped", "punctuation"]) {
+        const entry = restored.find(row => row.id === id)!;
+        expect(isSolvedAnyOrientation(applyFastMoves(stateFromScramble(entry.input), entry.solution))).toBe(true);
+        expect.soft(phaseTrend([entry])).toEqual([]);
+        expect.soft(recognitionOf(entry)).toBeNull();
+      }
+      expect.soft(phaseTrend(restored)).toHaveLength(3);
+      const canonical = restored.find(row => row.id === "canonical")!;
+      const formatted = restored.find(row => row.id === "formatted")!;
+      expect(phaseTrend([formatted])).toEqual(phaseTrend([canonical]));
+      expect(recognitionOf(formatted)).toEqual(recognitionOf(canonical));
+      expect(recognitionOf(restored.find(row => row.id === "rotated")!)).not.toBeNull();
+      expect(localStorage.getItem("cfop-solve-history-v1")).toBe(before);
+    } finally {
+      localStorage.clear();
+    }
+  });
+
+  it("retains one-to-one timings for supported wide, slice and numbered aliases", () => {
+    const canonical = trace({ input: "Rw M E' U", solution: "U' E M' r'", moves: 4, moveTimes: [0, 500, 500, 1000] });
+    const aliases = { ...canonical, id: "aliases", solution: "U3 E1 M3 Rw3" };
+    expect(isSolvedAnyOrientation(applyFastMoves(stateFromScramble(canonical.input), aliases.solution))).toBe(true);
+    expect(phaseTrend([canonical])).toHaveLength(1);
+    expect(phaseTrend([aliases])).toEqual(phaseTrend([canonical]));
+    expect(recognitionOf(aliases)).toEqual(recognitionOf(canonical));
+  });
+
   it("fails closed for malformed or missing trace, legacy compressed records and unverifiable state input", () => {
     const base = trace();
     const compressed = trace({
