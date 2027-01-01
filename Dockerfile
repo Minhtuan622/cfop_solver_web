@@ -8,10 +8,24 @@ FROM rust:1.97-slim-bookworm AS solver
 RUN rustup target add wasm32-unknown-unknown
 
 # Tool versions are pinned; wasm-bindgen-cli must match the wasm-bindgen
-# crate in packages/solver/Cargo.lock.
-RUN --mount=type=cache,id=s/eb7ab89b-d1f4-4cd1-a08c-40976b5b2ae9-/usr/local/cargo/registry,target=/usr/local/cargo/registry \
-  cargo install --locked wasm-pack --version 0.15.1 \
-  && cargo install --locked wasm-bindgen-cli --version 0.2.130
+# crate in packages/solver/Cargo.lock. Both tools come from their release
+# binaries (checksum verified by ADD) instead of `cargo install`: compiling
+# them takes several minutes, so a build without layer cache could run past
+# the build time limit of the hosting plan.
+ARG WASM_PACK_VERSION=0.15.1
+ADD --checksum=sha256:410101009739b9d01c7d5affaaad6e9c9a24b4cba6791a4805db8e89b9bf7af2 \
+  https://github.com/wasm-bindgen/wasm-pack/releases/download/v${WASM_PACK_VERSION}/wasm-pack-v${WASM_PACK_VERSION}-x86_64-unknown-linux-musl.tar.gz \
+  /tmp/wasm-pack.tar.gz
+ARG WASM_BINDGEN_VERSION=0.2.130
+ADD --checksum=sha256:9687f3bb551b9f66f37ed32a40d7913a00f7962db653054e56857bc306c3227f \
+  https://github.com/wasm-bindgen/wasm-bindgen/releases/download/${WASM_BINDGEN_VERSION}/wasm-bindgen-${WASM_BINDGEN_VERSION}-x86_64-unknown-linux-musl.tar.gz \
+  /tmp/wasm-bindgen.tar.gz
+RUN tar -xzf /tmp/wasm-pack.tar.gz -C /usr/local/cargo/bin --strip-components=1 \
+    wasm-pack-v${WASM_PACK_VERSION}-x86_64-unknown-linux-musl/wasm-pack \
+  && tar -xzf /tmp/wasm-bindgen.tar.gz -C /usr/local/cargo/bin --strip-components=1 \
+    wasm-bindgen-${WASM_BINDGEN_VERSION}-x86_64-unknown-linux-musl/wasm-bindgen \
+  && rm /tmp/wasm-pack.tar.gz /tmp/wasm-bindgen.tar.gz \
+  && wasm-pack --version && wasm-bindgen --version
 
 WORKDIR /app/packages/solver
 

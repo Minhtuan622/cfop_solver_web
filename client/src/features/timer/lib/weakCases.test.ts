@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { collectCaseSamples, detectWeakCases, samplesFromSolve, type CaseSample } from "./weakCases";
 import { CFOP_CATALOG } from "@/features/cfop/lib/cfopCatalog";
-import type { SolveHistoryEntry } from "@/lib/solveHistory";
+import { importSolveHistory, readSolveHistory, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { deriveMarks, marksToSplits } from "./solveMarks";
 import { applyFastMoves, invertAlgorithm, isSolvedAnyOrientation, parseFastMoves, stateFromScramble } from "@/lib/fastCube";
 import type { SolveAnalysis } from "./solveAnalysis";
@@ -49,6 +49,64 @@ describe("phát hiện case yếu", () => {
 });
 
 describe("case sample replay evidence", () => {
+  it("rejects false case timing from grouped or punctuation-only tokens while preserving individual timed aliases", () => {
+    const catalog = {
+      oll: CFOP_CATALOG.filter(item => item.family === "oll"),
+      pll: CFOP_CATALOG.filter(item => item.family === "pll"),
+    };
+    const oll = catalog.oll.find(item => item.id === "OLL-26")!;
+    const pll = catalog.pll.find(item => item.id === "PLL-T")!;
+    const moves = parseFastMoves(["F R D", "R U R'", oll.algorithm, pll.algorithm].join(" "));
+    const input = invertAlgorithm(moves.join(" "));
+    const moveTimes = moves.map((_, index) => index * 100);
+    const marks = deriveMarks(input, moves)!;
+    const full: SolveHistoryEntry = {
+      id: "complete", createdAt: 1000, elapsedMs: moveTimes.at(-1)!, inspectionMs: 0,
+      input, inputKind: "scramble", moves: moves.length, solution: moves.join(" "), penalty: "none", moveTimes,
+      note: "", tags: [], phaseSplits: marksToSplits(marks, moveTimes), eventId: "333", source: "smartcube",
+    };
+    expect(moves).toHaveLength(27);
+    expect(collectCaseSamples([full], catalog)).toMatchObject([
+      { family: "oll", id: "OLL-26", ms: 700 }, { family: "pll", id: "PLL-T", ms: 1400 },
+    ]);
+
+    // Compress two adjacent moves in each of OLL and PLL into one token.
+    // The replay still solves, but the token count no longer proves the timing.
+    const pairStarts = [marks.pairs[3], marks.oll];
+    const groupedMoves = moves.flatMap((move, index) => pairStarts.includes(index)
+      ? [move + "," + moves[index + 1]] : pairStarts.includes(index - 1) ? [] : [move]);
+    const punctuationMoves = [...moves.slice(0, marks.pairs[3] + 1), ",", ...moves.slice(marks.pairs[3] + 1)];
+    const malformed = (id: string, tokens: string[]): SolveHistoryEntry => ({
+      ...full, id, solution: tokens.join(" "), moveTimes: tokens.map((_, i) => i * 100),
+      elapsedMs: (tokens.length - 1) * 100, phaseSplits: [],
+    });
+    const grouped = malformed("grouped", groupedMoves);
+    const punctuation = malformed("punctuation", punctuationMoves);
+    const formatted = { ...full, id: "formatted", solution: moves.map(move => "(" + move.replace(/'/g, "’") + "),").join(" \t") };
+    for (const entry of [grouped, punctuation, formatted]) {
+      expect(isSolvedAnyOrientation(applyFastMoves(stateFromScramble(input), entry.solution))).toBe(true);
+    }
+    localStorage.clear();
+    try {
+      importSolveHistory({ entries: [full, grouped, punctuation, formatted] });
+      const restored = readSolveHistory();
+      expect(restored).toHaveLength(4);
+      const before = localStorage.getItem("cfop-solve-history-v1");
+      for (const entry of [grouped, punctuation]) {
+        const row = restored.find(value => value.id === entry.id)!;
+        expect(row.moveTimes).toEqual(entry.moveTimes);
+        expect.soft(collectCaseSamples([row], catalog)).toEqual([]);
+      }
+      const canonical = restored.find(value => value.id === "complete")!;
+      const aliases = restored.find(value => value.id === "formatted")!;
+      expect.soft(collectCaseSamples([aliases], catalog)).toEqual(collectCaseSamples([canonical], catalog));
+      expect.soft(collectCaseSamples(restored, catalog)).toHaveLength(4);
+      expect(localStorage.getItem("cfop-solve-history-v1")).toBe(before);
+    } finally {
+      localStorage.clear();
+    }
+  });
+
   it("does not recommend an unresolved PLL based on a trace that never completed", () => {
     const catalog = {
       oll: CFOP_CATALOG.filter(item => item.family === "oll"),
