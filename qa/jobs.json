@@ -1,1 +1,1 @@
-[{"name": "l03kbd", "browser": "", "cmd": "mkdir -p qa-out && set -o pipefail && pnpm exec playwright test -c qa/pw.config.ts --project=cr-touch --project=cr-desk l-solve --grep \"L03 (qu\u00e9t|nh\u1eadp|\u0111\u1ecdc)\" 2>&1 | tee qa-out/stdout.txt"}]
+[{"name":"l01","browser":"","cmd":"mkdir -p qa-out && set -o pipefail && pnpm exec playwright test -c qa/pw.config.ts --project=cr-touch --project=cr-desk l-home --grep \"108 mẫu|Ô trang chủ|200%\" 2>&1 | tee qa-out/stdout.txt"}]
