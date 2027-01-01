@@ -23,6 +23,7 @@ export const wcaWords: Dictionary = {
   "wca.search": ["Tìm giải", "Search"],
   "wca.searchPlaceholder": ["Tìm giải…", "Search…"],
   "wca.resultsCount": ["{count} giải", "{count} competitions"],
+  "wca.resultsCountOne": ["{count} giải", "{count} competition"],
   "wca.resultsFiltered": [
     "{shown} trong {total} giải",
     "{shown} of {total} competitions",

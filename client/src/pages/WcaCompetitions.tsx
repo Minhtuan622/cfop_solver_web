@@ -219,7 +219,7 @@ export default function WcaCompetitions() {
                   </span>
                   {t("wca.ongoingTitle")}
                 </h2>
-                <p className="text-xs tabular-nums text-muted">{t("wca.resultsCount", { count: ongoing.length })}</p>
+                <p className="text-xs tabular-nums text-muted">{t(ongoing.length === 1 ? "wca.resultsCountOne" : "wca.resultsCount", { count: ongoing.length })}</p>
               </div>
               <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0 md:grid-cols-2 xl:grid-cols-3" aria-labelledby="wca-ongoing-title">
                 {ongoing.map(competition => (
