@@ -24,7 +24,7 @@ type StickerMaterial = {
     setRGB(r: number, g: number, b: number): unknown;
   };
   vertexColors?: boolean;
-  __recolored?: boolean;
+  clone(): StickerMaterial;
 };
 
 export type ColoredObject = {
@@ -108,9 +108,37 @@ function matchSwap(color: Rgb, whiteTop: boolean): Rgb | null {
   return null;
 }
 
-/** Đổi màu gốc của cubing.js sang bộ màu chung của web; mỗi hình chỉ đổi một lần. */
+// cubing.js dùng chung một bộ vật liệu 3×3 cho mọi hình trên trang, nên không được sửa thẳng vào nó:
+// hình nào hiện trước sẽ quyết định màu cho mọi hình sau. Mỗi bộ màu có một bản sao riêng.
+const sourceOf = new WeakMap<StickerMaterial, StickerMaterial>();
+const variants = new WeakMap<StickerMaterial, Partial<Record<keyof typeof PALETTES, StickerMaterial>>>();
+
+function materialFor(current: StickerMaterial, whiteTop: boolean): StickerMaterial {
+  const source = sourceOf.get(current) ?? current;
+  if (!source.color || source.vertexColors) return current;
+  const target = matchSwap(source.color, whiteTop);
+  if (!target) return current;
+  const palette = whiteTop ? "whiteTop" : "yellowTop";
+  const cached = variants.get(source) ?? {};
+  let variant = cached[palette];
+  if (!variant) {
+    variant = source.clone();
+    variant.color!.setRGB(target.r, target.g, target.b);
+    sourceOf.set(variant, source);
+    cached[palette] = variant;
+    variants.set(source, cached);
+  }
+  return variant;
+}
+
+/** Đổi màu gốc của cubing.js sang bộ màu chung của web. Gọi lại nhiều lần vẫn đúng bộ màu đang yêu cầu. */
 export function recolorCubeStickerColors(root: ColoredObject, whiteTop = false): number {
   let swapped = 0;
+  const swap = (current: StickerMaterial) => {
+    const next = materialFor(current, whiteTop);
+    if (next !== current) swapped += 1;
+    return next;
+  };
   root.traverse(child => {
     const geometry = child.geometry;
     const attribute = geometry?.getAttribute("color");
@@ -133,16 +161,7 @@ export function recolorCubeStickerColors(root: ColoredObject, whiteTop = false):
     }
     const material = child.material;
     if (!material) return;
-    const materials = Array.isArray(material) ? material : [material];
-    for (const entry of materials) {
-      if (!entry?.color || entry.vertexColors || entry.__recolored) continue;
-      const target = matchSwap(entry.color, whiteTop);
-      if (target) {
-        entry.color.setRGB(target.r, target.g, target.b);
-        entry.__recolored = true;
-        swapped += 1;
-      }
-    }
+    child.material = Array.isArray(material) ? material.map(swap) : swap(material);
   });
   return swapped;
 }

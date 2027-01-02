@@ -1749,7 +1749,10 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Phân tích lượt giải: "So với bộ giải" giải đúng màu Cross của lượt đó (trước đây luôn giải Cross vàng), và dòng Mặt Cross ghi tên màu thay vì chữ cái.
 - Tên sáu màu ở Cài đặt, trang Giải, dải Cross tối ưu và lưới tô lấy từ cùng một bảng.
 
-## Đợt 56: Hướng dẫn đăng ký giải WCA (2/1/2027)
+## Đợt 56: Khối 3D giữ đúng màu khi chuyển trang (2/1/2027)
+- Sửa lỗi khối 3×3 ở trang Solver để trắng ở trên trong khi chữ hướng dẫn ghi cross trắng ở đáy (xảy ra sau khi đã xem khối 3D ở Bấm giờ hoặc nơi khác cầm trắng ở trên, và ngược lại).
+
+## Đợt 57: Hướng dẫn đăng ký giải WCA (2/1/2027)
 - Trang giải sắp mở hoặc đang mở đăng ký có nút "Cách đăng ký": các bước theo thứ tự, điều kiện của ban tổ chức và nút mở trang đăng ký. Đăng ký vẫn gửi trên WCA.
 - Giải ở Việt Nam có thu phí thì soạn sẵn được nội dung chuyển khoản để chép. Thông tin gõ vào không được lưu hay gửi đi.
 - Nút "Đăng ký trên WCA" mở thẳng trang đăng ký của giải thay vì trang giới thiệu.
