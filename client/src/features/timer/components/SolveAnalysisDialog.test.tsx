@@ -103,7 +103,9 @@ describe("SolveAnalysisDialog", () => {
     render(<SolveAnalysisDialog entry={entry()} onClose={() => undefined} />);
     fireEvent.click(await screen.findByRole("button", { name: "So với bộ giải" }));
     const table = await screen.findByTestId("analysis-comparison");
-    expect(compare).toHaveBeenCalledWith("R U2 R' U' R U' R'");
+    // Mặt Cross của lượt giải là D theo thế cầm WCA, tức màu vàng; giao diện ghi tên màu.
+    expect(compare).toHaveBeenCalledWith("R U2 R' U' R U' R'", "D");
+    expect(screen.getByText("Mặt Cross:", { exact: false }).textContent).toContain("Vàng");
     const total = within(table).getByText("Tổng").closest("tr")!;
     expect(Array.from(within(total).getAllByRole("cell")).map(cell => cell.textContent)).toEqual(["Tổng", "7", "5", "+2"]);
   });

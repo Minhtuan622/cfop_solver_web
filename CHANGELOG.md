@@ -1743,3 +1743,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Trang Quản trị ghi rõ bạn đang có quyền gì, và có tab Quyền cho biết có quyền nhờ email nào, ai đang cùng có.
 - Tab Tính năng: chủ web bật tắt được Đăng ký tài khoản mới, Cộng đồng, Tin nhắn, Phòng thi đấu, Thử thách ngày, Đoán podium và Cubing Awards. Tắt là ẩn lối vào và chặn ở máy chủ, dữ liệu giữ nguyên.
 - Email quản trị chưa có tài khoản không đăng ký bằng mật khẩu được nữa, tránh người lạ gõ đúng email mà thành quản trị viên.
+
+## Đợt 55: Màu Cross dùng chung một chỗ (#716, 2/1/2027)
+- Sửa lượt giải: khối xem trước ở ô lời giải cầm màu Cross bạn chọn ở đáy ngay từ đầu, không còn để thế cầm lúc scramble cho tới khi gõ nước đầu.
+- Phân tích lượt giải: "So với bộ giải" giải đúng màu Cross của lượt đó (trước đây luôn giải Cross vàng), và dòng Mặt Cross ghi tên màu thay vì chữ cái.
+- Tên sáu màu ở Cài đặt, trang Giải, dải Cross tối ưu và lưới tô lấy từ cùng một bảng.

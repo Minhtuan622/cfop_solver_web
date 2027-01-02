@@ -16,7 +16,7 @@ export function scramblePreviewSetup(
   wcaFrame = false,
   solving = false
 ) {
-  // Scramble luôn cầm U trắng, F xanh. Chỉ khi bắt đầu chạy lời giải mới xoay màu cross xuống đáy.
+  // Scramble luôn cầm U trắng, F xanh. Khi nhập hoặc chạy lời giải thì xoay màu cross xuống đáy.
   const rotation =
     solving && CFOP_FLIP_EVENTS.has(eventId) && !wcaFrame && scramble.trim()
       ? solutionSetupRotation(crossColor)
@@ -63,6 +63,7 @@ export function PuzzleScramblePreview({
   wcaFrame = false,
   only3d = false,
   toggleSideOnPhone = false,
+  solutionHold = false,
 }: {
   /** Điện thoại: nút 3D/2D xếp dọc cạnh khung xem trước. */
   toggleSideOnPhone?: boolean;
@@ -80,13 +81,15 @@ export function PuzzleScramblePreview({
   wcaFrame?: boolean;
   /** Bỏ nút chuyển 2D, luôn vẽ mô hình 3D. */
   only3d?: boolean;
+  /** Khung nhập lời giải: xoay màu cross xuống đáy ngay cả khi chưa có nước nào. */
+  solutionHold?: boolean;
 }) {
   const { t } = useLanguage();
   const config = useMemo(
     () => puzzleScramblePreviewConfig(eventId, scramble),
     [eventId, scramble]
   );
-  const solving = Boolean(setupAlg.trim() || animationAlg?.trim());
+  const solving = solutionHold || Boolean(setupAlg.trim() || animationAlg?.trim());
   const preview = useMemo(
     () =>
       scramblePreviewSetup(
