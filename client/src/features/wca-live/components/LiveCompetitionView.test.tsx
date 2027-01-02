@@ -68,7 +68,7 @@ describe("LiveCompetitionView", () => {
     state.results = { dataUpdatedAt: 0 };
     show();
     expect(screen.getByRole("heading", { name: "Da Nang New Year 2027" })).toBeInTheDocument();
-    expect(screen.getByText("Giải này chưa có kết quả trực tiếp trên WCA Live")).toBeInTheDocument();
+    expect(screen.getByText("Giải này chưa có kết quả trực tiếp trên WCA")).toBeInTheDocument();
     expect(screen.queryByText("Đang thi")).not.toBeInTheDocument();
   });
 });

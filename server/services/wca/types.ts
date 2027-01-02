@@ -59,6 +59,8 @@ export type WcaRecentRecord = {
   competitionId: string | null;
   competitionName: string;
   enteredAt: string | null;
+  /** Mã vòng ("fto-r1"), chỉ có ở kỷ lục từ trang WCA. */
+  roundId?: string | null;
 };
 
 export type WcaLiveRecentPayload = {

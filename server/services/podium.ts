@@ -132,7 +132,7 @@ export async function settlePodiumContests(caller: WcaCallerKey = SETTLE_JOB_KEY
       const finals = await quiet(getLiveFinalRounds(contest.competitionId, caller));
       for (const final of finals ?? []) {
         if (!final.finished || !pending.includes(final.eventId)) continue;
-        const round = await quiet(getLiveRoundResults(final.roundId, final.eventId, caller));
+        const round = await quiet(getLiveRoundResults(final.roundId, final.eventId, caller, contest.competitionId, { combined: true }));
         const podium = round ? livePodium(round.rows) : [];
         if (!podium.length) continue;
         await scoreEvent(contest.id, final.eventId, podium, now);

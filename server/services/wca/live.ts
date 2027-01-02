@@ -1,7 +1,17 @@
 import { fetchWcaLive, resolveWcaLiveCompetitionId, WcaApiError, type WcaCallerKey } from "./http";
+import {
+  attemptCountOfFormat,
+  fetchSiteRound,
+  fetchSiteRounds,
+  isSiteRoundId,
+  normalizeSiteCompetition,
+  siteFinalRounds,
+  siteResults,
+  sortByOfFormat,
+} from "./liveSite";
 import { isRunningAt, ongoingQueryWindow, venueToday } from "../../../shared/wcaOngoing";
 import { getWcaCompetitions } from "./queries";
-import { getWcaCompetitionSchedule } from "./explore";
+import { getWcaCompetitionInfo, getWcaCompetitionSchedule } from "./explore";
 import {
   formatLiveResult,
   sortRoundsBySchedule,
@@ -120,7 +130,52 @@ export function normalizeLiveCompetition(
   return { id: raw.wcaId ?? fallbackId, name: raw.name ?? fallbackId, timezone, rounds: sortRoundsBySchedule(rounds) };
 }
 
-export async function getLiveCompetitionDetail(wcaId: string, caller: WcaCallerKey): Promise<WcaLiveCompetitionDetail> {
+/**
+ * Mỗi giải nhập kết quả ở một trong hai nơi: WCA Live cũ hoặc hệ thống mới trên trang WCA
+ * ("internal"). Hỏi WCA xem giải dùng nơi nào; hỏi không được thì thử WCA Live như trước.
+ */
+async function withLiveSource<T>(
+  wcaId: string,
+  caller: WcaCallerKey,
+  site: (name: string) => Promise<T>,
+  wcaLive: () => Promise<T>
+): Promise<T> {
+  let infoError: unknown = null;
+  const info = await getWcaCompetitionInfo(wcaId, caller).catch(error => {
+    infoError = error;
+    return null;
+  });
+  if (info?.scoretakingSoftware === "internal") return site(info.name);
+  try {
+    return await wcaLive();
+  } catch (error) {
+    // "Không có trên WCA Live" chỉ đúng khi biết chắc giải không dùng hệ thống mới.
+    if (infoError && error instanceof WcaApiError && error.kind === "NOT_FOUND") throw infoError;
+    throw error;
+  }
+}
+
+export function getLiveCompetitionDetail(wcaId: string, caller: WcaCallerKey): Promise<WcaLiveCompetitionDetail> {
+  return withLiveSource(
+    wcaId,
+    caller,
+    async name => {
+      const [rounds, schedule] = await Promise.all([
+        fetchSiteRounds(wcaId, DETAIL_TTL_MS, caller),
+        getWcaCompetitionSchedule(wcaId, null, caller).catch(() => null),
+      ]);
+      return normalizeSiteCompetition(
+        rounds,
+        { id: wcaId, name },
+        schedule ? roundSlotsFromActivities(schedule.activities) : new Map(),
+        schedule?.timezone ?? null
+      );
+    },
+    () => getWcaLiveDetail(wcaId, caller)
+  );
+}
+
+async function getWcaLiveDetail(wcaId: string, caller: WcaCallerKey): Promise<WcaLiveCompetitionDetail> {
   const liveId = await resolveWcaLiveCompetitionId(wcaId, ID_TTL_MS, caller);
   const [data, schedule] = await Promise.all([
     fetchWcaLive<{ competition?: RawLiveCompetition | null }>(COMPETITION_QUERY, DETAIL_TTL_MS, caller, { id: liveId }),
@@ -148,7 +203,16 @@ export function finalRounds(raw: RawLiveCompetition): LiveFinalRound[] {
   });
 }
 
-export async function getLiveFinalRounds(wcaId: string, caller: WcaCallerKey): Promise<LiveFinalRound[]> {
+export function getLiveFinalRounds(wcaId: string, caller: WcaCallerKey): Promise<LiveFinalRound[]> {
+  return withLiveSource(
+    wcaId,
+    caller,
+    async () => siteFinalRounds(await fetchSiteRounds(wcaId, DETAIL_TTL_MS, caller)),
+    () => getWcaLiveFinalRounds(wcaId, caller)
+  );
+}
+
+async function getWcaLiveFinalRounds(wcaId: string, caller: WcaCallerKey): Promise<LiveFinalRound[]> {
   const liveId = await resolveWcaLiveCompetitionId(wcaId, ID_TTL_MS, caller);
   const data = await fetchWcaLive<{ competition?: RawLiveCompetition | null }>(COMPETITION_QUERY, DETAIL_TTL_MS, caller, { id: liveId });
   if (!data.competition) throw unavailable();
@@ -206,11 +270,29 @@ type RawRound = {
   results?: RawResult[] | null;
 };
 
+/**
+ * Vòng của hệ thống mới mang mã kiểu "fto-r1" nên cần kèm mã giải; vòng WCA Live mang số.
+ * `combined` xếp hạng theo cả cặp vòng ghép (dual round), dùng khi chấm podium.
+ */
 export async function getLiveRoundResults(
   roundId: string,
   eventId: string,
-  caller: WcaCallerKey
+  caller: WcaCallerKey,
+  competitionId?: string,
+  options: { combined?: boolean } = {}
 ): Promise<WcaLiveRoundResults> {
+  if (isSiteRoundId(roundId)) {
+    if (!competitionId) throw unavailable();
+    const round = await fetchSiteRound(competitionId, roundId, LIVE_RESULTS_TTL_MS, caller);
+    const attemptCount = attemptCountOfFormat(round.format, DEFAULT_ATTEMPTS[eventId] ?? 5);
+    return {
+      roundId,
+      attemptCount,
+      sortBy: sortByOfFormat(round.format),
+      rows: normalizeLiveResults(eventId, siteResults(round, options.combined), attemptCount),
+      updatedAt: new Date().toISOString(),
+    };
+  }
   const data = await fetchWcaLive<{ round?: RawRound | null }>(ROUND_QUERY, LIVE_RESULTS_TTL_MS, caller, { id: roundId });
   if (!data.round) throw unavailable();
   const attemptCount = data.round.format?.numberOfAttempts ?? DEFAULT_ATTEMPTS[eventId] ?? 5;

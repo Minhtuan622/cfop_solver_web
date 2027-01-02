@@ -91,7 +91,10 @@ export function toCompetitionInfo(payload: WcaCompetitionDetailPayload): WcaComp
     externalRegistrationPage: text(payload.external_registration_page),
     website: website && website !== wcaUrl ? website : null,
     wcaUrl,
-    liveUrl: `https://live.worldcubeassociation.org/link/competitions/${payload.id}`,
+    liveUrl:
+      text(payload.scoretaking_software) === "internal"
+        ? `${WCA_SITE}/competitions/${payload.id}/live`
+        : `https://live.worldcubeassociation.org/link/competitions/${payload.id}`,
     delegates: people(payload.delegates),
     organizers: people(payload.organizers),
   };
