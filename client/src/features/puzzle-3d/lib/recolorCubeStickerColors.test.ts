@@ -54,3 +54,61 @@ describe("recolorCubeStickerColors", () => {
     for (const start of [0, size]) expected.forEach((color, index) => near(shown(start)[index]!, color));
   });
 });
+
+// Giả lập vật liệu dùng chung ở cấp module của cubing.js (3×3).
+type FakeMaterial = {
+  color: { r: number; g: number; b: number; setRGB(r: number, g: number, b: number): void };
+  clone(): FakeMaterial;
+};
+
+function material(r: number, g: number, b: number): FakeMaterial {
+  const color = {
+    r,
+    g,
+    b,
+    setRGB(nextR: number, nextG: number, nextB: number) {
+      Object.assign(color, { r: nextR, g: nextG, b: nextB });
+    },
+  };
+  return { color, clone: () => material(color.r, color.g, color.b) };
+}
+
+const meshes = (shared: FakeMaterial[]) => {
+  const children = shared.map(entry => ({ material: entry, traverse() {} }));
+  const root: ColoredObject = {
+    traverse(callback) { children.forEach(child => callback(child)); },
+  };
+  return { root, top: () => children[0]!.material, bottom: () => children[1]!.material };
+};
+
+describe("recolorCubeStickerColors với vật liệu dùng chung", () => {
+  it.each([true, false])("hình hiện trước (trắng ở trên: %s) không quyết định màu hình sau", firstWhiteTop => {
+    const shared = [material(1, 1, 1), material(1, 1, 0)];
+    const first = meshes(shared);
+    const second = meshes(shared);
+    recolorCubeStickerColors(first.root, firstWhiteTop);
+    recolorCubeStickerColors(second.root, !firstWhiteTop);
+
+    const white = firstWhiteTop ? first : second;
+    const yellow = firstWhiteTop ? second : first;
+    // Vàng trên web có kênh xanh dương bằng 0, trắng ngà thì không.
+    expect(white.top().color.b).toBeGreaterThan(0.5);
+    expect(white.bottom().color.b).toBe(0);
+    expect(yellow.top().color.b).toBe(0);
+    expect(yellow.bottom().color.b).toBeGreaterThan(0.5);
+    // Vật liệu gốc của cubing.js giữ nguyên.
+    expect([shared[0]!.color.r, shared[0]!.color.g, shared[0]!.color.b]).toEqual([1, 1, 1]);
+    expect([shared[1]!.color.r, shared[1]!.color.g, shared[1]!.color.b]).toEqual([1, 1, 0]);
+  });
+
+  it("dùng lại bản sao và đổi được sang bộ màu khác", () => {
+    const shared = [material(1, 1, 1), material(1, 1, 0)];
+    const view = meshes(shared);
+    expect(recolorCubeStickerColors(view.root, false)).toBe(2);
+    const yellowTop = view.top();
+    expect(recolorCubeStickerColors(view.root, false)).toBe(0);
+    expect(recolorCubeStickerColors(view.root, true)).toBe(2);
+    expect(recolorCubeStickerColors(view.root, false)).toBe(2);
+    expect(view.top()).toBe(yellowTop);
+  });
+});
