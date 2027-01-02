@@ -11,7 +11,7 @@ import { copyText } from "@/lib/copyText";
 import { wcaEventShortName } from "@/lib/wcaEvents";
 import { formatDateTime, formatEntryFee, type CompetitionInfo, type RegistrationState } from "../lib/myCompetitions";
 import { registrationUrl, transferNote } from "../lib/registrationGuide";
-import { organizerText } from "../lib/organizerText";
+import { OrganizerText } from "./OrganizerText";
 
 /** Nút "Cách đăng ký" và hộp hướng dẫn từng bước. Đăng ký vẫn gửi trên WCA (hoặc trang của ban tổ chức). */
 export function RegistrationGuide({ info, state }: { info: CompetitionInfo; state: RegistrationState }) {
@@ -52,13 +52,12 @@ function GuideBody({ info, state, onClose }: { info: CompetitionInfo; state: Reg
   const fee = paid ? formatEntryFee(info.entryFee, language) : null;
   const opens = state === "notYet" ? formatDateTime(info.registrationOpen, language) : null;
   const full = info.registrationFull || info.spotsLeft === 0;
-  const requirements = organizerText(info.extraRegistrationRequirements);
   const steps: Array<{ title: string; body: ReactNode }> = [
     { title: t("wca.guide.account"), body: <p className={note}>{t("wca.guide.accountHint")}</p> },
     {
       title: t("wca.guide.read"),
-      body: requirements ? (
-        <p className="m-0 max-h-48 overflow-y-auto whitespace-pre-line break-words rounded-2xl bg-canvas px-4 py-3 text-sm text-ink">{requirements}</p>
+      body: info.extraRegistrationRequirements ? (
+        <OrganizerText source={info.extraRegistrationRequirements} className="max-h-48 overflow-y-auto rounded-2xl bg-canvas px-4 py-3 [&>*]:shrink-0" />
       ) : (
         <p className={note}>{t("wca.guide.readHint")}</p>
       ),

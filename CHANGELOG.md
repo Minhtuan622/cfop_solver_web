@@ -1759,3 +1759,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 ## Đợt 58: Điều kiện và thông tin giải dễ đọc hơn (2/1/2027)
 - Điều kiện đăng ký và thông tin của ban tổ chức không còn hiện các ký hiệu định dạng như #, ** hay đường gạch dài. Liên kết vẫn giữ địa chỉ.
+
+## Đợt 59: Hiện đúng định dạng bài của ban tổ chức giải (2/1/2027)
+- Điều kiện đăng ký và thông tin giải hiện đúng tiêu đề, chữ đậm, danh sách, bảng, ảnh và liên kết bấm được, giống trên trang WCA.
+- Địa điểm giải không còn hiện dạng [tên](địa chỉ): hiện tên, bấm vào mở liên kết.

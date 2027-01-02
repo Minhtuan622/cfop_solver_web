@@ -600,9 +600,19 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-timer"
   },
   {
+    "name": "@types/debug",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/debug"
+  },
+  {
     "name": "@types/estree",
     "license": "MIT",
     "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/estree"
+  },
+  {
+    "name": "@types/estree-jsx",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/estree-jsx"
   },
   {
     "name": "@types/express",
@@ -615,9 +625,24 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/express-serve-static-core"
   },
   {
+    "name": "@types/hast",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/hast"
+  },
+  {
     "name": "@types/http-errors",
     "license": "MIT",
     "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/http-errors"
+  },
+  {
+    "name": "@types/mdast",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/mdast"
+  },
+  {
+    "name": "@types/ms",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/ms"
   },
   {
     "name": "@types/node",
@@ -665,6 +690,11 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/three"
   },
   {
+    "name": "@types/unist",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/unist"
+  },
+  {
     "name": "@types/use-sync-external-store",
     "license": "MIT",
     "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/use-sync-external-store"
@@ -684,6 +714,12 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "license": "Apache-2.0",
     "author": "Microsoft Corp.",
     "homepage": "https://www.typescriptlang.org/"
+  },
+  {
+    "name": "@ungap/structured-clone",
+    "license": "ISC",
+    "author": "Andrea Giammarchi",
+    "homepage": "https://github.com/ungap/structured-clone#readme"
   },
   {
     "name": "@webgpu/types",
@@ -724,6 +760,12 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "license": "MIT",
     "author": "Michael Hart",
     "homepage": "https://github.com/mhart/aws4fetch#readme"
+  },
+  {
+    "name": "bail",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/wooorm/bail#readme"
   },
   {
     "name": "balanced-match",
@@ -771,10 +813,46 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "homepage": "https://github.com/ljharb/call-bound#readme"
   },
   {
+    "name": "ccount",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/wooorm/ccount#readme"
+  },
+  {
+    "name": "character-entities",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/wooorm/character-entities#readme"
+  },
+  {
+    "name": "character-entities-html4",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/wooorm/character-entities-html4#readme"
+  },
+  {
+    "name": "character-entities-legacy",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/wooorm/character-entities-legacy#readme"
+  },
+  {
+    "name": "character-reference-invalid",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/wooorm/character-reference-invalid#readme"
+  },
+  {
     "name": "clsx",
     "license": "MIT",
     "author": "Luke Edwards",
     "homepage": "https://github.com/lukeed/clsx#readme"
+  },
+  {
+    "name": "comma-separated-tokens",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/wooorm/comma-separated-tokens#readme"
   },
   {
     "name": "compressible",
@@ -907,6 +985,12 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "homepage": "https://github.com/MikeMcl/decimal.js-light#readme"
   },
   {
+    "name": "decode-named-character-reference",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/wooorm/decode-named-character-reference#readme"
+  },
+  {
     "name": "depd",
     "license": "MIT",
     "author": "Douglas Christopher Wilson",
@@ -923,6 +1007,12 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "license": "MIT",
     "author": "Ilya Kantor",
     "homepage": "https://github.com/thekashey/detect-node"
+  },
+  {
+    "name": "devlop",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/wooorm/devlop#readme"
   },
   {
     "name": "dotenv",
@@ -992,6 +1082,18 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "homepage": "https://github.com/component/escape-html#readme"
   },
   {
+    "name": "escape-string-regexp",
+    "license": "MIT",
+    "author": "Sindre Sorhus",
+    "homepage": "https://github.com/sindresorhus/escape-string-regexp#readme"
+  },
+  {
+    "name": "estree-util-is-identifier-name",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/syntax-tree/estree-util-is-identifier-name#readme"
+  },
+  {
     "name": "etag",
     "license": "MIT",
     "homepage": "https://github.com/jshttp/etag#readme"
@@ -1013,6 +1115,12 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "license": "MIT",
     "author": "Nathan Friedly",
     "homepage": "https://github.com/express-rate-limit/express-rate-limit"
+  },
+  {
+    "name": "extend",
+    "license": "MIT",
+    "author": "Stefan Thomas",
+    "homepage": "https://github.com/justmoon/node-extend#readme"
   },
   {
     "name": "fflate",
@@ -1098,10 +1206,28 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "homepage": "https://github.com/inspect-js/hasOwn#readme"
   },
   {
+    "name": "hast-util-to-jsx-runtime",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/syntax-tree/hast-util-to-jsx-runtime#readme"
+  },
+  {
+    "name": "hast-util-whitespace",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/syntax-tree/hast-util-whitespace#readme"
+  },
+  {
     "name": "helmet",
     "license": "MIT",
     "author": "Adam Baldwin",
     "homepage": "https://helmet.js.org/"
+  },
+  {
+    "name": "html-url-attributes",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/rehypejs/rehype-minify/tree/main#readme"
   },
   {
     "name": "http_ece",
@@ -1139,6 +1265,11 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "homepage": "https://github.com/isaacs/inherits#readme"
   },
   {
+    "name": "inline-style-parser",
+    "license": "MIT",
+    "homepage": "https://github.com/remarkablemark/inline-style-parser#readme"
+  },
+  {
     "name": "internmap",
     "license": "ISC",
     "author": "Mike Bostock",
@@ -1155,6 +1286,18 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "license": "MIT",
     "author": "whitequark",
     "homepage": "https://github.com/whitequark/ipaddr.js#readme"
+  },
+  {
+    "name": "is-hexadecimal",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/wooorm/is-hexadecimal#readme"
+  },
+  {
+    "name": "is-plain-obj",
+    "license": "MIT",
+    "author": "Sindre Sorhus",
+    "homepage": "https://github.com/sindresorhus/is-plain-obj#readme"
   },
   {
     "name": "is-promise",
@@ -1187,6 +1330,12 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "homepage": "https://github.com/dcodeIO/long.js#readme"
   },
   {
+    "name": "longest-streak",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/wooorm/longest-streak#readme"
+  },
+  {
     "name": "lru-cache",
     "license": "BlueOak-1.0.0",
     "author": "Isaac Z. Schlueter",
@@ -1211,10 +1360,106 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "homepage": "https://github.com/Rich-Harris/magic-string#readme"
   },
   {
+    "name": "markdown-table",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/wooorm/markdown-table#readme"
+  },
+  {
     "name": "math-intrinsics",
     "license": "MIT",
     "author": "Jordan Harband",
     "homepage": "https://github.com/es-shims/math-intrinsics#readme"
+  },
+  {
+    "name": "mdast-util-find-and-replace",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/syntax-tree/mdast-util-find-and-replace#readme"
+  },
+  {
+    "name": "mdast-util-from-markdown",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/syntax-tree/mdast-util-from-markdown#readme"
+  },
+  {
+    "name": "mdast-util-gfm",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/syntax-tree/mdast-util-gfm#readme"
+  },
+  {
+    "name": "mdast-util-gfm-autolink-literal",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/syntax-tree/mdast-util-gfm-autolink-literal#readme"
+  },
+  {
+    "name": "mdast-util-gfm-footnote",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/syntax-tree/mdast-util-gfm-footnote#readme"
+  },
+  {
+    "name": "mdast-util-gfm-strikethrough",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/syntax-tree/mdast-util-gfm-strikethrough#readme"
+  },
+  {
+    "name": "mdast-util-gfm-table",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/syntax-tree/mdast-util-gfm-table#readme"
+  },
+  {
+    "name": "mdast-util-gfm-task-list-item",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/syntax-tree/mdast-util-gfm-task-list-item#readme"
+  },
+  {
+    "name": "mdast-util-mdx-expression",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/syntax-tree/mdast-util-mdx-expression#readme"
+  },
+  {
+    "name": "mdast-util-mdx-jsx",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/syntax-tree/mdast-util-mdx-jsx#readme"
+  },
+  {
+    "name": "mdast-util-mdxjs-esm",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/syntax-tree/mdast-util-mdxjs-esm#readme"
+  },
+  {
+    "name": "mdast-util-phrasing",
+    "license": "MIT",
+    "author": "Victor Felder",
+    "homepage": "https://github.com/syntax-tree/mdast-util-phrasing#readme"
+  },
+  {
+    "name": "mdast-util-to-hast",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/syntax-tree/mdast-util-to-hast#readme"
+  },
+  {
+    "name": "mdast-util-to-markdown",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/syntax-tree/mdast-util-to-markdown#readme"
+  },
+  {
+    "name": "mdast-util-to-string",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/syntax-tree/mdast-util-to-string#readme"
   },
   {
     "name": "media-typer",
@@ -1232,6 +1477,180 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "license": "MIT",
     "author": "Arseny Kapoulkine",
     "homepage": "https://github.com/zeux/meshoptimizer"
+  },
+  {
+    "name": "micromark",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "name": "micromark-core-commonmark",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "name": "micromark-extension-gfm",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/micromark/micromark-extension-gfm#readme"
+  },
+  {
+    "name": "micromark-extension-gfm-autolink-literal",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/micromark/micromark-extension-gfm-autolink-literal#readme"
+  },
+  {
+    "name": "micromark-extension-gfm-footnote",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/micromark/micromark-extension-gfm-footnote#readme"
+  },
+  {
+    "name": "micromark-extension-gfm-strikethrough",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/micromark/micromark-extension-gfm-strikethrough#readme"
+  },
+  {
+    "name": "micromark-extension-gfm-table",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/micromark/micromark-extension-gfm-table#readme"
+  },
+  {
+    "name": "micromark-extension-gfm-tagfilter",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/micromark/micromark-extension-gfm-tagfilter#readme"
+  },
+  {
+    "name": "micromark-extension-gfm-task-list-item",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/micromark/micromark-extension-gfm-task-list-item#readme"
+  },
+  {
+    "name": "micromark-factory-destination",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "name": "micromark-factory-label",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "name": "micromark-factory-space",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "name": "micromark-factory-title",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "name": "micromark-factory-whitespace",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "name": "micromark-util-character",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "name": "micromark-util-chunked",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "name": "micromark-util-classify-character",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "name": "micromark-util-combine-extensions",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "name": "micromark-util-decode-numeric-character-reference",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "name": "micromark-util-decode-string",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "name": "micromark-util-edit-map",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "name": "micromark-util-encode",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "name": "micromark-util-html-tag-name",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "name": "micromark-util-normalize-identifier",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "name": "micromark-util-resolve-all",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "name": "micromark-util-sanitize-uri",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "name": "micromark-util-subtokenize",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "name": "micromark-util-symbol",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "name": "micromark-util-types",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/micromark/micromark/tree/main#readme"
   },
   {
     "name": "mime-db",
@@ -1318,6 +1737,12 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "homepage": "https://www.papaparse.com/"
   },
   {
+    "name": "parse-entities",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/wooorm/parse-entities#readme"
+  },
+  {
     "name": "parseurl",
     "license": "MIT",
     "homepage": "https://github.com/pillarjs/parseurl#readme"
@@ -1332,6 +1757,12 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "name": "path-to-regexp",
     "license": "MIT",
     "homepage": "https://github.com/pillarjs/path-to-regexp#readme"
+  },
+  {
+    "name": "property-information",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/wooorm/property-information#readme"
   },
   {
     "name": "proxy-addr",
@@ -1390,6 +1821,12 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "homepage": "https://reactjs.org/"
   },
   {
+    "name": "react-markdown",
+    "license": "MIT",
+    "author": "Espen Hovlandsdal",
+    "homepage": "https://github.com/remarkjs/react-markdown#readme"
+  },
+  {
     "name": "react-redux",
     "license": "MIT",
     "author": "Dan Abramov",
@@ -1434,6 +1871,30 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "license": "MIT",
     "author": "Luke Edwards",
     "homepage": "https://github.com/lukeed/regexparam#readme"
+  },
+  {
+    "name": "remark-gfm",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/remarkjs/remark-gfm#readme"
+  },
+  {
+    "name": "remark-parse",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://remark.js.org"
+  },
+  {
+    "name": "remark-rehype",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/remarkjs/remark-rehype#readme"
+  },
+  {
+    "name": "remark-stringify",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://remark.js.org"
   },
   {
     "name": "reselect",
@@ -1529,6 +1990,12 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "homepage": "https://sonner.emilkowal.ski/"
   },
   {
+    "name": "space-separated-tokens",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/wooorm/space-separated-tokens#readme"
+  },
+  {
     "name": "sql-escaper",
     "license": "MIT",
     "author": "https://github.com/mysqljs",
@@ -1538,6 +2005,18 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "name": "statuses",
     "license": "MIT",
     "homepage": "https://github.com/jshttp/statuses#readme"
+  },
+  {
+    "name": "stringify-entities",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/wooorm/stringify-entities#readme"
+  },
+  {
+    "name": "style-to-object",
+    "license": "MIT",
+    "author": "Mark",
+    "homepage": "https://github.com/remarkablemark/style-to-object#readme"
   },
   {
     "name": "superjson",
@@ -1570,6 +2049,18 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "homepage": "https://github.com/component/toidentifier#readme"
   },
   {
+    "name": "trim-lines",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/wooorm/trim-lines#readme"
+  },
+  {
+    "name": "trough",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/wooorm/trough#readme"
+  },
+  {
     "name": "tslib",
     "license": "0BSD",
     "author": "Microsoft Corp.",
@@ -1596,6 +2087,42 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "name": "undici-types",
     "license": "MIT",
     "homepage": "https://undici.nodejs.org"
+  },
+  {
+    "name": "unified",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://unifiedjs.com"
+  },
+  {
+    "name": "unist-util-is",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/syntax-tree/unist-util-is#readme"
+  },
+  {
+    "name": "unist-util-position",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/syntax-tree/unist-util-position#readme"
+  },
+  {
+    "name": "unist-util-stringify-position",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/syntax-tree/unist-util-stringify-position#readme"
+  },
+  {
+    "name": "unist-util-visit",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/syntax-tree/unist-util-visit#readme"
+  },
+  {
+    "name": "unist-util-visit-parents",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/syntax-tree/unist-util-visit-parents#readme"
   },
   {
     "name": "unpipe",
@@ -1625,6 +2152,18 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "license": "MIT",
     "author": "Douglas Christopher Wilson",
     "homepage": "https://github.com/jshttp/vary#readme"
+  },
+  {
+    "name": "vfile",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/vfile/vfile#readme"
+  },
+  {
+    "name": "vfile-message",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/vfile/vfile-message#readme"
   },
   {
     "name": "victory-vendor",
@@ -1751,5 +2290,11 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "license": "MIT",
     "author": "Colin McDonnell",
     "homepage": "https://zod.dev"
+  },
+  {
+    "name": "zwitch",
+    "license": "MIT",
+    "author": "Titus Wormer",
+    "homepage": "https://github.com/wooorm/zwitch#readme"
   }
 ];

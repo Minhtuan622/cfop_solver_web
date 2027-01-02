@@ -7,7 +7,7 @@ import { wcaEventShortName } from "@/lib/wcaEvents";
 import { cn } from "@/lib/utils";
 import { hasStartedAt, isRunningAt } from "@shared/wcaOngoing";
 import { toIsoDate } from "../lib/wcaCalendar";
-import { organizerText } from "../lib/organizerText";
+import { OrganizerText } from "./OrganizerText";
 import {
   formatAttempt,
   formatDateTime,
@@ -156,9 +156,7 @@ export function Policies({ info, compact = false }: { info: CompetitionInfo; com
     [t("wca.mine.series"), info.seriesIds.length ? info.seriesIds.join(", ") : null],
   ];
   const shown = facts.filter(([, value]) => value !== null && value !== undefined && value !== "");
-  const requirements = organizerText(info.extraRegistrationRequirements);
-  const information = organizerText(info.information);
-  if (!shown.length && !information && !requirements) return null;
+  if (!shown.length && !info.information && !info.extraRegistrationRequirements) return null;
   return (
     <section>
       <Heading>{t("wca.mine.policy")}</Heading>
@@ -171,16 +169,16 @@ export function Policies({ info, compact = false }: { info: CompetitionInfo; com
           ))}
         </dl>
       ) : null}
-      {requirements ? (
+      {info.extraRegistrationRequirements ? (
         <div className="mt-3">
           <h5 className="mb-1 mt-0 text-xs font-semibold text-muted">{t("wca.mine.requirements")}</h5>
-          <p className="m-0 whitespace-pre-line break-words text-sm text-ink">{requirements}</p>
+          <OrganizerText source={info.extraRegistrationRequirements} />
         </div>
       ) : null}
-      {information ? (
+      {info.information ? (
         <div className="mt-3">
           <h5 className="mb-1 mt-0 text-xs font-semibold text-muted">{t("wca.mine.information")}</h5>
-          <p className="m-0 whitespace-pre-line break-words text-sm text-ink">{information}</p>
+          <OrganizerText source={info.information} />
         </div>
       ) : null}
     </section>
