@@ -224,7 +224,7 @@ describe("my WCA competitions", () => {
     expect(screen.getByText("Còn 12 chỗ")).toBeInTheDocument();
     expect(screen.getByText("88/100")).toBeInTheDocument();
     expect(screen.getByText("ngày nữa")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Đăng ký trên WCA/ })).toHaveAttribute("href", "https://www.worldcubeassociation.org/competitions/SapToi");
+    expect(screen.getByRole("link", { name: /Đăng ký trên WCA/ })).toHaveAttribute("href", "https://www.worldcubeassociation.org/competitions/SapToi/register");
     expect(screen.getByRole("link", { name: /Mở bản đồ/ })).toHaveAttribute("href", expect.stringContaining("google.com/maps"));
     // Chi tiết nằm ở trang riêng của giải, không còn hộp thoại.
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

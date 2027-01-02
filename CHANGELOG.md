@@ -1752,7 +1752,12 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Đợt 56: Khối 3D giữ đúng màu khi chuyển trang (2/1/2027)
 - Sửa lỗi khối 3×3 ở trang Solver để trắng ở trên trong khi chữ hướng dẫn ghi cross trắng ở đáy (xảy ra sau khi đã xem khối 3D ở Bấm giờ hoặc nơi khác cầm trắng ở trên, và ngược lại).
 
-## Đợt 57: Kết quả trực tiếp từ hệ thống mới của WCA (2/1/2027)
+## Đợt 57: Hướng dẫn đăng ký giải WCA (2/1/2027)
+- Trang giải sắp mở hoặc đang mở đăng ký có nút "Cách đăng ký": các bước theo thứ tự, điều kiện của ban tổ chức và nút mở trang đăng ký. Đăng ký vẫn gửi trên WCA.
+- Giải ở Việt Nam có thu phí thì soạn sẵn được nội dung chuyển khoản để chép. Thông tin gõ vào không được lưu hay gửi đi.
+- Nút "Đăng ký trên WCA" mở thẳng trang đăng ký của giải thay vì trang giới thiệu.
+
+## Đợt 58: Kết quả trực tiếp từ hệ thống mới của WCA (2/1/2027)
 - Sửa lỗi trang Trực tiếp trống với các giải chấm bằng hệ thống mới của WCA (như Hanoi New Year 2027): web giờ đọc được cả hệ thống mới lẫn WCA Live cũ.
 - Đoán podium chấm được các giải đó ngay khi vòng cuối đủ kết quả.
 - Kỷ lục mới nhất và thông báo kỷ lục gộp từ cả hai hệ thống. Nút kết quả trực tiếp của giải dẫn đúng nơi.

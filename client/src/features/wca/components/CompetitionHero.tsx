@@ -15,6 +15,8 @@ import {
   registrationState,
   type CompetitionInfo,
 } from "../lib/myCompetitions";
+import { registrationUrl } from "../lib/registrationGuide";
+import { RegistrationGuide } from "./RegistrationGuide";
 import { Badge } from "@/components/ui/Badge";
 
 type Phase = "cancelled" | "ongoing" | "upcoming" | "finished";
@@ -157,11 +159,12 @@ export function CompetitionHero({ info, mine }: { info: CompetitionInfo; mine: R
   const actions = (
     <div className={cn("grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center [&>a:first-child:nth-last-child(n+3)]:col-span-2", compact ? "mt-4 lg:mt-0 lg:shrink-0" : "mt-5")}>
       {canRegister ? (
-        <a href={info.externalRegistrationPage ?? info.wcaUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("primary", "md")}>
+        <a href={registrationUrl(info)} target="_blank" rel="noopener noreferrer" className={buttonClass("primary", "md")}>
           {t("wca.mine.registerOnWca")}
           <ExternalLink className="text-xs" aria-hidden="true" />
         </a>
       ) : null}
+      {phase === "upcoming" && (reg === "open" || reg === "notYet") ? <RegistrationGuide info={info} state={reg} /> : null}
       {phase === "ongoing" ? (
         <Link href={`/wca/live/${encodeURIComponent(info.id)}`} className={buttonClass("primary", "md")}>
           {t("wca.mine.watchLive")}
