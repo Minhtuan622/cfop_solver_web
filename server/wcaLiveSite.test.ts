@@ -35,6 +35,8 @@ const siteRecord = {
   competition_name: "Hanoi New Year 2027", competition_scoretaking_software: "internal", round_wcif_id: "fto-r3", name: "Người Nhất", country_iso2: "VN",
 };
 
+const isWcaLive = (url: string) => new URL(url).hostname === "live.worldcubeassociation.org";
+
 function stubWca(software: string) {
   const fetchMock = vi.fn(async (input: string | URL | Request) => {
     const url = String(input);
@@ -45,7 +47,7 @@ function stubWca(software: string) {
     if (url.endsWith("/competitions/live/records"))
       return json([siteRecord, { ...siteRecord, id: 8, competition_scoretaking_software: "wca_live" }]);
     if (url.endsWith("/schedule")) return json({}, 500);
-    if (url.includes("live.worldcubeassociation.org/api")) return json({ data: { recentRecords: [] } });
+    if (isWcaLive(url) && new URL(url).pathname === "/api") return json({ data: { recentRecords: [] } });
     return json({}, 404);
   });
   vi.stubGlobal("fetch", fetchMock);
@@ -76,7 +78,7 @@ describe("giải chấm bằng hệ thống mới của WCA", () => {
     expect(table.rows[0]).toMatchObject({ position: 1, name: "Người Nhất", wcaId: "2020NHAT01", best: "11.56", average: "15.13", singleRecord: "WR", advancing: true });
     expect(table.rows[0].attempts.map(attempt => attempt.text)).toEqual(["13.84", "15.51", "11.56", "18.32", "16.05"]);
     expect(table.rows[1].wcaId).toBeUndefined();
-    expect(fetchMock.mock.calls.some(([url]) => String(url).includes("live.worldcubeassociation.org"))).toBe(false);
+    expect(fetchMock.mock.calls.some(([url]) => isWcaLive(String(url)))).toBe(false);
   });
 
   it("biết vòng cuối nào đã đủ kết quả để chấm podium", async () => {
@@ -91,7 +93,7 @@ describe("giải chấm bằng hệ thống mới của WCA", () => {
   it("giải dùng WCA Live thì vẫn đi đường cũ", async () => {
     const fetchMock = stubWca("wca_live");
     await expect(getLiveCompetitionDetail("HanoiNewYear2027", CALLER)).rejects.toMatchObject({ kind: "NOT_FOUND" });
-    expect(fetchMock.mock.calls.some(([url]) => String(url).includes("live.worldcubeassociation.org/link/"))).toBe(true);
+    expect(fetchMock.mock.calls.some(([url]) => isWcaLive(String(url)) && new URL(String(url)).pathname.startsWith("/link/"))).toBe(true);
   });
 
   it("vòng đã mở theo dõi giờ thi", () => {
