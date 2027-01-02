@@ -3,6 +3,7 @@ import type { inferRouterOutputs } from "@trpc/server";
 import type { AppRouter } from "../../../../../server/routers";
 import type { Language } from "@/lib/i18n";
 import { formatWcaRecordValue } from "./wcaRecords";
+import { parseVenue } from "./wcaCalendar";
 
 type AccountWcaOutput = inferRouterOutputs<AppRouter>["cfopAccount"]["wca"];
 
@@ -111,7 +112,7 @@ export function formatDayHeading(date: string, language: Language): string {
 export function mapsUrl(info: Pick<CompetitionInfo, "latitude" | "longitude" | "venueAddress" | "venue">): string | null {
   if (info.latitude !== null && info.longitude !== null)
     return `https://www.google.com/maps/search/?api=1&query=${info.latitude},${info.longitude}`;
-  const query = info.venueAddress ?? info.venue;
+  const query = parseVenue(info.venueAddress).text || parseVenue(info.venue).text;
   return query ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}` : null;
 }
 

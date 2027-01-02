@@ -5,7 +5,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { wcaEventName, wcaEventShortName } from "@/lib/wcaEvents";
 import { cn } from "@/lib/utils";
-import { flagEmoji, formatDayRange, toIsoDate } from "../lib/wcaCalendar";
+import { flagEmoji, formatDayRange, parseVenue, toIsoDate } from "../lib/wcaCalendar";
 import { hasStartedAt, venueToday } from "@shared/wcaOngoing";
 import {
   daysUntil,
@@ -107,11 +107,23 @@ export function CompetitionFacts({ info, mine }: { info: CompetitionInfo; mine: 
   const reg = registrationState(info, now, venueToday(now, info.longitude, toIsoDate(now)));
   const fee = formatEntryFee(info.entryFee, language);
   const close = formatDateTime(info.registrationClose, language);
-  const venue = [info.venue, info.venueAddress].filter(Boolean).join(" · ");
+  // Ban tổ chức hay ghi địa điểm kèm liên kết Markdown: [tên](địa chỉ).
+  const venue = parseVenue(info.venue);
+  const address = parseVenue(info.venueAddress).text;
   return (
     <div>
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-        <Tile label={t("wca.mine.venue")} className="col-span-2 lg:col-span-1">{venue || info.city}</Tile>
+        <Tile label={t("wca.mine.venue")} className="col-span-2 lg:col-span-1">
+          {venue.href && /^https?:\/\//i.test(venue.href) ? (
+            <a href={venue.href} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+              {venue.text}
+            </a>
+          ) : (
+            venue.text
+          )}
+          {venue.text && address ? " · " : ""}
+          {address || (venue.text ? "" : info.city)}
+        </Tile>
         <Tile label={t("wca.mine.fee")}>
           {info.entryFee ? (info.entryFee.lowestDenomination === 0 ? t("wca.mine.feeFree") : fee) : "—"}
           {info.guestsEnabled !== null ? (

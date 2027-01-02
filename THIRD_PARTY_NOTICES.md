@@ -22,6 +22,8 @@ Dự án Cubivance sử dụng các thư viện và tài nguyên bên thứ ba s
 | nanoid | MIT | Sinh ID |
 | superjson | MIT | Biến đổi dữ liệu |
 | recharts | MIT | Biểu đồ |
+| react-markdown | MIT | Hiện Markdown ở trang giải WCA |
+| remark-gfm | MIT | Bảng và liên kết tự động trong Markdown |
 | sonner | MIT | Thông báo |
 | wouter | MIT | Định tuyến |
 | gan-web-bluetooth | MIT | Kết nối smart cube GAN đời mới qua Web Bluetooth (kéo theo rxjs: Apache-2.0, aes-js: MIT) |
