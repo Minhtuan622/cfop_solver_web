@@ -14,6 +14,7 @@ import {
   type CompetitionInfo,
   type MyCompetition,
 } from "../lib/myCompetitions";
+import { registrationUrl } from "../lib/registrationGuide";
 import { Badge } from "@/components/ui/Badge";
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
@@ -174,7 +175,7 @@ export function MyCompetitionCard({ entry }: { entry: MyCompetition }) {
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {reg === "open" && !ongoing ? (
-          <a href={competition.externalRegistrationPage ?? competition.wcaUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("primary", "sm")}>
+          <a href={registrationUrl(competition)} target="_blank" rel="noopener noreferrer" className={buttonClass("primary", "sm")}>
             {t("wca.mine.registerOnWca")}
             <ExternalLink className="text-xs" aria-hidden="true" />
           </a>
