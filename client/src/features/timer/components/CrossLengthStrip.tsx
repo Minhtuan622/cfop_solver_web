@@ -1,22 +1,13 @@
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { CUBE_COLORS } from "@/features/puzzle-3d/lib/cubeColors";
-import { scrambledState } from "@/lib/scrambleOrientation";
+import { CROSS_COLOR_KEY, scrambledState } from "@/lib/scrambleOrientation";
 import { crossLengthsInBrowser, type CrossLengths } from "@/lib/solverRuntime";
 import { cn } from "@/lib/utils";
 
 type FaceLetter = keyof CrossLengths;
 
 const DISPLAY_ORDER: FaceLetter[] = ["D", "U", "F", "B", "R", "L"];
-
-const COLOR_NAME_KEY: Record<FaceLetter, string> = {
-  U: "settings.color.yellow",
-  R: "settings.color.orange",
-  F: "settings.color.green",
-  D: "settings.color.white",
-  L: "settings.color.red",
-  B: "settings.color.blue",
-};
 
 const LIGHT_FACES = new Set<FaceLetter>(["U", "D"]);
 
@@ -86,7 +77,7 @@ export function CrossLengthStrip({
         {DISPLAY_ORDER.map(face => {
           const moves = lengths?.[face];
           const isBest = moves !== undefined && moves === best;
-          const color = t(COLOR_NAME_KEY[face]);
+          const color = t(CROSS_COLOR_KEY[face]);
           const label =
             moves === undefined
               ? color

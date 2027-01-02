@@ -1,13 +1,8 @@
 import { CUBE_COLORS } from "@/features/puzzle-3d/lib/cubeColors";
+import { CROSS_COLOR_KEY } from "@/lib/scrambleOrientation";
 
-const KEYS: Record<string, string> = {
-  U: "settings.color.yellow",
-  R: "settings.color.orange",
-  F: "settings.color.green",
-  D: "settings.color.white",
-  L: "settings.color.red",
-  B: "settings.color.blue",
-};
+const KEYS: Record<string, string> = CROSS_COLOR_KEY;
+
 
 /** Khoá chữ của tên màu ("Đỏ"), theo mã màu đang vẽ; khối có bảng màu riêng (Megaminx, Pyraminx) thì trả null. */
 export function stickerColorKey(fill: string): string | null {

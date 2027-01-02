@@ -1,4 +1,4 @@
-import { stateFromScramble } from "@/lib/fastCube";
+import { scrambledState, wcaFaceColor } from "@/lib/scrambleOrientation";
 import { solveInBrowser, type SolverResult } from "@/lib/solverRuntime";
 import type { SplitPhase } from "@/lib/solveHistory";
 import { mergeTurns } from "./solveAnalysis";
@@ -24,11 +24,12 @@ export function comparisonFromResult(result: SolverResult): SolverComparison {
   return { phases, total: count(Object.values(groups).flat()) };
 }
 
-export async function compareWithSolver(scramble: string): Promise<SolverComparison> {
+/** `face` là mặt cross của lượt giải, đọc theo cách cầm scramble (U trắng, F xanh). */
+export async function compareWithSolver(scramble: string, face: string): Promise<SolverComparison> {
   const result = await solveInBrowser(
     "state",
-    stateFromScramble(scramble),
-    "D",
+    scrambledState(scramble),
+    wcaFaceColor(face),
     "cross",
     {},
     "oll_pll"

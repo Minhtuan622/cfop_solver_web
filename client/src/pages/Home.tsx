@@ -19,7 +19,6 @@ import { cn } from "@/lib/utils";
 import { SOLVED_STATE } from "@/components/common/CubeNet";
 import { BldReport } from "@/features/bld";
 import {
-  CROSS_COLOR_KEY,
   CfopReport,
   CopySolutionButton,
   LastLayerOutcomeBanner,
@@ -58,6 +57,7 @@ import {
 } from "@/features/solver";
 import { SmartCubeStateButton } from "@/features/timer/components/SmartCubeStateButton";
 import {
+  CROSS_COLOR_KEY,
   heldNotationResult,
   solutionStage,
   scrambledState,
@@ -869,8 +869,8 @@ export default function Home() {
         ) : null}
         <span className="text-muted">
           {setupRotation
-            ? t("home.setupRotationHint", { color: t(CROSS_COLOR_KEY[crossColor] ?? "") })
-            : t("home.setupRotationNone", { color: t(CROSS_COLOR_KEY[crossColor] ?? "") })}
+            ? t("home.setupRotationHint", { color: t(CROSS_COLOR_KEY[crossColor]) })
+            : t("home.setupRotationNone", { color: t(CROSS_COLOR_KEY[crossColor]) })}
         </span>
       </div>
     ) : null;

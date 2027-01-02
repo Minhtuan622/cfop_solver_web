@@ -20,20 +20,12 @@ import {
   phaseStudyNote,
   phaseCaseLabel,
 } from "../lib/solverPresentation";
+import { CROSS_COLOR_KEY } from "@/lib/scrambleOrientation";
 import type { CrossColor, SolverResult } from "@/lib/solverRuntime";
 import { Button } from "@/components/ui/Button";
 
 const COLLAPSED_PHASES = 4;
 type Phase = SolverResult["phases"][number];
-
-export const CROSS_COLOR_KEY: Record<string, string> = {
-  U: "settings.color.yellow",
-  R: "settings.color.orange",
-  F: "settings.color.green",
-  D: "settings.color.white",
-  L: "settings.color.red",
-  B: "settings.color.blue",
-};
 
 export function CfopReport({
   result,
@@ -106,10 +98,10 @@ export function CfopReport({
           <span className="text-muted">
             {setupRotation
               ? t("home.setupRotationHint", {
-                  color: t(CROSS_COLOR_KEY[crossColor] ?? ""),
+                  color: t(CROSS_COLOR_KEY[crossColor]),
                 })
               : t("home.setupRotationNone", {
-                  color: t(CROSS_COLOR_KEY[crossColor] ?? ""),
+                  color: t(CROSS_COLOR_KEY[crossColor]),
                 })}
           </span>
         </div>
