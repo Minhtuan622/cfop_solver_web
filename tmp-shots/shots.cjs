@@ -1,6 +1,6 @@
 const { chromium, devices } = require("playwright");
 const OUT = process.env.OUT;
-const TAG = "truoc";
+const TAG = "sau";
 const BASE = "https://cfopsolver.up.railway.app";
 const S = "B+U2+L2+U2+R+F2+L%27+D2+F2+D+L2+B%27+L%27+D%27+R2+U+F%27+D+F2";
 (async () => {
@@ -24,6 +24,18 @@ const S = "B+U2+L2+U2+R+F2+L%27+D2+F2+D+L2+B%27+L%27+D%27+R2+U+F%27+D+F2";
       await canvas.scrollIntoViewIfNeeded();
       await page.waitForTimeout(2000);
       await page.screenshot({ path: `${OUT}/${TAG}-${name}-solver.png` });
+      // Chiều ngược lại: từ Solver về Bấm giờ phải còn trắng ở trên.
+      await page.evaluate(() => history.pushState({}, "", "/timer"));
+      await page.locator("canvas").first().waitFor({ state: "attached", timeout: 90000 });
+      await page.waitForTimeout(8000);
+      await page.screenshot({ path: `${OUT}/${TAG}-${name}-ve-bam-gio.png` });
+      // Mở thẳng link Solver, không đi qua trang nào trước.
+      await page.goto(`${BASE}/learn/solve?k=cfop&s=${S}`);
+      await page.getByText(/Xoay trước/).first().waitFor({ timeout: 90000 });
+      await page.waitForTimeout(10000);
+      await canvas.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(2000);
+      await page.screenshot({ path: `${OUT}/${TAG}-${name}-mo-thang.png` });
     } catch (error) {
       console.log(name, "loi", error.message);
       await page.screenshot({ path: `${OUT}/${TAG}-${name}-loi.png` });
