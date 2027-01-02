@@ -222,10 +222,16 @@ export const wcaRouter = router({
       }
     }),
   liveRound: publicProcedure
-    .input(z.object({ roundId: z.string().trim().regex(/^[A-Za-z0-9_-]{1,40}$/), eventId: z.string().trim().regex(/^[a-z0-9]{3,8}$/) }))
+    .input(
+      z.object({
+        roundId: z.string().trim().regex(/^[A-Za-z0-9_-]{1,40}$/),
+        eventId: z.string().trim().regex(/^[a-z0-9]{3,8}$/),
+        competitionId: wcaCompetitionIdInput.shape.id.optional(),
+      })
+    )
     .query(async ({ ctx, input }) => {
       try {
-        return await getLiveRoundResults(input.roundId, input.eventId, callerKey(ctx.req));
+        return await getLiveRoundResults(input.roundId, input.eventId, callerKey(ctx.req), input.competitionId);
       } catch (error) {
         return wcaError(error);
       }

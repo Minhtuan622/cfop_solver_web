@@ -151,6 +151,17 @@ export async function fetchWcaJsonMapped<T, R>(
   });
 }
 
+/** API v1 của trang WCA: nơi giữ kết quả của các giải chấm bằng hệ thống mới (scoretaking_software = "internal"). */
+export async function fetchWcaSite<T>(path: string, cacheTtlMs: number, caller: WcaCallerKey): Promise<T> {
+  const url = `https://www.worldcubeassociation.org/api/v1${path}`;
+  return cachedWcaFetch(url, cacheTtlMs, caller, async signal => {
+    const response = await fetch(url, { headers: { Accept: "application/json" }, signal });
+    if (response.status === 404) throw new WcaApiError("NOT_FOUND", "WCA hiện chưa phản hồi dữ liệu. Hãy thử lại sau.");
+    if (!response.ok) throw new WcaApiError("UNAVAILABLE", "WCA hiện chưa phản hồi dữ liệu. Hãy thử lại sau.");
+    return (await response.json()) as T;
+  });
+}
+
 const WCA_LIVE_URL = "https://live.worldcubeassociation.org/api";
 
 // WCA Live speaks GraphQL. Its schema is not versioned, so callers must treat

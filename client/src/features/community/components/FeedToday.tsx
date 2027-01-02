@@ -141,7 +141,7 @@ function CaseOfTheDayCard() {
 
 const RECORD_PREVIEW = 3;
 
-/** Kỷ lục mới nhất trên WCA Live (thế giới, châu lục, quốc gia). */
+/** Kỷ lục mới nhất khi giải đang thi (thế giới, châu lục, quốc gia). */
 function RecentRecordsCard() {
   const { t, language } = useLanguage();
   const trpc = useTRPC();

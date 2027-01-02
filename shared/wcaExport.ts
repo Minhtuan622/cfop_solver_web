@@ -1,7 +1,7 @@
+import { WCA_EVENT_IDS } from "./wcaEventIds";
+
 /** Shapes of the data derived from the WCA results export (stored as JSON snapshots, read by the WCA rankings tab). */
-export const EXPORT_EVENT_IDS = [
-  "333", "222", "444", "555", "666", "777", "333bf", "333fm", "333oh", "clock", "minx", "pyram", "skewb", "sq1", "444bf", "555bf", "333mbf", "fto",
-] as const;
+export const EXPORT_EVENT_IDS = WCA_EVENT_IDS;
 export type ExportEventId = (typeof EXPORT_EVENT_IDS)[number];
 export type ExportRankType = "single" | "average";
 /** "world", an ISO2 country code ("VN", "US", ...) or a WCA continent id ("_Asia"). */

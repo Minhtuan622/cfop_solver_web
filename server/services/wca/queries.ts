@@ -1,5 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { fetchWcaJson, fetchWcaLive, WcaApiError, type WcaCallerKey } from "./http";
+import { getSiteRecentRecords, mergeRecentRecords } from "./liveSite";
+import { WCA_EVENT_IDS } from "../../../shared/wcaEventIds";
 import type {
   WcaCompetition,
   WcaCompetitionPayload,
@@ -15,28 +17,7 @@ import type {
 export const MAX_COMPETITION_DAYS = 366;
 const MAX_COMPETITION_PAGES = 10;
 
-const WCA_WORLD_RECORD_EVENT_ORDER = [
-  "333",
-  "222",
-  "444",
-  "555",
-  "666",
-  "777",
-  "333bf",
-  "333fm",
-  "333oh",
-  "clock",
-  "minx",
-  "pyram",
-  "skewb",
-  "sq1",
-  "444bf",
-  "555bf",
-  "333mbf",
-] as const;
-const WCA_WORLD_RECORD_EVENT_RANK = new Map<string, number>(
-  WCA_WORLD_RECORD_EVENT_ORDER.map((eventId, index) => [eventId, index])
-);
+const WCA_WORLD_RECORD_EVENT_RANK = new Map<string, number>(WCA_EVENT_IDS.map((eventId, index) => [eventId, index]));
 
 function asNonNegativeInteger(value: unknown) {
   return typeof value === "number" && Number.isInteger(value) && value >= 0
@@ -301,7 +282,15 @@ export function normalizeRecentRecords(payload: WcaLiveRecentPayload): WcaRecent
     .sort((left, right) => (right.enteredAt ?? "").localeCompare(left.enteredAt ?? ""));
 }
 
+/** Gộp kỷ lục của hai hệ thống nhập kết quả. Một bên lỗi thì vẫn trả bên còn lại. */
 export async function getWcaRecentRecords(caller: WcaCallerKey): Promise<WcaRecentRecord[]> {
-  const payload = await fetchWcaLive<WcaLiveRecentPayload>(RECENT_RECORDS_QUERY, 5 * 60 * 1000, caller);
-  return normalizeRecentRecords(payload);
+  const [live, site] = await Promise.allSettled([
+    fetchWcaLive<WcaLiveRecentPayload>(RECENT_RECORDS_QUERY, 5 * 60 * 1000, caller).then(normalizeRecentRecords),
+    getSiteRecentRecords(caller),
+  ]);
+  if (live.status === "rejected" && site.status === "rejected") throw live.reason;
+  return mergeRecentRecords(
+    live.status === "fulfilled" ? live.value : [],
+    site.status === "fulfilled" ? site.value : []
+  );
 }

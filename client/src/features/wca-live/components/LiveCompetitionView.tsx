@@ -99,7 +99,7 @@ export function LiveCompetitionView({
   const round = rounds.find(r => r.id === roundId) ?? defaultRound(rounds);
   const results = useQuery(
     trpc.wca.liveRound.queryOptions(
-      { roundId: round?.id ?? "0", eventId: round?.eventId ?? "333" },
+      { roundId: round?.id ?? "0", eventId: round?.eventId ?? "333", competitionId },
       { enabled: Boolean(round), refetchInterval: RESULTS_REFRESH_MS, retry: 1 }
     )
   );

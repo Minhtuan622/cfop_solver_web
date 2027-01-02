@@ -1759,3 +1759,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 ## Đợt 58: Điều kiện và thông tin giải dễ đọc hơn (2/1/2027)
 - Điều kiện đăng ký và thông tin của ban tổ chức không còn hiện các ký hiệu định dạng như #, ** hay đường gạch dài. Liên kết vẫn giữ địa chỉ.
+
+## Đợt 59: Kết quả trực tiếp từ hệ thống mới của WCA (2/1/2027)
+- Sửa lỗi trang Trực tiếp trống với các giải chấm bằng hệ thống mới của WCA (như Hanoi New Year 2027): web giờ đọc được cả hệ thống mới lẫn WCA Live cũ.
+- Đoán podium chấm được các giải đó ngay khi vòng cuối đủ kết quả.
+- Kỷ lục mới nhất và thông báo kỷ lục gộp từ cả hai hệ thống. Nút kết quả trực tiếp của giải dẫn đúng nơi.
+- FTO có mặt trong bảng kỷ lục và phần chọn nội dung của thông báo WCA.

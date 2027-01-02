@@ -20,7 +20,7 @@ export const wcaLiveWords: Dictionary = {
   "live.none": ["Hiện chưa có giải WCA nào đang diễn ra", "No WCA competition is in progress right now"],
   "live.day": ["Ngày {day}/{total}", "Day {day}/{total}"],
   "live.round": ["Vòng {number}", "Round {number}"],
-  "live.noRounds": ["Giải này chưa có kết quả trực tiếp trên WCA Live", "This competition has no live results on WCA Live yet"],
+  "live.noRounds": ["Giải này chưa có kết quả trực tiếp trên WCA", "This competition has no live results on WCA yet"],
   "live.stale": ["Chưa lấy được số mới, đang giữ kết quả lần trước.", "Could not refresh. Showing the last results."],
   "live.zone": ["giờ theo giải ({zone})", "competition time ({zone})"],
   "live.empty": ["Vòng này chưa có kết quả", "No results for this round yet"],
