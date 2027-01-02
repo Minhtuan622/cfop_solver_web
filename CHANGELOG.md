@@ -1748,3 +1748,6 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Sửa lượt giải: khối xem trước ở ô lời giải cầm màu Cross bạn chọn ở đáy ngay từ đầu, không còn để thế cầm lúc scramble cho tới khi gõ nước đầu.
 - Phân tích lượt giải: "So với bộ giải" giải đúng màu Cross của lượt đó (trước đây luôn giải Cross vàng), và dòng Mặt Cross ghi tên màu thay vì chữ cái.
 - Tên sáu màu ở Cài đặt, trang Giải, dải Cross tối ưu và lưới tô lấy từ cùng một bảng.
+
+## Đợt 56: Khối 3D giữ đúng màu khi chuyển trang (2/1/2027)
+- Sửa lỗi khối 3×3 ở trang Solver để trắng ở trên trong khi chữ hướng dẫn ghi cross trắng ở đáy (xảy ra sau khi đã xem khối 3D ở Bấm giờ hoặc nơi khác cầm trắng ở trên, và ngược lại).
