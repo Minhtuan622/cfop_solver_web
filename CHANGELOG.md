@@ -1748,3 +1748,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Sửa lượt giải: khối xem trước ở ô lời giải cầm màu Cross bạn chọn ở đáy ngay từ đầu, không còn để thế cầm lúc scramble cho tới khi gõ nước đầu.
 - Phân tích lượt giải: "So với bộ giải" giải đúng màu Cross của lượt đó (trước đây luôn giải Cross vàng), và dòng Mặt Cross ghi tên màu thay vì chữ cái.
 - Tên sáu màu ở Cài đặt, trang Giải, dải Cross tối ưu và lưới tô lấy từ cùng một bảng.
+
+## Đợt 56: Hướng dẫn đăng ký giải WCA (2/1/2027)
+- Trang giải sắp mở hoặc đang mở đăng ký có nút "Cách đăng ký": các bước theo thứ tự, điều kiện của ban tổ chức và nút mở trang đăng ký. Đăng ký vẫn gửi trên WCA.
+- Giải ở Việt Nam có thu phí thì soạn sẵn được nội dung chuyển khoản để chép. Thông tin gõ vào không được lưu hay gửi đi.
+- Nút "Đăng ký trên WCA" mở thẳng trang đăng ký của giải thay vì trang giới thiệu.
