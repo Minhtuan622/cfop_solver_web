@@ -3,6 +3,8 @@
  * Dùng chung cho server (lọc, dựng nội dung push) và client (chuông, cài đặt).
  */
 
+import { WCA_EVENT_IDS } from "./wcaEventIds";
+
 export type AlertLocale = "vi" | "en";
 export type RecordTag = "WR" | "CR" | "NR";
 export type RecordType = "single" | "average";
