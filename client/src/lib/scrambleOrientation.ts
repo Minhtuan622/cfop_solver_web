@@ -18,6 +18,16 @@ export const CROSS_TO_D_ROTATION: Record<CrossColor, string> = {
   B: "x",
 };
 
+/** Tên màu của từng mã màu cross. Mọi chỗ cần gọi tên màu đều dùng bảng này. */
+export const CROSS_COLOR_KEY: Record<CrossColor, string> = {
+  U: "settings.color.yellow",
+  R: "settings.color.orange",
+  F: "settings.color.green",
+  D: "settings.color.white",
+  L: "settings.color.red",
+  B: "settings.color.blue",
+};
+
 export function studioScrambleAlg(scramble: string): string {
   const moves = scramble.trim();
   return moves ? `${WCA_SCRAMBLE_FRAME} ${moves} ${WCA_SCRAMBLE_FRAME}` : "";
@@ -42,6 +52,14 @@ const WCA_TO_STUDIO_LETTER: Record<string, string> = {
 };
 export function wcaLettersToStudio(state: string): string {
   return state.replace(/[URFDLB]/g, letter => WCA_TO_STUDIO_LETTER[letter]);
+}
+
+/**
+ * Mã màu cross của một mặt đọc theo cách cầm WCA (smart cube, phân tích lượt giải):
+ * mặt D khi cầm U trắng là màu vàng, tức mã "U" của web.
+ */
+export function wcaFaceColor(face: string): CrossColor {
+  return wcaLettersToStudio(face) as CrossColor;
 }
 
 /**

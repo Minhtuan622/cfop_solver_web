@@ -44,6 +44,7 @@ export function LiveSolutionPreview({
         scramble={scramble}
         language={language}
         wcaFrame={wcaFrame}
+        solutionHold
         setupAlg={frame.setup}
         animationAlg={frame.animate}
         animationRunId={frame.run}

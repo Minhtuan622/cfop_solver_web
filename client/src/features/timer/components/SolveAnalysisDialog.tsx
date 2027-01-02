@@ -25,6 +25,7 @@ import {
 } from "../lib/solveAnalysis";
 import { canonicalTimedMoves, deriveMarks } from "../lib/solveMarks";
 import { videoEndpointEvidence } from "../lib/videoEndpointEvidence";
+import { CROSS_COLOR_KEY, wcaFaceColor } from "@/lib/scrambleOrientation";
 import {
   compareWithSolver,
   type SolverComparison,
@@ -130,12 +131,12 @@ export function SolveAnalysisDialog({
   const [comparison, setComparison] = useState<ComparisonState>({ status: "idle" });
   useEffect(() => setComparison({ status: "idle" }), [entry]);
   const runComparison = async () => {
-    if (!entry) return;
+    if (!entry || !analysis) return;
     setComparison({ status: "loading" });
     try {
       setComparison({
         status: "ready",
-        comparison: await compareWithSolver(entry.input),
+        comparison: await compareWithSolver(entry.input, analysis.face),
       });
     } catch {
       setComparison({ status: "error" });
@@ -236,7 +237,7 @@ export function SolveAnalysisDialog({
                   </p>
                   {isVideo ? <p className="mt-1 mb-0 text-sm text-muted">{t("analysis.videoEndpointNote")}</p> : null}
                   <p className="mt-1 mb-0 text-sm text-muted">
-                    {t("analysis.crossFace")}: <strong className="text-ink">{analysis.face}</strong>
+                    {t("analysis.crossFace")}: <strong className="text-ink">{t(CROSS_COLOR_KEY[wcaFaceColor(analysis.face)])}</strong>
                     {analysis.rotations ? (
                       <> · {t("analysis.rotations")}: <strong className="text-ink">{analysis.rotations}</strong></>
                     ) : null}

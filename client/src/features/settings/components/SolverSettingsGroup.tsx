@@ -7,22 +7,17 @@ import { ChevronRight, Info } from "@/components/ui/Icon";
 import { SectionCard, Switch } from "@/components/ui/StudioUI";
 import { CUBE_COLORS } from "@/features/puzzle-3d/lib/cubeColors";
 import type { SolverSettings } from "@/lib/appSettings";
+import { CROSS_COLOR_KEY } from "@/lib/scrambleOrientation";
 import type { F2LSlot } from "../lib/useSettingsState";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 
-const COLORS: {
-  value: SolverSettings["crossColor"];
-  hex: string;
-  labelKey: string;
-}[] = [
-  { value: "U", hex: CUBE_COLORS.U, labelKey: "settings.color.yellow" },
-  { value: "D", hex: CUBE_COLORS.D, labelKey: "settings.color.white" },
-  { value: "F", hex: CUBE_COLORS.F, labelKey: "settings.color.green" },
-  { value: "B", hex: CUBE_COLORS.B, labelKey: "settings.color.blue" },
-  { value: "R", hex: CUBE_COLORS.R, labelKey: "settings.color.orange" },
-  { value: "L", hex: CUBE_COLORS.L, labelKey: "settings.color.red" },
-];
+// Thứ tự các ô màu trong Cài đặt.
+const COLORS = (["U", "D", "F", "B", "R", "L"] as const).map(value => ({
+  value,
+  hex: CUBE_COLORS[value]!,
+  labelKey: CROSS_COLOR_KEY[value],
+}));
 
 const SLOTS: F2LSlot[] = ["FR", "FL", "BL", "BR"];
 
