@@ -6,7 +6,7 @@ const OUT = process.env.OUT;
   require("fs").mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   for (const color of ["D", "U", "F", "R"]) {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, locale: "vi-VN" });
     await page.addInitScript(c => {
       localStorage.setItem("cfop-app-solver-settings-v1", JSON.stringify({ crossColor: c, opening: "cross", lastLayer: "auto" }));
     }, color);
@@ -15,7 +15,7 @@ const OUT = process.env.OUT;
     await stage.waitFor({ timeout: 90000 });
     await page.waitForTimeout(6000);
     await stage.screenshot({ path: `${OUT}/${color}-start.png` });
-    await page.locator('button:has-text("Cross")').filter({ hasText: "nước" }).first().click();
+    await stage.getByRole("button", { name: /^Cross/ }).first().click();
     await page.waitForTimeout(3500);
     await stage.screenshot({ path: `${OUT}/${color}-cross.png` });
     console.log(color, await page.locator("[data-follow-guide]").innerText().then(t => t.slice(0, 300)));
