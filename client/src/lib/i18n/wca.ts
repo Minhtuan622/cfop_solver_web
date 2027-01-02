@@ -305,7 +305,7 @@ export const wcaWords: Dictionary = {
   "wca.mine.organizers": ["Tổ chức", "Organizers"],
   "wca.mine.links": ["Liên kết", "Links"],
   "wca.mine.link.wca": ["Trang WCA", "WCA page"],
-  "wca.mine.link.live": ["Kết quả trực tiếp", "Live results"],
+  "wca.mine.link.live": ["WCA Live", "WCA Live"],
   "wca.mine.link.website": ["Website giải", "Competition website"],
   "wca.mine.link.register": ["Trang đăng ký ngoài", "External registration"],
   "wca.mine.round.0": ["Sơ loại", "Qualification"],

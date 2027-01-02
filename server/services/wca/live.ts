@@ -149,7 +149,7 @@ async function withLiveSource<T>(
   try {
     return await wcaLive();
   } catch (error) {
-    // "Không có trên WCA Live" chỉ đúng khi biết chắc giải không dùng hệ thống mới.
+    // Báo không tìm thấy trên WCA Live chỉ đúng khi biết chắc giải không dùng hệ thống mới.
     if (infoError && error instanceof WcaApiError && error.kind === "NOT_FOUND") throw infoError;
     throw error;
   }
