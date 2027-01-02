@@ -1756,3 +1756,6 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Trang giải sắp mở hoặc đang mở đăng ký có nút "Cách đăng ký": các bước theo thứ tự, điều kiện của ban tổ chức và nút mở trang đăng ký. Đăng ký vẫn gửi trên WCA.
 - Giải ở Việt Nam có thu phí thì soạn sẵn được nội dung chuyển khoản để chép. Thông tin gõ vào không được lưu hay gửi đi.
 - Nút "Đăng ký trên WCA" mở thẳng trang đăng ký của giải thay vì trang giới thiệu.
+
+## Đợt 58: Điều kiện và thông tin giải dễ đọc hơn (2/1/2027)
+- Điều kiện đăng ký và thông tin của ban tổ chức không còn hiện các ký hiệu định dạng như #, ** hay đường gạch dài. Liên kết vẫn giữ địa chỉ.
