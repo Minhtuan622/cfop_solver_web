@@ -1,21 +1,35 @@
-const { chromium } = require("playwright");
+const { chromium, devices } = require("playwright");
 const OUT = process.env.OUT;
+const TAG = "truoc";
+const BASE = "https://cfopsolver.up.railway.app";
+const S = "B+U2+L2+U2+R+F2+L%27+D2+F2+D+L2+B%27+L%27+D%27+R2+U+F%27+D+F2";
 (async () => {
   require("fs").mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, locale: "vi-VN" });
-  const errors = [];
-  page.on("pageerror", e => errors.push(e.message));
-  await page.addInitScript(() => {
-    const solve = { createdAt: Date.now(), inputKind: "scramble", inspectionMs: 0, penalty: "none", solution: "", moves: 0, note: "", tags: [], phaseSplits: [], eventId: "333", source: "manual" };
-    localStorage.setItem("cfop-solve-history-v1", JSON.stringify([{ ...solve, id: "target", elapsedMs: 12340, input: "R2 U F' L D2 B R U2 F2 D' L2 B2" }]));
-  });
-  await page.goto("https://cfopsolver.up.railway.app/history");
-  await page.getByRole("region", { name: /Danh sách lượt giải/ }).getByRole("button", { name: /^12\.34/ }).click({ timeout: 90000 });
-  await page.getByRole("button", { name: "Chỉnh sửa lượt giải" }).first().click();
-  await page.getByRole("dialog", { name: "Chỉnh sửa lượt giải" }).waitFor();
-  await page.waitForTimeout(8000);
-  await page.screenshot({ path: `${OUT}/web-that.png` });
-  console.log("pageerrors", JSON.stringify(errors));
+  for (const [name, options] of [["may-tinh", { viewport: { width: 1280, height: 900 } }], ["dien-thoai", { ...devices["Pixel 7"] }]]) {
+    const context = await browser.newContext({ ...options, locale: "vi-VN" });
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", e => errors.push(e.message));
+    try {
+      // Đi đúng kiểu gây lỗi: xem khối 3D trắng ở trên trước, rồi chuyển trang trong app sang Solver.
+      await page.goto(`${BASE}/timer`);
+      await page.locator("canvas").first().waitFor({ state: "attached", timeout: 90000 });
+      await page.waitForTimeout(6000);
+      await page.screenshot({ path: `${OUT}/${TAG}-${name}-bam-gio.png` });
+      await page.evaluate(url => history.pushState({}, "", url), `/learn/solve?k=cfop&s=${S}`);
+      await page.getByText(/Xoay trước/).first().waitFor({ timeout: 90000 });
+      await page.waitForTimeout(10000);
+      const canvas = page.getByRole("img", { name: /Mô hình .* 3D/ }).first();
+      await canvas.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(2000);
+      await page.screenshot({ path: `${OUT}/${TAG}-${name}-solver.png` });
+    } catch (error) {
+      console.log(name, "loi", error.message);
+      await page.screenshot({ path: `${OUT}/${TAG}-${name}-loi.png` });
+    }
+    console.log(name, "pageerrors", JSON.stringify(errors));
+    await context.close();
+  }
   await browser.close();
 })();
