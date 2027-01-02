@@ -1,5 +1,6 @@
 import { fetchWcaJson, fetchWcaJsonMapped, WcaApiError, type WcaCallerKey } from "./http";
 import { roundInfos, toCompetitionInfo } from "./myCompetitions";
+import { WCA_EVENT_IDS } from "../../../shared/wcaEventIds";
 import { normalizeWcaId } from "./queries";
 import type {
   WcaCommunity,
@@ -31,10 +32,7 @@ const number = (value: unknown) =>
 
 // Rounds in the order they are played.
 const ROUND_ORDER = ["0", "h", "1", "d", "2", "e", "3", "g", "c", "f"];
-const EVENT_ORDER = [
-  "333", "222", "444", "555", "666", "777", "333bf", "333fm", "333oh", "clock",
-  "minx", "pyram", "skewb", "sq1", "444bf", "555bf", "333mbf", "fto", "333mbo",
-];
+const EVENT_ORDER: string[] = [...WCA_EVENT_IDS, "333mbo"];
 
 export function eventRank(eventId: string) {
   const index = EVENT_ORDER.indexOf(eventId);

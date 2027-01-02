@@ -3,6 +3,8 @@
  * Dùng chung cho server (lọc, dựng nội dung push) và client (chuông, cài đặt).
  */
 
+import { WCA_EVENT_IDS } from "./wcaEventIds";
+
 export type AlertLocale = "vi" | "en";
 export type RecordTag = "WR" | "CR" | "NR";
 export type RecordType = "single" | "average";
@@ -57,15 +59,13 @@ export type AlertPrefs = {
   quiet: QuietHours;
 };
 
-export const ALERT_EVENT_IDS = [
-  "333", "222", "444", "555", "666", "777", "333bf", "333fm", "333oh", "clock", "minx", "pyram", "skewb", "sq1", "444bf", "555bf", "333mbf",
-] as const;
+export const ALERT_EVENT_IDS = WCA_EVENT_IDS;
 
 const EVENT_NAMES: Record<string, string> = {
   "333": "3x3x3", "222": "2x2x2", "444": "4x4x4", "555": "5x5x5", "666": "6x6x6", "777": "7x7x7",
   "333bf": "3x3x3 BLD", "333fm": "3x3x3 Fewest Moves", "333oh": "3x3x3 One-Handed", clock: "Clock",
   minx: "Megaminx", pyram: "Pyraminx", skewb: "Skewb", sq1: "Square-1", "444bf": "4x4x4 BLD",
-  "555bf": "5x5x5 BLD", "333mbf": "3x3x3 Multi-BLD",
+  "555bf": "5x5x5 BLD", "333mbf": "3x3x3 Multi-BLD", fto: "FTO",
 };
 
 export const alertEventName = (eventId: string) => EVENT_NAMES[eventId] ?? eventId;

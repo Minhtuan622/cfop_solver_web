@@ -18,6 +18,7 @@ const WCA_EVENT_NAMES: Record<string, WordPair> = {
   "444bf": ["4×4 BLD", "4×4 BLD"],
   "555bf": ["5×5 BLD", "5×5 BLD"],
   "333mbf": ["3×3 Multi-BLD", "3×3 Multi-BLD"],
+  fto: ["FTO", "FTO"],
 };
 
 const WCA_EVENT_SHORT_NAMES: Record<string, WordPair> = {
@@ -38,6 +39,7 @@ const WCA_EVENT_SHORT_NAMES: Record<string, WordPair> = {
   "444bf": ["4BLD", "4BLD"],
   "555bf": ["5BLD", "5BLD"],
   "333mbf": ["MBLD", "MBLD"],
+  fto: ["FTO", "FTO"],
 };
 
 export function wcaEventName(eventId: string, language: Language) {

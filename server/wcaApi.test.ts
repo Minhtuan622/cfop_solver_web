@@ -235,13 +235,15 @@ describe("WCA public API adapter", () => {
     expect(normalizeRecentRecords({})).toEqual([]);
   });
 
-  it("asks WCA Live over GraphQL for recent records and caches the answer", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(mockJson({ data: { recentRecords: [] } }));
+  it("asks WCA Live over GraphQL and the WCA site for recent records and caches both", async () => {
+    const fetchMock = vi.fn(async (input: string | URL | Request, _init?: RequestInit) =>
+      mockJson(String(input).includes("/api/v1/") ? [] : { data: { recentRecords: [] } })
+    );
     vi.stubGlobal("fetch", fetchMock);
     await expect(getWcaRecentRecords(CALLER)).resolves.toEqual([]);
     await getWcaRecentRecords(CALLER);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    const init = fetchMock.mock.calls[0][1] as RequestInit;
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const init = fetchMock.mock.calls.find(([url]) => !String(url).includes("/api/v1/"))![1] as RequestInit;
     expect(init.method).toBe("POST");
     expect(String(init.body)).toContain("recentRecords");
   });
